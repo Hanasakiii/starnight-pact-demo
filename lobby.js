@@ -54,10 +54,10 @@
   const tipMark =
     '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.55" aria-hidden="true"><path d="M10 12V6a1.65 1.65 0 1 0-3.3 0v8.3l-1.8-1.8c-1.65-1.5-3.3.4-2.2 2l4.8 6a3.6 3.6 0 0 0 3 1.35h6.1c1.9 0 3.4-1.8 3.5-4l.25-5.4c.03-1.9-2.95-2.1-3.38-.65v-1.4c-.2-1.9-3.05-1.76-3.38-.38v-.85c-.16-1.96-3.4-1.96-3.59.12M3.2 7.2a5.22 5.22 0 1 1 10.25-1.6M16.2 3.4h4.7M18.55 1v4.8"/></svg>'
   const spotMap = [
-    [1, 'left:12%;top:11%;width:22.4%;height:78%', '54%', '73%'],
-    [4, 'left:34.5%;top:7%;width:16.8%;height:82%', '52%', '74%'],
-    [2, 'left:51.3%;top:14%;width:15.5%;height:75%', '50%', '72%'],
-    [3, 'left:66.8%;top:9%;width:21.2%;height:80%', '40%', '73%'],
+    [1, 'left:8%;top:14%;width:23%;height:70%;z-index:2', '44%', '90%'],
+    [4, 'left:31%;top:15%;width:38%;height:71%;z-index:1', '31%', '89%'],
+    [2, 'left:51%;top:14%;width:18.5%;height:53%;z-index:2', '53%', '94%'],
+    [3, 'left:69.5%;top:11%;width:23.5%;height:68%;z-index:2', '48%', '94%'],
   ]
   const navItems = [
     ['cards', '契约召唤'],
@@ -123,21 +123,23 @@
     app.innerHTML = `<div class="port is-ensemble">
       <div class="port-stage"></div>
       <button class="port-character" data-port="talk" title="交谈"></button>
-      <div class="port-choices" role="group" aria-label="切换角色">${choices}</div>
-      <div class="port-ctrls">
-        <button class="port-view" data-port="viewmode" aria-label="切换单人立绘" aria-pressed="true" title="切换单人立绘 / 星夜合照（G）">${icon('eye', 18)}<span>单人立绘</span></button>
-        <button class="ens-tip touch-tip" data-port="tips" aria-label="互动提示" aria-pressed="false" title="显示或隐藏画中角色点选标签">${tipMark}<span>互动提示</span></button>
-        <button class="port-zoom" aria-label="欣赏原画" data-port="zoom" title="欣赏原画">${icon('full', 21)}</button>
+      <div class="port-hud">
+        <div class="port-choices" role="group" aria-label="切换角色">${choices}</div>
+        <section class="az-bio">
+          <div class="port-copy"></div>
+          <button class="port-line" data-port="talk" aria-live="polite"></button>
+        </section>
+        <section class="port-side" aria-label="邀约">
+         <button class="az-route az-main" data-port="go">${emblem('story')}<span class="port-start"></span>${arrow}</button>
+         <button class="az-route az-date" data-port="date">${emblem('heart')}<span class="date-start"></span>${arrow}</button>
+         <div class="port-night"></div>
+        </section>
+        <div class="port-ctrls">
+          <button class="port-view" data-port="viewmode" aria-label="切换单人立绘" aria-pressed="true" title="切换单人立绘 / 星夜合照（G）">${icon('eye', 18)}<span>单人立绘</span></button>
+          <button class="ens-tip touch-tip" data-port="tips" aria-label="显示角色名牌" aria-pressed="false" title="显示或隐藏全部画中角色名牌">${tipMark}<span>互动提示</span></button>
+          <button class="port-zoom" aria-label="欣赏原画" data-port="zoom" title="欣赏原画">${icon('full', 21)}</button>
+        </div>
       </div>
-      <section class="az-bio">
-        <div class="port-copy"></div>
-        <button class="port-line" data-port="talk" aria-live="polite"></button>
-      </section>
-      <section class="port-side" aria-label="邀约">
-       <button class="az-route az-main" data-port="go">${emblem('story')}<span class="port-start"></span>${arrow}</button>
-       <button class="az-route az-date" data-port="date">${emblem('heart')}<span class="date-start"></span>${arrow}</button>
-       <div class="port-night"></div>
-      </section>
       <section class="az-rack" hidden>
         <div class="az-racktitle">今夜装扮 <small class="attire-count"></small><button data-port="rack" aria-label="关闭装扮">${icon('close',17)}</button></div>
         <div class="port-outfits" role="group" aria-label="选择服装"></div>
@@ -213,7 +215,7 @@
               return `<button class="ens-spot${ur ? ' is-ur' : ''}${sel ? ' is-active' : ''}" data-spot="${sid}" style="${box};--bx:${bx};--by:${by}" aria-label="${sel ? '与' + p.name + '交谈' : '切换至' + p.name}" aria-pressed="${sel}"><span class="ens-tag"><i>${ur ? 'UR' : 'SSR'}</i><b>${p.name}</b></span></button>`
             })
             .join('')
-          q('.port-stage').innerHTML = `<div class="ens-stage"><div class="ens-glow"><img src="${asset('ensemble.webp')}" alt=""></div><div class="ens-frame"><img class="ens-photo" src="${asset('ensemble.webp')}" alt="星夜群芳合照：紫弦、焰姬、璃歌、绯雪"><div class="ens-spots${showSpots ? ' show-spots' : ''}${firstPeek ? ' peek' : ''}">${spots}</div></div><div class="velour-haze"></div></div>`
+          q('.port-stage').innerHTML = `<div class="ens-stage"><div class="ens-glow"><img src="${asset('boudoir.webp')}" alt=""></div><div class="ens-frame"><img class="ens-photo" src="${asset('boudoir.webp')}" alt="星夜群芳合照：紫弦、焰姬、璃歌、绯雪"><div class="ens-spots${showSpots ? ' show-spots' : ''}${firstPeek ? ' peek' : ''}">${spots}</div></div><div class="velour-haze"></div></div>`
           if (firstPeek) {
             firstPeek = false
             clearTimeout(peekTimer)

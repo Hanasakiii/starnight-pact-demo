@@ -778,7 +778,7 @@
     const stars = [by(4), ...mains]
     dialog(
       '绯月良宵 · 星夜群芳',
-      `<div class="art-frame ens-art-frame"><img class="ens-art-img" src="${asset('ensemble.webp')}" alt="星夜群芳：紫弦、焰姬、璃歌、绯雪"><div class="touch-quote spoken">「赤龙卸冠，星弦低语，潮歌微醺，白狐系铃——这一夜的露台软榻，只为你一人留座。」</div><div class="touch-menu ens-art-cast">${stars.map((p) => `<button onclick="G.card(${p.id})">${p.rank} · ${p.full}</button>`).join('')}</div></div>`,
+      `<div class="art-frame ens-art-frame"><img class="ens-art-img" src="${asset('boudoir.webp')}" alt="星夜群芳：紫弦、焰姬、璃歌、绯雪"><div class="touch-quote spoken">「赤龙卸冠，星弦低语，潮歌微醺，白狐系铃——这一夜的露台软榻，只为你一人留座。」</div><div class="touch-menu ens-art-cast">${stars.map((p) => `<button onclick="G.card(${p.id})">${p.rank} · ${p.full}</button>`).join('')}</div></div>`,
       'velour-art ens-art-modal',
     )
   }
