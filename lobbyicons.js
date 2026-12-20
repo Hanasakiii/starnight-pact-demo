@@ -7,6 +7,7 @@
     blade: ['#fff1d7', '#ff9c7a', '#e84551', '#852640'],
     fitting: ['#fff8ef','#ff9eb3','#d94076','#852447'],
     book: ['#fff0ff', '#dfadff', '#a677ef', '#57419d'],
+    gwent: ['#fff8c9', '#ffd15c', '#db3559', '#61132f'],
   }
   const sparkle = (x, y, s = 1) =>
     `<path transform="translate(${x} ${y}) scale(${s})" fill="#ffefb8" d="M0-9Q1-1 7 0Q1 1 0 9Q-1 1-7 0Q-1-1 0-9"/>`
@@ -25,7 +26,25 @@
       gem = ink('gem')
     const [ice, light, shade, dark] = palettes[name]
     let body
-    if (name === 'frontier') {
+    if (name === 'gwent') {
+      body = `
+      <g transform="rotate(-14 26 42)">
+        <rect x="11" y="19" width="32" height="45" rx="3.5" fill="${gold}" stroke="#fff1be" stroke-width="1.8"/>
+        <rect x="14" y="22" width="26" height="39" rx="2" fill="${dark}"/>
+        <path d="M27 28L32 41L27 54L22 41Z" fill="${shade}" stroke="#ffd98a" stroke-width="1.2"/>
+      </g>
+      <g transform="rotate(12 45 41)">
+        <rect x="28" y="18" width="33" height="46" rx="3.5" fill="${gold}" stroke="#fff3c6" stroke-width="1.9"/>
+        <rect x="31" y="21" width="27" height="40" rx="2" fill="${gem}" stroke="#ffdba0" stroke-width="1.2"/>
+        <circle cx="44.5" cy="41" r="9.5" fill="${dark}" stroke="#fff0b8" stroke-width="1.3"/>
+        <path d="M44.5 33L48.5 41L44.5 49L40.5 41Z" fill="${ivory}"/>
+      </g>
+      <path d="M16 26L21 11L30 20L36 6L42 20L51 11L56 26Z" fill="${gold}" stroke="#6c1a33" stroke-width="2.6"/>
+      <path d="M16 26L21 11L30 20L36 6L42 20L51 11L56 26Z" fill="${gold}" stroke="#fff6cf" stroke-width="1.4"/>
+      <rect x="17" y="24" width="38" height="5" rx="2" fill="${gem}" stroke="#ffe8a8" stroke-width="1.3"/>
+      <circle cx="36" cy="18" r="3.4" fill="${gem}" stroke="#fff8db" stroke-width="1.3"/>
+      ${sparkle(11, 13, 0.82)}${sparkle(62, 16, 0.76)}`
+    } else if (name === 'frontier') {
       body = `
       <circle cx="36" cy="36" r="25" fill="#6d2134" stroke="${gold}" stroke-width="2.5"/>
       <circle cx="36" cy="36" r="21.5" stroke="${ivory}" stroke-width="1.5" stroke-dasharray="2 4"/>

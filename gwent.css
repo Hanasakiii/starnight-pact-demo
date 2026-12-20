@@ -1,0 +1,618 @@
+/* 绯夜王权 · 后宫昆特牌桌与二十群芳图鉴/召唤高奢绯金皮肤 */
+.mode-gwent {
+  background: radial-gradient(ellipse at 50% 20%, #311022, #120610 70%);
+  color: #fff5e6;
+}
+.mode-gwent #sky, .mode-gwent #dust { opacity: .28 }
+.mode-gwent .extension {
+  position: absolute;
+  inset: clamp(50px, 7.6dvh, 72px) 0 0;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+.gw-root {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  padding: 0 clamp(10px, 1.8vw, 28px) clamp(8px, 1.4dvh, 16px);
+  gap: clamp(6px, 1dvh, 12px);
+}
+.gw-subnav {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  padding: 4px 0;
+  border-bottom: 1px solid #f7d6a82e;
+}
+.gw-subnav button {
+  padding: 7px 14px;
+  border-radius: 99px;
+  background: #230c1ca8;
+  border: 1px solid #ffd8aa38;
+  color: #eed6c4;
+  font: 600 clamp(12px, .92vw, 14.5px)/1.2 var(--serif);
+  letter-spacing: .06em;
+  white-space: nowrap;
+}
+.gw-subnav button.on {
+  background: linear-gradient(115deg, #9c2243, #5f142c);
+  border-color: #ffe0ad;
+  color: #fff9ec;
+  box-shadow: 0 4px 16px #78122f66;
+}
+.gw-body {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  scrollbar-width: thin;
+}
+
+/* ===== 1. 八幕征伐大厅 ===== */
+.gw-hub {
+  display: grid;
+  gap: 14px;
+  padding-bottom: 18px;
+}
+.gw-hero-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  padding: clamp(14px, 2dvh, 22px) clamp(16px, 2vw, 28px);
+  border-radius: 14px;
+  background: linear-gradient(115deg, #2b0d1ef0, #451329d9 55%, #1d0918f2);
+  border: 1px solid #ffdba859;
+  box-shadow: 0 12px 32px #07020899;
+}
+.gw-hero-banner small { color: #ffca8a; letter-spacing: .12em; font-size: 12px }
+.gw-hero-banner h3 { font: 700 clamp(20px, 1.9vw, 30px)/1.25 var(--serif); margin: 4px 0 6px; color: #fff6e6 }
+.gw-hero-banner p { font-size: clamp(12.5px, .95vw, 14.5px); line-height: 1.6; color: #efd9cd; max-width: 66ch }
+.gw-quick-stats { display: flex; gap: 12px; flex: none }
+.gw-quick-stats span {
+  display: grid;
+  gap: 4px;
+  padding: 10px 15px;
+  border-radius: 10px;
+  background: #140610aa;
+  border: 1px solid #ffdba63d;
+  font-size: 12px;
+  color: #e6c9ba;
+  text-align: center;
+  white-space: nowrap;
+}
+.gw-quick-stats b { font: 700 clamp(16px, 1.35vw, 22px)/1.1 var(--serif); color: #ffe2a8 }
+
+.gw-stage-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(295px, 1fr));
+  gap: 14px;
+}
+.gw-stage-card {
+  display: grid;
+  grid-template-columns: 112px 1fr;
+  border-radius: 12px;
+  overflow: hidden;
+  background: linear-gradient(135deg, #210a1ae8, #160713f2);
+  border: 1px solid #ffd8a83b;
+  box-shadow: 0 8px 24px #05010888;
+}
+.gw-stage-card.is-cleared { border-color: #ffd69485 }
+.gw-sc-art { position: relative; overflow: hidden; background: #12050e }
+.gw-sc-art img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 15% }
+.gw-sc-rank {
+  position: absolute; top: 6px; left: 6px;
+  padding: 2px 7px; border-radius: 99px;
+  background: #180612dd; border: 1px solid var(--tc, #ffd59e);
+  font: 700 10.5px/1.2 system-ui; color: #fff4df;
+}
+.gw-sc-won {
+  position: absolute; bottom: 6px; left: 6px; right: 6px;
+  padding: 2px 5px; border-radius: 6px; text-align: center;
+  background: linear-gradient(120deg, #a82044ee, #6b132eee);
+  font: 600 10.5px/1.2 system-ui; color: #fff6e6; font-style: normal;
+}
+.gw-sc-body { padding: 12px 14px; display: flex; flex-direction: column; gap: 5px; min-width: 0 }
+.gw-sc-body h4 { font: 600 13px/1.25 system-ui; color: #ffc88a }
+.gw-sc-body strong { font: 700 17px/1.2 var(--serif); color: #fff7ea }
+.gw-sc-body strong small { font: 400 12px system-ui; color: #dcbec4; margin-left: 4px }
+.gw-sc-body p { font-size: 12.5px; line-height: 1.5; color: #ead2d5; flex: 1 }
+.gw-sc-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 4px }
+.gw-sc-foot small { font-size: 11px; color: #f4cfa0 }
+.gw-sc-foot .ctl { padding: 6px 12px; min-height: 32px; font-size: 12.5px; white-space: nowrap }
+
+/* ===== 2. 三排昆特实战牌桌 ===== */
+.gw-table {
+  height: 100%;
+  min-height: 520px;
+  display: grid;
+  grid-template-columns: clamp(238px, 21.5vw, 306px) minmax(0, 1fr);
+  gap: clamp(10px, 1.2vw, 18px);
+}
+.gw-left {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-height: 0;
+}
+.gw-leader-box {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 11px;
+  border-radius: 12px;
+  background: linear-gradient(120deg, #220a1be8, #160713eb);
+  border: 1px solid #ffd8a83d;
+}
+.gw-leader-box.is-turn {
+  border-color: #ffd88e;
+  box-shadow: 0 0 18px #ff8d643d, inset 0 0 0 1px #ffe7b844;
+}
+.gw-leader-box img {
+  width: 46px; height: 46px; border-radius: 50%;
+  object-fit: cover; object-position: 50% 14%;
+  border: 1.5px solid #ffd99e; flex: none;
+}
+.gw-lmeta { flex: 1; min-width: 0; display: grid; gap: 2px }
+.gw-lmeta small { font-size: 10.5px; color: #e2bfc5 }
+.gw-lmeta b { font: 700 14.5px/1.2 var(--serif); color: #fff6e8; overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
+.gw-lstats { display: flex; align-items: center; gap: 7px; font-size: 11px; color: #ebd3c5 }
+.gw-gems { display: inline-flex; gap: 4px }
+.gw-gems i {
+  width: 10px; height: 10px; transform: rotate(45deg);
+  background: #3a1828; border: 1px solid #cba08a77;
+}
+.gw-gems i.on {
+  background: radial-gradient(circle at 35% 35%, #ff9eb0, #d81f48);
+  border-color: #ffe7be; box-shadow: 0 0 8px #ff4069aa;
+}
+.gw-tot {
+  font: 800 clamp(22px, 1.9vw, 30px)/1 Georgia, serif;
+  color: #e8d2be; min-width: 1.6em; text-align: right;
+}
+.gw-tot.lead {
+  color: #ffd87d;
+  text-shadow: 0 0 14px #ff9b4288;
+}
+
+.gw-mid-hud {
+  padding: 8px 10px;
+  border-radius: 12px;
+  background: #1a0815d9;
+  border: 1px solid #ffd8a830;
+  display: grid;
+  gap: 7px;
+}
+.gw-round-pill {
+  text-align: center;
+  font: 600 12.5px/1.3 var(--serif);
+  color: #ffe7c4;
+  letter-spacing: .06em;
+}
+.gw-weathers { display: flex; flex-wrap: wrap; justify-content: center; gap: 5px; font-size: 11px }
+.gw-weathers span {
+  padding: 2px 8px; border-radius: 99px;
+  background: #4e1a3288; border: 1px solid #ff9eb566; color: #ffe5ec;
+}
+.gw-weathers span.calm { background: #ffffff0d; border-color: #ffdca829; color: #d8c2b8 }
+.gw-controls { display: grid; grid-template-columns: 1.18fr 1fr; gap: 6px }
+.gw-leader-btn, .gw-pass-btn {
+  display: flex; align-items: center; gap: 7px;
+  padding: 6px 8px; border-radius: 9px;
+  background: linear-gradient(125deg, #54162c, #2f0c1d);
+  border: 1px solid #ffd5997a; color: #fff5e4; text-align: left;
+}
+.gw-leader-btn img { width: 28px; height: 28px; border-radius: 50%; object-fit: cover; object-position: 50% 14%; flex: none }
+.gw-leader-btn span, .gw-pass-btn { display: grid; gap: 1px; min-width: 0 }
+.gw-leader-btn b, .gw-pass-btn b { font: 700 12px/1.15 var(--serif); white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
+.gw-leader-btn small, .gw-pass-btn small { font-size: 10px; color: #eecab8 }
+.gw-pass-btn {
+  justify-items: center; text-align: center;
+  background: linear-gradient(125deg, #87233f, #521327);
+  border-color: #ffdfa699;
+}
+.gw-leader-btn:disabled, .gw-pass-btn:disabled { opacity: .45; filter: grayscale(.4) }
+
+.gw-rival-stage {
+  flex: 1; min-height: 118px;
+  display: flex; flex-direction: column;
+  border-radius: 12px; overflow: hidden;
+  background: linear-gradient(160deg, #290c1ce8, #140610f5);
+  border: 1px solid #ffd8a83b;
+}
+.gw-rival-stage.mood-broken { border-color: #ff8ca3aa; box-shadow: 0 0 22px #d9265344 }
+.gw-rival-stage.mood-defeated { border-color: #ffd588cc; box-shadow: 0 0 26px #ff628959 }
+.gw-rival-pic { position: relative; flex: 1; min-height: 82px; overflow: hidden }
+.gw-rival-pic img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 16%; transition: transform .5s }
+.gw-rival-stage.mood-broken .gw-rival-pic img,
+.gw-rival-stage.mood-defeated .gw-rival-pic img { transform: scale(1.07); filter: saturate(1.12) }
+.gw-mood-tag {
+  position: absolute; bottom: 6px; right: 8px;
+  padding: 2px 9px; border-radius: 99px;
+  background: #1a0613dd; border: 1px solid #ffd8aa77;
+  font: 600 10.5px/1.3 system-ui; color: #ffe7ca;
+}
+.gw-rival-quote {
+  padding: 8px 11px;
+  font: 500 12px/1.48 var(--serif);
+  color: #fbe6dc;
+  background: #150610ee;
+  border-top: 1px solid #ffd8a826;
+}
+
+/* 右侧六排战场 + 手牌 */
+.gw-center {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  min-width: 0;
+  min-height: 0;
+}
+.gw-board {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 8px 10px;
+  border-radius: 14px;
+  background: linear-gradient(180deg, #1a0815e6, #240c1cd9 50%, #180714eb);
+  border: 1px solid #ffd8a842;
+  box-shadow: inset 0 0 40px #060108aa;
+}
+.gw-half { flex: 1; display: grid; grid-template-rows: repeat(3, 1fr); gap: 4px; min-height: 0 }
+.gw-divider {
+  display: flex; align-items: center; justify-content: center;
+  height: 20px; font-size: 11.5px; color: #ffd9a8;
+  background: linear-gradient(90deg, transparent, #63193277 25%, #63193277 75%, transparent);
+}
+.gw-divider span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 92% }
+
+.gw-row {
+  display: grid;
+  grid-template-columns: 78px minmax(0, 1fr);
+  align-items: center;
+  gap: 8px;
+  padding: 3px 8px;
+  border-radius: 8px;
+  background: #0f040c88;
+  border: 1px solid #ffd8a821;
+  min-height: 54px;
+  transition: border-color .2s, background .2s;
+}
+.gw-row.is-pickrow {
+  cursor: pointer;
+  border-color: #ffd97d;
+  background: #6b1d3655;
+  box-shadow: inset 0 0 14px #ffd27d44;
+}
+.gw-row.is-weathered.frost { background: linear-gradient(90deg, #16375288, #0f040c99) }
+.gw-row.is-weathered.fog { background: linear-gradient(90deg, #591c3b88, #0f040c99) }
+.gw-row.is-weathered.storm { background: linear-gradient(90deg, #321d5988, #0f040c99) }
+
+.gw-rowhead {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 3px 6px;
+  border-right: 1px solid #ffd8a824; padding-right: 6px;
+}
+.gw-rowhead strong { font: 700 18px/1 Georgia, serif; color: #ffe3ae; min-width: 1.3em }
+.gw-rowhead span { font-size: 11px; color: #d9bcc0 }
+.gw-horn-on, .gw-weather-on {
+  font-style: normal; font: 700 10px/1.1 system-ui;
+  padding: 1px 5px; border-radius: 4px;
+}
+.gw-horn-on { background: #d68828; color: #fff9e6 }
+.gw-weather-on { background: #3c699c; color: #e8f7ff }
+
+.gw-rowcards {
+  display: flex; align-items: center; gap: 6px;
+  overflow-x: auto; scrollbar-width: none; padding: 2px 0;
+}
+.gw-empty { font-size: 11px; color: #bfa3a85c; letter-spacing: .08em }
+
+/* 昆特实体卡牌芯片 */
+.gw-card {
+  position: relative;
+  width: clamp(54px, 4.7vw, 68px);
+  height: clamp(64px, 7.6dvh, 84px);
+  border-radius: 7px;
+  overflow: hidden;
+  flex: none;
+  background: #1c0816;
+  border: 1.5px solid #e3c19377;
+  padding: 0;
+  box-shadow: 0 3px 10px #0009;
+  transition: transform .16s, border-color .16s, box-shadow .16s;
+}
+.gw-card img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 13%; display: block }
+.gw-card.is-gold {
+  border: 2px solid #ffd678;
+  box-shadow: 0 0 12px #ff9d4759;
+}
+.gw-card.is-sel {
+  transform: translateY(-7px) scale(1.06);
+  border-color: #fff4cf;
+  box-shadow: 0 8px 20px #ff6d8877, 0 0 0 2px #ffd480;
+  z-index: 3;
+}
+.gw-card.is-target {
+  border-color: #7df9ff;
+  box-shadow: 0 0 14px #5ce6ffaa;
+  animation: gw-pulse .9s infinite alternate;
+}
+@keyframes gw-pulse { to { transform: scale(1.06) } }
+.gw-pow {
+  position: absolute; top: 3px; left: 3px;
+  min-width: 20px; height: 20px; padding: 0 4px;
+  border-radius: 99px;
+  display: grid; place-items: center;
+  background: #140610eb; border: 1px solid #ffdca6aa;
+  font: 800 11.5px/1 Georgia, serif; font-style: normal; color: #fff6e5;
+}
+.gw-card.is-gold .gw-pow { background: linear-gradient(135deg, #b86b14, #6e2219); border-color: #fff2be; color: #fff9dc }
+.gw-pow.up { color: #7dffb3; border-color: #7dffb3 }
+.gw-pow.down { color: #ff808b; border-color: #ff808b }
+.gw-pow.sp { background: #6b1d45; color: #ffe5f0; font-size: 10px }
+.gw-rowbadge, .gw-ctag {
+  position: absolute; top: 3px; right: 3px;
+  padding: 1px 4px; border-radius: 4px;
+  background: #140610cc; font: 600 9.5px/1.1 system-ui; font-style: normal; color: #f6d8b8;
+}
+.gw-goldcrown {
+  position: absolute; bottom: 16px; left: 50%; transform: translateX(-50%);
+  padding: 0 4px; border-radius: 3px;
+  background: #8f2230dd; font: 700 8px/1.2 system-ui; color: #ffe9b5; white-space: nowrap;
+}
+.gw-card b {
+  position: absolute; bottom: 0; left: 0; right: 0;
+  padding: 10px 2px 2px;
+  background: linear-gradient(transparent, #0e030bf2 58%);
+  font: 600 10.5px/1.15 var(--serif); color: #fff5e6;
+  text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+
+.gw-banner, .gw-modal-strip {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+  padding: 8px 14px; border-radius: 10px;
+  background: linear-gradient(110deg, #4b152ce8, #280b1be8);
+  border: 1px solid #ffd89e88; font-size: 12.5px;
+}
+.gw-modal-strip.is-win { background: linear-gradient(110deg, #701a38f2, #381024f2); border-color: #ffe29e }
+.gw-modal-strip strong { font: 700 15px/1.2 var(--serif); color: #ffe7b8; display: block; margin-bottom: 2px }
+.gw-modal-strip p { font-size: 12px; color: #f6dfe2; margin: 0 }
+.gw-end-btns, .gw-revive-strip { display: flex; flex-wrap: wrap; gap: 6px }
+
+.gw-hand-area {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 10px;
+  border-radius: 12px;
+  background: #170612e3;
+  border: 1px solid #ffd8a836;
+}
+.gw-hand {
+  display: flex; align-items: center; gap: 5px;
+  overflow-x: auto; padding: 6px 2px 2px; scrollbar-width: thin;
+}
+.gw-hand .gw-card {
+  width: clamp(48px, 3.9vw, 62px);
+  height: clamp(60px, 7.2dvh, 78px);
+}
+.gw-card-preview {
+  display: flex; align-items: center; gap: 10px;
+  max-width: min(31vw, 370px);
+  padding-left: 10px; border-left: 1px solid #ffd8a82e;
+}
+.gw-card-preview strong { font: 700 13.5px var(--serif); color: #ffe6be }
+.gw-card-preview small { font-size: 11px; color: #e6bfc6; margin-left: 4px }
+.gw-card-preview p { font-size: 11.5px; line-height: 1.35; color: #eed8dc; margin: 2px 0 0 }
+.gw-card-preview .ctl { flex: none; white-space: nowrap; padding: 7px 13px; font-size: 12.5px }
+
+/* ===== 3. 牌组构筑 / 20人召唤 / 侍寝录 ===== */
+.gw-deck-top {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+  padding: 12px 16px; border-radius: 12px; background: #220a1ad9; border: 1px solid #ffd8a83d;
+}
+.gw-deck-top h3 { font: 700 19px var(--serif); color: #fff4e2 }
+.gw-deck-top h3 small { font: 400 12px system-ui; color: #e2bfc5; margin-left: 6px }
+.gw-deck-top p { font-size: 12.5px; color: #ebd4cb; margin-top: 4px }
+.gw-presets { display: flex; flex-wrap: wrap; gap: 7px }
+.gw-presets .ctl { padding: 6px 11px; font-size: 12px; min-height: 32px }
+
+.gw-leader-pick { display: flex; align-items: center; gap: 8px; overflow-x: auto; padding: 4px 0 }
+.gw-leader-pick > span { font: 600 13px var(--serif); color: #ffdca8; white-space: nowrap }
+.gw-lchip {
+  display: flex; align-items: center; gap: 8px; flex: none;
+  padding: 6px 12px; border-radius: 10px;
+  background: #1e0917cc; border: 1px solid #ffd8a836; color: #efd8cc; text-align: left;
+}
+.gw-lchip.on { background: linear-gradient(120deg, #7c1c39, #441024); border-color: #ffe0a6; color: #fff8eb }
+.gw-lchip img { width: 34px; height: 34px; border-radius: 50%; object-fit: cover; object-position: 50% 14% }
+.gw-lchip span { display: grid; gap: 2px }
+.gw-lchip b { font-size: 12.5px }
+.gw-lchip small { font-size: 10.5px; color: #e3c2c8; max-width: 26ch; overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
+
+.gw-filter-bar { display: flex; flex-wrap: wrap; gap: 7px }
+.gw-filter-bar button {
+  padding: 5px 12px; border-radius: 99px; font-size: 12px;
+  background: #1d0816aa; border: 1px solid #ffd8a830; color: #e6cbc2;
+}
+.gw-filter-bar button.on { background: #6e1a35; border-color: #ffd9a0; color: #fff7e8 }
+
+.gw-pool-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(270px, 1fr));
+  gap: 10px;
+}
+.gw-dcard {
+  position: relative;
+  display: grid; grid-template-columns: 64px 1fr; gap: 10px;
+  padding: 8px 10px; border-radius: 10px; text-align: left;
+  background: #1a0714d9; border: 1px solid #ffd8a82e; color: #f5e2d8;
+}
+.gw-dcard.in-deck {
+  background: linear-gradient(125deg, #4b1429e6, #260b1ae6);
+  border-color: #ffd996aa;
+}
+.gw-dcard img { width: 64px; height: 76px; border-radius: 7px; object-fit: cover; object-position: 50% 14% }
+.gw-dinfo { display: grid; gap: 2px; min-width: 0 }
+.gw-dinfo strong { font: 700 14px var(--serif); color: #fff5e5 }
+.gw-dinfo strong small { color: #ffd494; font-size: 11.5px }
+.gw-dinfo span { font-size: 11.5px; color: #ffbe9f }
+.gw-dinfo p { font-size: 11px; line-height: 1.4; color: #e2c8cc }
+.gw-check {
+  position: absolute; top: 8px; right: 10px;
+  font: 600 11px system-ui; font-style: normal; color: #ffd99b;
+}
+.gw-subhead { font: 700 15px var(--serif); color: #ffe0b2; margin-top: 6px }
+
+/* 20人召唤池 */
+.gw-gacha-stage {
+  display: grid; grid-template-columns: 1.05fr 1fr; gap: 16px; align-items: stretch;
+}
+.gw-ur-showcase {
+  display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; height: 100%; min-height: 300px;
+}
+.gw-ur-pillar {
+  position: relative; border-radius: 12px; overflow: hidden; cursor: pointer;
+  border: 1.5px solid #ffd78c66; background: #14050f;
+}
+.gw-ur-pillar img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 14%; transition: transform .35s }
+.gw-ur-pillar:hover img { transform: scale(1.05) }
+.gw-ur-pillar span {
+  position: absolute; inset: auto 0 0; padding: 22px 6px 8px;
+  background: linear-gradient(transparent, #12040df5 55%);
+  display: grid; gap: 2px; text-align: center;
+}
+.gw-ur-pillar i { font: italic 800 12px Georgia, serif; color: #ffd57a }
+.gw-ur-pillar b { font: 700 13px var(--serif); color: #fff7e8 }
+.gw-ur-pillar small { font-size: 10px; color: #eec8cf }
+
+.gw-gacha-panel {
+  padding: 18px 22px; border-radius: 14px;
+  background: linear-gradient(145deg, #280c1de8, #160713f2);
+  border: 1px solid #ffdba652; display: flex; flex-direction: column; gap: 10px;
+}
+.gw-gacha-panel small { color: #ffca8a; letter-spacing: .1em; font-size: 12px }
+.gw-gacha-panel h3 { font: 700 24px var(--serif); color: #fff6e6 }
+.gw-gacha-panel p { font-size: 13px; line-height: 1.6; color: #edd5d8 }
+.gw-ticket-bar {
+  padding: 9px 13px; border-radius: 9px;
+  background: #13050ecc; border: 1px solid #ffd8a836; font-size: 13px;
+}
+.gw-ticket-bar b { color: #ffd98a; font-size: 16px }
+.gw-draw-btns { display: flex; flex-wrap: wrap; gap: 8px }
+.gw-pull-results { margin-top: 6px; padding-top: 10px; border-top: 1px solid #ffd8a82b }
+.gw-pull-results h4 { font: 600 13px var(--serif); color: #ffe2b0; margin-bottom: 8px }
+.gw-pull-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 7px }
+.gw-pcard {
+  position: relative; aspect-ratio: 3/4; border-radius: 8px; overflow: hidden;
+  border: 1.5px solid #e2c29966; padding: 0; background: #160611;
+}
+.gw-pcard.rank-ur { border: 2px solid #ffd573; box-shadow: 0 0 16px #ff7b5488 }
+.gw-pcard.rank-ssr { border-color: #ff9ec7 }
+.gw-pcard img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 13% }
+.gw-pcard i {
+  position: absolute; top: 3px; left: 4px; padding: 1px 5px; border-radius: 4px;
+  background: #14050fdd; font: italic 800 10px Georgia, serif; color: #ffd884;
+}
+.gw-pcard em {
+  position: absolute; top: 3px; right: 3px; padding: 1px 4px; border-radius: 4px;
+  background: #d9264f; font: 700 8.5px system-ui; font-style: normal; color: #fff;
+}
+.gw-pcard small {
+  position: absolute; top: 3px; right: 3px; padding: 1px 4px; border-radius: 4px;
+  background: #14050fcc; font-size: 8.5px; color: #ffdca8;
+}
+.gw-pcard b {
+  position: absolute; inset: auto 0 0; padding: 10px 2px 3px;
+  background: linear-gradient(transparent, #0f030bf2);
+  font: 600 11px var(--serif); color: #fff6e8; text-align: center;
+}
+
+/* 20人群芳侍寝录 */
+.gw-harem-detail {
+  display: grid; grid-template-columns: minmax(190px, 250px) 1fr; gap: 18px;
+  padding: 16px 20px; border-radius: 14px;
+  background: linear-gradient(135deg, #270b1ce8, #150611f2);
+  border: 1px solid #ffdba64d;
+}
+.gw-hd-art { position: relative; border-radius: 10px; overflow: hidden; max-height: 350px; background: #10040c }
+.gw-hd-art img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 12% }
+.gw-hd-rank {
+  position: absolute; top: 8px; left: 8px; padding: 3px 10px; border-radius: 99px;
+  background: #190613e6; border: 1px solid #ffd88a; font: italic 800 13px Georgia, serif; color: #ffe094;
+}
+.gw-hd-info { display: flex; flex-direction: column; gap: 8px; min-width: 0 }
+.gw-hd-info small { color: #ffca93; font-size: 12.5px }
+.gw-hd-info h3 { font: 700 clamp(22px, 2.1vw, 32px) var(--serif); color: #fff7e8 }
+.gw-hd-info h3 em { font: 500 13px system-ui; font-style: normal; color: #ffb3c4; margin-left: 10px }
+.gw-hd-skill {
+  padding: 9px 12px; border-radius: 9px;
+  background: #14050faa; border: 1px solid #ffd8a82e;
+  font-size: 12.5px; line-height: 1.55; color: #f2dce0;
+}
+.gw-hd-skill b { color: #ffd996 }
+.gw-hd-quote {
+  margin: 0; padding: 9px 13px; border-radius: 4px 10px;
+  background: #1e0817b8; border-left: 3px solid #ff9eb5;
+}
+.gw-hd-quote span { font-size: 11px; color: #ffbfd0; display: block; margin-bottom: 3px }
+.gw-hd-quote p { font: 500 13.5px/1.55 var(--serif); color: #fff4ea; margin: 0 }
+.gw-hd-quote.is-secret { border-left-color: #8f6f7a; opacity: .82 }
+.gw-hd-quote.is-secret.unlocked {
+  border-left-color: #ffd27d; opacity: 1;
+  background: linear-gradient(95deg, #4b1328c9, #210918b8);
+}
+.gw-hd-quote.is-secret.unlocked span { color: #ffd98e }
+.gw-hd-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: auto }
+
+.gw-roster-rail {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(76px, 1fr));
+  gap: 8px;
+}
+.gw-rthumb {
+  position: relative; aspect-ratio: 3/3.6; border-radius: 9px; overflow: hidden;
+  border: 1.5px solid #ffd8a838; padding: 0; background: #14050e;
+}
+.gw-rthumb.on { border: 2px solid #ffe4a0; box-shadow: 0 0 14px #ff856888; transform: translateY(-2px) }
+.gw-rthumb.locked img { filter: saturate(.35) brightness(.65) }
+.gw-rthumb img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 14% }
+.gw-rthumb i {
+  position: absolute; top: 3px; left: 4px; padding: 0 4px; border-radius: 3px;
+  background: #12040cd9; font: italic 700 9.5px Georgia, serif; color: #ffd685;
+}
+.gw-rthumb b {
+  position: absolute; inset: auto 0 0; padding: 8px 2px 2px;
+  background: linear-gradient(transparent, #0e030bf2);
+  font: 600 11px var(--serif); color: #fff4e4; text-align: center;
+}
+
+@media (max-width: 920px) {
+  .gw-table { grid-template-columns: 1fr; height: auto; min-height: 0 }
+  .gw-left { display: grid; grid-template-columns: 1fr 1fr; gap: 7px }
+  .gw-mid-hud { grid-column: 1 / -1 }
+  .gw-rival-stage { grid-column: 1 / -1; flex-direction: row; min-height: 76px; align-items: center }
+  .gw-rival-pic { width: 96px; height: 76px; min-height: 0; flex: none }
+  .gw-rival-quote { flex: 1; border-top: 0; border-left: 1px solid #ffd8a826 }
+  .gw-hand-area { grid-template-columns: 1fr }
+  .gw-card-preview { max-width: none; border-left: 0; border-top: 1px solid #ffd8a82e; padding: 6px 0 0 }
+  .gw-gacha-stage, .gw-harem-detail { grid-template-columns: 1fr }
+  .gw-hero-banner { flex-direction: column; align-items: flex-start }
+  .gw-quick-stats { width: 100%; justify-content: space-between }
+}
+@media (max-width: 560px) {
+  .gw-left { grid-template-columns: 1fr }
+}
+@media (max-height: 520px) and (orientation: landscape) {
+  .gw-table { grid-template-columns: 224px minmax(0, 1fr) }
+  .gw-left { display: flex; flex-direction: column; gap: 5px }
+  .gw-rival-stage { display: none }
+  .gw-card, .gw-hand .gw-card { width: 44px; height: 52px }
+  .gw-row { min-height: 40px; padding: 2px 6px }
+  .gw-hand-area { padding: 3px 8px }
+}
