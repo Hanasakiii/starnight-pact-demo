@@ -238,6 +238,24 @@ test('三阶亲密催情绯香喂养、立项评审台全解锁 11 套 CG 与 Ar
   assert.equal(StarCrusade.allOwnedIds(st, cs).length, 20)
   assert.equal(cs.outfits.length, 11)
   assert.equal(cs.videos.length, 5)
+  assert.equal(cs.relics.length, 8, '评审全解锁应同时解锁全部 8 件闺房情趣信物')
+
+  // 验证闺房情趣信物装备与实战词条生效（初始绯欲、额外破盾、吸血、奥义余韵、开局圣盾）
+  StarCrusade.equipRelic(st, cs, 4, 'crimson_goblet') // 22% 吸血 + 14% 攻
+  StarCrusade.equipRelic(st, cs, 3, 'jade_bell') // 额外破1盾 + 8 速
+  StarCrusade.equipRelic(st, cs, 11, 'fallen_halo') // 开局 22% 护盾 + 双飞追击 +35%
+  const bRelic = StarCrusade.engine.createBattle({
+    squadIds: [4, 3, 11],
+    stage: StarCrusade.stageById(9),
+    levelFn: () => 12,
+    relicFn: (id) => StarCrusade.heroRelic(st, cs, id),
+  })
+  assert.ok(bRelic.allies[2].shield > 0, '破戒纯白吊带应在开局提供 22% 最大生命圣盾')
+  assert.equal(bRelic.allies[1].spd, StarCrusade.heroById(3).spd + 8, '催情金铃腰链应提供 +8 速度')
+  bRelic.allies[0].hp = 500
+  const drainRes = StarCrusade.engine.act(bRelic, 'skill') // 焰姬施放黑曜焚城触发圣爵吸血
+  assert.equal(drainRes.ok, true)
+  assert.ok(bRelic.allies[0].hp > 500, '血月催情圣爵应将造成伤害的 22% 转化为自身回血')
 
   const packed = Archive.pack(st)
   const restored = Archive.read(packed)

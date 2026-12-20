@@ -50,6 +50,112 @@
     'boudoir12.webp', 'boudoir13.webp', 'boudoir14.webp', 'boudoir15.webp',
   ]
 
+  // 8 件情趣信物 / 闺房秘饰装备（随关卡进度或亲密好感解锁，赋予初始绯欲、额外破盾、弱点暴伤、嗜血汲取等策略词条）
+  const CRUSADE_RELICS = [
+    {
+      id: 'garter_lace',
+      icon: '🎀',
+      name: '绯红蕾丝腿环',
+      defaultUnlocked: true,
+      power: 165,
+      preferRoles: ['强袭', '破盾'],
+      short: '初始绯欲+25% · 攻击+10%',
+      desc: '紧贴白皙大腿根的绯红蕾丝腿环，开局初始绯欲 +25%，攻击力提升 10%。',
+      unlockHint: '初始闺房秘饰',
+      stats: { atkPct: 0.10, startLust: 25 },
+    },
+    {
+      id: 'velvet_choker',
+      icon: '💋',
+      name: '红酒丝绒颈链',
+      defaultUnlocked: true,
+      power: 170,
+      preferRoles: ['强袭', '破盾'],
+      short: '奥义伤害+28% · 余韵20%',
+      desc: '镶着绯钻的红酒丝绒锁骨颈链，爆衣奥义伤害 +28%，释放奥义后保留 20% 绯欲余韵。',
+      unlockHint: '初始闺房秘饰',
+      stats: { ultBonus: 0.28, ultRefundLust: 20 },
+    },
+    {
+      id: 'jade_bell',
+      icon: '🔔',
+      name: '催情金铃腰链',
+      unlockStageId: 2,
+      unlockBond: 6,
+      power: 205,
+      preferRoles: ['破盾', '强袭'],
+      short: '战技额外破1盾 · 速度+8',
+      desc: '随纤腰摆动叮当轻响的金铃红线，战技与奥义额外击碎 1 层护盾，速度 +8。',
+      unlockHint: '通关 1-2 或任意伙伴好感 ♥6 解锁',
+      stats: { extraBreak: 1, spdAdd: 8 },
+    },
+    {
+      id: 'silk_cuffs',
+      icon: '⛓️',
+      name: '黑金锁腕丝带',
+      unlockStageId: 3,
+      power: 225,
+      preferRoles: ['强袭', '破盾'],
+      short: '弱点/破绽伤+24% · 生命+12%',
+      desc: '缠绕皓腕的黑金真丝束带，命中弱点或【破绽】敌军时伤害 +24%，最大生命 +12%。',
+      unlockHint: '通关 1-3 首领解锁',
+      stats: { weakBonus: 0.24, hpPct: 0.12 },
+    },
+    {
+      id: 'spring_pearl',
+      icon: '🫧',
+      name: '私汤湿纱珍珠扣',
+      unlockStageId: 6,
+      power: 245,
+      preferRoles: ['治愈', '守护'],
+      short: '治疗护盾+30% · 受击绯欲+12%',
+      desc: '浸满雪泉幽香的温润珍珠胸扣，治疗与护盾技能效果 +30%，受击额外积攒 +12% 绯欲。',
+      unlockHint: '通关 2-3 雪乃首领解锁',
+      stats: { healShieldBonus: 0.30, hitLustBonus: 12, hpPct: 0.10 },
+    },
+    {
+      id: 'crimson_goblet',
+      icon: '🍷',
+      name: '血月催情圣爵',
+      unlockStageId: 9,
+      power: 275,
+      preferRoles: ['强袭', '破盾'],
+      short: '伤害22%吸血 · 攻击+14%',
+      desc: '女伯爵唇边沾染酒香的纯银圣爵，造成伤害的 22% 转化为自身生命恢复，攻击 +14%。',
+      unlockHint: '通关 3-3 瑟琳娜首领解锁',
+      stats: { lifesteal: 0.22, atkPct: 0.14 },
+    },
+    {
+      id: 'fallen_halo',
+      icon: '🕊️',
+      name: '破戒纯白吊带',
+      unlockStageId: 11,
+      power: 295,
+      preferRoles: ['守护', '治愈', '强袭'],
+      short: '开局22%圣盾 · 双飞追击+35%',
+      desc: '炽天使褪下的纯白蕾丝吊带袜，开局自带 22% 最大生命护盾，双飞追击伤害 +35%。',
+      unlockHint: '通关 4-2 米迦勒首领解锁',
+      stats: { startShieldPct: 0.22, chainBonus: 0.35, atkPct: 0.10 },
+    },
+    {
+      id: 'succubus_tail',
+      icon: '💜',
+      name: '深渊魅魔尾环',
+      unlockStageId: 12,
+      unlockBond: 20,
+      power: 340,
+      preferRoles: ['强袭', '破盾'],
+      short: '攻血+18% · 出手绯欲+15%',
+      desc: '魅魔夜皇赐予的紫金心形尾环，生命与攻击 +18%，普攻与战技额外积攒 +15% 绯欲！',
+      unlockHint: '通关 4-3 莉莉丝终章或任意伙伴好感 ♥20 解锁',
+      stats: { atkPct: 0.18, hpPct: 0.18, gainLustBonus: 15 },
+    },
+  ]
+
+  function relicById(id) {
+    return CRUSADE_RELICS.find((r) => r.id === id) || null
+  }
+
   // 20 位成年女性伙伴完整 RPG 数值、属性、职能、三技能、11 套第二形态闺房 CG 与爆衣奥义台词
   const ROSTER = [
     {
@@ -488,12 +594,14 @@
     return stageById(map[heroId] || 3)
   }
 
-  function levelStats(hero, lv) {
+  function levelStats(hero, lv, relic = null) {
     const L = Math.max(1, lv || 1)
-    const maxHp = Math.round(hero.hpBase * (1 + (L - 1) * 0.145))
-    const atk = Math.round(hero.atkBase * (1 + (L - 1) * 0.135))
-    const power = Math.round(maxHp * 0.34 + atk * 3.9 + hero.spd * 2)
-    return { lv: L, maxHp, atk, spd: hero.spd, power }
+    const rs = relic?.stats || {}
+    const maxHp = Math.round(hero.hpBase * (1 + (L - 1) * 0.145) * (1 + (rs.hpPct || 0)))
+    const atk = Math.round(hero.atkBase * (1 + (L - 1) * 0.135) * (1 + (rs.atkPct || 0)))
+    const spd = hero.spd + (rs.spdAdd || 0)
+    const power = Math.round(maxHp * 0.34 + atk * 3.9 + spd * 2 + (relic?.power || 0))
+    return { lv: L, maxHp, atk, spd, power }
   }
 
   function freshState() {
@@ -514,6 +622,8 @@
       gifts: 3,
       wearStrip: [],
       tamedBosses: [], // 已完成战后臣服调教领奖的首领关卡 ID
+      relics: ['garter_lace', 'velvet_choker'],
+      equippedRelics: { 1: 'garter_lace', 3: 'velvet_choker' },
     }
   }
 
@@ -524,6 +634,22 @@
       if (!raw) return base
       const p = JSON.parse(raw)
       if (!p || typeof p !== 'object') return base
+      const validRelicSet = new Set(CRUSADE_RELICS.map((r) => r.id))
+      const rawRelics = Array.isArray(p.relics) ? p.relics.filter((k) => validRelicSet.has(k)) : []
+      const relics = [...new Set([...base.relics, ...rawRelics])]
+      const equippedRelics = {}
+      if (p.equippedRelics && typeof p.equippedRelics === 'object') {
+        const used = new Set()
+        for (const [hk, rk] of Object.entries(p.equippedRelics)) {
+          const hid = Number(hk)
+          if (Number.isInteger(hid) && hid >= 1 && hid <= 20 && validRelicSet.has(rk) && relics.includes(rk) && !used.has(rk)) {
+            equippedRelics[hid] = rk
+            used.add(rk)
+          }
+        }
+      } else {
+        Object.assign(equippedRelics, base.equippedRelics)
+      }
       return {
         ...base,
         owned: Array.isArray(p.owned)
@@ -543,6 +669,8 @@
         gifts: Number.isInteger(p.gifts) && p.gifts >= 0 ? p.gifts : base.gifts,
         wearStrip: Array.isArray(p.wearStrip) ? [...new Set(p.wearStrip.filter((n) => Number.isInteger(n) && n >= 1 && n <= 20))] : [],
         tamedBosses: Array.isArray(p.tamedBosses) ? [...new Set(p.tamedBosses.filter((n) => Number.isInteger(n) && n >= 1 && n <= 12))] : [],
+        relics,
+        equippedRelics,
       }
     } catch {
       return base
@@ -603,6 +731,81 @@
     return false
   }
 
+  function syncUnlockedRelics(st, cs) {
+    cs.relics ||= ['garter_lace', 'velvet_choker']
+    let maxBond = 0
+    for (let id = 1; id <= 20; id++) {
+      const b = heroBond(st, cs, id)
+      if (b > maxBond) maxBond = b
+    }
+    const newlyUnlocked = []
+    for (const r of CRUSADE_RELICS) {
+      if (cs.relics.includes(r.id)) continue
+      const byStage = r.unlockStageId && cs.cleared.includes(r.unlockStageId)
+      const byBond = r.unlockBond && maxBond >= r.unlockBond
+      if (r.defaultUnlocked || byStage || byBond) {
+        cs.relics.push(r.id)
+        newlyUnlocked.push(r)
+      }
+    }
+    return newlyUnlocked
+  }
+
+  function unlockedRelics(st, cs) {
+    syncUnlockedRelics(st, cs)
+    return CRUSADE_RELICS.filter((r) => cs.relics.includes(r.id))
+  }
+
+  function heroRelic(st, cs, heroId) {
+    syncUnlockedRelics(st, cs)
+    const rid = cs?.equippedRelics?.[heroId]
+    if (!rid || !cs.relics.includes(rid)) return null
+    return relicById(rid)
+  }
+
+  function equipRelic(st, cs, heroId, relicId) {
+    const h = heroById(heroId)
+    if (!h) return { ok: false, reason: '未找到该角色' }
+    cs.equippedRelics ||= {}
+    if (!relicId) {
+      delete cs.equippedRelics[h.id]
+      return { ok: true, relic: null }
+    }
+    syncUnlockedRelics(st, cs)
+    const relic = relicById(relicId)
+    if (!relic || !cs.relics.includes(relic.id)) {
+      return { ok: false, reason: relic ? `尚未解锁【${relic.name}】（${relic.unlockHint}）` : '未知闺房秘饰' }
+    }
+    for (const k of Object.keys(cs.equippedRelics)) {
+      if (cs.equippedRelics[k] === relic.id) delete cs.equippedRelics[k]
+    }
+    cs.equippedRelics[h.id] = relic.id
+    return { ok: true, relic }
+  }
+
+  function cycleHeroRelic(st, cs, heroId) {
+    const list = unlockedRelics(st, cs)
+    if (!list.length) return { ok: false, reason: '暂无可用闺房秘饰' }
+    cs.equippedRelics ||= {}
+    const curId = cs.equippedRelics[heroId] || null
+    const wornByOthers = new Set(
+      Object.entries(cs.equippedRelics)
+        .filter(([hk]) => Number(hk) !== Number(heroId))
+        .map(([, rk]) => rk),
+    )
+    const freeList = list.filter((r) => !wornByOthers.has(r.id))
+    const pool = freeList.length ? freeList : list
+    if (!curId) {
+      return equipRelic(st, cs, heroId, pool[0].id)
+    }
+    const idx = pool.findIndex((r) => r.id === curId)
+    if (idx >= 0 && idx < pool.length - 1) {
+      return equipRelic(st, cs, heroId, pool[idx + 1].id)
+    }
+    // 回到末尾时若存在其他未佩戴秘饰则切过去，否则卸下便于自由换装
+    return equipRelic(st, cs, heroId, null)
+  }
+
   function giftIncense(st, cs, heroId) {
     const h = heroById(heroId)
     if (!h) return { ok: false, reason: '未找到该角色' }
@@ -622,7 +825,8 @@
       cs.videos.push(vStage.unlockVideo.key)
       newlyUnlockedVideo = vStage.unlockVideo
     }
-    return { ok: true, bond, newlyUnlockedArt, newlyUnlockedVideo }
+    const newlyUnlockedRelics = syncUnlockedRelics(st, cs)
+    return { ok: true, bond, newlyUnlockedArt, newlyUnlockedVideo, newlyUnlockedRelics }
   }
 
   let hbCtx = null
@@ -743,13 +947,31 @@
     })
     owned.sort((a, b) => b.power - a.power)
     const sustain = owned.find((x) => x.h.role === '治愈' || x.h.role === '守护')
+    const breaker = owned.find((x) => x.h.role === '破盾' && x.h.id !== sustain?.h.id)
     const picked = []
-    if (sustain) picked.push(sustain.h.id)
+    if (owned[0]) picked.push(owned[0].h.id)
+    if (breaker && !picked.includes(breaker.h.id)) picked.push(breaker.h.id)
+    if (sustain && !picked.includes(sustain.h.id)) picked.push(sustain.h.id)
     for (const item of owned) {
       if (picked.length >= 3) break
       if (!picked.includes(item.h.id)) picked.push(item.h.id)
     }
-    cs.squad = picked
+    cs.squad = picked.slice(0, 3)
+
+    // 自动按职能智能佩戴最强 3 件已解锁闺房情趣信物
+    const avail = [...unlockedRelics(st, cs)].sort((a, b) => b.power - a.power)
+    const used = new Set()
+    cs.equippedRelics ||= {}
+    for (const hid of cs.squad) {
+      const h = heroById(hid)
+      const match =
+        avail.find((r) => !used.has(r.id) && r.preferRoles?.includes(h.role)) ||
+        avail.find((r) => !used.has(r.id))
+      if (match) {
+        equipRelic(st, cs, hid, match.id)
+        used.add(match.id)
+      }
+    }
     return cs.squad
   }
 
@@ -824,20 +1046,25 @@
     return true
   }
 
-  function createBattle({ squadIds, stage, levelFn, prechargeLust = false, preludeBuff = null }) {
+  function createBattle({ squadIds, stage, levelFn, prechargeLust = false, preludeBuff = null, relicFn = null }) {
     const allies = squadIds.map((id) => {
       const h = heroById(id) || ROSTER[0]
-      const stObj = levelStats(h, levelFn(h.id))
+      const relic = typeof relicFn === 'function' ? relicFn(h.id) : null
+      const rs = relic?.stats || {}
+      const stObj = levelStats(h, levelFn(h.id), relic)
+      const baseLust = prechargeLust ? 100 : preludeBuff === 'lust' ? 78 : 50
+      const initShield = rs.startShieldPct ? Math.round(stObj.maxHp * rs.startShieldPct) : 0
       return {
         id: h.id,
         hero: h,
+        relic,
         lv: stObj.lv,
         hp: stObj.maxHp,
         maxHp: stObj.maxHp,
         atk: stObj.atk,
         spd: stObj.spd,
-        shield: 0,
-        lust: prechargeLust ? 100 : preludeBuff === 'lust' ? 78 : 50,
+        shield: initShield,
+        lust: Math.min(100, baseLust + (rs.startLust || 0)),
         atkBuff: preludeBuff === 'lust' ? 2 : 0,
         damaged: false,
         jiggle: false,
@@ -1051,7 +1278,8 @@
     const sisters = b.allies.filter((a) => a.alive && a !== actor)
     if (!sisters.length) return null
     const assist = [...sisters].sort((x, y) => y.atk - x.atk)[0]
-    const chainDmg = Math.max(1, Math.round(assist.atk * 0.85 * 1.5))
+    const chainMult = 1 + (assist.relic?.stats?.chainBonus || 0)
+    const chainDmg = Math.max(1, Math.round(assist.atk * 0.85 * 1.5 * chainMult))
     brokenEnemy.hp = Math.max(0, brokenEnemy.hp - chainDmg)
     assist.lust = Math.min(100, assist.lust + 18)
     assist.jiggle = true
@@ -1075,20 +1303,24 @@
     return chain
   }
 
-  function dealEnemyDamage(b, actor, rawMult, extraBreak = 0, ignoreWeak = false, explicitEnemy = null) {
+  function dealEnemyDamage(b, actor, rawMult, extraBreak = 0, ignoreWeak = false, explicitEnemy = null, isUlt = false) {
     syncTarget(b)
     const e = explicitEnemy || b.enemy
-    if (!e || e.hp <= 0) return { dmg: 0, brokeNow: false, crit: false, chain: null }
-    const isWeak = ignoreWeak || e.weak.includes(actor.hero.element)
+    if (!e || e.hp <= 0) return { dmg: 0, brokeNow: false, crit: false, chain: null, drained: 0 }
+    const rs = actor.relic?.stats || {}
+    const hitWeakElem = e.weak.includes(actor.hero.element)
+    const isWeak = ignoreWeak || hitWeakElem
     const atkVal = actor.atk * (1 + (actor.atkBuff > 0 ? 0.22 : 0))
-    const weakMult = e.weak.includes(actor.hero.element) ? 1.32 : 1.0
+    const weakMult = hitWeakElem ? 1.32 : 1.0
     const breakMult = e.broken ? 1.5 : 1.0
     const vulnMult = e.vuln > 0 ? 1.25 : 1.0
-    let dmg = Math.max(1, Math.round(atkVal * rawMult * weakMult * breakMult * vulnMult))
+    const relicWeakMult = (hitWeakElem || e.vuln > 0) && rs.weakBonus ? 1 + rs.weakBonus : 1.0
+    const relicUltMult = isUlt && rs.ultBonus ? 1 + rs.ultBonus : 1.0
+    let dmg = Math.max(1, Math.round(atkVal * rawMult * weakMult * breakMult * vulnMult * relicWeakMult * relicUltMult))
 
     let brokeNow = false
     if (!e.broken && (isWeak || extraBreak > 0)) {
-      const shred = (e.weak.includes(actor.hero.element) ? 1 : 0) + extraBreak
+      const shred = (hitWeakElem ? 1 : 0) + extraBreak
       if (shred > 0) {
         e.toughness = Math.max(0, e.toughness - shred)
         if (e.toughness === 0) {
@@ -1099,6 +1331,12 @@
       }
     }
     e.hp = Math.max(0, e.hp - dmg)
+    let drained = 0
+    if (rs.lifesteal && actor.alive && dmg > 0) {
+      drained = Math.max(1, Math.round(dmg * rs.lifesteal))
+      actor.hp = Math.min(actor.maxHp, actor.hp + drained)
+      actor.popup = { text: `🍷汲取+${drained}`, heal: true }
+    }
     let interrupted = false
     if (brokeNow) {
       const eIdx = b.enemies.indexOf(e)
@@ -1127,7 +1365,7 @@
       chain = triggerSisterChain(b, actor, e)
     }
     syncTarget(b)
-    return { dmg, brokeNow, crit, chain }
+    return { dmg, brokeNow, crit, chain, drained }
   }
 
   function runEnemyTurn(b) {
@@ -1161,7 +1399,7 @@
             }
             t.hp = Math.max(0, t.hp - incoming)
             totalHit += incoming
-            t.lust = Math.min(100, t.lust + 18)
+            t.lust = Math.min(100, t.lust + 18 + (t.relic?.stats?.hitLustBonus || 0))
             if (incoming > 0) {
               allyWasHit = true
               t.jiggle = true
@@ -1216,22 +1454,25 @@
     syncTarget(b)
     b.cutin = null
     const h = actor.hero
+    const rs = actor.relic?.stats || {}
+    const healScale = 1 + (rs.healShieldBonus || 0)
+    const relicBreakAdd = rs.extraBreak || 0
     const primaryTargetIdx = b.targetIdx
     let fxScope = 'enemy'
 
     if (moveType === 'basic') {
       b.sp = Math.min(b.maxSp, b.sp + 1)
-      actor.lust = Math.min(100, actor.lust + 28)
+      actor.lust = Math.min(100, actor.lust + 28 + (rs.gainLustBonus || 0))
       const { dmg, crit } = dealEnemyDamage(b, actor, 1.0, 0)
       if (crit) b.shake = true
       b.log.unshift(`${h.full}施展【${h.basic.name}】，造成 ${dmg} 点${h.element}属性伤害（战技点 +1）！`)
     } else if (moveType === 'skill') {
       b.sp = Math.max(0, b.sp - 1)
-      actor.lust = Math.min(100, actor.lust + 42)
+      actor.lust = Math.min(100, actor.lust + 42 + (rs.gainLustBonus || 0))
       const sk = h.skill
       if (sk.kind === 'heal') {
         fxScope = 'allies'
-        const healAmt = Math.round(actor.atk * sk.mult + actor.maxHp * 0.16)
+        const healAmt = Math.round((actor.atk * sk.mult + actor.maxHp * 0.16) * healScale)
         for (const a of b.allies) {
           if (!a.alive) continue
           a.hp = Math.min(a.maxHp, a.hp + healAmt)
@@ -1244,7 +1485,7 @@
         b.log.unshift(`${h.full}吟唱【${sk.name}】，全队恢复 ${healAmt} 点生命！`)
       } else if (sk.kind === 'shield') {
         fxScope = 'allies'
-        const shAmt = Math.round(actor.atk * sk.mult + actor.maxHp * 0.14)
+        const shAmt = Math.round((actor.atk * sk.mult + actor.maxHp * 0.14) * healScale)
         for (const a of b.allies) {
           if (!a.alive) continue
           a.shield += shAmt
@@ -1254,9 +1495,9 @@
         b.log.unshift(`${h.full}展开【${sk.name}】，为全队披上 ${shAmt} 点护盾！`)
       } else if (sk.kind === 'drain') {
         const targetRef = b.enemy
-        const { dmg } = dealEnemyDamage(b, actor, sk.mult, 1, false, targetRef)
+        const { dmg } = dealEnemyDamage(b, actor, sk.mult, 1 + relicBreakAdd, false, targetRef)
         if (sk.vuln && targetRef) targetRef.vuln = Math.max(targetRef.vuln, sk.vuln)
-        const drainHeal = Math.round(dmg * 0.35)
+        const drainHeal = Math.round(dmg * 0.35 * healScale)
         for (const a of b.allies) {
           if (!a.alive) continue
           a.hp = Math.min(a.maxHp, a.hp + drainHeal)
@@ -1270,17 +1511,17 @@
         let totalDmg = 0
         for (const foe of b.enemies) {
           if (foe.hp <= 0) continue
-          const { dmg } = dealEnemyDamage(b, actor, sk.mult, 1, false, foe)
+          const { dmg } = dealEnemyDamage(b, actor, sk.mult, 1 + relicBreakAdd, false, foe)
           if (sk.vuln) foe.vuln = Math.max(foe.vuln, sk.vuln)
           totalDmg += dmg
         }
         b.shake = true
         b.log.unshift(`${h.full}施放群攻战技【${sk.name}】，横扫敌阵共造成 ${totalDmg} 点伤害！`)
       } else {
-        const extraBrk = sk.kind === 'break' ? 2 : 1
+        const extraBrk = (sk.kind === 'break' ? 2 : 1) + relicBreakAdd
         if (sk.buffAtk) for (const a of b.allies) if (a.alive) a.atkBuff = 2
         const targetRef = b.enemy
-        const { dmg } = dealEnemyDamage(b, actor, sk.mult, extraBrk, sk.kind === 'break', targetRef)
+        const { dmg } = dealEnemyDamage(b, actor, sk.mult, extraBrk, sk.kind === 'break' || relicBreakAdd > 0, targetRef)
         if (sk.vuln && targetRef) targetRef.vuln = Math.max(targetRef.vuln, sk.vuln)
         b.shake = true
         b.log.unshift(`${h.full}施放战技【${sk.name}】，重创敌方 ${dmg} 点伤害！`)
@@ -1288,7 +1529,7 @@
     } else if (moveType === 'ult') {
       fxScope = 'all-enemies'
       b.shake = true
-      actor.lust = 0
+      actor.lust = rs.ultRefundLust || 0
       actor.damaged = true
       actor.jiggle = true
       actor.moan = h.cutinLine
@@ -1305,14 +1546,22 @@
         for (const foe of b.enemies) {
           if (foe.hp <= 0) continue
           const isMain = foe === primaryRef || ul.kind === 'aoe'
-          const { dmg } = dealEnemyDamage(b, actor, isMain ? mainMult : mainMult * splashFactor, isMain ? mainBreak : 1, true, foe)
+          const { dmg } = dealEnemyDamage(
+            b,
+            actor,
+            isMain ? mainMult : mainMult * splashFactor,
+            (isMain ? mainBreak : 1) + relicBreakAdd,
+            true,
+            foe,
+            true,
+          )
           sum += dmg
         }
         return sum
       }
       if (ul.kind === 'healAttack') {
         const totalDmg = splashAll(ul.mult, 2, 0.65)
-        const healAmt = Math.round(actor.atk * 1.45 + actor.maxHp * 0.22)
+        const healAmt = Math.round((actor.atk * 1.45 + actor.maxHp * 0.22) * healScale)
         for (const a of b.allies) {
           if (!a.alive) continue
           a.hp = Math.min(a.maxHp, a.hp + healAmt)
@@ -1322,7 +1571,7 @@
         b.log.unshift(`♥ 绯欲奥义【${ul.name}】！${h.full}轰出 ${totalDmg} 点伤害并令全队满溢回春！`)
       } else if (ul.kind === 'shieldAttack') {
         const totalDmg = splashAll(ul.mult, 2, 0.65)
-        const shAmt = Math.round(actor.atk * 1.6 + actor.maxHp * 0.18)
+        const shAmt = Math.round((actor.atk * 1.6 + actor.maxHp * 0.18) * healScale)
         for (const a of b.allies) {
           if (!a.alive) continue
           a.shield += shAmt
@@ -1539,11 +1788,12 @@
       cs.cleared = STAGES.map((s) => s.id)
       cs.outfits = [...ALL_BOUDOIR_ARTS]
       cs.videos = ['v1', 'v2', 'v3', 'v4', 'v5']
+      cs.relics = CRUSADE_RELICS.map((r) => r.id)
       cs.gifts = Math.max(cs.gifts || 0, 25)
       st.pool.tickets = Math.max(st.pool.tickets || 0, 30)
       autoBestSquad(st, cs)
       saveState(cs)
-      return { tab: 'harem', msg: '♥ 已一键解锁全 20 位五属性群芳、11 套闺房褪衣 CG 与 5 段实机动态剧情视频！' }
+      return { tab: 'harem', msg: '♥ 已一键解锁全 20 位五属性群芳、8 件闺房情趣信物、11 套褪衣 CG 与 5 段动态剧情视频！' }
     }
     return null
   }
@@ -1659,7 +1909,8 @@
     function squadPower() {
       return cs.squad.reduce((sum, id) => {
         const h = heroById(id)
-        return sum + (h ? levelStats(h, heroLevel(st, cs, id)).power : 0)
+        const rel = heroRelic(st, cs, id)
+        return sum + (h ? levelStats(h, heroLevel(st, cs, id), rel).power : 0)
       }, 0)
     }
 
@@ -1686,6 +1937,7 @@
         squadIds: cs.squad,
         stage,
         levelFn: (id) => heroLevel(st, cs, id),
+        relicFn: (id) => heroRelic(st, cs, id),
         prechargeLust,
         preludeBuff,
       })
@@ -1819,6 +2071,7 @@
         cs.owned.push(stg.giftHero)
         giftedHero = heroById(stg.giftHero)
       }
+      const unlockedRelicsNow = syncUnlockedRelics(st, cs)
 
       persistBoth()
       ctx.refreshBar?.()
@@ -1835,6 +2088,7 @@
         unlockedOutfit,
         unlockedVideo,
         giftedHero,
+        unlockedRelic: unlockedRelicsNow[0] || null,
       }
     }
 
@@ -2175,6 +2429,11 @@
               <div><b>👗 随进度解锁全新私密闺房 CG！</b><p>已解锁【${vr.unlockedOutfit.title}】，可设为常驻褪衣出战或进入全屏闺房直触！</p></div>
               <button type="button" class="ctl gold" data-cr="inspect-stripped" data-val="${vr.unlockedOutfit.heroId}">♥ 立即触碰鉴赏</button>
             </div>` : ''}
+            ${vr.unlockedRelic ? `<div class="cr-unlock-banner is-relic">
+              <div class="cr-relic-medal" aria-hidden="true">${vr.unlockedRelic.icon}</div>
+              <div><b>💍 随进度解锁闺房情趣信物！【${vr.unlockedRelic.name}】</b><p>${vr.unlockedRelic.desc}</p></div>
+              <button type="button" class="ctl gold" data-cr="tab" data-val="squad">前往编队佩戴</button>
+            </div>` : ''}
             ${vr.unlockedVideo ? `<div class="cr-unlock-banner is-video">
               <img src="${artOf(vr.unlockedVideo.heroId, true)}" alt="">
               <div><b>🎬 触发关键剧情动态视频节点！</b><p>${vr.unlockedVideo.title} —— ${vr.unlockedVideo.caption}</p></div>
@@ -2260,6 +2519,7 @@
                   <img src="${artOf(a.id, useStrip)}" alt="${a.hero.full}">
                   <img class="cr-unit-frame" src="${frameOf(a.hero.rank)}" alt="" aria-hidden="true">
                   <span class="cr-unit-elem">${ELEM_META[a.hero.element].icon} ${a.hero.role} · Lv.${a.lv}</span>
+                  ${a.relic ? `<span class="cr-unit-relic" title="${a.relic.name}：${a.relic.short}">${a.relic.icon} ${a.relic.name}</span>` : ''}
                   ${(a.damaged || cs.wearStrip.includes(a.id)) && a.alive ? `<em class="cr-blush-tag">♥ ${useStrip ? '褪衣微醺' : '战损微醺'}</em>` : ''}
                   ${a.lust >= 100 && a.alive ? '<em class="cr-ult-ready-tag">✦ 奥义就绪!</em>' : ''}
                   ${a.moan && a.alive ? `<div class="cr-moan-bubble">${a.moan}</div>` : ''}
@@ -2355,6 +2615,7 @@
     }
 
     function renderSquad() {
+      syncUnlockedRelics(st, cs)
       const owned = new Set(allOwnedIds(st, cs))
       const inSquad = new Set(cs.squad)
       const list = ROSTER.filter((h) => owned.has(h.id) && (roleFilter === 'all' || h.role === roleFilter))
@@ -2362,12 +2623,12 @@
         <div class="cr-squad-showcase">
           <div class="cr-sq-header">
             <div>
-              <small>SQUAD FORMATION · 战前配队与一键养成升级</small>
-              <h3>出战三人小队（总战力 <b>${squadPower()}</b>）</h3>
-              <p>建议搭配<b>「1 强袭群攻/单体 + 1 破盾刺客 + 1 治愈或守护」</b>：任意角色击破敌方弱点护盾时，队内攻击最高的姐妹会自动触发<b>「💞 姐妹双飞连携追击」</b>！</p>
+              <small>SQUAD & BOUDOIR KEEPSAKES · 战前配队、闺房情趣信物与一键养成</small>
+              <h3>出战三人小队（总战力 <b>${squadPower()}</b> · 闺房秘饰 <b>${cs.relics.length}/${CRUSADE_RELICS.length}</b>）</h3>
+              <p>建议搭配<b>「1 强袭主力 + 1 破盾刺客 + 1 治愈或守护」</b>并佩戴契合的<b>闺房情趣信物</b>：击破敌方弱点护盾不仅能<b>打断高危蓄力 (+25% 绯欲)</b>，还会触发<b>「💞 姐妹双飞连携追击」</b>！</p>
             </div>
             <div class="cr-sq-actions">
-              <button type="button" class="ctl" data-cr="auto-squad">✦ 一键最优编队</button>
+              <button type="button" class="ctl" data-cr="auto-squad">✦ 一键最优编队+配饰</button>
               <button type="button" class="ctl gold" data-cr="tab" data-val="stages">保存并前往讨伐 →</button>
             </div>
           </div>
@@ -2376,7 +2637,8 @@
             ${cs.squad.map((id, i) => {
               const h = heroById(id)
               const lv = heroLevel(st, cs, id)
-              const stObj = levelStats(h, lv)
+              const rel = heroRelic(st, cs, id)
+              const stObj = levelStats(h, lv, rel)
               return `<div class="cr-slot-pillar">
                 <div class="cr-sp-pic">
                   <img src="${artOf(id, wearsStripInField(id))}" alt="${h.full}">
@@ -2384,14 +2646,35 @@
                 </div>
                 <div class="cr-sp-meta">
                   <strong>${h.rank} · ${h.full} <em>Lv.${lv}</em></strong>
-                  <span>${ELEM_META[h.element].icon}${h.element}系${h.role} · 生命 ${stObj.maxHp} · 攻击 ${stObj.atk}</span>
-                  <small>战技【${h.skill.name}】 / 奥义【${h.ult.name}】</small>
+                  <span>${ELEM_META[h.element].icon}${h.element}系${h.role} · 生命 ${stObj.maxHp} · 攻击 ${stObj.atk} · 速度 ${stObj.spd}</span>
+                  <div class="cr-relic-slot ${rel ? 'is-equipped' : ''}">
+                    <div>
+                      <b>${rel ? `${rel.icon} ${rel.name}` : '💍 闺房秘饰槽（未佩戴）'}</b>
+                      <small>${rel ? rel.short : '点击右侧按钮佩戴情趣信物获得专属词条'}</small>
+                    </div>
+                    <button type="button" class="cr-relic-cycle" data-cr="cycle-relic" data-val="${h.id}">${rel ? '换饰' : '佩戴'}</button>
+                  </div>
                   <div class="cr-sp-btns">
                     <button type="button" class="ctl" data-cr="train-up" data-val="${h.id}" ${st.pool.tickets < 1 ? 'disabled' : ''} title="消耗 1 封契约信特训直升 1 级">特训升级 (1信)</button>
                     <button type="button" class="ctl" data-cr="inspect-hero" data-val="${h.id}">私密喂养</button>
                   </div>
                 </div>
               </div>`
+            }).join('')}
+          </div>
+
+          <div class="cr-relic-rack" role="group" aria-label="情趣信物与闺房秘饰藏品柜">
+            ${CRUSADE_RELICS.map((r) => {
+              const isUnl = cs.relics.includes(r.id)
+              const wearerEntry = Object.entries(cs.equippedRelics || {}).find(([, rk]) => rk === r.id)
+              const wearer = wearerEntry ? heroById(Number(wearerEntry[0])) : null
+              return `<button type="button" class="cr-relic-chip ${isUnl ? 'is-unlocked' : 'is-locked'} ${wearer ? 'is-worn' : ''}" data-cr="pick-rack-relic" data-val="${r.id}" title="${isUnl ? r.desc : r.unlockHint}">
+                <i>${r.icon}</i>
+                <div>
+                  <b>${r.name} ${wearer ? `<em>(${wearer.name})</em>` : !isUnl ? '<em>🔒</em>' : ''}</b>
+                  <small>${isUnl ? r.short : r.unlockHint}</small>
+                </div>
+              </button>`
             }).join('')}
           </div>
         </div>
@@ -2504,7 +2787,8 @@
       const h = heroById(inspectedHeroId) || ROSTER[0]
       const isOwned = owned.has(h.id)
       const lv = heroLevel(st, cs, h.id)
-      const stObj = levelStats(h, lv)
+      const rel = heroRelic(st, cs, h.id)
+      const stObj = levelStats(h, lv, rel)
       const bond = heroBond(st, cs, h.id)
       const tier1 = bond >= 3
       const tier2 = isStripUnlocked(st, cs, h)
@@ -2570,6 +2854,7 @@
               <button type="button" class="ctl gold" data-cr="touch-hero" data-val="${h.id}:waist">♥ 抚弄纤腰</button>
               <button type="button" class="ctl gold" data-cr="touch-hero" data-val="${h.id}:legs">♥ 摩挲丝袜</button>
               <button type="button" class="ctl" data-cr="gift-incense" data-val="${h.id}" ${!isOwned || cs.gifts < 1 ? 'disabled' : ''}>🎁 赠催情绯香 (+5♥ · 余${cs.gifts})</button>
+              <button type="button" class="ctl ${rel ? 'gold' : ''}" data-cr="cycle-relic" data-val="${h.id}">${rel ? `${rel.icon} 秘饰：${rel.name}` : '💍 佩戴闺房秘饰'}</button>
               <button type="button" class="ctl" data-cr="toggle-fullscreen-boudoir">🔍 全屏闺房直触</button>
               ${h.stripArt && tier2 ? `<button type="button" class="ctl ${permanentStrip ? 'gold' : ''}" data-cr="toggle-wear-strip" data-val="${h.id}">👗 ${permanentStrip ? '已设常驻褪衣出战 ✓' : '设为常驻褪衣出战'}</button>` : ''}
               ${bossTameStage && (cs.cleared.includes(bossTameStage.id) || tier2) ? `<button type="button" class="ctl" data-cr="open-surrender" data-val="${bossTameStage.id}">♥ 重温臣服调教</button>` : ''}
@@ -2810,6 +3095,43 @@
         playHeartbeat(st, false)
         sfx?.('magic')
         toast?.(cs.wearStrip.includes(hid) ? '已开启常驻闺房褪衣出战！' : '已切回常规盛装出战')
+        render()
+        return
+      }
+      if (actKey === 'cycle-relic') {
+        const hid = Number(val)
+        const res = cycleHeroRelic(st, cs, hid)
+        if (!res.ok) return toast?.(res.reason)
+        saveState(cs)
+        playHeartbeat(st, false)
+        sfx?.('magic')
+        const h = heroById(hid)
+        toast?.(res.relic ? `💍 已为「${h?.full}」贴身佩戴【${res.relic.icon}${res.relic.name}】（${res.relic.short}）` : `已为「${h?.full}」卸下闺房秘饰`)
+        render()
+        return
+      }
+      if (actKey === 'pick-rack-relic') {
+        const relic = relicById(String(val))
+        if (!relic) return
+        syncUnlockedRelics(st, cs)
+        if (!cs.relics.includes(relic.id)) {
+          toast?.(`🔒【${relic.icon}${relic.name}】尚未解锁：${relic.unlockHint}（效果：${relic.short}）`)
+          return
+        }
+        // 为出战小队中首个未佩戴该秘饰（优先空槽位，否则轮换领队）的角色直接佩戴
+        const emptyTarget = cs.squad.find((sid) => !cs.equippedRelics?.[sid])
+        const curWearerEntry = Object.entries(cs.equippedRelics || {}).find(([, rk]) => rk === relic.id)
+        const curWearerId = curWearerEntry ? Number(curWearerEntry[0]) : 0
+        let targetId = emptyTarget || cs.squad[0] || 1
+        if (curWearerId && cs.squad.includes(curWearerId)) {
+          const idx = cs.squad.indexOf(curWearerId)
+          targetId = cs.squad[(idx + 1) % cs.squad.length]
+        }
+        equipRelic(st, cs, targetId, relic.id)
+        saveState(cs)
+        playHeartbeat(st, false)
+        sfx?.('magic')
+        toast?.(`💍 已将【${relic.icon}${relic.name}】佩戴于「${heroById(targetId)?.full}」（${relic.short}）`)
         render()
         return
       }
@@ -3120,6 +3442,7 @@
   window.StarCrusade = {
     ROSTER,
     STAGES,
+    CRUSADE_RELICS,
     ELEM_META,
     VOICE_META,
     ENEMY_INTENTS,
@@ -3128,6 +3451,11 @@
     COMMANDER_SKILLS,
     heroById,
     stageById,
+    relicById,
+    unlockedRelics,
+    heroRelic,
+    equipRelic,
+    cycleHeroRelic,
     videoStageForHero,
     surrenderStageForHero,
     climaxLineFor,

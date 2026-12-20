@@ -387,6 +387,13 @@
   background: #17071be0; border: 1px solid var(--ec, #ffd89a);
   font: 700 10.5px system-ui; color: #fff7ef;
 }
+.cr-unit-relic {
+  position: absolute; top: 32px; left: 8px; z-index: 2;
+  padding: 1.5px 8px; border-radius: 99px;
+  background: #2c0f28e6; border: 1px solid #ffdba088;
+  font: 700 9.5px system-ui; color: #ffe5ad;
+  max-width: calc(100% - 16px); overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
 .cr-blush-tag, .cr-ult-ready-tag {
   position: absolute; bottom: 8px; z-index: 2;
   padding: 2px 8px; border-radius: 99px;
@@ -869,6 +876,12 @@
   border: 1px solid #ff9ec4aa;
 }
 .cr-unlock-banner img { width: 58px; height: 72px; border-radius: 9px; object-fit: cover; object-position: 50% 18%; flex: none; border: 1px solid #ffe0a8 }
+.cr-relic-medal {
+  width: 56px; height: 56px; border-radius: 14px; flex: none;
+  display: grid; place-items: center; font-size: 28px;
+  background: radial-gradient(circle, #7a1c4d, #2b0c28);
+  border: 1.5px solid #ffe29e; box-shadow: 0 0 18px #ff4d8877;
+}
 .cr-unlock-banner div { flex: 1; min-width: 0 }
 .cr-unlock-banner b { font: 700 14px var(--serif); color: #ffe39e; display: block }
 .cr-unlock-banner p { font-size: 12px; color: #f7dfe9; margin: 2px 0 0 }
@@ -940,6 +953,50 @@
 .cr-sp-meta strong em { font-style: normal; color: var(--cr-gold); font-size: 13px; margin-left: 4px }
 .cr-sp-meta span { font-size: 12px; color: var(--cr-pink); font-weight: 600 }
 .cr-sp-meta small { font-size: 11px; color: #dfc5d6; line-height: 1.4 }
+.cr-relic-slot {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  padding: 6px 9px; border-radius: 10px;
+  background: #281234cc; border: 1px dashed #f3bed54d;
+}
+.cr-relic-slot.is-equipped {
+  background: linear-gradient(115deg, #4b183bdb, #240f2edb);
+  border: 1px solid #ffdba099;
+}
+.cr-relic-slot > div { display: grid; gap: 1px; min-width: 0 }
+.cr-relic-slot b { font: 700 12px var(--serif); color: #ffe4a8; white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
+.cr-relic-slot small { font-size: 10.5px; color: #edd2e1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
+.cr-relic-cycle {
+  padding: 4px 10px; border-radius: 99px; flex: none;
+  background: #6b1d49; border: 1px solid #ffdba0aa;
+  color: #fff6ed; font: 700 11px system-ui;
+  transition: transform .16s, border-color .16s;
+}
+.cr-relic-cycle:hover { transform: translateY(-1px); border-color: #fff2c6 }
+
+.cr-relic-rack {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+  padding-top: 4px;
+  border-top: 1px solid #f3bed526;
+}
+.cr-relic-chip {
+  display: flex; align-items: center; gap: 8px;
+  padding: 7px 10px; border-radius: 11px; text-align: left;
+  background: #1b0e26cc; border: 1px solid #f3bed533; color: #f5dfec;
+  transition: transform .16s, border-color .16s, background .16s;
+}
+.cr-relic-chip.is-unlocked:hover { transform: translateY(-1px); border-color: #ffdba0aa }
+.cr-relic-chip.is-worn {
+  background: linear-gradient(120deg, #52183ce8, #240e2ce8);
+  border-color: #ffe09e;
+}
+.cr-relic-chip.is-locked { opacity: .52 }
+.cr-relic-chip > i { font-style: normal; font-size: 19px; flex: none }
+.cr-relic-chip > div { display: grid; gap: 1px; min-width: 0 }
+.cr-relic-chip b { font: 700 12px var(--serif); color: #fff6ea; white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
+.cr-relic-chip b em { font-style: normal; font-size: 10.5px; color: #ffd98e; margin-left: 3px }
+.cr-relic-chip small { font-size: 10px; color: #ddc2d3; white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
 .cr-sp-btns { display: flex; flex-wrap: wrap; gap: 6px; margin-top: auto }
 .cr-sp-btns .ctl { padding: 5px 10px; min-height: 30px; font-size: 11.5px }
 
@@ -1545,10 +1602,11 @@ dialog#panel.cr-review-dialog .panel-content {
   .cr-stage-arena { grid-template-columns: 1fr }
   .cr-battle-screen { height: auto; min-height: 0 }
   .cr-sq-slots { grid-template-columns: 1fr }
+  .cr-relic-rack { grid-template-columns: repeat(2, minmax(0, 1fr)) }
 }
 @media (max-width: 650px) {
   .mode-crusade .toolgroup h2 { max-width: 165px; overflow: hidden }
-  .cr-skill-cards, .cr-lvup-grid, .cr-intimacy-ladder, .cr-rv-grid, .cr-enemy-zone.is-multi, .cr-vn-choices, .cr-surrender-layout, .cr-gs-card { grid-template-columns: 1fr }
+  .cr-skill-cards, .cr-lvup-grid, .cr-intimacy-ladder, .cr-rv-grid, .cr-enemy-zone.is-multi, .cr-vn-choices, .cr-surrender-layout, .cr-gs-card, .cr-relic-rack { grid-template-columns: 1fr }
   .cr-surrender-art, .cr-gs-art { height: 240px }
   .cr-unit-art { min-height: 150px }
   .cr-unit-elem, .cr-blush-tag, .cr-ult-ready-tag { font-size: 9px; padding: 1px 5px }
