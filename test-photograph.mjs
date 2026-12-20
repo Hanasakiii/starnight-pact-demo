@@ -66,3 +66,22 @@ test('高分辨率重绘完成、尺寸不符和导出中断后，都应恢复�
   }
 })
 
+test('试衣间专属环境光与留影四档打光氛围预设可无损切换并回退',async()=>{
+  const shootJs=bundle('stage/shoot.js',{format:'esm'})
+  const {studioScenes,roomLight,toneLight}=await import('data:text/javascript;base64,'+Buffer.from(shootJs).toString('base64'))
+  for(const id of [1,2,3]){
+    const rl=roomLight(id)
+    assert.equal(rl.light.length,3)
+    assert.equal(rl.edge.length,3)
+    assert.ok(rl.edge.some(v=>v>0.08))
+  }
+  assert.equal(roomLight(99),null)
+  const scenes=studioScenes([])
+  const tide=scenes.find(s=>s.id===2)
+  assert.deepEqual(toneLight(tide,'natural'),{light:tide.light,edge:tide.edge})
+  const soft=toneLight(tide,'soft'),moon=toneLight(tide,'moon'),warm=toneLight(tide,'warm')
+  assert.ok(soft.edge[2]<tide.edge[2],'柔光降低硬边缘反差')
+  assert.ok(moon.light[2]>moon.light[0],'清辉偏冷银蓝调')
+  assert.ok(warm.light[0]>warm.light[2]&&warm.edge[0]>tide.edge[0],'暖宵增强暖金轮廓')
+})
+

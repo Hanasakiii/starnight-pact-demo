@@ -3,9 +3,31 @@ import {fitFrame,formats,focusPoint,printPhoto} from './negative.js'
 
 const defaults=[
  {id:1,label:'星塔薄暮',light:[1.03,.879,.925],edge:[.275,.119,.043]},
- {id:2,label:'白潮回廊',light:[1.035,1.069,1.09],edge:[.155,.183,.19]},
+ {id:2,label:'白潮回廊',light:[.995,1.028,1.052],edge:[.168,.198,.215]},
  {id:3,label:'枫灯参道',light:[1.06,.917,.805],edge:[.261,.125,.051]}
 ]
+const roomLights={
+ 1:{light:[1.01,.985,1.025],edge:[.155,.108,.195]},
+ 2:{light:[.985,1.015,1.03],edge:[.085,.175,.205]},
+ 3:{light:[1.025,.982,.968],edge:[.195,.112,.082]}
+}
+export const roomLight=id=>roomLights[id]||null
+const tones=[
+ ['natural','原景',[1,1,1],[1,1,1],[0,0,0],0],
+ ['soft','柔光',[.968,.982,1.006],[.72,.78,.86],[.01,.015,.02],.032],
+ ['moon','清辉',[.928,.985,1.058],[.86,1.08,1.28],[0,.022,.048],.012],
+ ['warm','暖宵',[1.046,.958,.892],[1.24,.92,.68],[.046,.02,0],.018]
+]
+export function toneLight(scene,key='natural'){
+  const base=scene||{light:[1,1,1],edge:[0,0,0]}
+  const found=tones.find(t=>t[0]===key)||tones[0]
+  if(found[0]==='natural')return {light:[...base.light],edge:[...base.edge]}
+  const [,,lm,em,ea,lift]=found
+  return {
+    light:base.light.map((v,i)=>+(v*lm[i]+lift).toFixed(4)),
+    edge:base.edge.map((v,i)=>+(v*em[i]+ea[i]).toFixed(4))
+  }
+}
 // Late chapters can unlock in any order. Preserve the permanent view number
 // when a neighbouring location is still locked.
 const lights=[
@@ -54,7 +76,7 @@ export function openShoot({wrap,view,hero,name,asset,symbol,params,sfx,state,tar
   const controls=document.createElement('aside')
   const bg=document.createElement('img')
   const paper=document.createElement('dialog')
-  const freeze={act:'idle',mood:'smile',garden:chosen?.id||id,format:chosen?2:0,camera:'mid',tab:'garden',age:instants.idle}
+  const freeze={act:'idle',mood:'smile',garden:chosen?.id||id,tone:'natural',format:chosen?2:0,camera:'mid',tab:'garden',age:instants.idle}
   let playing=false,dirty=true,disposed=false,pending=false,link='',playhead=-1
   const contact={span:1.12,y:1.7,alpha:0}
   const q=s=>controls.querySelector(s)
@@ -67,7 +89,7 @@ export function openShoot({wrap,view,hero,name,asset,symbol,params,sfx,state,tar
   }
   zone.className='sh-zone'
   zone.setAttribute('aria-hidden','true')
-  zone.innerHTML='<span>拖动旋转或升降镜头　·　滚轮或双指缩放</span>'
+  zone.innerHTML='<span>拖动或方向键旋转升降　·　滚轮缩放　·　[ ] 逐帧定格</span>'
   bg.className='sh-bg'
   bg.alt=''
   bg.draggable=false
@@ -88,6 +110,7 @@ export function openShoot({wrap,view,hero,name,asset,symbol,params,sfx,state,tar
           <button data-shot="leaf" data-value="1" aria-label="下一组布景">${icon('leave')}</button>
         </div>
         <div class="sh-row sh-garden" role="group" aria-label="场景">${gardens.map(sceneSlot).join('')}</div>
+        ${row('tone','打光氛围',tones.map(([k,l])=>[k,l]))}
       </section>
       <section data-choices="act"><h3>动作</h3>${row('act','选择动作',actions)}</section>
       <section data-choices="mood"><h3>表情</h3>${row('mood','选择表情',params.mood)}</section>
@@ -136,11 +159,15 @@ export function openShoot({wrap,view,hero,name,asset,symbol,params,sfx,state,tar
     dirty=true
     resize()
   }
+  function applyLight(){
+    ambient(hero,toneLight(gardens[freeze.garden-1],freeze.tone))
+    dirty=true
+  }
   function background(){
     const garden=gardens[freeze.garden-1]
     shutter.disabled=true
     error.hidden=true
-    ambient(hero,garden)
+    applyLight()
     bg.src=source(garden.id)
     zone.style.setProperty('--garden',`url("${bg.src}")`)
     updateLayout()
@@ -204,14 +231,15 @@ export function openShoot({wrap,view,hero,name,asset,symbol,params,sfx,state,tar
       if(disposed)return
       const f=formats[freeze.format]
       const g=gardens[freeze.garden-1]
+      const toneNote=freeze.tone==='natural'?'':'·'+(tones.find(t=>t[0]===freeze.tone)?.[1]||'')
       const blob=await printPhoto(room,f,bg,focusPoint(f,freeze.garden),contact)
       if(disposed)return
       link=URL.createObjectURL(blob)
       save.href=link
-      save.download=`星夜契约-${name}-${g.label}-${f.width}x${f.height}.png`
+      save.download=`星夜契约-${name}-${g.label}${toneNote}-${f.width}x${f.height}.png`
       preview.src=link
-      preview.alt=`${name} · ${g.label}留影`
-      paper.querySelector('strong').textContent=`${name} · ${g.label}`
+      preview.alt=`${name} · ${g.label}${toneNote}留影`
+      paper.querySelector('strong').textContent=`${name} · ${g.label}${toneNote}`
       paper.querySelector('small').textContent=`PNG　${f.width} × ${f.height}`
       await preview.decode()
       if(disposed)return
@@ -255,6 +283,7 @@ export function openShoot({wrap,view,hero,name,asset,symbol,params,sfx,state,tar
       freeze.garden=garden.id
       background()
     }
+    if(shot==='tone'){freeze.tone=value;applyLight()}
     if(shot==='format'){freeze.format=Number(value);updateLayout()}
     if(shot==='tab')freeze.tab=value
     if(shot==='act'){
@@ -295,8 +324,20 @@ export function openShoot({wrap,view,hero,name,asset,symbol,params,sfx,state,tar
   frame('mid',true)
   select()
   q('[data-shot=leave]').focus({preventScroll:true})
+  function key(e){
+    if(pending||paper.open||e.altKey||e.ctrlKey||e.metaKey)return false
+    const tag=e.target?.tagName
+    if(e.key==='['||e.key===','){setPlaying(false);setTime(freeze.age-(e.shiftKey?.2:.05));return true}
+    if(e.key===']'||e.key==='.'){setPlaying(false);setTime(freeze.age+(e.shiftKey?.2:.05));return true}
+    if(e.key===' '&&tag!=='BUTTON'&&tag!=='A'&&tag!=='INPUT'){tap({shot:'play'});return true}
+    if(tag==='INPUT')return false
+    if(e.key==='+'||e.key==='='){zoom(.857);return true}
+    if(e.key==='-'||e.key==='_'){zoom(1.167);return true}
+    if(e.key==='Home'||e.key==='r'||e.key==='R'){frame('reset');select();return true}
+    return false
+  }
   return {
-    tap,tick,contact,
+    tap,tick,contact,key,
     moving(){if(freeze.camera!=='custom'){freeze.camera='custom';select()}},
     refresh(){dirty=true},
     escape(){if(paper.open)retake();else if(!pending)leave()},
@@ -314,7 +355,7 @@ export function openShoot({wrap,view,hero,name,asset,symbol,params,sfx,state,tar
       view.style.removeProperty('--shoot-height')
       delete state.photo
       wrap.classList.remove('shooting')
-      ambient(hero)
+      ambient(hero,roomLight(id))
     }
   }
 }

@@ -82,6 +82,8 @@
   box-shadow:inset 0 0 16px #fa907c15
 }
 .sh-controls .sh-format {grid-template-columns:repeat(3,1fr);gap:4px}
+.sh-controls .sh-row.sh-tone {margin-top:7px;gap:6px}
+.sh-controls .sh-row.sh-tone button {min-height:29px;height:29px;font-size:12.5px;letter-spacing:.06em;border-radius:15px}
 .sh-controls .sh-format button {font-size:12px;line-height:1;min-height:29px;min-width:37px}
 .sh-controls .sh-format button:last-child {min-width:44px}
 .sh-controls .sh-garden {grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
@@ -141,7 +143,7 @@
   .sh-controls {gap:10px;--sh-pad:12px}
   .sh-options {gap:10px}
   .sh-controls h3 {margin-bottom:5px;font-size:14px}
-  .sh-controls :is(.sh-row:not(.sh-format) button,[data-shot=zoom],[data-shot=play]) {min-height:32px}
+  .sh-controls :is(.sh-row:not(.sh-format,.sh-tone) button,[data-shot=zoom],[data-shot=play]) {min-height:32px}
   .sh-time {margin-top:8px}
   .sh-take {min-height:44px}
 }
@@ -159,7 +161,9 @@
   .sh-tabs button[aria-pressed=true]::after {content:"";position:absolute;height:2px;bottom:-1px;left:16%;right:16%;background:currentColor}
   .sh-options section:not(.sh-active),.sh-controls h3,.sh-zone span {display:none}
   .sh-controls .sh-row {gap:5px}
-  .sh-controls .sh-row:not(.sh-format,.sh-garden) button {min-height:33px}
+  .sh-controls .sh-row:not(.sh-format,.sh-garden,.sh-tone) button {min-height:33px}
+  .sh-controls .sh-row.sh-tone {margin-top:5px;gap:5px}
+  .sh-controls .sh-row.sh-tone button {min-height:26px;height:26px;font-size:12px}
   .sh-controls .sh-format {gap:3px}
   .sh-controls .sh-garden button {height:71px}
   .sh-time {margin-top:5px}
@@ -194,15 +198,16 @@
     box-shadow:0 -14px 46px #14091576;padding-inline:max(12px,calc(50% - 220px))
   }
   .sh-options .sh-garden button {height:clamp(71px,10vh,92px)}
-  .sh-options .sh-row:not(.sh-garden) button {height:clamp(33px,calc(5vh - 2.5px),43.5px)}
+  .sh-options .sh-row:not(.sh-garden,.sh-tone) button {height:clamp(33px,calc(5vh - 2.5px),43.5px)}
 }
 @media (max-height:620px) and (max-aspect-ratio:1.1),(max-height:330px) {
   .sh-controls {gap:6px;padding-block:6px max(7px,env(safe-area-inset-bottom))}
   .sh-controls .sh-tabs button {padding-block:3px}
   .sh-time {margin-top:3px}
-  .sh-controls .sh-row:not(.sh-format,.sh-garden) button {min-height:30px}
+  .sh-controls .sh-row:not(.sh-format,.sh-garden,.sh-tone) button {min-height:30px}
   .sh-controls .sh-garden button {height:65px}
-  .sh-controls .sh-options .sh-row:not(.sh-garden) button {height:30px}
+  .sh-controls .sh-options .sh-row:not(.sh-garden,.sh-tone) button {height:30px}
+  .sh-controls .sh-row.sh-tone button {min-height:24px;height:24px}
   .sh-take {min-height:37px}
 }
 

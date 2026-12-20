@@ -4,7 +4,7 @@ import {purge} from './silks.js'
 import {animate, duration} from './rig.js'
 import {showcase} from './showcase.js'
 import {sprites} from './partner.js'
-import {openShoot} from './shoot.js'
+import {openShoot,ambient,roomLight} from './shoot.js'
 
 // The weapon catalogue and the fitting room are exclusive views. Reuse one
 // renderer for all of them, but never retain an inspector's scene or listeners.
@@ -66,7 +66,7 @@ function mount(root,{id,key,name,sfx,previous,asset,places,shootAt}){
  wrap.className='star-stage star-room'
  const labels=window.Gestures.poses[id+'-'+key].focus
  wrap.innerHTML=`
-   <div class="star-view" aria-label="${name}的三维模型，可拖动旋转" role="group">
+   <div class="star-view" tabindex="0" aria-label="${name}的三维模型，可拖动或用方向键旋转、加减号缩放" role="group">
      <div class="star-ground"></div>
    </div>
    <div class="star-loading" role="status">正在准备${name}的装扮…</div>
@@ -384,6 +384,7 @@ function mount(root,{id,key,name,sfx,previous,asset,places,shootAt}){
        if(!alive){if(!same)next.dispose();return}
        if(!same){forget();current=next}
        hero=next
+       ambient(hero,roomLight(id))
        q('.star-call').hidden=!hero.friend
        // Skinned vertices move beyond the rest-pose bounds during waves.
        // Raycasting still uses actual deformed triangles for the final hit.
@@ -468,8 +469,31 @@ function mount(root,{id,key,name,sfx,previous,asset,places,shootAt}){
    else if(d.pick)pick(d.pick)
    else if(d.hit!==undefined)respond(Number(d.hit),d.hit==='3'?1:-1)
  })
+ on(view,'keydown',e=>{
+   if(!hero||panel?.open||e.altKey||e.ctrlKey||e.metaKey)return
+   if(e.key==='ArrowLeft'||e.key==='ArrowRight'){
+     target.r+=e.key==='ArrowRight'?.22:-.22
+   }else if(e.key==='ArrowUp'||e.key==='ArrowDown'){
+     target.y=clamp(target.y+(e.key==='ArrowUp'?-.075:.075),.48,1.72)
+     photo?.moving()
+   }else if(e.key==='+'||e.key==='='){
+     zoom(.857)
+   }else if(e.key==='-'||e.key==='_'){
+     zoom(1.167)
+   }else if(e.key==='Home'||e.key==='r'||e.key==='R'){
+     if(photo)photo.tap({shot:'camera',value:'reset'})
+     else{chooseCamera('reset');play('idle')}
+   }else if(photo&&photo.key(e)){
+     // Handled by photo studio shortcuts ([ / ] / Space)
+   }else return
+   e.preventDefault()
+ })
  on(document,'keydown',e=>{
-    if(e.key!=='Escape'||panel?.open)return
+    if(panel?.open)return
+    if(e.key!=='Escape'){
+       if(photo&&e.target!==view&&photo.key(e))e.preventDefault()
+       return
+    }
     if(photo){
        e.preventDefault();e.stopImmediatePropagation()
        photo.escape()

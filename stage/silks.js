@@ -147,6 +147,8 @@ export async function fabric(key,id,look,used){
    `}
    outgoingLight*=locationLight;
    outgoingLight+=edgeLight*(.08+.92*smoothstep(-.82,.53,N.x))*edge*(1.-occ);
+   vec3 hi=max(outgoingLight-.78,0.);
+   outgoingLight=min(outgoingLight,.78)+hi/(1.+hi*1.35);
    #include <opaque_fragment>`)
  }
  return m
