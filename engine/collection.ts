@@ -171,18 +171,50 @@ function mount(root:HTMLElement,p:Card,sound:(v:string)=>void){
   }
   function move(e:PointerEvent){
     if(flipped||plain||e.pointerType==='touch'||!n)return
+    if(globalThis.window?.matchMedia?.('(prefers-reduced-motion: reduce)').matches)return
     const box=(sheet.parentElement!).getBoundingClientRect()
     const x=(e.clientX-box.left)/box.width-.5,y=(e.clientY-box.top)/box.height-.5
     sheet.style.cssText=`--ty:${x*16}deg;--tx:${-y*13}deg;--sx:${50+x*84}%;--sy:${50+y*84}%`
+  }
+  function onKey(e:KeyboardEvent){
+    if(e.altKey||e.ctrlKey||e.metaKey||e.isComposing||e.repeat)return
+    if(root.isConnected===false)return
+    if((e.key==='f'||e.key==='F'||(e.key===' '&&!(e.target as Element)?.matches?.('button:focus-visible')))&&n){
+      e.preventDefault()
+      flipped=!flipped;plain=false
+      sound('page');centre();show()
+      return
+    }
+    if(e.key==='v'||e.key==='V'){
+      e.preventDefault()
+      plain=!plain;flipped=false
+      sound('page');centre();show()
+      return
+    }
+    if(n===2&&flipped){
+      if(answer===-1&&(e.key==='1'||e.key==='2')){
+        e.preventDefault()
+        answer=Number(e.key)-1
+        sound('magic');centre();show()
+        script.querySelector('button')?.focus?.({preventScroll:true})
+      }else if(answer!==-1&&(e.key==='r'||e.key==='R'||e.key==='Backspace')){
+        e.preventDefault()
+        answer=-1
+        sound('page');centre();show()
+        script.querySelector('button')?.focus?.({preventScroll:true})
+      }
+    }
   }
   show()
   root.addEventListener('click',click)
   sheet.addEventListener('pointermove',move)
   sheet.addEventListener('pointerleave',centre)
+  globalThis.document?.addEventListener?.('keydown',onKey)
   return {dispose(){
     root.removeEventListener('click',click)
     sheet.removeEventListener('pointermove',move)
     sheet.removeEventListener('pointerleave',centre)
+    globalThis.document?.removeEventListener?.('keydown',onKey)
   }}
 }
 export const collection={tier,render,mount}

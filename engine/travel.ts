@@ -44,14 +44,22 @@ function mount(root:HTMLElement,ctx:Context){
   let site=keepsake.describe(book,ctx.initial)??keepsake.describe(book,1)!
   let selected=site.last, page:Page=site.open?'story':'goals'
   let actor:Actor|null=null,closed=false
-  let revision=0,link=''
+  let revision=0,link='',frameReturn:HTMLElement|null=null
   const stamp=(s:ChapterCard)=>s.open?'view'+s.garden+'.webp':'isle'+s.chapter+'.webp'
   root.classList.add('tv')
+  function setFrameInert(on:boolean){
+    const album=root.querySelector<HTMLElement>('.tv-album')
+    if(album)album.inert=on
+    const topBar=globalThis.document?.querySelector?.<HTMLElement>('#bar')
+    if(topBar)topBar.inert=on
+  }
   function retire(){
     revision++
     actor?.dispose()
     actor=null
     if(link){URL.revokeObjectURL(link);link=''}
+    frameReturn=null
+    setFrameInert(false)
     root.querySelector('dialog')?.close()
   }
   function tabs(){
@@ -142,12 +150,20 @@ function mount(root:HTMLElement,ctx:Context){
   }
   function view(url:string,print:boolean){
     const box=root.querySelector('dialog')!
+    frameReturn=globalThis.document?.activeElement as HTMLElement|null
     box.setAttribute('aria-label',print?'明信片预览':'欣赏布景')
     const file=site.title+'-'+by(site.hero).name+'-'+selected+'.png'
     box.innerHTML=`<img src="${url}" alt="${site.title}${print?'明信片':''}"><div>${btn('close','返回','tv-alt')}
       ${print?`<a class="tv-primary" href="${url}" download="${file}">下载 PNG · 1800 × 1200</a>`:
         btn('shoot','在这里留影','tv-primary')}</div>`
-    box.onclose=()=>{if(link){URL.revokeObjectURL(link);link=''}}
+    box.onclose=()=>{
+      setFrameInert(false)
+      if(link){URL.revokeObjectURL(link);link=''}
+      const backEl=frameReturn
+      frameReturn=null
+      if(!closed&&backEl?.isConnected)backEl.focus?.({preventScroll:true})
+    }
+    setFrameInert(true)
     box.showModal()
   }
   async function print(b:HTMLButtonElement){
@@ -193,7 +209,47 @@ function mount(root:HTMLElement,ctx:Context){
       draw()
     }
   }
+  function onKey(e:KeyboardEvent){
+    if(closed||e.altKey||e.ctrlKey||e.metaKey||e.isComposing||e.repeat)return
+    if(globalThis.document?.querySelector?.('dialog[open]'))return
+    if(e.key==='ArrowLeft'||e.key==='ArrowRight'){
+      const nextCh=((site.chapter-1+(e.key==='ArrowRight'?1:5))%6)+1
+      const fresh=keepsake.describe(book,nextCh)
+      if(!fresh)return
+      e.preventDefault()
+      ctx.sfx('page')
+      site=fresh;selected=fresh.last
+      page=site.open?'story':'goals'
+      draw(false)
+      return
+    }
+    if(!site.open)return
+    if(page==='story'&&!selected&&(e.key==='1'||e.key==='2')){
+      const n=Number(e.key)
+      e.preventDefault()
+      ctx.sfx('page')
+      if(keepsake.respond(book,site.chapter,n))ctx.save()
+      site=keepsake.describe(book,site.chapter)!
+      selected=n
+      draw()
+      return
+    }
+    if(page==='story'&&selected&&e.key==='Backspace'){
+      e.preventDefault()
+      ctx.sfx('tap')
+      selected=0
+      draw()
+      return
+    }
+    if(e.key==='g'||e.key==='G'){
+      e.preventDefault()
+      ctx.sfx('tap')
+      page=page==='story'?'goals':'story'
+      draw(false)
+    }
+  }
   root.addEventListener('click',click)
+  globalThis.document?.addEventListener?.('keydown',onKey)
   draw(false)
   return {
     back(){
@@ -202,7 +258,12 @@ function mount(root:HTMLElement,ctx:Context){
       if(site.open&&page==='goals'){page='story';draw(false);return true}
       return false
     },
-    dispose(){closed=true;retire();root.removeEventListener('click',click)},
+    dispose(){
+      closed=true
+      retire()
+      root.removeEventListener('click',click)
+      globalThis.document?.removeEventListener?.('keydown',onKey)
+    },
   }
 }
 export const travel=Object.freeze({mount,invite})

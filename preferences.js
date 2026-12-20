@@ -13,8 +13,8 @@
     ['cards','契约召唤','在「爆率设置」查看每位伙伴的实际概率。连续 9 抽都是 SR，第 10 抽必得 SSR 或 UR。连续 19 抽没抽到 UR，第 20 抽必得 UR。重复契约转成 30 点经验。「无限试抽」独立计数，退出清空。'],
     ['heart','她会记得','在大厅切换装扮再进入「私密邀约」，每套都有两封私笺。主线邀约包含分支与战斗。夜游有独立故事和小游戏，通关两场远征或好感达到 12 可解开第三条路线。已收录的私笺和纪念品可以从回忆长廊重温。'],
     ['book','专属战术与归航','远征地图点「专属战术」。紫弦、璃歌、绯雪各有四种替换选择。收录她的私笺、主线或夜游结局，或通关 1-5 解锁回忆牌。好感 12 或通关 3-5 解锁誓约牌。从 1-3 起，在胜场里完成她的招式目标，再回应归航邀约，还能解锁追潮和归灯。'],
-    ['eye','互动与试穿','点大厅的「互动提示」查看六处触点。同一处再点会得到另一句回应，放大原画后也可以互动。3D 试衣间里左右拖动旋转，上下拖动调整构图，滚轮或双指缩放，双击复位。点「应用至主页」才会保存装扮。'],
-    ['next','键盘与续玩','大厅方向键切换角色，主线按空格继续，数字键选择回答。远征可暂停并续打，邀约战斗离开后从开战处继续。召唤时按 Esc 可跳到结果页。'],
+    ['eye','互动与试穿','点大厅的「互动提示」查看六处触点。同一处再点会得到另一句回应，放大原画后也可以互动。3D 试衣间支持拖动或方向键旋转升降、滚轮或加减号缩放，点「应用至主页」保存装扮；星港留影可选原景、柔光、清辉、暖宵四档打光，并用 [ ] 逐帧定格。'],
+    ['next','键盘与续玩','大厅按 1–3 或方向键切换角色，空格交谈，C 换装，J 打开手账。邀约按空格或回车继续，1–3 选择回答，A 自动、L 记录、H 隐藏界面。远征按 1–6 选牌、B 强化、H 提示、C 对照、Q 耳语、S 换牌、P 让局、X 倍速；残局、同局再试与武器试炼均支持 Z 撤回；争牌与巡夜支持数字键选牌选路。'],
   ]
   const button = (action,text,cls='') => `<button type="button" class="ctl ${cls}" data-pref="${action}">${text}</button>`
   function summary(s) {
@@ -40,7 +40,7 @@
     const root = panel.querySelector('.pref-root')
     const q = s => root.querySelector(s)
     const a = window.Archive
-    let pending, selection = 0
+    let pending, selection = 0, currentTab = tab
     const status = () => rehearsal?'试演中 · 退出后清空':(notice() || unreadable != null) ? '当前仅保留本页进度' : '当前浏览器自动存档'
     function message(text) {
       const area = q('.pf-message')
@@ -77,6 +77,7 @@
         ${unreadable == null && rescue != null ? button('rescue','导出上次无法读取的原始副本','thin') : ''}`
     }
     function render(index) {
+      currentTab = index
       pending = null
       const html = index===0 ? sound() : index===1 ?
         guides.map(([kind,title,text])=>`<details><summary>${icon(kind,18)}${title}</summary><p>${text}</p></details>`).join('') : storage()
@@ -160,6 +161,14 @@
         const data = await file.text()
         if(current()) preview(data)
       } catch(error) {if(current()) message(error.message)}
+    }
+    root.onkeydown = e => {
+      if ((e.key === 'ArrowLeft' || e.key === 'ArrowRight') && e.target?.closest?.('.pf-tabs')) {
+        e.preventDefault()
+        const next = (currentTab + (e.key === 'ArrowRight' ? 1 : tabs.length - 1)) % tabs.length
+        render(next)
+        q('[data-tab="' + next + '"]')?.focus?.({ preventScroll: true })
+      }
     }
     render(tab)
   }

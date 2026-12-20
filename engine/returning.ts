@@ -209,13 +209,61 @@ function mount(root:HTMLElement,ctx:Port){
       ctx.toast(label(hero)+'已装备「'+offer.card.name+'」')
     }
   }
+  const onKey=(e:KeyboardEvent)=>{
+    if(stopped||e.altKey||e.ctrlKey||e.metaKey||e.isComposing||e.repeat)return
+    if(globalThis.document?.querySelector?.('dialog[open]'))return
+    if(offer.beat&&!answer&&(e.key==='1'||e.key==='2')){
+      const code=Number(e.key)
+      const result=book.answer(st,offer.code,code)
+      if(!result)return
+      e.preventDefault()
+      if(result.fresh)ctx.save()
+      if(result.first)ctx.sfx('heart')
+      answer=code
+      gift=result.first
+      offer=find(offer.code)!
+      panel('again')
+      return
+    }
+    if(offer.read&&answer&&e.key==='Backspace'){
+      e.preventDefault()
+      answer=0
+      gift=compare=false
+      panel('reply-1')
+      return
+    }
+    if(e.key==='ArrowLeft'||e.key==='ArrowRight'){
+      e.preventDefault()
+      const nextHero=((offer.hero-1+(e.key==='ArrowRight'?1:2))%3)+1
+      const target=first(byHero(list(),nextHero))
+      if(target)activate(target)
+      return
+    }
+    if(e.key==='['||e.key===']'){
+      const group=byHero(list(),offer.hero)
+      const other=group.find(s=>s.code!==offer.code)
+      if(other){e.preventDefault();activate(other)}
+      return
+    }
+    if(e.key===' '&&!(e.target as Element)?.matches?.('button:focus-visible')){
+      const prompt=root.querySelector<HTMLElement>('.hw-quote')
+      if(prompt&&!prompt.textContent){
+        e.preventDefault()
+        const reply=offer.open?favors[offer.code]!.aside:offer.condition
+        actor?.speak(0,reply)
+        prompt.textContent=reply
+      }
+    }
+  }
   root.addEventListener('click',click)
+  globalThis.document?.addEventListener?.('keydown',onKey)
   activate(offer)
   function dispose(){
     stopped=true
     actor?.dispose()
     actor=null
     root.removeEventListener('click',click)
+    globalThis.document?.removeEventListener?.('keydown',onKey)
   }
   return {dispose,back(){
     if(!compare)return false

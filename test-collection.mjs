@@ -74,3 +74,40 @@ test('All 16 replies, a second reply and original art are read-only and disposab
   assert.equal(letters.size,16)
 })
 
+test('Collection card supports keyboard flip (F), reply (1/2), retry (R), and plain view (V)',()=>{
+  let keyFn=null
+  globalThis.document={
+    addEventListener(type,fn){if(type==='keydown')keyFn=fn},
+    removeEventListener(type,fn){if(type==='keydown'&&keyFn===fn)keyFn=null},
+  }
+  try{
+    const p=card(1,true,true,0,2),nodes=new Map(),bindings=new Map(),classes=new Set()
+    const keyed=sel=>{
+      if(!nodes.has(sel))nodes.set(sel,{
+        style:{},innerHTML:'',setAttribute(k,v){this[k]=v},focus(){},
+        querySelector(){return {focus(){}}},
+        addEventListener(k,v){bindings.set(k,v)},
+        removeEventListener(k,v){bindings.delete(k)}
+      })
+      return nodes.get(sel)
+    }
+    const root={...keyed('root'),contains:()=>true,querySelector:keyed,
+      classList:{toggle(k,v){if(v)classes.add(k);else classes.delete(k)}}}
+    const ctrl=album.mount(root,p,()=>{})
+    const key=k=>keyFn({key:k,preventDefault(){},target:{matches:()=>false}})
+    key('f')
+    assert.ok(classes.has('tc-turned'))
+    key('1')
+    assert.ok(keyed('.tc-script').innerHTML.includes('换一句回她'))
+    key('r')
+    assert.ok(keyed('.tc-script').innerHTML.includes('answer-0'))
+    key('v')
+    assert.ok(!classes.has('tc-turned')&&classes.has('tc-plain'))
+    ctrl.dispose()
+    assert.equal(keyFn,null)
+  }finally{
+    delete globalThis.document
+  }
+})
+
+
