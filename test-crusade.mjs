@@ -1,7 +1,7 @@
 // node --test test-crusade.mjs · 验证原型主线多目标回合制战斗、团长调情秘术、破盾双飞追击、战前/战后女皇臣服剧情、11套闺房CG与存档兼容闭环
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { existsSync, readFileSync } from 'node:fs'
+import { existsSync, readFileSync, statSync } from 'node:fs'
 import { createContext, Script } from 'node:vm'
 
 const here = new URL('.', import.meta.url)
@@ -82,9 +82,11 @@ test('20 位五属性成年伙伴、11 套 UR/SSR 闺房褪衣 CG、女皇战后
   }
   assert.equal(stripRosterCount, 11, '4 位 UR 女皇 + 7 位人气 SSR 共计 11 套专属闺房褪衣 CG')
 
-  assert.equal(StarCrusade.EROTIC_SFX_FILES.length, 14, '必须包含完整的 14 段四声线普攻/战技/爆衣奥义/受击/湿吻色情音效')
+  assert.equal(StarCrusade.EROTIC_SFX_FILES.length, 22, '必须包含完整的 22 段真人女声优四声线娇喘/湿吻/舐音/破衣/绝顶实录音效')
   for (const mp3 of StarCrusade.EROTIC_SFX_FILES) {
-    assert.ok(existsSync(new URL(`assets/${mp3}`, here)), `色情技能音效 assets/${mp3} 必须存在`)
+    const mp3Url = new URL(`assets/${mp3}`, here)
+    assert.ok(existsSync(mp3Url), `真人色情音效 assets/${mp3} 必须存在`)
+    assert.ok(statSync(mp3Url).size > 8000, `真人色情音效 assets/${mp3} 必须为有效母带化音频 (>8KB)`)
   }
 
   let outfitNodes = 0

@@ -19,7 +19,14 @@
     17: 1, 18: 3, 19: 2, 20: 4,
   }
 
-  // 四大女性娇喘声线：1=御姐女王媚音、2=圣女湿润吐息、3=妖姬挑逗媚喘、4=兽耳甜腻娇啼
+  // 四大真人女性声优娇喘声线：1=御姐女王媚音、2=圣女湿润吐息、3=妖姬挑逗媚笑、4=兽耳甜腻娇啼
+  const VOICE_META = {
+    1: { label: '御姐女王媚喘', tag: '低沉磁欲' },
+    2: { label: '圣女湿润吐息', tag: '贴耳微喘' },
+    3: { label: '妖姬挑逗媚笑', tag: '勾魂媚音' },
+    4: { label: '兽耳甜腻娇啼', tag: '酥麻高潮' },
+  }
+
   const VOICE_BY_ID = {
     1: 3, 2: 2, 3: 4, 4: 1, 5: 1,
     6: 3, 7: 3, 8: 2, 9: 1, 10: 1,
@@ -28,11 +35,12 @@
   }
 
   const EROTIC_SFX_FILES = [
-    'erotic_basic_1.mp3', 'erotic_skill_1.mp3', 'erotic_ult_1.mp3',
-    'erotic_basic_2.mp3', 'erotic_skill_2.mp3', 'erotic_ult_2.mp3',
-    'erotic_basic_3.mp3', 'erotic_skill_3.mp3', 'erotic_ult_3.mp3',
-    'erotic_basic_4.mp3', 'erotic_skill_4.mp3', 'erotic_ult_4.mp3',
-    'erotic_hit.mp3', 'erotic_caress.mp3',
+    'erotic_basic_1.mp3', 'erotic_basic_1b.mp3', 'erotic_skill_1.mp3', 'erotic_ult_1.mp3',
+    'erotic_basic_2.mp3', 'erotic_basic_2b.mp3', 'erotic_skill_2.mp3', 'erotic_ult_2.mp3',
+    'erotic_basic_3.mp3', 'erotic_basic_3b.mp3', 'erotic_skill_3.mp3', 'erotic_ult_3.mp3',
+    'erotic_basic_4.mp3', 'erotic_basic_4b.mp3', 'erotic_skill_4.mp3', 'erotic_ult_4.mp3',
+    'erotic_caress.mp3', 'erotic_kiss.mp3', 'erotic_lick.mp3',
+    'erotic_hit.mp3', 'erotic_strip_gasp.mp3', 'erotic_climax.mp3',
   ]
 
   // 全部 11 套第二形态私密闺房蕾丝 CG 清单（4 UR + 7 SSR）
@@ -646,11 +654,34 @@
     } catch {}
   }
 
-  // 角色色情娇喘/湿吻/裂帛音效播放器（兼容 HTTP 与离线单文件 Blob URL，自动避让重叠语音并随角色微调音色）
+  // 真人女声优娇喘/湿吻/舐音/高潮实录音效播放器（兼容 HTTP 与离线单文件 Blob URL，自动避让重叠语音并保持真实人声共振峰）
   let activeEroticAudio = null
+  let pendingEroticTimer = 0
+  const basicAltToggle = { 1: 0, 2: 0, 3: 0, 4: 0 }
+  let caressAltToggle = 0
+
+  function stopEroticSfx() {
+    if (pendingEroticTimer) {
+      clearTimeout(pendingEroticTimer)
+      pendingEroticTimer = 0
+    }
+    try {
+      if (activeEroticAudio && !activeEroticAudio.paused) {
+        activeEroticAudio.pause()
+        activeEroticAudio.currentTime = 0
+      }
+    } catch {}
+    activeEroticAudio = null
+  }
+
   function playEroticSfx(st, asset, clipName, heroId = 0, delayMs = 0) {
     if (st?.music === false || !asset || typeof Audio === 'undefined') return
+    if (pendingEroticTimer) {
+      clearTimeout(pendingEroticTimer)
+      pendingEroticTimer = 0
+    }
     const run = () => {
+      pendingEroticTimer = 0
       if (st?.music === false) return
       try {
         if (activeEroticAudio && !activeEroticAudio.paused) {
@@ -660,25 +691,34 @@
         const audio = new Audio(asset(clipName))
         const fxVol = Number.isFinite(st?.sound?.effects) ? st.sound.effects : 0.75
         if (fxVol <= 0) return
-        audio.volume = Math.min(1, Math.max(0.18, fxVol * 0.96))
+        audio.volume = Math.min(1, Math.max(0.24, fxVol * 0.98))
         if (heroId > 0) {
-          const detune = (((heroId * 7) % 5) - 2) * 0.018
-          if ('preservesPitch' in audio) audio.preservesPitch = false
-          else if ('webkitPreservesPitch' in audio) audio.webkitPreservesPitch = false
-          audio.playbackRate = Math.max(0.92, Math.min(1.08, 1 + detune))
+          // 保持真人声优天然喉音共振峰，仅做极细腻 ±1.2% 语速微差区分同声线角色
+          const rateJitter = (((heroId * 5) % 3) - 1) * 0.012
+          audio.playbackRate = Math.max(0.97, Math.min(1.03, 1 + rateJitter))
         }
         activeEroticAudio = audio
         audio.play()?.catch?.(() => {})
       } catch {}
     }
-    if (delayMs > 0) setTimeout(run, delayMs)
+    if (delayMs > 0) pendingEroticTimer = setTimeout(run, delayMs)
     else run()
   }
 
-  function playHeroMoveEroticSfx(st, asset, hero, moveType) {
+  function playHeroMoveEroticSfx(st, asset, hero, moveType, delayMs = 0) {
     const vt = hero?.voiceType || 1
-    const key = moveType === 'ult' ? `erotic_ult_${vt}.mp3` : moveType === 'skill' ? `erotic_skill_${vt}.mp3` : `erotic_basic_${vt}.mp3`
-    playEroticSfx(st, asset, key, hero?.id || 0, 0)
+    let key
+    if (moveType === 'climax') {
+      key = 'erotic_climax.mp3'
+    } else if (moveType === 'ult') {
+      key = `erotic_ult_${vt}.mp3`
+    } else if (moveType === 'skill') {
+      key = `erotic_skill_${vt}.mp3`
+    } else {
+      basicAltToggle[vt] = (basicAltToggle[vt] + 1) % 2
+      key = basicAltToggle[vt] === 1 ? `erotic_basic_${vt}b.mp3` : `erotic_basic_${vt}.mp3`
+    }
+    playEroticSfx(st, asset, key, hero?.id || 0, delayMs)
   }
 
   function normalizeSquad(st, cs) {
@@ -1702,10 +1742,13 @@
         return
       }
       if (res.heartbeat) playHeartbeat(st, true)
-      if (cmdKey === 'caress' || cmdKey === 'nectar') {
-        playEroticSfx(st, asset, 'erotic_caress.mp3', actorBefore?.id || 0, 0)
+      if (cmdKey === 'caress') {
+        caressAltToggle = (caressAltToggle + 1) % 2
+        playEroticSfx(st, asset, caressAltToggle ? 'erotic_caress.mp3' : 'erotic_kiss.mp3', actorBefore?.id || 0, 0)
+      } else if (cmdKey === 'nectar') {
+        playEroticSfx(st, asset, 'erotic_skill_2.mp3', actorBefore?.id || 2, 0)
       } else {
-        playEroticSfx(st, asset, 'erotic_skill_1.mp3', 9, 0)
+        playEroticSfx(st, asset, 'erotic_skill_3.mp3', 9, 0)
       }
       sfx?.('magic')
       render()
@@ -1739,7 +1782,9 @@
       sfx?.('weapon' + (heroForVoice?.fxId || 1))
       playHeroMoveEroticSfx(st, asset, heroForVoice, moveType)
       if (res.bossStripped) {
-        playEroticSfx(st, asset, 'erotic_hit.mp3', battle.bossHero?.id || 0, fastMode ? 280 : 540)
+        playEroticSfx(st, asset, 'erotic_strip_gasp.mp3', battle.bossHero?.id || 0, fastMode ? 280 : 520)
+      } else if (res.chain?.assistHero) {
+        playHeroMoveEroticSfx(st, asset, res.chain.assistHero, 'skill', fastMode ? 260 : 480)
       } else if (res.enemyTurnHit) {
         playEroticSfx(st, asset, 'erotic_hit.mp3', 0, fastMode ? 320 : 580)
       }
@@ -2454,9 +2499,9 @@
         const buff = buffKey === 'none' ? null : buffKey
         if (buff === 'lust') {
           playHeartbeat(st, true)
-          playEroticSfx(st, asset, 'erotic_caress.mp3', cs.squad[0] || 1, 0)
+          playEroticSfx(st, asset, 'erotic_kiss.mp3', cs.squad[0] || 1, 0)
         } else if (buff === 'shred') {
-          playEroticSfx(st, asset, 'erotic_skill_1.mp3', 9, 0)
+          playEroticSfx(st, asset, 'erotic_skill_3.mp3', 9, 0)
         }
         startStage(Number(sidRaw), false, buff)
         return
@@ -2467,7 +2512,7 @@
           activeSurrender = { stage: stg, pickedIdx: null }
           const bHero = heroById(stg.bossHeroId)
           playHeartbeat(st, true)
-          playEroticSfx(st, asset, 'erotic_hit.mp3', bHero?.id || 0, 0)
+          playEroticSfx(st, asset, 'erotic_strip_gasp.mp3', bHero?.id || 0, 0)
           sfx?.('magic')
           render()
         }
@@ -2487,7 +2532,7 @@
           persistBoth()
         }
         playHeartbeat(st, true)
-        playHeroMoveEroticSfx(st, asset, bHero, 'ult')
+        playEroticSfx(st, asset, idx === 0 ? 'erotic_climax.mp3' : `erotic_ult_${bHero?.voiceType || 1}.mp3`, bHero?.id || 0, 0)
         sfx?.('UR')
         render()
         return
@@ -2758,9 +2803,9 @@
         haremTouchQuote = touchLineFor(h, zone, bondNow)
         if (h.stripArt && zone === 'chest') haremStripped = true
         playHeartbeat(st, zone === 'chest')
-        if (zone === 'chest') playHeroMoveEroticSfx(st, asset, h, bondNow >= 3 ? 'skill' : 'basic')
-        else if (zone === 'legs') playEroticSfx(st, asset, 'erotic_caress.mp3', h.id, 0)
-        else playHeroMoveEroticSfx(st, asset, h, 'basic')
+        if (zone === 'chest') playHeroMoveEroticSfx(st, asset, h, bondNow >= 10 ? 'ult' : bondNow >= 3 ? 'skill' : 'basic')
+        else if (zone === 'legs') playEroticSfx(st, asset, 'erotic_lick.mp3', h.id, 0)
+        else playEroticSfx(st, asset, 'erotic_kiss.mp3', h.id, 0)
         sfx?.('magic')
         toast?.(`${h.name}脸颊绯红（好感 +1 → ♥${bondNow}）：${haremTouchQuote}`)
         render()
@@ -2868,9 +2913,7 @@
       clearTimeout(cutinTimer)
       clearTimeout(shakeTimer)
       clearTimeout(gachaTimer)
-      if (activeEroticAudio && !activeEroticAudio.paused) {
-        activeEroticAudio.pause()
-      }
+      stopEroticSfx()
       document.removeEventListener('keydown', onKey, true)
       root.remove()
     }
@@ -2880,6 +2923,7 @@
     ROSTER,
     STAGES,
     ELEM_META,
+    VOICE_META,
     ALL_BOUDOIR_ARTS,
     EROTIC_SFX_FILES,
     COMMANDER_SKILLS,
