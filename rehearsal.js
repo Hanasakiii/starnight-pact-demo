@@ -107,7 +107,7 @@
     let page=byAction.get(initial)?.i??0,chosen=hero||1
     dialog('星港试演','<div class="rv-root"></div>','rv-dialog')
     const root=panel.querySelector('.rv-root')
-    const tab=(action,text,on)=>`<button type="button" data-rv="${action}" aria-pressed="${on}">${text}</button>`
+    const tab=(action,text,on,isTab=false)=>`<button type="button" data-rv="${action}" ${isTab?`role="tab" aria-selected="${on}" tabindex="${on?0:-1}"`:`aria-pressed="${on}"`}>${text}</button>`
     const hub=()=>`<div class="rv-poster" style="--rv-sea:url('${asset('port0.jpg')}')">
       <div class="rv-orbit" style="--rv-orbit:url('${asset('art-orbit.webp')}');--rv-dance:url('${asset('art-orbit-dance.webp')}')"></div>
       <div><small>绯色后宫 · 星夜契约</small>
@@ -116,7 +116,7 @@
     function draw(focus) {
       const chips=page===2?`<div class="rv-cast" role="group" aria-label="试演角色">${[1,2,3].map(h=>tab('lead'+h,actor(h),h===chosen)).join('')}</div>`:''
       root.innerHTML=`<div class="rv-body">${hub()}<section>
-        <div class="rv-tabs" role="group" aria-label="试演分类">${tabs.map((t,i)=>tab('tab'+i,t,i===page)).join('')}</div>
+        <div class="rv-tabs" role="tablist" aria-label="试演分类">${tabs.map((t,i)=>tab('tab'+i,t,i===page,true)).join('')}</div>
         ${chips}<div class="rv-routes${groups[page].length>4?' rv-intimate':''}">${groups[page].map(([key,art,name,copy,badge])=>
           `<button type="button" class="rv-scenario" data-rv="${key}"><img src="${asset((key==='note'?'pin'+chosen:key==='return'?'sigil-s'+chosen+'a':art)+'.webp')}" alt="">
             <span><b>${name}${badge?'<em>'+badge+'</em>':''}</b><small>${copy}</small></span>${icon('next',17)}</button>`).join('')}</div>
@@ -136,6 +136,12 @@
         const warning=root.querySelector('.rv-warning')
         if(warning)warning.textContent='这段试演未能载入，你的进度已保留。'
       }
+    }
+    root.onkeydown=e=>{
+      if(!e.target.closest?.('.rv-tabs')||!['ArrowLeft','ArrowRight'].includes(e.key))return
+      e.preventDefault()
+      page=(page+(e.key==='ArrowRight'?1:tabs.length-1))%tabs.length
+      draw('tab'+page)
     }
     draw()
   }

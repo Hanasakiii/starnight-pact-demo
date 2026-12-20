@@ -236,6 +236,18 @@ dialog#panel.fc-token-panel{max-width:min(94vw,652px);background:radial-gradient
   .fc-orbit{display:inline-block;vertical-align:middle;margin:6px 15px 0 0}
   .fc-orbit small{display:none}
 }
+@media(max-height:445px) and (min-width:600px){
+  .scroll.fc-scroll{inset:46px 0 0;padding-block:2px 14px}
+  .fc-toolbar{margin-bottom:7px}
+  .fc-toolbar button{padding:6px 14px;font-size:15px}
+  .fc-grid{gap:8px 12px}
+  .fc-unit{height:clamp(138px,39dvh,178px)}
+  .fc-element{top:7px;left:7px;width:27px;height:27px;font-size:15px}
+  .fc-state{top:7px;right:7px;padding:2px 7px;font-size:11px}
+  .fc-unit-title{padding:22px 10px 7px}
+  .fc-unit-title b{font-size:16px;gap:6px}
+  .fc-unit-title em{font-size:12px;margin-top:2px}
+}
 
 .fc-row{grid-template-columns:43px 1fr auto}
 .fc-profile .fc-skill{width:42px;height:42px;object-fit:contain;filter:drop-shadow(0 2px 3px #150b1b);flex:none}

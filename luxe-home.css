@@ -67,7 +67,15 @@
 .az-name .i-heart{color:#ff99a4;fill:#fa788a}
 .az-name .i-next{opacity:.8}
 .az-name .az-wear{border-color:#f1d49999;color:#ffeac4}
-.mode-home .port-line {display:flex;margin:0 0 0 -.5em;align-items:center;min-height:1.75em;letter-spacing:.06em;color:var(--paper);font:500 clamp(16px,1.42vw,30px)/1.6 var(--serif);text-shadow:0 2px 7px #091634,0 0 4px #071332}
+.mode-home .port-line {
+  display:inline-flex;margin:0;align-items:center;min-height:1.75em;letter-spacing:.06em;
+  color:var(--paper);font:500 clamp(16px,1.42vw,30px)/1.55 var(--serif);
+  text-shadow:0 2px 7px #091634,0 0 4px #071332;
+  background:linear-gradient(95deg,#071024c2,#0b183396 74%,transparent);
+  padding:.2em .8em .2em .62em;border-radius:2px 14px;
+  border-left:2px solid color-mix(in srgb,var(--aura,#fae1af) 65%,#fff3d1);
+  backdrop-filter:blur(4px)
+}
 .mode-home .port-line span{max-width:32em}
 .mode-home .port-line b{display:inline-block;padding:0 .32em;border-color:#faf0d979;color:#fbecd0}
 .mode-home .port-side{

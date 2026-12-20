@@ -199,6 +199,16 @@
   .jr.extension{inset:49px 0 0;padding-top:0}
   .jr-sheet{display:none}
 }
+@media(max-height:445px){
+  .jr.extension{inset:45px 0 0;padding:4px 3vw 14px}
+  .jr-tabs button{min-height:35px;font-size:13px}
+  .jr-paper{padding:11px 16px}
+  .jr-paper header{margin-bottom:5px}
+  .jr-paper header h2{font-size:18px}
+  .jr-sub button{min-height:34px;font-size:13px}
+  .jr-goal,.jr-line{min-height:46px;padding:5px 0}
+  .jr-items h3{font-size:14px}
+}
 @media(prefers-reduced-motion:no-preference){
   .jr-book,.jr-return{animation:jr-arrive .28s ease-out both}
   @keyframes jr-arrive{from{opacity:.3;transform:translateY(4px)}to{opacity:1;transform:none}}
