@@ -437,8 +437,28 @@ for (let route = 0; route < 2; route++) {
   assert.match(game.root.querySelector('.ah-trial').outerHTML, /ah-demo/)
   game.click('try', 0)
   assert.equal(game.sounds.at(-1), 'tide0')
+  game.key('d')
+  assert.equal(game.sounds.at(-1), 'tideDemo' + route)
   game.end()
   assert.equal(game.sounds.at(-1), 'tideStop')
+}
+// Keyboard controls in Act-2 mini-games rotate the star dial instead of rewinding dialogue.
+{
+  const dial = start(1, blank())
+  dial.click('skip')
+  dial.key('1')
+  assert.equal(dial.run().chapter, 1)
+  dial.click('skip')
+  const lineAtPuzzle = dial.run().line
+  dial.key('ArrowLeft')
+  assert.equal(dial.run().chapter, 1)
+  assert.equal(dial.run().line, lineAtPuzzle, 'ArrowLeft rotates star dial without leaving puzzle')
+  assert.equal(dial.run().play.step, 7)
+  dial.key('ArrowRight')
+  assert.equal(dial.run().play.step, 0)
+  dial.key('Backspace')
+  assert.equal(dial.run().line, lineAtPuzzle - 1, 'Backspace still rewinds one line from puzzle')
+  dial.end()
 }
 console.log('已测 9 件纪念品、21 条换装回应、长廊只读回放及三人并行中途换衣、切换舒缓模式、重开刷新与跨角色续读。')
 console.log(

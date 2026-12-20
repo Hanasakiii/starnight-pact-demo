@@ -373,6 +373,26 @@
   font-size: 14px;
   text-align: center;
 }
+.ah-guide.ah-warn {
+  color: #ffcf9e;
+}
+.ah-rotor {
+  transform-origin: 0 0;
+}
+.ah-kbd {
+  display: none;
+  font: 600 11px/1.35 ui-monospace, SFMono-Regular, Menlo, monospace;
+  padding: 1px 5px;
+  border-radius: 4px;
+  border: 1px solid #ffdca655;
+  background: #0a102299;
+  color: #ffe3b3;
+}
+@media (hover: hover) and (min-width: 720px) {
+  .ah-kbd {
+    display: inline-block;
+  }
+}
 .ah-dial,
 .ah-staff {
   justify-content: center;
@@ -437,10 +457,16 @@
   display: block;
 }
 .ah-foxes button {
+  position: relative;
   display: flex;
   align-items: center;
   flex-direction: column;
   padding: 8px 2px;
+}
+.ah-foxes .ah-kbd {
+  position: absolute;
+  top: 5px;
+  left: 6px;
 }
 .ah-foxes button:disabled {
   opacity: 0.56;

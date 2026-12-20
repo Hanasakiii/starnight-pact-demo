@@ -592,14 +592,14 @@
             : `<path transform="translate(${x} ${y})" d="M0-9Q2-1 8 0Q1 1 0 9Q-1 1-8 0Q-1-1 0-9" fill="${fill}"/>`
         )
         .join('')
-    return `<div class="ah-dial">${keyButton(icon('rewind', 23) + ' 左转', 'try', -1)}
+    return `<div class="ah-dial">${keyButton('<kbd class="ah-kbd">←</kbd>' + icon('rewind', 23) + ' 左转', 'try', -1)}
       <svg viewBox="-64 -64 128 128" aria-hidden="true" fill="none">
         <circle r="60" fill="#160f2acf" stroke="#e8c793"/><circle r="56" stroke="#e8c793" stroke-dasharray="1 6.33"/>
         <path d="M0 -62V-54 M0 62V54 M-62 0H-54M62 0H54" stroke="#fff1b8" stroke-width="2"/>
-        ${dots('#ffca63', true)}<g transform="rotate(${-45 * gap})"><path d="M0 -45L-32 9L17 33Z" stroke="#c6cffaaa"/>${dots('#fff', false)}</g>
+        ${dots('#ffca63', true)}<g class="ah-rotor" style="transform:rotate(${-45 * gap}deg)" transform="rotate(${-45 * gap})"><path d="M0 -45L-32 9L17 33Z" stroke="#c6cffaaa"/>${dots('#fff', false)}</g>
       </svg>
-      ${keyButton('右转 ' + icon('rewind', 23), 'try', 1)}
-      </div><p class="ah-guide" role="status">白星转入金环　·　${r.play.turns ? (gap > 4 ? '向左' + (8 - gap) : '向右' + gap) + ' 格' : '每次转一格'}</p>`
+      ${keyButton('右转 ' + icon('rewind', 23) + '<kbd class="ah-kbd">→</kbd>', 'try', 1)}
+      </div><p class="ah-guide" role="status">白星转入金环　·　${r.play.turns ? (gap > 4 ? '向左 ' + (8 - gap) : '向右 ' + gap) + ' 格' : '方向键 ← → 或按钮每次转一格'}</p>`
   }
   function shellGame(r, demo) {
     const labels = ['低', '中', '高']
@@ -611,12 +611,12 @@
             `<i class="${i === p.step ? 'active' : i < p.step ? 'sung' : ''}">${!demo && i < p.step ? icon('check', 15) : labels[k]}</i>`
         )
         .join('')}
-      ${keyButton(icon('sound', 16) + ' 示范', 'try', 'listen')}
+      ${keyButton(icon('sound', 16) + ' 示范<kbd class="ah-kbd">D</kbd>', 'try', 'listen')}
       </div>
       <div class="ah-keys">${labels
         .map((s, i) =>
           keyButton(
-            `<svg viewBox="0 0 40 32" aria-hidden="true">
+            `<kbd class="ah-kbd">${i + 1}</kbd><svg viewBox="0 0 40 32" aria-hidden="true">
       <path fill="#74ded855" stroke="currentColor" d="M15 29Q-8 11 10 6Q12 1 18 3Q22-1 27 4Q34 3 34 9Q43 14 25 29Z"/>
       <path fill="none" stroke="currentColor" d="M10 6L16 26M18 3L19 26M27 4L22 26M34 9L24 26M15 29H25"/>
       </svg>${s}音`,
@@ -625,7 +625,7 @@
           )
         )
         .join('')}</div>
-      <p class="ah-guide" role="status">${p.error ? '「再来一次。」从左起第一音重弹' : '依次弹出上方四个音　·　' + p.step + ' / 4'}</p>`
+      <p class="ah-guide${p.error ? ' ah-warn' : ''}" role="status">${p.error ? '「再来一次。」从左起第一音重弹' : '依次弹出上方四个音　·　' + p.step + ' / 4'}</p>`
   }
   function foxGame(r) {
     const hues = ['#fa7967', '#fff6e2', '#9e95cf']
@@ -638,7 +638,7 @@
     const faces = names.map((name, i) => {
       const wrong = r.play.wrong & (1 << i)
       return keyButton(
-        `<svg viewBox="0 0 50 40" aria-hidden="true"><path fill="${hues[i]}" stroke="#ffe0bd" d="M2 1 16 8 25 6 34 8 48 1 43 26 25 38 7 26Z"/>
+        `<kbd class="ah-kbd">${i + 1}</kbd><svg viewBox="0 0 50 40" aria-hidden="true"><path fill="${hues[i]}" stroke="#ffe0bd" d="M2 1 16 8 25 6 34 8 48 1 43 26 25 38 7 26Z"/>
         <path fill="#692039" d="M6 6 10 18 15 11M44 6 40 18 35 11M12 19L21 23 18 24ZM38 19L29 23 32 24ZM22 30H28L25 33Z"/>
         <path fill="#ffe8c6" opacity=".62" d="M6 21L19 26 25 38 8 27ZM44 21L31 26 25 38 42 27Z"/>
       </svg><b>${name}</b><span>${words[i]}</span>`,
@@ -648,7 +648,7 @@
       )
     })
     return `<div class="ah-foxes">${faces.join('')}</div>
-      <p class="ah-guide" role="status">${r.play.wrong ? '它摇了摇头。假设是' + names[two] + '，三只会说几句真话？' : '只有一句为真　·　选出送信的纸狐'}</p>`
+      <p class="ah-guide${r.play.wrong ? ' ah-warn' : ''}" role="status">${r.play.wrong ? '它摇了摇头。假设是' + names[two] + '，三只会说几句真话？' : '只有一句为真　·　选出送信的纸狐'}</p>`
   }
   function trial(id, r, demo = false) {
     return `<div class="ah-trial">
@@ -1000,7 +1000,7 @@
           else run.b = +val
           sfx('magic')
           return jump(run.chapter + 1, 0)
-        case 'try':
+        case 'try': {
           if (echo || !atEdge() || current().choices !== 'game') return
           if (completeTrial(id, run, val, chime)) {
             if (id !== 2 || run.play.help) sfx('magic')
@@ -1008,7 +1008,16 @@
           }
           if (val !== 'listen') save()
           q('.ah-trial').outerHTML = trial(id, run, val === 'listen')
+          if (id === 1 && (Number(val) === 1 || Number(val) === -1) && !window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) {
+            const gap = (starTarget(run) - run.play.step + 8) % 8
+            const to = -45 * gap, from = to - Number(val) * 45
+            q('.ah-rotor')?.animate?.([{ transform: 'rotate(' + from + 'deg)' }, { transform: 'rotate(' + to + 'deg)' }], {
+              duration: 210,
+              easing: 'cubic-bezier(.22,.9,.32,1)',
+            })
+          }
           return
+        }
         case 'fork':
           return jump(2, scenes[2].lines.length - 1)
         case 'skip':
@@ -1064,17 +1073,43 @@
       if (e.key === 'l' || e.key === 'L') { e.preventDefault(); return action('journal') }
       if (e.key === 'a' || e.key === 'A') { e.preventDefault(); return action('auto') }
       if (e.key === 'h' || e.key === 'H') { e.preventDefault(); return action('focus') }
+      const inGame = !echo && !run.done && atEdge() && current().choices === 'game'
+      if (inGame) {
+        if (id === 1 && (e.key === 'ArrowLeft' || e.key === 'ArrowRight' || e.key === '1' || e.key === '2')) {
+          e.preventDefault()
+          return action('try', e.key === 'ArrowLeft' || e.key === '1' ? -1 : 1)
+        }
+        if (id === 2 && (e.key === 'd' || e.key === 'D' || e.key === '0' || e.key === 'r' || e.key === 'R')) {
+          e.preventDefault()
+          return action('try', 'listen')
+        }
+        if (id !== 1 && /^[1-3]$/.test(e.key)) {
+          const idx = Number(e.key) - 1
+          if (id === 2 || !(run.play.wrong & (1 << idx))) {
+            e.preventDefault()
+            return action('try', idx)
+          }
+        }
+        if (e.key === 'Backspace') {
+          e.preventDefault()
+          return action('prev')
+        }
+        return
+      }
       if (/^[1-3]$/.test(e.key)) {
-        const keys = page.querySelectorAll(
-          '[data-ah="answer"], [data-ah="try"]:not([data-val="listen"],[data-val="help"])'
-        )
-        keys[Number(e.key) - 1]?.click()
-      } else if (e.key === 'ArrowLeft' && !run.done) {
+        if (!echo && !run.done && atEdge() && Array.isArray(current().choices)) {
+          const idx = Number(e.key) - 1
+          if (current().choices[idx] && (idx !== 2 || canSpecial())) {
+            e.preventDefault()
+            return action('answer', idx)
+          }
+        }
+      } else if ((e.key === 'ArrowLeft' || e.key === 'Backspace') && !run.done) {
         e.preventDefault()
         action('prev')
       } else if (
         e.key === 'ArrowRight' ||
-        ((e.key === ' ' || e.key === 'Enter') && !e.target.matches('button:focus-visible'))
+        ((e.key === ' ' || e.key === 'Enter') && !e.target?.matches?.('button:focus-visible'))
       ) {
         e.preventDefault()
         advance()
