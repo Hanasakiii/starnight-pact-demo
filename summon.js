@@ -564,17 +564,27 @@
           (test ? btn('clear', '重新开始试抽') : ''),
       )
     }
+    let modalReturn = null, modalKey = ''
     function releaseModal() {
       view.inert = false
       const topBar = document.querySelector?.('#bar')
       if (topBar) topBar.inert = false
+      const backEl = modalReturn?.isConnected ? modalReturn : (modalReturn?.isConnected === false && modalKey ? view.querySelector?.('[data-hs="' + modalKey + '"]') : null)
+      modalReturn = null
+      modalKey = ''
+      if (!disposed && backEl) backEl.focus?.({ preventScroll: true })
     }
-    function closeModal() {
-      releaseModal()
+    function closeModal(restore = true) {
+      if (!restore) { modalReturn = null; modalKey = '' }
       if (dialog.open) dialog.close()
+      releaseModal()
     }
     dialog.addEventListener?.('close', releaseModal)
     function pop(title, html) {
+      if (!dialog.open) {
+        modalReturn = document.activeElement
+        modalKey = modalReturn?.dataset?.hs || ''
+      }
       dialog.innerHTML =
         '<div class="hs-modal"><div class="hs-modalhead"><h3>' +
         title +
@@ -663,8 +673,8 @@
           break
         case 'clear':
           test = { ...scratch(), rates: { ...test.rates } }
-          closeModal()
           landing()
+          closeModal()
           break
         case 'back':
           landing()
@@ -687,8 +697,8 @@
           if (!validate(r)) return
           current().rates = r
           if (!test) ctx.save()
-          closeModal()
           landing()
+          closeModal()
           ctx.toast(test ? '已调整试抽概率' : '新概率从下一抽起生效')
         }
       }
@@ -702,7 +712,7 @@
       disposed = true
       stopRitual?.()
       document.removeEventListener('keydown',key)
-      closeModal()
+      closeModal(false)
       live.remove()
     }
   }

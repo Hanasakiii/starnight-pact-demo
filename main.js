@@ -303,21 +303,29 @@
   }, true)
   // Web Audio starts after a gesture only. Keyboard-only players can unlock it too.
   document.addEventListener('keydown', () => sfx('unlock'), { once:true })
+  const canMove = () => !window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+  let panelReturn = null
   function freeze() {
     clearTimeout(timer)
     auto = false
   }
-  function close() {
+  function close(restore = true) {
     artRig?.dispose()
     artRig=null
     if (panel.contains($('#toast'))) document.body.append($('#toast'))
     app.inert = bar.inert = false
-    if (panel.open) panel.close()
+    const wasOpen = panel.open
+    if (wasOpen) panel.close()
     panel.innerHTML = ''
+    const backEl = panelReturn
+    panelReturn = null
+    if (restore && wasOpen && backEl?.isConnected) backEl.focus?.({ preventScroll: true })
   }
   function dialog(title, content, typ = '') {
+    const prev = panel.open ? panelReturn : document.activeElement
     freeze()
-    close()
+    close(false)
+    panelReturn = prev
     panel.className = typ
     panel.innerHTML = `<section class="panel-content"><div class="panel-title"><h2>${title}</h2>${ico('关闭', 'close', 'G.close()')}</div>${content}</section>`
     app.inert = bar.inert = true
@@ -325,6 +333,9 @@
   }
   panel.addEventListener('close', () => {
     app.inert = bar.inert = false
+    const backEl = panelReturn
+    panelReturn = null
+    if (backEl?.isConnected) backEl.focus?.({ preventScroll: true })
   })
   panel.addEventListener('cancel', (e) => {
     e.preventDefault()
@@ -362,7 +373,7 @@
       dispose = null
     }
     freeze()
-    close()
+    close(false)
     mode = next
     score?.pause(next === 'film')
     musicTheme()
@@ -1193,14 +1204,14 @@
       'read',
       r.viewOnly ? '结局回看' : by(id).chapter,
       r.viewOnly ? () => memories(id) : home,
-      `<button class="toptext" aria-label="记录" onclick="G.log()">${icon('book', 18)}<span>记录</span></button><button class="toptext" id="auto" onclick="G.auto()">${icon('play', 15)}自动</button><button class="toptext" onclick="G.skip()">${icon('more', 19)}快进</button>${ico('隐藏界面，欣赏场景', 'eye', 'G.hideUI()')}`,
+      `<button class="toptext" aria-label="记录" onclick="G.log()">${icon('book', 18)}<span>记录</span></button><button class="toptext" id="auto" aria-pressed="false" onclick="G.auto()">${icon('play', 15)}自动</button><button class="toptext" onclick="G.skip()">${icon('more', 19)}快进</button>${ico('隐藏界面，欣赏场景', 'eye', 'G.hideUI()')}`,
     )
     app.style.setProperty('--tint', tones[id])
     const scene = sceneryFor(p),
       look = [3, 5, 6, 30, 35, 36, 41].includes(p) ? 'field' : attire(id)
     app.innerHTML = `<div class="panorama">${landscape(scene)}</div><div class="scene-skirt"></div><div class="partnerArt ${look === 'gala' ? 'formal' : ''}">${portrait(id, look)}</div>
  <div id="sceneHead"><small id="location"></small><h1>${d.title}</h1>${lineStar}</div><div class="replies" id="replies"></div>
- <button class="speech" onclick="G.next()"><span class="who"></span><span class="said"></span><span class="speechHint"></span></button>
+ <button class="speech" onclick="G.next()"><span class="who"></span><span class="said" aria-live="polite"></span><span class="speechHint"></span></button>
  <button class="showUI" onclick="G.hideUI()">${icon('eye', 18)} 回到剧情</button>`
     storyRig = window.Companion?.mount(app, { asset, id, key: look, name: by(id).name, sfx, scope: 'read', onReact: halt })
     dispose = () => {
@@ -1214,7 +1225,11 @@
   }
   function halt() {
     freeze()
-    if ($('#auto')) $('#auto').innerHTML = icon('play', 15) + '自动'
+    const b = $('#auto')
+    if (b) {
+      b.innerHTML = icon('play', 15) + '自动'
+      b.setAttribute('aria-pressed', 'false')
+    }
   }
   function renderLine() {
     clearTimeout(timer)
@@ -1233,13 +1248,14 @@
     $('.who').innerHTML = icon('star', 16) + (card.who || '旁白')
     $('.said').textContent = card.t
     storyRig?.say(card.who === by(r.id).name ? card.t : '')
-    $('.said').animate(
-      [
-        { opacity: 0.18, transform: 'translateY(4px)' },
-        { opacity: 1, transform: 'none' },
-      ],
-      { duration: 210 },
-    )
+    if (canMove())
+      $('.said').animate(
+        [
+          { opacity: 0.18, transform: 'translateY(4px)' },
+          { opacity: 1, transform: 'none' },
+        ],
+        { duration: 210 },
+      )
     $('.speechHint').innerHTML = choice
       ? '请选择'
       : `<small>${r.pos + 1} / ${all.length}</small>　继续 ${icon('next', 16)}`
@@ -1289,7 +1305,7 @@
   function next() {
     if (!narrating() || panel.open) return
     if (app.classList.contains('has-reply')) {
-      $('#replies').animate([{ transform: 'translateY(-4px)' }, { transform: 'none' }], { duration: 230 })
+      if (canMove()) $('#replies').animate([{ transform: 'translateY(-4px)' }, { transform: 'none' }], { duration: 230 })
       return
     }
     note()
@@ -1363,9 +1379,10 @@
       const bad = (t) => {
         cue.textContent = t
         sfx('hit')
-        b.animate([{ transform: 'translateX(6px)' }, { transform: 'translateX(-6px)' }, { transform: 'none' }], {
-          duration: 200,
-        })
+        if (canMove())
+          b.animate([{ transform: 'translateX(6px)' }, { transform: 'translateX(-6px)' }, { transform: 'none' }], {
+            duration: 200,
+          })
       }
       if ([8, 18].includes(v)) {
         if (i !== phase) return bad(phase ? '点亮第二个目标。' : label)
@@ -1624,7 +1641,11 @@
       if (auto) halt()
       else if (!app.classList.contains('has-reply')) {
         auto = true
-        $('#auto').innerHTML = icon('pause', 14) + '暂停'
+        const b = $('#auto')
+        if (b) {
+          b.innerHTML = icon('pause', 14) + '暂停'
+          b.setAttribute('aria-pressed', 'true')
+        }
         renderLine()
       } else toast('请先选择你想做的事')
     },
@@ -1647,17 +1668,58 @@
     keep,
   }
   document.addEventListener('keydown', (e) => {
-    if (panel.open || e.target.matches('input,textarea,select')) return
+    if (panel.open || e.altKey || e.ctrlKey || e.metaKey || e.isComposing || e.target?.matches?.('input,textarea,select')) return
+    if (document.body.classList.contains('hiddenui')) {
+      if (e.key === 'Escape' || e.key === ' ' || e.key === 'Enter' || e.key === 'h' || e.key === 'H') {
+        e.preventDefault()
+        G.hideUI()
+      }
+      return
+    }
     if (e.key === 'Escape' && ['read', 'mem', 'prep', 'gallery', 'end', 'tryst', 'studio', 'journal','concert','homeward','travel'].includes(mode)) {
-      if (document.body.classList.contains('hiddenui')) return G.hideUI()
       back?.()
       return
     }
-    if (mode === 'tryst' && /^[12]$/.test(e.key)) document.querySelectorAll('.tryst-answer')[+e.key - 1]?.click()
-    if (!narrating() || document.body.classList.contains('hiddenui')) return
+    if (mode === 'tryst') {
+      if (/^[12]$/.test(e.key)) {
+        const pick = document.querySelectorAll('.tryst-answer')[+e.key - 1]
+        if (pick) { e.preventDefault(); pick.click() }
+      } else if ((e.key === 'Enter' || e.key === ' ') && !e.target?.matches?.('button:focus-visible')) {
+        const cta = document.querySelector('.tryst-buttons .ctl.gold')
+        if (cta) { e.preventDefault(); cta.click() }
+      }
+      return
+    }
+    if (mode === 'assist') {
+      if (/^[1-3]$/.test(e.key)) {
+        const orb = document.querySelector('#lesson [data-n="' + (+e.key - 1) + '"]')
+        if (orb) { e.preventDefault(); orb.click() }
+      } else if (e.key === ' ' && !e.target?.matches?.('button:focus-visible')) {
+        const beat = document.querySelector('#lesson .ctl.gold[data-n="0"]')
+        if (beat) { e.preventDefault(); beat.click() }
+      }
+      return
+    }
+    if (mode === 'prep') {
+      if (/^[1-7]$/.test(e.key)) {
+        const ally = document.querySelectorAll('.friends button')[+e.key - 1]
+        if (ally) { e.preventDefault(); ally.click() }
+      } else if (e.key === 'Enter' && !e.target?.matches?.('button:focus-visible')) {
+        document.querySelector('.brief .ctl.gold')?.click()
+      }
+      return
+    }
+    if (mode === 'reward' && e.key === 'Enter' && !e.target?.matches?.('button:focus-visible')) {
+      document.querySelector('.report .ctl.gold')?.click()
+      return
+    }
+    if (!narrating()) return
+    if (e.key === 'l' || e.key === 'L') { e.preventDefault(); log(); return }
+    if (e.key === 'a' || e.key === 'A') { e.preventDefault(); G.auto(); return }
+    if (e.key === 'h' || e.key === 'H') { e.preventDefault(); G.hideUI(); return }
     if (
       (e.key === ' ' || e.key === 'ArrowRight' || e.key === 'Enter') &&
-      !e.target.matches('button:focus-visible')
+      !e.target?.matches?.('button:focus-visible')
     ) {
       e.preventDefault()
       next()

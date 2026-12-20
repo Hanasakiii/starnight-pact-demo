@@ -68,6 +68,7 @@
     const q = (s) => root.querySelector('.ft-' + s)
     const area = q('view'),
       dialog = q('modal')
+    let modalReturn = null, modalKey = ''
     function pop(title, body, key = '') {
       // Redrawing a skill, hero or deck choice should keep the active
       // control in place, even if the panel was scrolled on a small phone.
@@ -80,6 +81,8 @@
         <header><h2>${glyph('compass', 24)}${title}</h2>${round('close', 'close', '关闭')}</header>
         ${body}</div>`
       if (!dialog.open) {
+        modalReturn = document.activeElement
+        modalKey = modalReturn?.dataset?.ft || ''
         area.inert = true
         const topBar = document.querySelector('#bar')
         if (topBar) topBar.inert = true
@@ -94,6 +97,10 @@
       area.inert = false
       const topBar = document.querySelector('#bar')
       if (topBar) topBar.inert = false
+      const backEl = modalReturn?.isConnected ? modalReturn : (modalReturn?.isConnected === false && modalKey ? root.querySelector('[data-ft="' + modalKey + '"]') : null)
+      modalReturn = null
+      modalKey = ''
+      if (root.isConnected && backEl) backEl.focus?.({ preventScroll: true })
     }
     dialog.onclose = releaseModal
     function close() {

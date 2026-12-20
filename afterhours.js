@@ -717,6 +717,7 @@
     const page = q('.ah-sheet'),
       topNav = q('.ah-top'),
       diary = q('.ah-diary')
+    let diaryReturn = null
     const setDiaryInert = (on) => {
       topNav.inert = page.inert = on
     }
@@ -873,12 +874,17 @@
       earned = false
       render()
     }
-    function closeDiary() {
+    function closeDiary(restore = true) {
+      if (!restore) diaryReturn = null
       setDiaryInert(false)
-      if (diary.open) diary.close()
+      const wasOpen = diary.open
+      if (wasOpen) diary.close()
+      const backEl = diaryReturn
+      diaryReturn = null
+      if (restore && wasOpen && awake && backEl?.isConnected) backEl.focus?.({ preventScroll: true })
     }
     function resume() {
-      closeDiary()
+      closeDiary(false)
       if (direct) return leave()
       run = slot.run
       echo = false
@@ -964,6 +970,7 @@
       </div><div class="ah-list ah-${active}">${content}</div>
       <div class="ah-foot"><span>${active === 'album' ? '重温不改变进度' : echo ? '点选对白，在收藏中跳转' : '点选对白回溯，保留收藏'}</span>${tools}</div>`
       if (!diary.open) {
+        diaryReturn = document.activeElement
         setDiaryInert(true)
         diary.showModal()
       }
@@ -1009,7 +1016,7 @@
           else return jump(3, 0)
           return render()
         case 'jump':
-          closeDiary()
+          closeDiary(false)
           return jump(...val.split('-').map(Number))
         case 'tips':
           tips = !tips
@@ -1027,7 +1034,7 @@
           return resume()
         case 'watch':
           if (!slot.album[val]) return
-          closeDiary()
+          closeDiary(false)
           echo = true
           run = replayRun(slot.album[val], 0)
           return jump(0, 0)
@@ -1047,7 +1054,16 @@
         e.preventDefault()
         return action(root.classList.contains('ah-focused') ? 'focus' : 'home')
       }
-      if (root.classList.contains('ah-focused')) return
+      if (root.classList.contains('ah-focused')) {
+        if (e.key === ' ' || e.key === 'Enter' || e.key === 'h' || e.key === 'H') {
+          e.preventDefault()
+          action('focus')
+        }
+        return
+      }
+      if (e.key === 'l' || e.key === 'L') { e.preventDefault(); return action('journal') }
+      if (e.key === 'a' || e.key === 'A') { e.preventDefault(); return action('auto') }
+      if (e.key === 'h' || e.key === 'H') { e.preventDefault(); return action('focus') }
       if (/^[1-3]$/.test(e.key)) {
         const keys = page.querySelectorAll(
           '[data-ah="answer"], [data-ah="try"]:not([data-val="listen"],[data-val="help"])'
@@ -1069,14 +1085,19 @@
       if (b && !b.disabled) action(b.dataset.ah, b.dataset.val)
     }
     render()
-    const onDiaryClose = () => setDiaryInert(false)
+    const onDiaryClose = () => {
+      setDiaryInert(false)
+      const backEl = diaryReturn
+      diaryReturn = null
+      if (awake && backEl?.isConnected) backEl.focus?.({ preventScroll: true })
+    }
     diary.addEventListener('close', onDiaryClose)
     root.addEventListener('click', clicked)
     document.addEventListener('keydown', keydown)
     return () => {
       awake = false
       clearTimeout(timer)
-      closeDiary()
+      closeDiary(false)
       diary.removeEventListener('close', onDiaryClose)
       actor?.dispose()
       stopChimes()
