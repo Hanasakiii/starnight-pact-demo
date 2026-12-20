@@ -811,14 +811,22 @@
   ]
   let queenTouchTurn = 0
   function queenArt() {
+    let stripped = !!(window.StarCrusade?.loadState?.()?.outfits?.includes('boudoir4.webp'))
     dialog(
       '赤龙·焰姬 · 绯纱侍寝原画',
-      `<div class="art-frame queen-art-frame"><div class="queen-art-stage"><img class="queen-art-img" src="${asset('asset4.webp')}" alt="赤龙·焰姬"></div><div class="touch-quote spoken" id="queen-quote">轻触下方敏感部位，倾听女王的寝宫私语</div><div class="touch-menu queen-touch-bar">${queenTouches.map(([part], i) => `<button data-qzone="${i}">${part}</button>`).join('')}<button onclick="G.card(4)">✦ 3D 珍藏卡</button></div></div>`,
+      `<div class="art-frame queen-art-frame"><div class="queen-art-stage"><img class="queen-art-img" src="${asset(stripped ? 'boudoir4.webp' : 'asset4.webp')}" alt="赤龙·焰姬"></div><div class="touch-quote spoken" id="queen-quote">轻触下方敏感部位，倾听女王的寝宫私语</div><div class="touch-menu queen-touch-bar">${queenTouches.map(([part], i) => `<button data-qzone="${i}">${part}</button>`).join('')}<button data-qstrip="1">👗 切换龙榻褪衣CG</button><button onclick="G.close();G.crusade('harem',{heroId:4,fullscreen:true})">🔍 全屏烛光直触</button></div></div>`,
       'velour-art queen-art-modal',
     )
     const box = panel.querySelector('.queen-art-frame')
     if (box)
       box.onclick = (e) => {
+        if (e.target.closest('[data-qstrip]')) {
+          stripped = !stripped
+          const imgEl = panel.querySelector('.queen-art-img')
+          if (imgEl) imgEl.src = asset(stripped ? 'boudoir4.webp' : 'asset4.webp')
+          window.StarCrusade?.playLobbyVoice?.(st, asset, 4, 5)
+          return
+        }
         const b = e.target.closest('[data-qzone]')
         if (!b) return
         const idx = Number(b.dataset.qzone)
@@ -830,6 +838,7 @@
         const imgEl = panel.querySelector('.queen-art-img')
         imgEl?.animate?.([{ transform: 'scale(1.025)' }, { transform: 'scale(1)' }], { duration: 360 })
         sfx(idx === 0 || idx === 3 ? 'magic' : 'page')
+        window.StarCrusade?.playLobbyVoice?.(st, asset, 4, idx)
       }
   }
   function art(id, key = attire(id)) {
@@ -1832,6 +1841,7 @@
     crusade,
     frontier,
     options,
+    audioState: () => st,
     audio: audioToggle,
     quiet() {
       st.quiet = !st.quiet

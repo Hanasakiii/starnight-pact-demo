@@ -43,11 +43,11 @@
     'erotic_hit.mp3', 'erotic_strip_gasp.mp3', 'erotic_climax.mp3',
   ]
 
-  // 全部 11 套第二形态私密闺房蕾丝 CG 清单（4 UR + 7 SSR）
+  // 全部 12 套第二形态私密闺房蕾丝 CG 清单（4 UR + 8 SSR 全员 100% 覆盖！）
   const ALL_BOUDOIR_ARTS = [
     'boudoir1.webp', 'boudoir2.webp', 'boudoir3.webp', 'boudoir4.webp',
     'boudoir9.webp', 'boudoir10.webp', 'boudoir11.webp',
-    'boudoir12.webp', 'boudoir13.webp', 'boudoir14.webp', 'boudoir15.webp',
+    'boudoir12.webp', 'boudoir13.webp', 'boudoir14.webp', 'boudoir15.webp', 'boudoir16.webp',
   ]
 
   // 8 件情趣信物 / 闺房秘饰装备（随关卡进度或亲密好感解锁，赋予初始绯欲、额外破盾、弱点暴伤、嗜血汲取等策略词条）
@@ -325,7 +325,7 @@
     },
     {
       id: 16, title: '怒涛', name: '卡琳娜', rank: 'SSR', element: '风', role: '强袭', job: '绯海女船长',
-      hpBase: 1040, atkBase: 246, spd: 117,
+      hpBase: 1040, atkBase: 246, spd: 117, stripArt: 'boudoir16.webp',
       basic: { name: '海盗火铳', desc: '拔枪轰击造成 100% 风属性伤害，恢复 1 点战技点。' },
       skill: { name: '狂澜登舷斩', kind: 'aoe', mult: 1.72, buffAtk: true, desc: '率队排炮齐射对敌方全体造成 172% 风属性群伤，并振奋全队攻击力 20%！' },
       ult: { name: '怒涛舰炮 · 船长室征服', kind: 'single', mult: 2.98, desc: '敞开船长红袍齐射 298% 狂风炮火，瞬间轰碎敌军甲胄！' },
@@ -418,8 +418,9 @@
       hp: 3600, atk: 175, toughness: 3, weak: ['月', '火', '光'],
       recLv: 3, rewardTickets: 6, xp: 190,
       desc: '第一章关底首领！善用团长【爱抚催情】助女主秒满 100% 绯欲，释放全屏爆衣必杀清场！',
+      unlockOutfit: { heroId: 16, art: 'boudoir16.webp', title: '怒涛·卡琳娜「微醺船长室皮束衣」私密装扮' },
       unlockVideo: { key: 'v1', file: 'story0.mp4', heroId: 1, title: '《星夜初契 · 露台解纱》实机剧情短片', caption: '首战告捷的星夜露台，紫弦卸下弓弦贴入你怀中，夜风吹开颈后暗扣……' },
-      unlockNote: '触发剧情视频《星夜初契》+ 契约信 ×6',
+      unlockNote: '解锁卡琳娜船长室CG + 视频《星夜初契》',
       prelude: {
         title: '露台决战 · 翼魔夜袭',
         scene: '巨大的翡翠翼魔盘旋在星港灯塔顶端，狂风吹得女伴们的裙摆猎猎作响。只要击溃这头首领，今晚的露台庆功宴便无人打扰。',
@@ -542,9 +543,10 @@
       vanguard: { name: '熔岩龙鳞战卫', foeId: 27 },
       hp: 13800, atk: 355, toughness: 4, weak: ['水', '月', '光'],
       recLv: 12, rewardTickets: 4, xp: 450,
-      desc: '盘踞王座阶梯的成年魔龙与战卫，获胜解锁赤龙女王·焰姬专属黑金蕾丝龙榻装！',
+      desc: '盘踞王座阶梯的成年魔龙与战卫，获胜解锁赤龙女王·焰姬专属黑金蕾丝龙榻装与龙榻侍寝短片！',
       unlockOutfit: { heroId: 4, art: 'boudoir4.webp', title: '赤龙·焰姬「龙榻黑金蕾丝」UR 闺房装扮' },
-      unlockNote: '解锁焰姬 UR 闺房装 + 经验 +450',
+      unlockVideo: { key: 'v6', file: 'story2.mp4', heroId: 4, title: '《龙榻炽焰 · 女王彻夜赐宠》动态剧情视频', caption: '王座黑阶平息，赤龙女王卸下金冠斜倚龙榻，黑丝长腿勾住你的腰际宣示彻夜占有……' },
+      unlockNote: '解锁焰姬 UR 闺房装 + 视频《龙榻炽焰》',
       prelude: {
         title: '王座黑阶 · 烬火龙威',
         scene: '迈上第四章绯夜王座的熔岩黑阶，黑曜烬火孽龙咆哮着喷吐热浪。赤龙女王·焰姬冷艳挑眉，握紧你的手掌按在自己滚烫的锁骨下宣示真龙主权。',
@@ -1197,6 +1199,26 @@
       key = basicAltToggle[vt] === 1 ? `erotic_basic_${vt}b.mp3` : `erotic_basic_${vt}.mp3`
     }
     playEroticSfx(st, asset, key, hero?.id || 0, delayMs)
+  }
+
+  let lobbyTalkToggle = 0
+  function playLobbyVoice(st, asset, heroId = 1, zoneOrMode = 'talk') {
+    const h = heroById(heroId) || ROSTER[0]
+    if (zoneOrMode === 'talk') {
+      lobbyTalkToggle = (lobbyTalkToggle + 1) % 3
+      playHeartbeat(st, false)
+      if (lobbyTalkToggle === 1) playEroticSfx(st, asset, 'erotic_kiss.mp3', h.id, 0)
+      else playHeroMoveEroticSfx(st, asset, h, lobbyTalkToggle === 2 ? 'skill' : 'basic')
+      return
+    }
+    const z = Number(zoneOrMode)
+    playHeartbeat(st, z === 3 || z === 5)
+    if (z === 1) playEroticSfx(st, asset, 'erotic_kiss.mp3', h.id, 0)
+    else if (z === 2) playEroticSfx(st, asset, 'erotic_lick.mp3', h.id, 0)
+    else if (z === 3) playHeroMoveEroticSfx(st, asset, h, 'skill')
+    else if (z === 4) playEroticSfx(st, asset, 'erotic_caress.mp3', h.id, 0)
+    else if (z === 5) playHeroMoveEroticSfx(st, asset, h, 'ult')
+    else playHeroMoveEroticSfx(st, asset, h, 'basic')
   }
 
   function normalizeSquad(st, cs) {
@@ -2067,13 +2089,13 @@
       cs.commanderXp = Math.max(cs.commanderXp, 2400)
       cs.cleared = STAGES.map((s) => s.id)
       cs.outfits = [...ALL_BOUDOIR_ARTS]
-      cs.videos = ['v1', 'v2', 'v3', 'v4', 'v5']
+      cs.videos = ['v1', 'v2', 'v3', 'v4', 'v5', 'v6']
       cs.relics = CRUSADE_RELICS.map((r) => r.id)
       cs.gifts = Math.max(cs.gifts || 0, 25)
       st.pool.tickets = Math.max(st.pool.tickets || 0, 30)
       autoBestSquad(st, cs)
       saveState(cs)
-      return { tab: 'harem', msg: '♥ 已一键解锁全 20 位五属性群芳、8 件闺房情趣信物、11 套褪衣 CG 与 5 段动态剧情视频！' }
+      return { tab: 'harem', msg: '♥ 已一键解锁全 20 位五属性群芳、8 件闺房情趣信物、12 套褪衣 CG 与 6 段动态剧情视频！' }
     }
     return null
   }
@@ -2091,7 +2113,7 @@
         <span>闺房情趣信物 <b>${cs.relics.length}/${CRUSADE_RELICS.length}</b></span>
         <span>闺房褪衣 CG <b>${cs.outfits.length}/${ALL_BOUDOIR_ARTS.length}</b></span>
         <span>侍寝小剧场 <b>${(cs.completedTrysts || []).length}/20</b></span>
-        <span>剧情视频节点 <b>${cs.videos.length}/5</b></span>
+        <span>剧情视频节点 <b>${cs.videos.length}/6</b></span>
       </div>
       <div class="cr-rv-grid">
         <button type="button" class="cr-rv-btn is-gold" data-rv="gift-pulls">
@@ -2700,17 +2722,17 @@
         </div>
 
         <div class="cr-milestone-bar">
-          <span>✦ 12 关全奖励路线（闺房CG ${cs.outfits.length}/${ALL_BOUDOIR_ARTS.length} · 视频 ${cs.videos.length}/5）：</span>
+          <span>✦ 12 关全奖励路线（闺房CG ${cs.outfits.length}/${ALL_BOUDOIR_ARTS.length} · 视频 ${cs.videos.length}/6）：</span>
           <em class="${cs.outfits.includes('boudoir12.webp') ? 'done' : ''}">👗1-1 薇薇安女仆装</em>
           <em class="${cs.outfits.includes('boudoir3.webp') ? 'done' : ''}">👗1-2 绯雪红蕾丝</em>
-          <em class="${cs.videos.includes('v1') ? 'done' : ''}">🎬1-3 露台视频</em>
+          <em class="${cs.outfits.includes('boudoir16.webp') && cs.videos.includes('v1') ? 'done' : ''}">👗🎬1-3 卡琳娜CG+露台视频</em>
           <em class="${cs.outfits.includes('boudoir13.webp') ? 'done' : ''}">👗2-1 莎乐美卸面装</em>
           <em class="${cs.outfits.includes('boudoir2.webp') ? 'done' : ''}">👗2-2 璃歌湿纱</em>
           <em class="${cs.outfits.includes('boudoir14.webp') ? 'done' : ''}">👗🎬2-3 雪乃私汤装+视频</em>
           <em class="${cs.outfits.includes('boudoir15.webp') ? 'done' : ''}">👗3-1 花魁椿束衣</em>
           <em class="${cs.outfits.includes('boudoir1.webp') ? 'done' : ''}">👗3-2 紫弦裸背</em>
           <em class="${cs.outfits.includes('boudoir10.webp') ? 'done' : ''}">👗🎬3-3 瑟琳娜UR装+视频</em>
-          <em class="${cs.outfits.includes('boudoir4.webp') ? 'done' : ''}">👗4-1 焰姬UR龙榻</em>
+          <em class="${cs.outfits.includes('boudoir4.webp') && cs.videos.includes('v6') ? 'done' : ''}">👗🎬4-1 焰姬UR龙榻+视频</em>
           <em class="${cs.outfits.includes('boudoir11.webp') ? 'done' : ''}">👗🎬4-2 米迦勒UR婚纱+视频</em>
           <em class="${cs.outfits.includes('boudoir9.webp') ? 'done' : ''}">👗🎬4-3 莉莉丝UR魅魔+终章视频</em>
         </div>
@@ -3116,7 +3138,7 @@
           <div class="cr-gacha-panel">
             <small>FATE SUMMON · 五属性 × 四大战斗职能 · 二十群芳全收录</small>
             <h3>绯月契约 · 二十人盛装召唤</h3>
-            <p>抽取不同属性（<b>月 / 水 / 风 / 火 / 光</b>）与技能职能（<b>强袭 / 破盾 / 守护 / 治愈</b>）的成年女性角色组建最强后宫小队！共 <b>11 位 UR/SSR 女主配备专属第二形态闺房蕾丝 CG</b>；十连必出 SSR 或 UR，再抽 <b>${urLeft}</b> 次必出 UR 女皇！</p>
+            <p>抽取不同属性（<b>月 / 水 / 风 / 火 / 光</b>）与技能职能（<b>强袭 / 破盾 / 守护 / 治愈</b>）的成年女性角色组建最强后宫小队！<b>全 12 位 UR / SSR 女主 100% 配备专属第二形态闺房蕾丝 CG</b>；十连必出 SSR 或 UR，再抽 <b>${urLeft}</b> 次必出 UR 女皇！</p>
             <div class="cr-ticket-bar">持有契约信：<b>${st.pool.tickets}</b> 封　|　催情绯香：<b>${cs.gifts}</b> 瓶　|　已结契：<b>${owned.length} / 20</b></div>
             <div class="cr-draw-btns">
               <button type="button" class="ctl" data-cr="pull" data-val="1" ${st.pool.tickets < 1 ? 'disabled' : ''}>单次召唤 (1封)</button>
@@ -3242,7 +3264,7 @@
           ${battle ? `<button type="button" role="tab" aria-selected="${tab === 'battle'}" class="${tab === 'battle' ? 'on' : ''}" data-cr="tab" data-val="battle">🔥 激战中 (${battle.stage.code})</button>` : ''}
           <button type="button" role="tab" aria-selected="${tab === 'squad'}" class="${tab === 'squad' ? 'on' : ''}" data-cr="tab" data-val="squad">♛ 出战编队 (战力 ${squadPower()})</button>
           <button type="button" role="tab" aria-selected="${tab === 'gacha'}" class="${tab === 'gacha' ? 'on' : ''}" data-cr="tab" data-val="gacha">✦ 二十群芳召唤 (${st.pool.tickets}封)</button>
-          <button type="button" role="tab" aria-selected="${tab === 'harem'}" class="${tab === 'harem' ? 'on' : ''}" data-cr="tab" data-val="harem">♥ 后宫图鉴与喂养 (${allOwnedIds(st, cs).length}/20 · CG ${cs.outfits.length}/11)</button>
+          <button type="button" role="tab" aria-selected="${tab === 'harem'}" class="${tab === 'harem' ? 'on' : ''}" data-cr="tab" data-val="harem">♥ 后宫图鉴与喂养 (${allOwnedIds(st, cs).length}/20 · CG ${cs.outfits.length}/${ALL_BOUDOIR_ARTS.length})</button>
         </div>
         <div class="cr-body">
           ${tab === 'battle' && battle ? renderBattle() : tab === 'squad' ? renderSquad() : tab === 'gacha' ? renderGacha() : tab === 'harem' ? renderHarem() : renderStages()}
@@ -3856,6 +3878,11 @@
     if (bootAction === 'bossBurst') {
       startStage(9, true, null)
     } else {
+      if (bootAction && typeof bootAction === 'object' && bootAction.heroId) {
+        inspectedHeroId = Number(bootAction.heroId) || 1
+        haremStripped = wearsStripInField(inspectedHeroId)
+        if (bootAction.fullscreen) haremFullscreen = true
+      }
       render()
     }
 
@@ -3905,6 +3932,7 @@
     commanderLevel,
     isStripUnlocked,
     giftIncense,
+    playLobbyVoice,
     applyReviewAction,
     openReviewConsole,
     summonExpanded,

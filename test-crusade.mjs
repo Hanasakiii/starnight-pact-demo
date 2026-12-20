@@ -83,7 +83,7 @@ test('20 位五属性成年伙伴、11 套 UR/SSR 闺房褪衣 CG、女皇战后
       assert.ok(existsSync(new URL(`assets/${h.stripArt}`, here)), `第二形态闺房立绘 assets/${h.stripArt} 必须存在`)
     }
   }
-  assert.equal(stripRosterCount, 11, '4 位 UR 女皇 + 7 位人气 SSR 共计 11 套专属闺房褪衣 CG')
+  assert.equal(stripRosterCount, 12, '4 位 UR 女皇 + 8 位 SSR 全员 100% 共计 12 套专属闺房褪衣 CG')
 
   assert.equal(StarCrusade.EROTIC_SFX_FILES.length, 22, '必须包含完整的 22 段真人女声优四声线娇喘/湿吻/舐音/破衣/绝顶实录音效')
   for (const mp3 of StarCrusade.EROTIC_SFX_FILES) {
@@ -117,8 +117,8 @@ test('20 位五属性成年伙伴、11 套 UR/SSR 闺房褪衣 CG、女皇战后
       surrenderNodes++
     }
   }
-  assert.equal(outfitNodes, 11, '11 处随进度解锁私密闺房装扮节点')
-  assert.equal(videoNodes, 5, '5 处随进度触发实机 MP4 剧情视频节点')
+  assert.equal(outfitNodes, 12, '12 处随进度解锁私密闺房装扮节点')
+  assert.equal(videoNodes, 6, '6 处随进度触发实机 MP4 剧情视频节点')
   assert.equal(surrenderNodes, 4, '4 位女性首领战后臣服调教节点')
 })
 
@@ -240,8 +240,8 @@ test('三阶亲密催情绯香喂养、立项评审台全解锁 11 套 CG 与 Ar
   const rv = StarCrusade.applyReviewAction('unlock-all', st, cs)
   assert.equal(rv.tab, 'harem')
   assert.equal(StarCrusade.allOwnedIds(st, cs).length, 20)
-  assert.equal(cs.outfits.length, 11)
-  assert.equal(cs.videos.length, 5)
+  assert.equal(cs.outfits.length, 12)
+  assert.equal(cs.videos.length, 6)
   assert.equal(cs.relics.length, 8, '评审全解锁应同时解锁全部 8 件闺房情趣信物')
 
   // 验证闺房情趣信物装备与实战词条生效（初始绯欲、额外破盾、吸血、奥义余韵、开局圣盾）

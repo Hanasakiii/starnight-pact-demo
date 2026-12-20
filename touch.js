@@ -248,6 +248,7 @@
       plane.classList.add('performing')
       fade = setTimeout(() => plane.classList.remove('performing'), 2320)
       sfx(plan?.sound ?? (i === 0 || i === 5 ? 'magic' : 'page'))
+      window.StarCrusade?.playLobbyVoice?.(window.G?.audioState?.() || null, asset, id, i)
       clearTimeout(reset)
       burst?.remove()
       plane.classList.remove('peek')

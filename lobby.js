@@ -180,11 +180,12 @@
         <div class="port-outfits" role="group" aria-label="选择服装"></div>
       </section>
       <nav class="port-foot" aria-label="大厅菜单">${navItems.map(([k, title]) => {
+        const displayTitle = k === 'sea' && window.StarCrusade ? '春宵回想' : title
         const dot = (k === 'cards' && st.pool.tickets) ||
           (k === 'blade' && st.pool.owned?.some((u) => !st.trained?.[u])) ||
           (k === 'book' && st.campaign && ((window.Campaign?.homeward?.list?.(st) || []).some((s) => s.open && !s.read) || (window.Campaign?.keepsake?.all?.(st.campaign) || []).some((s) => s.open && !s.replies.length)))
         const glyph = k === 'sea' ? (harborGlyph('frontier') || crusadeGlyphFallback) : harborGlyph(k)
-        return `<button data-port="${k}"><span class="port-badge">${glyph}${dot ? '<i></i>' : ''}</span>${title}</button>`
+        return `<button data-port="${k}"><span class="port-badge">${glyph}${dot ? '<i></i>' : ''}</span>${displayTitle}</button>`
       }).join('')}
        <button data-port="frontier" class="az-expedition"><img src="${asset('isle'+ Math.min(6,1+Math.floor((st.campaign?.cleared||0)/5))+'.webp')}" alt="">
         <span class="az-star">${window.StarCrusade ? (harborGlyph('crusade') || crusadeGlyphFallback) : harborGlyph('frontier')}</span>
@@ -221,7 +222,9 @@
     function update() {
       const { id, name, chapter, job, skill: heroSkill } = active
       const isUr = id === 4
-      const bond = st.bonds[id] || 0
+      const csNow = window.StarCrusade?.loadState?.()
+      const bond = csNow ? window.StarCrusade.heroBond(st, csNow, id) : st.bonds[id] || 0
+      const dispLv = csNow ? Math.max(level(id), window.StarCrusade.heroLevel(st, csNow, id)) : level(id)
       ctx.musicTheme?.(isUr ? st.featured || 1 : id)
       const key = now(),
         look = isUr ? Wardrobe.queen?.[key] : Wardrobe.catalog[id][key]
@@ -285,16 +288,18 @@
       const skillTag = heroSkill ? ` · ${heroSkill}` : ''
       q('.port-copy').innerHTML = `<div class="port-job"><i class="${isUr ? 'is-ur' : ''}">${isUr ? 'UR' : 'SSR'}</i><b></b>${isUr ? fireSvg : icon(elements[id], 19)}${job}${skillTag}<em class="bond-tier">${bondStage(bond)}</em></div>
         <div class="az-name"><h1>${name}</h1>
-        <button data-port="more" title="角色属性与战术牌组" aria-label="查看${name}的资料，好感度${bond}">Lv.${level(id)} <i></i> ${icon('heart', 15)} ${bond} ${icon('next', 13)}</button>
+        <button data-port="more" title="角色属性与闺房养成" aria-label="查看${name}的资料，好感度${bond}">Lv.${dispLv} <i></i> ${icon('heart', 15)} ${bond} ${icon('next', 13)}</button>
         ${isUr
           ? `<button data-port="queenCard" class="az-wear az-queen-card" title="欣赏焰姬 3D 珍藏签绘卡">${icon('star', 15)}珍藏卡</button>`
           : `<button data-port="rack" class="az-wear" aria-expanded="${!q('.az-rack').hidden}" title="${look.name}">${icon('coat',17)}换装</button>`}</div>`
       if (isUr) {
         q('.az-rack').hidden = true
-        const wonBoss = !!st.viewed?.[55]
+        const wonBoss = !!(st.viewed?.[55] || csNow?.outfits?.includes('boudoir4.webp'))
         const qNotes = (Wardrobe.queenCount?.(st, 'royal') || 0) + (Wardrobe.queenCount?.(st, 'unveiled') || 0)
-        q('.port-start').innerHTML = `<b>${wonBoss ? '再战熔窟' : '赤龙讨伐'}</b><small>${wonBoss ? '黑曜熔窟 · 实战升级' : '首胜升级 · 解锁卸冠与视频'}</small>`
-        q('[data-port="go"]').setAttribute('aria-label', name + ' · 赤龙讨伐')
+        q('.port-start').innerHTML = window.StarCrusade
+          ? `<b>率领女王讨伐</b><small>${crusadeProgress(st)} · 解锁龙榻CG与视频</small>`
+          : `<b>${wonBoss ? '再战熔窟' : '赤龙讨伐'}</b><small>${wonBoss ? '黑曜熔窟 · 实战升级' : '首胜升级 · 解锁卸冠与视频'}</small>`
+        q('[data-port="go"]').setAttribute('aria-label', name + ' · ' + (window.StarCrusade ? '星夜讨伐' : '赤龙讨伐'))
         q('.date-start').innerHTML = `<b>闺房侍寝</b><small>${look?.location || '绯纱龙榻'} · 私笺 ${qNotes}/4</small>`
         q('.port-night').innerHTML = `<button class="az-route az-night" data-port="after">${emblem('moon')}<span><b>龙杖试炼</b><small>赤龙天陨 · ${st.trained?.[4] ? '试炼已首胜' : '首胜赠契约信+经验'}</small></span>${arrow}</button>`
         q('.bliss-strip').innerHTML = `
@@ -331,8 +336,10 @@
           .join('')
         q('.date-start').innerHTML =
           `<b>私密侍寝</b><small>${look.location} · 私笺 ${Wardrobe.count(st, id, key)}/2</small>`
-        q('.port-start').innerHTML = `<b>${verb(id)}</b><small>${chapter}${!st.battles?.[id] ? ' · 首胜解锁视频' : ''}</small>`
-        q('[data-port="go"]').setAttribute('aria-label', name + ' · ' + verb(id) + ' · ' + chapter)
+        q('.port-start').innerHTML = window.StarCrusade
+          ? `<b>星夜讨伐</b><small>${crusadeProgress(st)} · 解锁褪衣CG与视频</small>`
+          : `<b>${verb(id)}</b><small>${chapter}${!st.battles?.[id] ? ' · 首胜解锁视频' : ''}</small>`
+        q('[data-port="go"]').setAttribute('aria-label', name + ' · ' + (window.StarCrusade ? '星夜讨伐' : verb(id) + ' · ' + chapter))
       }
       speak()
     }
@@ -347,6 +354,7 @@
         st.featured = p.id
         save()
       }
+      if (zoomIn) window.StarCrusade?.playLobbyVoice?.(st, asset, p.id, 'talk')
       update()
     }
     function step(n, list = sofaOrder) {
@@ -412,7 +420,8 @@
         line++
         speak()
         live?.say(q('.port-line span').textContent)
-        sfx('page')
+        if (window.StarCrusade?.playLobbyVoice) window.StarCrusade.playLobbyVoice(st, asset, active.id, 'talk')
+        else sfx('page')
       },
       unfocus() {
         if (!focused) return
@@ -437,14 +446,14 @@
       queenTouch: () => G.art(4),
       heroArt: () => G.art(active.id),
       video: () => (G.heroVideo ? G.heroVideo(active.id) : G.art(active.id)),
-      go: () => (active.id === 4 ? (G.queenPrep ? G.queenPrep() : G.summon()) : G.start(active.id)),
+      go: () => (window.StarCrusade && G.crusade ? G.crusade('stages') : active.id === 4 ? (G.queenPrep ? G.queenPrep() : G.summon()) : G.start(active.id)),
       after: () => (active.id === 4 ? G.practice(4) : G.afterhours(active.id)),
       crusade: () => (G.crusade ? G.crusade('stages') : G.frontier()),
-      sea: () => G.frontier(),
+      sea: () => (window.StarCrusade && G.crusade ? G.crusade('gallery') : G.frontier()),
       frontier: () => (window.StarCrusade && G.crusade ? G.crusade('stages') : G.frontier()),
       date: () => (active.id === 4 ? (G.queenDate ? G.queenDate() : G.card(4)) : G.date(active.id, now())),
       zoom: () => (ensemble && G.ensembleArt ? G.ensembleArt() : G.art(active.id)),
-      more: () => G.info(active.id),
+      more: () => (window.StarCrusade && G.crusade ? G.crusade('harem', { heroId: active.id }) : G.info(active.id)),
       fitting: () => G.dressing(),
       blade: () => G.practice(active.id),
       book: () => G.memories(active.id <= 3 ? active.id : st.featured || 1),
