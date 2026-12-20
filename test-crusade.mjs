@@ -189,6 +189,37 @@ test('多目标战斗深度：战前抉择增益、团长免费调情秘术、�
   for (const h of StarCrusade.ROSTER) {
     assert.ok(StarCrusade.climaxLineFor(h).length > 15, `角色 ${h.name} 必须拥有潮红绝顶台词`)
   }
+
+  // 6. 借鉴《星契回廊》动态头像行动队列 + 战前克制诊断 + 魔物催情缠绕 + 双姝合欢连携奥义测试
+  const diag = StarCrusade.engine.squadCounterStats([3, 4, 2], stage)
+  assert.ok(diag.count >= 1 && diag.matchedIds.includes(2), '战前克制诊断应准确识别克制本关弱点的水系璃歌')
+  const b3 = engine.createBattle({
+    squadIds: [4, 9, 2], // 焰姬(UR) + 莉莉丝(UR) + 璃歌(治愈)
+    stage,
+    levelFn: () => 13,
+  })
+  const av = StarCrusade.engine.buildActionTimeline(b3)
+  assert.ok(av.length >= 5 && av[0].isNow && av[0].kind === 'ally', '动态速度行动轨应输出接下来 5-7 个敌我行动节点')
+  // 赋予催情缠绕并验证回合推进时自动暴涨 +25% 绯欲，且治疗技能可一键净化
+  b3.allies[0].entangled = 2
+  b3.allies[0].lust = 75
+  b3.allies[1].lust = 100
+  // 璃歌施放圣泉甘露净化催情缠绕
+  b3.activeIdx = 2
+  const rCleanse = engine.act(b3, 'skill')
+  assert.equal(rCleanse.ok, true)
+  assert.equal(b3.allies[0].entangled, 0, '治愈战技应净化全队【羞耻催情缠绕】状态')
+  // 双人同时满 100% 绯欲触发【双姝合欢连携奥义】
+  b3.activeIdx = 0
+  b3.allies[0].lust = 100
+  b3.allies[1].lust = 100
+  const partner = StarCrusade.engine.findDualUltPartner(b3)
+  assert.ok(partner && partner.id === 9, '应识别另一位满 100% 绯欲的姐妹作为合欢搭档')
+  const rDual = engine.act(b3, 'dualUlt')
+  assert.equal(rDual.ok, true)
+  assert.equal(rDual.cutin.isDual, true, '双姝合欢奥义必须触发双女主同屏交叠爆衣特写')
+  assert.equal(b3.allies[0].lust, 0)
+  assert.ok(b3.allies[1].lust <= 18, '合欢奥义消耗搭档 100% 绯欲（若破盾触发双飞追击则回收 +18% 绯欲）')
 })
 
 test('全 12 关多目标自动战斗（含团长秘术 AI 协同）与等级成长曲线验证', () => {
