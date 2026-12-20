@@ -185,8 +185,9 @@
   color: #ffc2dc; font-size: 11px; font-weight: 600;
 }
 .cr-sc-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 3px }
-.cr-sc-foot > span { font-size: 11.5px; color: var(--cr-gold); font-weight: 600 }
-.cr-sc-foot .ctl { padding: 6px 13px; min-height: 32px; font-size: 12.5px }
+.cr-sc-subbtns { display: flex; align-items: center; gap: 5px; flex-wrap: wrap }
+.cr-sc-subbtns > span { font-size: 11.5px; color: var(--cr-gold); font-weight: 600 }
+.cr-sc-foot .ctl { padding: 6px 12px; min-height: 32px; font-size: 12px }
 
 /* ===== 2. 三人小队巨幅立绘 VS 双目标多敌编队实战舞台 ===== */
 .cr-battle-screen {
@@ -616,16 +617,26 @@
   object-fit: cover; object-position: 50% 18%;
   border: 2px solid var(--cr-gold); flex: none;
 }
-.cr-cmd-actor > div { display: grid; gap: 4px; min-width: 0 }
+.cr-cmd-actor > div { display: grid; gap: 5px; min-width: 0 }
 .cr-sp-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap }
 .cr-sp-row strong { font: 700 14.5px var(--serif); color: #ffe5ad }
 .cr-sp-gems { font-size: 11.5px; color: #e8c9da }
 .cr-sp-gems i { font-style: normal; color: #54385c; margin: 0 1px }
 .cr-sp-gems i.on { color: #ffd670; text-shadow: 0 0 8px #ff9d42 }
-.cr-cmd-actor p {
-  margin: 0; font: 500 12px/1.4 var(--serif); color: #ffc6dd;
-  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+.cr-cmd-bar { display: flex; align-items: center; flex-wrap: wrap; gap: 5px }
+.cr-cmd-label { font-size: 11px; color: #f6b8d2; font-weight: 700 }
+.cr-cmd-pill {
+  padding: 3px 9px; border-radius: 99px;
+  background: #2b1230; border: 1px solid #f3bed545;
+  color: #ebd0df; font: 600 11px system-ui; white-space: nowrap;
+  transition: .18s;
 }
+.cr-cmd-pill.is-ready {
+  background: linear-gradient(120deg, #8b1e4b, #4c1438);
+  border-color: #ffd894aa; color: #fff6ea;
+}
+.cr-cmd-pill.is-ready:hover { transform: translateY(-1px); border-color: #fff2c2; box-shadow: 0 0 12px #ff4f8566 }
+.cr-cmd-pill:disabled { opacity: .42; cursor: not-allowed }
 
 .cr-skill-cards {
   display: grid;
@@ -891,6 +902,12 @@
 .cr-pcard {
   position: relative; aspect-ratio: 2/2.9; border-radius: 9px; overflow: hidden;
   border: 1.5px solid #e6bfd266; padding: 0; background: #18081a;
+  animation: cr-card-flip .44s cubic-bezier(.22, 1.3, .36, 1) backwards;
+  animation-delay: calc(var(--i, 0) * 48ms);
+}
+@keyframes cr-card-flip {
+  from { opacity: 0; transform: perspective(520px) rotateY(72deg) scale(.86) }
+  to { opacity: 1; transform: perspective(520px) rotateY(0) scale(1) }
 }
 .cr-pcard.rank-ur { border: 2px solid #ffd573; box-shadow: 0 0 18px #ff6e9899 }
 .cr-pcard.rank-ssr { border-color: #ff9ec7 }
@@ -1077,6 +1094,266 @@ dialog#panel.cr-review-dialog .panel-content {
 }
 
 /* 多视口自适应 */
+/* ===== 5. 战前挑逗抉择 & 女皇战后臣服调教剧情演出层 ===== */
+.cr-vn-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 46;
+  background: #07020de8;
+  backdrop-filter: blur(10px);
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  overflow-y: auto;
+}
+.cr-vn-stage {
+  width: min(980px, 96vw);
+  padding: 18px 22px;
+  border-radius: 22px;
+  background:
+    linear-gradient(180deg, #16081ee6 0%, #260d2bd8 48%, #13061af6 100%),
+    var(--vn-bg) center/cover no-repeat;
+  border: 1.5px solid #ffdca0bb;
+  box-shadow: 0 28px 80px #000, 0 0 40px #df326844;
+  display: grid;
+  gap: 14px;
+}
+.cr-vn-top { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap }
+.cr-vn-top > span { font: 800 12.5px system-ui; letter-spacing: .1em; color: #ffd98e }
+.cr-vn-actors {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 16px;
+  min-height: 230px;
+}
+.cr-vn-figure {
+  position: relative;
+  height: clamp(200px, 33dvh, 290px);
+  border-radius: 16px;
+  overflow: hidden;
+  background: radial-gradient(ellipse at 50% 35%, #66244e, #15071c 82%);
+  border: 1px solid #f3bed54d;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+.cr-vn-figure img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 18% }
+.cr-vn-figure.is-monster img { width: 82%; height: 82%; object-fit: contain }
+.cr-vn-figure em {
+  position: absolute; bottom: 8px; left: 10px; right: 10px;
+  padding: 3px 10px; border-radius: 99px; text-align: center;
+  background: #16051ae6; border: 1px solid #ffdba077;
+  font: 700 12px var(--serif); font-style: normal; color: #fff6e8;
+}
+.cr-vn-vs { font: italic 900 26px Georgia, serif; color: #ff82ad; text-shadow: 0 0 18px #ff3b78 }
+.cr-vn-dialog { display: grid; gap: 9px }
+.cr-vn-narration { margin: 0; font-size: 13.5px; line-height: 1.58; color: #eed5e4 }
+.cr-vn-dialog blockquote, .cr-surrender-copy blockquote {
+  margin: 0; padding: 9px 14px; border-radius: 10px;
+  background: #1b0920dd; border-left: 3px solid #ff7aa8;
+  font: 500 13.5px/1.52 var(--serif); color: #fff5fa;
+}
+.cr-vn-dialog blockquote b, .cr-surrender-copy blockquote b { color: #ffd98e }
+.cr-surrender-copy blockquote.is-panting {
+  background: linear-gradient(95deg, #591439eb, #230921eb);
+  border-left-color: #ffd88a;
+}
+.cr-vn-choices { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-top: 4px }
+.cr-vn-choice {
+  display: flex; flex-direction: column; align-items: flex-start; gap: 4px;
+  padding: 11px 14px; border-radius: 13px; text-align: left;
+  background: linear-gradient(135deg, #5e183e, #260b24);
+  border: 1.5px solid #ff9ec488; color: #fff7f0;
+  transition: transform .18s, border-color .18s, box-shadow .18s;
+}
+.cr-vn-choice.is-gold { background: linear-gradient(135deg, #5c311c, #271024); border-color: #ffd88a99 }
+.cr-vn-choice:hover { transform: translateY(-2px); border-color: #fff0be; box-shadow: 0 8px 22px #000a }
+.cr-vn-choice strong { font: 700 14.5px var(--serif); color: #fff6e4 }
+.cr-vn-choice span { font-size: 12px; color: #f2d5e4; line-height: 1.4 }
+.cr-vn-choice span b { color: #ffe094 }
+
+.cr-surrender-layout {
+  display: grid;
+  grid-template-columns: minmax(230px, 310px) 1fr;
+  gap: 20px;
+  align-items: stretch;
+}
+.cr-surrender-art {
+  position: relative;
+  height: clamp(320px, 48dvh, 450px);
+  border-radius: 16px;
+  overflow: hidden;
+  border: 1.5px solid #ffd596aa;
+  box-shadow: 0 0 32px #ff478555;
+}
+.cr-surrender-art img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 18% }
+.cr-surrender-copy { display: flex; flex-direction: column; justify-content: center; gap: 10px; min-width: 0 }
+.cr-surrender-copy small { color: var(--cr-pink); font-weight: 800; letter-spacing: .12em; font-size: 11.5px }
+.cr-surrender-copy h3 { font: 700 26px var(--serif); color: #fff7ec; margin: 0 }
+.cr-surrender-after {
+  padding: 12px 14px; border-radius: 12px;
+  background: #1a081ed8; border: 1px solid #ffdba066;
+  display: grid; gap: 8px;
+}
+.cr-surrender-after p { margin: 0; font-size: 13px; color: #ffe29e }
+
+/* ===== 6. 十连流星召唤降临仪式与 UR/SSR 缔约特写 ===== */
+.cr-gacha-ceremony, .cr-gacha-spotlight {
+  position: fixed;
+  inset: 0;
+  z-index: 47;
+  display: grid;
+  place-items: center;
+  padding: 18px;
+  overflow: hidden;
+}
+.cr-gacha-ceremony {
+  background: radial-gradient(circle at 50% 45%, #691948f5, #090312fa 72%);
+}
+.cr-gacha-ceremony.is-ur-meteor {
+  background: radial-gradient(circle at 50% 45%, #9c224cf5 0%, #4b153cf8 42%, #080310fc 76%);
+}
+.cr-gc-rings { position: absolute; inset: 0; display: grid; place-items: center; pointer-events: none }
+.cr-gc-rings i {
+  position: absolute;
+  width: min(460px, 72vmin); aspect-ratio: 1;
+  border-radius: 50%;
+  border: 1.5px dashed #ffd88a88;
+  animation: cr-spin 7s linear infinite;
+}
+.cr-gc-rings i:nth-child(2) { width: min(330px, 52vmin); border-style: solid; border-color: #ff79ac88; animation-direction: reverse; animation-duration: 4.5s }
+.cr-gc-rings i:nth-child(3) { width: min(200px, 32vmin); border-color: #fff3c4aa; box-shadow: 0 0 50px #ff4d88aa }
+@keyframes cr-spin { to { transform: rotate(360deg) } }
+.cr-gc-meteors { position: absolute; inset: 0; pointer-events: none }
+.cr-gc-meteors span {
+  position: absolute; top: -10%; left: 15%;
+  width: 4px; height: 150px; border-radius: 99px;
+  background: linear-gradient(180deg, transparent, #ffd98a, #fff);
+  box-shadow: 0 0 24px #ff548c;
+  transform: rotate(-35deg);
+  animation: cr-meteor-fall .85s ease-in infinite;
+}
+.cr-gc-meteors span:nth-child(2) { left: 42%; animation-delay: .15s; height: 190px }
+.cr-gc-meteors span:nth-child(3) { left: 68%; animation-delay: .3s }
+.cr-gc-meteors span:nth-child(4) { left: 82%; animation-delay: .08s }
+@keyframes cr-meteor-fall {
+  from { transform: translate3d(-120px, -80px, 0) rotate(-35deg); opacity: 1 }
+  to { transform: translate3d(380px, 640px, 0) rotate(-35deg); opacity: 0 }
+}
+.cr-gc-center { position: relative; z-index: 2; text-align: center; display: grid; gap: 12px; justify-items: center }
+.cr-gc-center small { color: #ffe094; font-weight: 800; letter-spacing: .18em; font-size: 12.5px }
+.cr-gc-center h2 { font: 800 clamp(26px, 3vw, 42px) var(--serif); color: #fff8ee; text-shadow: 0 0 28px #ff4785; margin: 0 }
+
+.cr-gacha-spotlight { background: #080310eb; backdrop-filter: blur(12px) }
+.cr-gs-card {
+  width: min(880px, 95vw);
+  display: grid;
+  grid-template-columns: 310px 1fr;
+  border-radius: 22px;
+  overflow: hidden;
+  background: linear-gradient(130deg, #5d1740fa, #1c0820fa);
+  border: 2px solid #ffe4a4;
+  box-shadow: 0 0 70px #ff427faa, 0 28px 70px #000;
+  animation: cr-cutin-in .26s ease-out;
+}
+.cr-gs-art { position: relative; height: clamp(340px, 52dvh, 470px); background: #18071a }
+.cr-gs-art img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 18% }
+.cr-gs-copy { padding: 26px 30px; display: flex; flex-direction: column; justify-content: center; gap: 11px }
+.cr-gs-copy > span {
+  align-self: flex-start; padding: 4px 13px; border-radius: 99px;
+  background: linear-gradient(120deg, #df3068, #8c1949); border: 1px solid #fff0c2;
+  font: 800 12px system-ui; letter-spacing: .1em; color: #fff;
+}
+.cr-gs-copy h2 { font: 800 clamp(24px, 2.5vw, 36px) var(--serif); color: #fff7eb; margin: 0 }
+.cr-gs-copy h2 small { font-size: 15px; color: #ffd98e; margin-left: 8px }
+.cr-gs-copy blockquote {
+  margin: 0; padding: 11px 15px; border-radius: 11px;
+  background: #230920cc; border-left: 3px solid #ffd88a;
+  font: 500 14.5px/1.55 var(--serif); color: #ffdbe9;
+}
+.cr-gs-copy p { margin: 0; font-size: 13px; color: #eed5e4; line-height: 1.5 }
+.cr-gs-copy p b { color: #ffe094 }
+
+/* ===== 7. 立绘三部位脉冲红心直触热点 & 全屏烛光闺房剧场 ===== */
+.cr-zoom-boudoir {
+  position: absolute; top: 10px; right: 10px; z-index: 3;
+  padding: 4px 11px; border-radius: 99px;
+  background: #1a071ce0; border: 1px solid #ffdba0aa;
+  color: #ffe8b8; font: 700 11px system-ui;
+}
+.cr-hotspot {
+  position: absolute;
+  z-index: 3;
+  transform: translate(-50%, -50%);
+  width: 34px; height: 34px;
+  border-radius: 50%;
+  padding: 0;
+  background: radial-gradient(circle, #ff4d88dd, #981848aa);
+  border: 1.5px solid #fff0d4;
+  color: #fff;
+  display: flex; align-items: center; justify-content: center; gap: 3px;
+  box-shadow: 0 0 16px #ff4785cc;
+  animation: cr-heart-beat 1.4s ease-in-out infinite;
+  opacity: .84;
+  transition: opacity .2s, transform .2s;
+}
+.cr-hotspot:hover { opacity: 1; transform: translate(-50%, -50%) scale(1.18) }
+.cr-hotspot i { font-style: normal; font-size: 14px; line-height: 1 }
+.cr-hotspot span { font-size: 11px; font-weight: 700; padding-right: 4px }
+.cr-hotspot.is-chest { top: 31%; left: 50% }
+.cr-hotspot.is-waist { top: 49%; left: 48%; animation-delay: -.45s }
+.cr-hotspot.is-legs { top: 71%; left: 52%; animation-delay: -.9s }
+@keyframes cr-heart-beat {
+  0%, 100% { box-shadow: 0 0 10px #ff478588 }
+  50% { box-shadow: 0 0 22px #ff7aa8ff, 0 0 0 5px #ff478529 }
+}
+
+.cr-boudoir-theater {
+  position: fixed;
+  inset: 0;
+  z-index: 48;
+  background:
+    radial-gradient(ellipse 55% 65% at 50% 48%, #6d234d99, transparent 70%),
+    radial-gradient(circle at 20% 25%, #ffb86c1f, transparent 40%),
+    #0b0310f7;
+  backdrop-filter: blur(14px);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 16px 24px 20px;
+}
+.cr-bt-top { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap }
+.cr-bt-top span { font-size: 12px; color: #ffb8d4; font-weight: 700 }
+.cr-bt-top h3 { font: 700 24px var(--serif); color: #fff7ec; margin: 2px 0 0 }
+.cr-bt-top h3 em { font: 600 14px system-ui; font-style: normal; color: #ffd98e; margin-left: 8px }
+.cr-bt-ctrls { display: flex; flex-wrap: wrap; gap: 8px }
+.cr-bt-ctrls .ctl { min-height: 36px; padding: 6px 14px; font-size: 13px }
+.cr-bt-stage { flex: 1; min-height: 0; display: grid; place-items: center; padding: 8px 0 }
+.cr-bt-figure {
+  position: relative;
+  height: 100%;
+  max-height: 74dvh;
+  aspect-ratio: 540 / 1216;
+  border-radius: 20px;
+  overflow: hidden;
+  border: 1.5px solid #ffdba099;
+  box-shadow: 0 0 60px #df306855, 0 20px 60px #000;
+}
+.cr-bt-figure img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 18% }
+.cr-bt-figure .cr-hotspot { width: auto; height: 32px; padding: 0 10px; border-radius: 99px }
+.cr-bt-whisper {
+  width: min(760px, 94vw);
+  margin: 0 auto;
+  padding: 12px 20px;
+  border-radius: 14px;
+  background: linear-gradient(95deg, #3c102ce8, #1d081ee8);
+  border: 1px solid #ffdba088;
+  text-align: center;
+}
+.cr-bt-whisper p { margin: 0; font: 500 15.5px/1.55 var(--serif); color: #fff4f8 }
+
+/* 多视口自适应 */
 @media (max-width: 1020px) {
   .cr-proto-hero, .cr-gacha-stage, .cr-harem-detail, .cr-command-dock { grid-template-columns: 1fr }
   .cr-stage-arena { grid-template-columns: 1fr }
@@ -1085,7 +1362,8 @@ dialog#panel.cr-review-dialog .panel-content {
 }
 @media (max-width: 650px) {
   .mode-crusade .toolgroup h2 { max-width: 165px; overflow: hidden }
-  .cr-skill-cards, .cr-lvup-grid, .cr-intimacy-ladder, .cr-rv-grid, .cr-enemy-zone.is-multi { grid-template-columns: 1fr }
+  .cr-skill-cards, .cr-lvup-grid, .cr-intimacy-ladder, .cr-rv-grid, .cr-enemy-zone.is-multi, .cr-vn-choices, .cr-surrender-layout, .cr-gs-card { grid-template-columns: 1fr }
+  .cr-surrender-art, .cr-gs-art { height: 240px }
   .cr-unit-art { min-height: 150px }
   .cr-unit-elem, .cr-blush-tag, .cr-ult-ready-tag { font-size: 9px; padding: 1px 5px }
   .cr-unit-bars { padding: 5px 6px 7px }

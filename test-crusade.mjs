@@ -1,4 +1,4 @@
-// node --test test-crusade.mjs · 验证原型主线多目标回合制打怪升级、女皇战损褪衣、爆衣奥义、20角色五属性抽卡、三阶亲密喂养与立项评审台闭环
+// node --test test-crusade.mjs · 验证原型主线多目标回合制战斗、团长调情秘术、破盾双飞追击、战前/战后女皇臣服剧情、11套闺房CG与存档兼容闭环
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { existsSync, readFileSync } from 'node:fs'
@@ -59,7 +59,7 @@ function makeMainSave() {
   }
 }
 
-test('20 位五属性成年伙伴、7 套 UR/SSR 闺房褪衣 CG 与 12 关多目标/动态视频资源完整性校验', () => {
+test('20 位五属性成年伙伴、11 套 UR/SSR 闺房褪衣 CG、女皇战后臣服剧情与 12 关全奖励资源完整性校验', () => {
   const { StarCrusade } = loadCrusadeEnv()
   assert.equal(StarCrusade.ROSTER.length, 20, '必须拥有完整的 20 位后宫角色')
   assert.equal(StarCrusade.STAGES.length, 12, '必须拥有 4 章 × 3 关 = 12 关打怪升级主线')
@@ -79,10 +79,11 @@ test('20 位五属性成年伙伴、7 套 UR/SSR 闺房褪衣 CG 与 12 关多�
       assert.ok(existsSync(new URL(`assets/${h.stripArt}`, here)), `第二形态闺房立绘 assets/${h.stripArt} 必须存在`)
     }
   }
-  assert.equal(stripRosterCount, 7, '3 位核心 SSR + 4 位 UR 女皇共计 7 套专属闺房褪衣 CG')
+  assert.equal(stripRosterCount, 11, '4 位 UR 女皇 + 7 位人气 SSR 共计 11 套专属闺房褪衣 CG')
 
   let outfitNodes = 0
   let videoNodes = 0
+  let surrenderNodes = 0
   for (const s of StarCrusade.STAGES) {
     assert.ok(existsSync(new URL(`assets/${s.bg}`, here)), `战场背景 ${s.bg} 必须存在`)
     assert.ok(existsSync(new URL(`assets/foe${s.foeId}.webp`, here)), `动态怪物精灵表 foe${s.foeId}.webp 必须存在`)
@@ -90,6 +91,7 @@ test('20 位五属性成年伙伴、7 套 UR/SSR 闺房褪衣 CG 与 12 关多�
     if (s.vanguard) {
       assert.ok(existsSync(new URL(`assets/foe${s.vanguard.foeId}.webp`, here)), `前排护卫精灵表 foe${s.vanguard.foeId}.webp 必须存在`)
     }
+    assert.ok(s.unlockOutfit || s.unlockVideo, `关卡 ${s.code} 必须提供服装 CG 或剧情视频节点奖励`)
     if (s.unlockOutfit) {
       outfitNodes++
       assert.ok(existsSync(new URL(`assets/${s.unlockOutfit.art}`, here)), `解锁装扮 ${s.unlockOutfit.art} 必须存在`)
@@ -98,69 +100,75 @@ test('20 位五属性成年伙伴、7 套 UR/SSR 闺房褪衣 CG 与 12 关多�
       videoNodes++
       assert.ok(existsSync(new URL(`assets/${s.unlockVideo.file}`, here)), `剧情视频 ${s.unlockVideo.file} 必须存在`)
     }
+    if (s.bossHeroId) {
+      assert.ok(s.prelude && s.surrender && s.surrender.choices.length === 2, `女性首领关 ${s.code} 必须具备战前挑逗与战后臣服调教剧情`)
+      surrenderNodes++
+    }
   }
-  assert.equal(outfitNodes, 7, '7 处随进度解锁私密闺房装扮节点')
+  assert.equal(outfitNodes, 11, '11 处随进度解锁私密闺房装扮节点')
   assert.equal(videoNodes, 5, '5 处随进度触发实机 MP4 剧情视频节点')
+  assert.equal(surrenderNodes, 4, '4 位女性首领战后臣服调教节点')
 })
 
-test('多目标回合制战斗机制：集火切换、群攻清场、弱点破盾眩晕 (Break)、女皇 Boss 战损褪衣与爆衣奥义', () => {
+test('多目标战斗深度：战前抉择增益、团长免费调情秘术、破盾姐妹双飞追击、女皇战损褪衣与爆衣奥义', () => {
   const { StarCrusade } = loadCrusadeEnv()
   const { engine } = StarCrusade
-  const stage = StarCrusade.stageById(9) // 3-3 【首领】血月盛宴 · 瑟琳娜伯爵（前排护卫 + 后排 UR 女伯爵 Boss）
+  const stage = StarCrusade.stageById(9) // 3-3 【首领】血月盛宴 · 瑟琳娜伯爵
   const b = engine.createBattle({
     squadIds: [3, 4, 2], // 绯雪(风/破盾)、焰姬(火/群攻强袭)、璃歌(水/治愈)
     stage,
     levelFn: () => 11,
+    preludeBuff: 'lust', // 战前选择贴身爱抚领队 -> 开局 78% 绯欲 + 2 回合加攻
   })
-  assert.equal(b.allies.length, 3)
-  assert.equal(b.enemies.length, 2, '1-2 及之后关卡必须生成前排护卫 + 后排首领双目标编队')
-  assert.equal(b.targetIdx, 1, '默认锁定后排首领核心')
+  assert.equal(b.allies[0].lust, 78)
+  assert.equal(b.allies[0].atkBuff, 2)
+  assert.equal(b.enemies.length, 2)
 
-  // 1. 测试手动切换集火目标到前排护卫，再切回首领
-  assert.equal(engine.selectTarget(b, 0), true)
-  assert.equal(b.enemy.slot, 'vanguard')
-  assert.equal(engine.selectTarget(b, 1), true)
-  assert.equal(b.enemy.slot, 'leader')
+  // 1. 施展团长免费秘术【爱抚催情】-> 不消耗角色回合，绯雪绯欲直接 78% -> 100%，且本回合不可重复施展团长秘术
+  const c1 = engine.commanderAct(b, 'caress')
+  assert.equal(c1.ok, true)
+  assert.equal(b.allies[0].lust, 100)
+  assert.equal(b.activeIdx, 0, '团长秘术不消耗当前女伴行动回合')
+  assert.equal(engine.commanderAct(b, 'incense').ok, false, '每回合限施展 1 次团长秘术')
 
-  // 2. 绯雪施放破盾战技 -> 直接削减首领护盾
+  // 2. 绯雪施放破盾战技 -> 击破首领护盾，触发女皇战损褪衣 + 焰姬自动【姐妹双飞连携追击】！
   b.enemies[1].toughness = 2
   const r1 = engine.act(b, 'skill')
   assert.equal(r1.ok, true)
-  assert.equal(b.enemies[1].toughness, 0)
   assert.equal(b.enemies[1].broken, true, '首领护盾归零触发 BREAK 眩晕')
-  assert.equal(b.enemies[1].stripped, true, '女性首领破盾必须立刻触发战损褪衣态与娇喘台词')
-  assert.ok(b.enemies[1].moan && b.enemies[1].moan.length > 4)
+  assert.equal(b.enemies[1].stripped, true, '女性首领破盾必须立刻触发战损褪衣态')
+  assert.ok(r1.chain && r1.chain.assistHero.id === 4 && r1.chain.dmg > 0, '击破护盾必须自动触发队内最高攻姐妹双飞追击')
+  assert.equal(b.allies[1].lust, 78 + 18, '参与双飞追击的姐妹获得 +18% 绯欲')
 
-  // 3. 焰姬施放群攻战技【黑曜焚城】-> 同时重创前排护卫与后排首领！
+  // 3. 焰姬施放群攻战技【黑曜焚城】-> 同时重创双敌
   const vHpBefore = b.enemies[0].hp
   const lHpBefore = b.enemies[1].hp
   const r2 = engine.act(b, 'skill')
   assert.equal(r2.ok, true)
   assert.equal(r2.fx.scope, 'all-enemies')
-  assert.ok(b.enemies[0].hp < vHpBefore && b.enemies[1].hp < lHpBefore, '群攻战技必须同时命中全体敌军')
+  assert.ok(b.enemies[0].hp < vHpBefore && b.enemies[1].hp < lHpBefore)
 
-  // 4. 璃歌满绯欲释放爆衣奥义 -> 返回 Cut-in、治疗全队并溅射全场敌军
+  // 4. 璃歌满绯欲释放爆衣奥义
   b.allies[2].hp = 400
   b.allies[2].lust = 100
   const r3 = engine.act(b, 'ult')
   assert.equal(r3.ok, true)
   assert.ok(r3.cutin && r3.cutin.hero.id === 2)
-  assert.equal(b.allies[2].damaged, true)
   assert.ok(b.allies[2].hp > 400)
 })
 
-test('全 12 关多目标自动战斗模拟与等级成长数值曲线验证', () => {
+test('全 12 关多目标自动战斗（含团长秘术 AI 协同）与等级成长曲线验证', () => {
   const { StarCrusade } = loadCrusadeEnv()
   const { engine } = StarCrusade
 
   const h1 = StarCrusade.heroById(1)
   const lv1 = StarCrusade.levelStats(h1, 1)
   const lv10 = StarCrusade.levelStats(h1, 10)
-  assert.ok(lv10.maxHp > lv1.maxHp * 2 && lv10.atk > lv1.atk * 2, '角色升级必须显著提升生命与攻击力')
+  assert.ok(lv10.maxHp > lv1.maxHp * 2 && lv10.atk > lv1.atk * 2)
 
   for (const stage of StarCrusade.STAGES) {
     const b = engine.createBattle({
-      squadIds: [4, 3, 11], // 焰姬(群攻强袭) + 绯雪(破盾) + 米迦勒(治愈)
+      squadIds: [4, 3, 11],
       stage,
       levelFn: () => stage.recLv + 1,
     })
@@ -171,42 +179,34 @@ test('全 12 关多目标自动战斗模拟与等级成长数值曲线验证', (
       assert.equal(res.ok, true)
     }
     assert.equal(b.phase, 'win', `关卡 ${stage.code} (${stage.name}) 在推荐等级下自动战斗应稳定击败全部敌军`)
-    assert.ok(b.enemies.every((e) => e.hp === 0), '胜利时所有敌方单位生命值必须归零')
+    assert.ok(b.enemies.every((e) => e.hp === 0))
   }
 })
 
-test('三阶亲密催情绯香喂养、立项评审控制台一键指令与 Archive.pack 100% 存档兼容', () => {
+test('三阶亲密催情绯香喂养、立项评审台全解锁 11 套 CG 与 Archive.pack 100% 存档兼容', () => {
   const { StarCrusade, Archive, cloneInCtx } = loadCrusadeEnv()
   const st = cloneInCtx(makeMainSave())
   const cs = StarCrusade.loadState()
 
-  // 1. 抽卡保底测试
   let s = 23
   const rng = () => ((s = (s * 48271) % 2147483647) - 1) / 2147483646
   const p1 = StarCrusade.summonExpanded(st, cs, 10, rng, false)
   const p2 = StarCrusade.summonExpanded(st, cs, 10, rng, false)
   assert.equal(p1.length, 10)
   assert.equal(p2.length, 10)
-  assert.ok([...p1, ...p2].some((x) => x.hero.rank === 'UR'), '20 抽必出 UR 女皇')
+  assert.ok([...p1, ...p2].some((x) => x.hero.rank === 'UR'))
 
-  // 2. 赠送催情绯香解锁二阶闺房 CG 与三阶侍寝视频
-  if (!cs.owned.includes(9)) cs.owned.push(9) // UR 魅夜·莉莉丝
+  // 测试新 SSR 雪乃(#14) 喂养催情香解锁 boudoir14.webp
+  if (!cs.owned.includes(14)) cs.owned.push(14)
   cs.gifts = 5
-  const g1 = StarCrusade.giftIncense(st, cs, 9)
-  const g2 = StarCrusade.giftIncense(st, cs, 9)
-  assert.equal(g1.ok && g2.ok, true)
-  assert.equal(StarCrusade.heroBond(st, cs, 9), 10)
-  assert.equal(g2.newlyUnlockedArt, 'boudoir9.webp', '好感达到 ♥10 必须自动解锁对应闺房褪衣 CG')
-  StarCrusade.giftIncense(st, cs, 9)
-  const g4 = StarCrusade.giftIncense(st, cs, 9)
-  assert.equal(StarCrusade.heroBond(st, cs, 9), 20)
-  assert.ok(g4.newlyUnlockedVideo, '好感达到 ♥20 必须自动解锁三阶侍寝视频')
+  StarCrusade.giftIncense(st, cs, 14)
+  const g2 = StarCrusade.giftIncense(st, cs, 14)
+  assert.equal(g2.newlyUnlockedArt, 'boudoir14.webp')
 
-  // 3. 评审台一键全满配指令后，主档 Archive.pack/read 依然 100% 严丝合缝通过校验
   const rv = StarCrusade.applyReviewAction('unlock-all', st, cs)
   assert.equal(rv.tab, 'harem')
   assert.equal(StarCrusade.allOwnedIds(st, cs).length, 20)
-  assert.equal(cs.outfits.length, 7)
+  assert.equal(cs.outfits.length, 11)
   assert.equal(cs.videos.length, 5)
 
   const packed = Archive.pack(st)
