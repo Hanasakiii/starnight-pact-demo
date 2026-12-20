@@ -129,6 +129,7 @@
     const D = window.Debrief
     let debrief = null
     let puzzle = null,
+      atlasChapter = 1,
       origin = null
     const active = () => (puzzle ? puzzle.battle : mirror.battle() || watch.battle() || p.battle)
     const rewind=window.StarRuntime.rewind({btn,icon,round,el})
@@ -213,9 +214,9 @@
             'undo',
             icon('rewind', 19) + '<span>撤回</span>',
             'pz-undo',
-            'aria-label="撤回上一步" title="撤回上一步"' + (!puzzle.path ? ' disabled' : ''),
+            'aria-label="撤回上一步" title="撤回上一步（Z）"' + (!puzzle.path ? ' disabled' : ''),
           ) +
-          btn('speed', fast ? '×2' : '×1', 'ft-circle ft-speed', 'title="切换战斗速度" aria-label="切换战斗速度"')
+          btn('speed', fast ? '×2' : '×1', 'ft-circle ft-speed', 'title="切换战斗速度（X）" aria-label="切换战斗速度"')
         : btn(
             'leaveatlas',
             icon(p.battle ? 'play' : 'map', 17) + (p.battle ? ' 继续远征' : ' 远征地图'),
@@ -253,6 +254,7 @@
       if (!origin) origin = { stage, page, selected, advice, fast, boost }
       const first = P.boards.find((b) => !solved(b.id) && b.unlock <= p.cleared)
       const ch = +which || puzzle?.board.chapter || first?.chapter || chapter
+      atlasChapter = ch
       puzzle = null
       page = 'atlas'
       area.scrollTop = 0
@@ -422,7 +424,7 @@
             'speed',
             fast ? '×2' : '×1',
             'ft-circle ft-speed',
-            'title="切换战斗速度" aria-label="切换战斗速度"',
+            'title="切换战斗速度（X）" aria-label="切换战斗速度"',
           ) + round('log', 'rewind', '战报')
         : btn(
             'summon',
@@ -1456,15 +1458,15 @@
     }
     function controls(out) {
       return (
-        btn('hint', icon('draw', 19) + (stage.tier&&stage.tier!=='spar'?' 对策':' 提示'), 'ft-tool') +
+        btn('hint', icon('draw', 19) + (stage.tier&&stage.tier!=='spar'?' 对策':' 提示'), 'ft-tool', 'title="查看出牌提示（H）"') +
         btn('compare',icon('scales',19)+' 对照','ft-tool','aria-label="手牌对照" title="逐张比较拍后数值（C）"') +
         btn(
           'swap',
           icon('arrows', 18) + (view.canSwap ? ' 换牌' : ' 已换牌'),
           'ft-tool',
-          view.canSwap ? 'title="所选牌放到牌堆底，再抽一张"' : 'disabled',
+          view.canSwap ? 'title="所选牌放到牌堆底，再抽一张（S）"' : 'disabled',
         ) +
-        (view.light ? btn('watchactive',icon('eye',17)+' 灯规','ft-tool') : btn('pass', '让局', 'ft-tool', view.canPass ? '' : 'disabled')) +
+        (view.light ? btn('watchactive',icon('eye',17)+' 灯规','ft-tool') : btn('pass', '让局', 'ft-tool', view.canPass ? 'title="让出本局，保留手牌（P）"' : 'disabled')) +
         (full('player') ? btn('boost','<span aria-hidden="true">✦</span>' + (boost?'已强化':'强化'), 'ft-tool ft-boost', on(boost)+' title="切换强化，出牌时消耗 3 格星能（B）"') : '') +
         releaseButton(out)
       )
@@ -2387,11 +2389,34 @@
         e.isComposing ||
         e.ctrlKey ||
         e.metaKey ||
-        e.altKey ||
-        dialog.open ||
-        document.querySelector('dialog[open]')
+        e.altKey
       )
         return
+      if (dialog.open) {
+        const modal = dialog.className || ''
+        if (modal.includes('ft-whisper') && quiz?.board === view) {
+          if (e.key === '1' || e.key === '2') {
+            e.preventDefault()
+            const idx = +e.key - 1
+            return quiz.answer === undefined ? commands.guess(idx) : commands.keepcard(idx)
+          }
+          if (/^[Nn]$/.test(e.key)) {
+            e.preventDefault()
+            return commands.another()
+          }
+        } else if (modal.includes('ft-compare') && compared?.isCurrent(view)) {
+          if (/^[1-6]$/.test(e.key)) {
+            e.preventDefault()
+            return commands.cpick(+e.key - 1)
+          }
+          if (e.key === 'Enter' && !e.target?.closest?.('button:focus-visible')) {
+            e.preventDefault()
+            return commands.cuse()
+          }
+        }
+        return
+      }
+      if (document.querySelector('dialog[open]')) return
       if(page==='quay')return harbor.key(e)
       if(page==='auction')return mirror.key(e)
       if (e.key === 'Escape') {
@@ -2407,13 +2432,61 @@
         if (page === 'result') return stage.tier?mirror.hall():map(stage.id)
         return pause()
       }
+      if (e.key === 'z' || e.key === 'Z' || e.key === 'Backspace') {
+        if (puzzle && puzzle.path) {
+          e.preventDefault()
+          return undo()
+        }
+        if (branch?.canUndo()) {
+          e.preventDefault()
+          return replayAction('undo')
+        }
+      }
+      if ((page === 'play' || page === 'round') && /^[Xx]$/.test(e.key)) {
+        e.preventDefault()
+        return commands.speed()
+      }
+      if (page === 'atlas' && P) {
+        if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
+          const openCh = P.themes.map((_, i) => i + 1).filter((c) => p.cleared >= (c - 1) * 5)
+          if (openCh.length > 1) {
+            e.preventDefault()
+            const cur = Math.max(0, openCh.indexOf(atlasChapter))
+            const nextCh = openCh[(cur + (e.key === 'ArrowRight' ? 1 : openCh.length - 1)) % openCh.length]
+            return atlas(nextCh)
+          }
+        }
+        if (/^[1-3]$/.test(e.key)) {
+          const tile = P.boards.filter((b) => b.chapter === atlasChapter)[+e.key - 1]
+          if (tile && tile.unlock <= p.cleared) {
+            e.preventDefault()
+            return challenge(tile.id)
+          }
+        }
+      }
+      if (page === 'watchroute' && (e.key === '1' || e.key === '2')) {
+        e.preventDefault()
+        return commands.watchpick(String(+e.key - 1))
+      }
       if (canAsk() && /^[Qq]$/.test(e.key)){
         e.preventDefault()
         return ask()
       }
+      if (page==='play' && /^[Hh]$/.test(e.key)){
+        e.preventDefault()
+        return commands.hint()
+      }
       if (page==='play' && /^[Cc]$/.test(e.key)){
         e.preventDefault()
         return comparePanel()
+      }
+      if (page==='play' && /^[Ss]$/.test(e.key) && view.canSwap){
+        e.preventDefault()
+        return commands.swap()
+      }
+      if (page==='play' && /^[Pp]$/.test(e.key) && !view.light && view.canPass){
+        e.preventDefault()
+        return commands.pass()
       }
       if (page === 'play' && /^[Bb]$/.test(e.key) && full('player')) {
         e.preventDefault()
@@ -2427,10 +2500,11 @@
         selectCard(+e.key - 1)
         area.querySelector('[data-ft="play"]')?.focus?.({ preventScroll: true })
       }
-      if (e.key === 'Enter' && !e.target.closest?.('button:focus-visible')) {
-        e.preventDefault()
-        if (page === 'round') act('next')
-        else if (page === 'play') commands.play()
+      if (e.key === 'Enter' && !e.target?.closest?.('button:focus-visible')) {
+        if (page === 'round') { e.preventDefault(); act('next') }
+        else if (page === 'play') { e.preventDefault(); commands.play() }
+        else if (page === 'watchhall') { e.preventDefault(); commands.watchbegin() }
+        else if (page === 'watchafter') { e.preventDefault(); st.patrol?.active ? commands.watchadvance() : commands.watchhall() }
       }
     }
     const events = {

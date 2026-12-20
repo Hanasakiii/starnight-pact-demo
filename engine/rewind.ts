@@ -45,8 +45,8 @@ export function rewind({btn,icon,round,el}:Art){
       ${round('rp-back','back','返回正式结算')}
       ${btn('rp-menu',`<span>同局再试</span><small>从 ${t.round} 局 ${t.turn} 拍起</small>${icon('next',13)}`,'rw-trigger','aria-label="同局再试，更换起点"')}
       </div><div>
-      ${btn('rp-undo',icon('rewind',17)+'<span>撤回</span>','rw-undo','aria-label="撤回一步"'+(canUndo?'':' disabled'))}
-      ${btn('speed',fast?'×2':'×1','ft-circle ft-speed','title="切换战斗速度" aria-label="切换战斗速度"')}
+      ${btn('rp-undo',icon('rewind',17)+'<span>撤回</span>','rw-undo','aria-label="撤回一步" title="撤回上一步（Z）"'+(canUndo?'':' disabled'))}
+      ${btn('speed',fast?'×2':'×1','ft-circle ft-speed','title="切换战斗速度（X）" aria-label="切换战斗速度"')}
       ${round('log','book','练习战报')}</div></header>`
   }
   const exit=()=>btn('rp-back','返回正式结算','ft-action')

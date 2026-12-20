@@ -1694,3 +1694,39 @@ console.log('末拍演练 · 六题、错答、解法、开启试算与独立解
 }
 console.log('可选星印 · 4-5 三色不足提醒，换组即消失，通关入口保留')
 
+{
+  const previous=ctx.level
+  ctx.level=()=>1
+  st={v:2,pool:{...world.window.Pool.initial(),owned:[1,2,3],tickets:0},campaign:{...C.initial(),cleared:15,team:[1,2],deck:'cinder'},xp:{},bonds:{}}
+  load()
+  // Puzzle atlas arrow navigation, numeric launch, speed toggle, and Z undo
+  click('atlas')
+  key('ArrowRight')
+  assert.match(displayed(),/潮汐攻守/)
+  key('ArrowLeft')
+  assert.match(displayed(),/灯下辨色/)
+  key('2')
+  assert.match(displayed(),/两色潮痕/)
+  key('x')
+  assert.equal(q('speed').textContent,'×2')
+  key('1')
+  key('Enter')
+  flush()
+  assert.match(displayed(),/×2/)
+  assert.doesNotMatch(displayed(),/data-ft="undo"[^>]*disabled/)
+  key('z')
+  assert.match(displayed(),/data-ft="undo"[^>]*disabled/)
+  key('Escape')
+  key('Escape')
+  // Night patrol keyboard launch & route 1 selection
+  click('watchhall')
+  key('Enter')
+  assert.match(displayed(),/港湾巡查/)
+  key('1')
+  assert.ok(st.patrol?.active)
+  stop()
+  ctx.level=previous
+}
+console.log('残局选章与 Z 键撤回、X 键倍速及巡夜键盘出发选路验证通过。')
+
+

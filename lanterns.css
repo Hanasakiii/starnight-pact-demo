@@ -84,6 +84,8 @@
 .sw-rule em {font-size:13px;color:#d6c5df;margin-left:.9em}
 .sw-rule+.sw-rule {border-top:none}
 .ft .sw-path {font-size:clamp(16px,1.45vw,24px);color:#fff5e6;border-color:var(--lamp);background:linear-gradient(112deg,color-mix(in srgb,var(--lamp) 24%,#2c183a),color-mix(in srgb,var(--lamp) 42%,#26142f));text-shadow:0 2px 7px #361134;min-height:clamp(40px,6.25dvh,61px)}
+.sw-key {display:none;font:600 12px/1.35 ui-monospace,SFMono-Regular,Menlo,monospace;padding:1px 6px;border-radius:4px;border:1px solid color-mix(in srgb,var(--lamp) 55%,#fff4);background:#0c081a99;color:var(--lamp);margin-right:4px}
+@media (hover:hover) and (min-width:720px){.sw-key{display:inline-block}}
 .ft .sw-path:hover,.ft .sw-peek:hover {background-color:#e3a49424;filter:brightness(1.28)}
 .sw-cross footer {gap:1.2em;color:#e9d3a9}
 .sw-cross footer em {font-size:.92em;color:#c9bacd}

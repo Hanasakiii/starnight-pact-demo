@@ -113,7 +113,7 @@ function create(p:Port) {
             ${btn('watchscout-'+i,icon('eye',16)+' 敌牌','sw-link',`aria-label="查看${s.name}的巡夜牌组"`)}</div>
           <div class="sw-suits">${elements}</div>
           ${rule(k)}
-          ${btn('watchpick-'+i,(left?'走左路':'走右路')+icon('next',16),'ft-action sw-path',
+          ${btn('watchpick-'+i,'<kbd class="sw-key">'+(left?1:2)+'</kbd>'+(left?'走左路':'走右路')+icon('next',16),'ft-action sw-path',
             `aria-label="${left?'走左路':'走右路'} · ${s.name} · ${lights[k].name}"`)}
         </div></section>`
     }).join('')
