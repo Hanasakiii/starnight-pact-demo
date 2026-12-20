@@ -487,6 +487,19 @@ function win(ui, id, tier, draft, rematch = false) {
   assert.equal(st.duels.picking.pool,prior.pool)
   assert.notEqual(st.duels.picking.seed,prior.seed)
   assert.deepEqual(L.current(st),first)
+  {
+    const cur=L.current(st)
+    const openSlot=[0,1,2].find(i=>i!==cur.taken)
+    let prevented=0
+    ui.room.key({key:String(openSlot+1),preventDefault(){prevented++}})
+    assert.equal(prevented,1)
+    ui.selected('auctionpin-'+openSlot)
+    ui.room.key({key:'ArrowRight',preventDefault(){prevented++}})
+    assert.equal(prevented,2)
+    ui.room.key({key:'Enter',preventDefault(){prevented++}})
+    assert.equal(prevented,3)
+    assert.equal(L.current(st).round,2)
+  }
   ui.click('duelhall')
   ui.click('duelgive')
   ui.click('duelabort')

@@ -44,8 +44,8 @@ export function auction(p:DuelPort) {
     const value=rate(c)
     const status=owned?'对方已取':i===selected?'已选':''
     const title=owned?'对方已取，针对我方':'对照对方牌库'
-    const attr=`${ink(c)} aria-label="${c.name}，${c.element}，${value}，${desc(c)}，${title}，克制 ${forward} 张，被克 ${backward} 张" aria-pressed="${i===selected}"${owned?' disabled':''}`
-    return btn('auctionpin-'+i,`<span class="au-medal">${art(c)}</span>
+    const attr=`${ink(c)} aria-label="${c.name}，${c.element}，${value}，${desc(c)}，${title}，克制 ${forward} 张，被克 ${backward} 张" aria-pressed="${i===selected}"${owned?' disabled':' aria-keyshortcuts="'+(i+1)+'"'}`
+    return btn('auctionpin-'+i,`${owned?'':'<kbd class="au-key" aria-hidden="true">'+(i+1)+'</kbd>'}<span class="au-medal">${art(c)}</span>
       <span class="au-val"><b>${el(c.element,c.element,17)}${c.name}</b>
       <strong>${value}</strong><span>${desc(c)}</span></span>
       <span class="au-edge"><span>克制 <b>${forward}</b></span><span>被克 <b>${backward}</b></span></span>
@@ -73,13 +73,13 @@ export function auction(p:DuelPort) {
     const confirm=complete?btn('auctionstart','开战 · '+rival+icon('next',17),'ft-action ft-gold'):
       btn('auctiontake-'+t.round,n<0?'选择一张战术牌':'取走 · '+t.offer[n]!.name+' '+icon('next',18),'ft-action ft-gold',n<0?'disabled':'')
     const steps=[1,2,3,4].map(i=>'<i class="'+(i<=t.history.length?'au-done':i===t.round?'au-now':'')+'"></i>').join('')
-    return `<main class="auction${complete?' au-full':''}${deal?' au-deal':''}">
+    return `<div class="auction${complete?' au-full':''}${deal?' au-deal':''}" role="region" aria-label="争牌选牌">
       ${row(t,foes,false)}
       <div class="au-caption">${flag()}<small>第 ${t.round} 轮</small><span>${steps}</span>
         <h1 aria-live="polite">${message}</h1></div>
       ${hand}${row(t,us,true)}
       <div class="au-control"><p role="status">${advice(t,n,rival)}</p>${confirm}</div>
-    </main>`
+    </div>`
   }
   function history(t:Table) {
     p.pop('争牌记录',`<p>羽徽标出当轮先手。已取的牌会加入各自的牌组，弃牌双方都拿不到。</p>${ledger(t)}

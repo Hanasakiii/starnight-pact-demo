@@ -87,6 +87,11 @@
 .au-tag {position:absolute;top:10px;left:-3px;padding:.36em 1.16em .36em .76em;font-weight:700;
   font-size:.97em;background:linear-gradient(105deg,#efbb72,#ffedb9);color:#562727;
   clip-path:polygon(0 0,100% 0,90% 50%,100% 100%,0 100%);gap:3px}
+.au-key {position:absolute;top:11px;right:12px;min-width:1.5em;height:1.5em;padding:0 .32em;
+  display:grid;place-items:center;border-radius:4px;border:1px solid #ffe9bd52;
+  background:#0a1122b8;color:#f5deb0;font:600 12px/1 system-ui;opacity:.82;pointer-events:none}
+.au-card:is(:hover,:focus-visible,[aria-pressed=true]) .au-key {opacity:1;border-color:#ffe7b0;color:#fff7df}
+@media (pointer:coarse),(max-height:480px) {.au-key {display:none}}
 .ft .au-card[aria-pressed=true] {border-color:#ffebb6;box-shadow:0 0 0 2px #ffe3a4,0 10px 26px #09111fb3,0 0 38px #f6c16969;transform:translateY(-6px)}
 .ft .au-card.au-taken {opacity:1;border-color:#b99476;box-shadow:inset 0 0 40px #282035;background:#171c29e3;color:#ffebd0}
 .au-taken .au-medal,.au-taken .au-val {filter:grayscale(.8);opacity:.71}

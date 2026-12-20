@@ -1425,7 +1425,7 @@
         `<span class="ft-forecast">
         <b>${el(c.element)} ${name} · ${c.name} <small>${borrowed(c)?'援护':['绝技', '结契', '信物'].includes(c.kind) ? c.kind : ''}</small></b>
         <span class="ft-exchange">我方伤敌 <strong>${a.damage}</strong>　敌方伤我 <strong>${e.damage}</strong></span>
-        <small>${caption} ${tutorial?'<em class="ft-see">看算式</em>':''}${icon('info', 14)}</small>
+        <small>${caption} <em class="ft-see">${tutorial?'看算式':'算式'}</em>${icon('info', 14)}</small>
       </span>`,
         'ft-foretell',
         `aria-label="${name}的${c.name}，我方伤敌${a.damage}，敌方伤我${e.damage}。${escape(tip)}，查看双方结算明细"`,
@@ -1474,6 +1474,7 @@
       })
       q('readout').innerHTML = forecast(out)
       q('control').innerHTML = controls(out)
+      area.classList.toggle('ft-preboost', boost && selected < 0)
       root.querySelectorAll('.ft-hand .ft-card').forEach((b, i) => {
         b.setAttribute('aria-pressed', String(selected === i))
         b.classList.toggle('ft-suggest', recommended === i)
@@ -2385,6 +2386,7 @@
       )
         return
       if(page==='quay')return harbor.key(e)
+      if(page==='auction')return mirror.key(e)
       if (e.key === 'Escape') {
         e.preventDefault()
         if (branch) return replayAction('menu')

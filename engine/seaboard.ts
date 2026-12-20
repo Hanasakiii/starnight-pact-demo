@@ -32,7 +32,7 @@ function diff(a:number,b:number){
 }
 function energy(s:Field,side:Side){
   const n=s[side].energy
-  return pip(n)+(n===ENERGY_MAX?'<em>强化</em>':'')
+  return '<small class="qt-en">'+n+'/3</small>'+pip(n)+(n===ENERGY_MAX?'<em>强化</em>':'')
 }
 export function ruling(s:Field) {
   const a=s.player,b=s.enemy
@@ -165,7 +165,7 @@ export function chart(p:Painter) {
       return btn('qlane-'+i,label+value,'qt-pick','aria-label="'+label+'" '+held(i===lane)+desc+(disabled||impact?' disabled':''))
     }
     const prediction=question?
-      btn('qtip','<b>'+question.title+' · '+(sel?sel.name+' '+detail(sel):'最后一拍')+' '+icon('info',14)+'</b><span>'+question.clue+'</span>','qt-predict qt-question','aria-label="演练提示 '+question.title+'，'+question.clue+'"'):
+      btn('qtip','<b>'+question.title+' · '+(sel?sel.name+' '+detail(sel):'最后一拍')+' <em class="qt-unlock">提示 · 开启试算</em></b><span>'+question.clue+'</span>','qt-predict qt-question','aria-label="演练提示 '+question.title+'，'+question.clue+'，点选查看提示或开启实时试算"'):
       btn('qprobe','<b>'+cardInfo+'</b><span>'+summary+'</span>'+track,'qt-predict',m?'aria-label="本拍试算 '+cardInfo+'。'+summary+'，我方总灯火变化 '+sign(delta('player'))+'，敌方 '+sign(delta('enemy'))+'"':'disabled')
     return `<section class="qt-rail">
       ${btn('qfoe',`<span class="qt-aimart">${token(c)}</span>

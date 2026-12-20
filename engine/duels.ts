@@ -146,7 +146,7 @@ export function duels(p:DuelPort) {
     const play=btn('duelgo',pending?picking?'继续争牌':'继续牌局':target||(tier==='draft'?'开始争牌':(won?'再次挑战':'迎战')+' · '+s.name),
       'ft-action ft-gold',target?'disabled':'')
     const reward=picking?'已选 '+(picking.picks!.length/2)+' / 4 轮 · 进度已保存':pending?'对局已保存':won?'已取首胜 · 再胜各得 12 经验':goal()
-    p.open(`<main class="ml-hall">
+    p.open(`<div class="ml-hall" role="region" aria-label="星港牌会">
       <section class="ml-seats">
         <nav>${tabs}<small>${d?.played?'共 '+d.played+' 场　胜 '+d.wins+' 场':'选择对手'}</small></nav>
         <div class="ml-cast">${R.list(tier).map(tile).join('')}</div>
@@ -166,7 +166,7 @@ export function duels(p:DuelPort) {
         </div>
         <div class="ml-ready"><small>${reward}</small>${play}</div>
       </section>
-    </main>`,!!d?.last)
+    </div>`,!!d?.last)
   }
 
 // Edit a working copy so dismissing a dialog cannot silently change the team.
@@ -290,8 +290,42 @@ export function duels(p:DuelPort) {
           btn('duelgo',tier==='draft'?'换池再战':'再战一次','ft-action ft-gold'))
     return {body,controls,heading:won?(tier==='crown'?'冠军加冕':tier==='draft'?'争牌得胜':'切磋得胜'):'惜败而归',first}
   }
+  function key(e:{key:string;preventDefault:()=>void;target?:{closest?:(s:string)=>unknown}|null}){
+    if(e.key==='Escape'){
+      e.preventDefault()
+      return hall()
+    }
+    const q=L.current(st)
+    if(!q)return
+    if(!q.selection && /^[1-3]$/.test(e.key)){
+      const idx=+e.key-1
+      if(q.offer[idx]&&q.taken!==idx){
+        e.preventDefault()
+        choosing(q,idx)
+      }
+      return
+    }
+    if(!q.selection && (e.key==='ArrowLeft'||e.key==='ArrowRight')){
+      const slots=[0,1,2].filter(i=>q.offer[i]&&q.taken!==i)
+      if(!slots.length)return
+      e.preventDefault()
+      const cur=slots.indexOf(pin)
+      const next=e.key==='ArrowRight'?(cur+1)%slots.length:(cur<=0?slots.length-1:cur-1)
+      choosing(q,slots[next]!)
+      return
+    }
+    if(e.key==='Enter' && !e.target?.closest?.('button:focus-visible')){
+      if(q.selection){
+        e.preventDefault()
+        play(L.enter(st))
+      }else if(pin>=0){
+        e.preventDefault()
+        take(String(q.round))
+      }
+    }
+  }
   return {
-    hall,map,details,pause,rules,result,record,
+    hall,map,details,pause,rules,result,record,key,
     battle:()=>run?.battle,
     issue:(request:Command)=>run?R.act(run,request):[],
     commands:{

@@ -241,6 +241,15 @@
 .ft .ft-fight .ft-forecast .ft-exchange strong {color:#85ead4;text-shadow:0 1px 5px #091320}
 .ft .ft-fight .ft-forecast .ft-exchange strong+strong {color:#ff96a0}
 .ft .ft-fight .ft-forecast>small {color:#d5deed}
+.ft .ft-fight .ft-forecast .ft-see {
+  display:inline-block;padding:1px 7px;margin:0 3px 0 4px;border-radius:10px;
+  font-style:normal;font-size:.86em;line-height:1.3;color:#9cf7e8;
+  background:#0c283aa8;border:1px solid #85ead46e;vertical-align:baseline
+}
+.ft .ft-fight .ft-foretell:hover .ft-see {background:#134257;border-color:#b6fff0;color:#e7fff9}
+.ft-preboost .ft-fight .ft-hand .ft-card {
+  border-color:#ffe39d;box-shadow:0 0 0 1px #ffd68599,0 0 15px #ff9e5859
+}
 .ft .ft-fight .ft-tool {color:#e3ebfa}
 .ft .ft-fight .ft-tool :is(svg,.i) {color:#f3d9aa}
 .ft .ft-fight .ft-tool:disabled {color:#a6adc0}
@@ -328,6 +337,25 @@
     content:attr(data-actor);font-weight:500;color:#fff3d8
   }
   .ft .ft-fight .ft-hand .ft-card:has([data-pose]) .ft-ident {display:none}
+  .ft .ft-fight .ft-hand .ft-card .ft-ultimate {
+    left:3px;right:auto;top:23px;width:17px;height:17px;font-size:11px
+  }
+}
+@media(max-width:570px) {
+  .ft .ft-stars .ft-control:has(.ft-boost) .ft-action.ft-gold {padding-inline:8px}
+  .ft .ft-stars .ft-control:has(.ft-boost) .ft-action.ft-gold::before,
+  .ft .ft-stars .ft-control:has(.ft-boost) .ft-action.ft-gold::after {display:none}
+  .ft .ft-stars .ft-control .ft-boost {padding-inline:8px;min-width:44px}
+}
+@media(min-width:571px) and (max-height:455px) {
+  .ft .ft-fight .ft-allies>span:last-child,
+  .ft .ft-fight .ft-intent>small {
+    display:block;font-size:10.5px;line-height:1.15;padding:1px 2px;
+    max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis
+  }
+  .ft .ft-fight .ft-allies .ft-fan {height:77%}
+  .ft .ft-fight .ft-intent .ft-enemycard {height:80%;aspect-ratio:.82}
+  .ft .ft-fight .ft-hand .ft-card .ft-ultimate {top:20px;width:15px;height:15px;font-size:10px}
 }
 
 /* Let the enemy illustration use the space left over after the controls.

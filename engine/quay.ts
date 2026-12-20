@@ -68,7 +68,7 @@ export function quay(p:Port){
       btn('qcancel','放弃本场','qt-link'):btn('qmanage','调整远征编队 '+icon('next',16),'qt-link')
     const reward=ticket?'第 '+(ticket.line.length+1)+' / '+H.limit+' 拍，已保存':check(route)?
       '再次获胜 · 各得 12 经验':'首胜 · 契约信 × 2 · 各得 45 经验'
-    p.open(`<main class="qt-dock">
+    p.open(`<div class="qt-dock" role="region" aria-label="双灯守港航线">
       <section><div class="qt-heading">
         <div><small>六条航线 · 已守住 ${medals()}</small><h1>守住两座灯塔</h1></div>
         ${btn('qschool','<img alt="" src="'+asset('twin-star.webp')+'"><span>末拍演练<small>'+school.count()+'</small></span>'+icon('next',15),'qt-school')}</div>
@@ -86,7 +86,7 @@ export function quay(p:Port){
           <footer><span>${reward}</span>${btn('qstart',ticket?'继续守港':check(route)?'再次出战':'开始守港','ft-action ft-gold')}</footer>
         </div>
       </section>
-    </main>`,'','dock',!!st.harbor?.last,focus)
+    </div>`,'','dock',!!st.harbor?.last,focus)
   }
   function learn(n:number){
     if(flash||!ready(1))return
@@ -106,14 +106,14 @@ export function quay(p:Port){
     const heading=win?preview?'试算通过':'守住了':'再想一手'
     const retry=btn('qlearn-'+o.n,'再试本题','ft-action'+(win?'':' ft-gold'))
     const onward=next?btn('qlearn-'+next,'下一题','ft-action ft-gold'):btn('qhome','返回航线','ft-action ft-gold')
-    p.open(`<main class="qt-wrap qt-finished">
+    p.open(`<div class="qt-wrap qt-finished" role="region" aria-label="末拍演练结果">
        ${art.columns(v.field,null,0,null)}
        <section><small>末拍演练 · ${o.title}　${school.count()}</small><h1>${heading}</h1>
        <strong>${ruling(v.field)}</strong>
        <p>${step.move.card.name} · ${coast(step.move.lane)}路　${btn('qread-'+(v.record.length-1),'查看伤害 '+icon('next',15),'qt-link')}</p>
        <p>${win?o.answer:o.clue}</p>
        <footer>${retry}${win?onward:btn('qsolution','查看解法','ft-action')}</footer>
-       ${btn('qschool','选择题目 '+icon('next',15),'qt-link')}</section></main>`,'演练','result',true)
+       ${btn('qschool','选择题目 '+icon('next',15),'qt-link')}</section></div>`,'演练','result',true)
   }
   function report(v:Soundings){
     if(rehearsal)return graded(v,rehearsal)
@@ -122,7 +122,7 @@ export function quay(p:Port){
     const line=prize?.first?'首次守住 · 契约信 +2 · 两人各得 45 经验、1 好感':win?
       '再次守住 · 两人各得 12 经验':w==='draw'?'双方同分，本场不计胜负。':v.route.tip
     const summary=win?'守港成功':w==='draw'?'灯火相映':'航线失守'
-    p.open(`<main class="qt-wrap qt-finished">
+    p.open(`<div class="qt-wrap qt-finished" role="region" aria-label="双灯守港结算">
       ${art.columns(s,null,0,null)}
       <section><small>${v.route.name} · 第 ${record.length} 拍</small>
       <h1>${summary}</h1><strong>${ruling(s)}</strong>
@@ -130,7 +130,7 @@ export function quay(p:Port){
         <p>${line}</p>
         ${btn('qlog','回看本场航迹 '+icon('next',16),'qt-link')}
         <footer>${btn('qhome','返回航线','ft-action')}${win&&prize?.tickets?btn('qsummon','去召唤','ft-action ft-gold'):btn('qstart','再战一次','ft-action ft-gold')}</footer></section>
-    </main>`,'','result',true)
+    </div>`,'','result',true)
   }
   function table(focus?:string){
     const latest=session?.view()
@@ -139,9 +139,9 @@ export function quay(p:Port){
     const m=get(latest)
     const question=rehearsal&&!rehearsal.preview?rehearsal.item:undefined
     const alternate=m&&!question?session?.preview(pick,lane?0:1)??null:null
-    p.open(`<main class="qt-wrap">
+    p.open(`<div class="qt-wrap" role="region" aria-label="双灯守港战场">
       ${art.columns(latest.field,latest.intent,lane,m,false,!!question)}
-      ${art.rail(latest,pick,lane,m,false,alternate,question)}</main>`,
+      ${art.rail(latest,pick,lane,m,false,alternate,question)}</div>`,
       rehearsal?'演练 '+route+'/6':latest.field.beat+' / '+H.limit+' 拍','raid',!!latest.record.length,focus)
   }
   function reset(){
@@ -182,9 +182,9 @@ export function quay(p:Port){
     sound('magic')
     done=setTimeout(release,780)
     pulse=setTimeout(strike,307)
-    p.open(`<main class="qt-wrap qt-locked">
+    p.open(`<div class="qt-wrap qt-locked" role="region" aria-label="双灯守港战场">
        ${art.columns(s.field,s.intent,lane,m,true)}
-       ${art.rail(s,pick,lane,m,true)}</main>`,s.field.beat+' / '+H.limit+' 拍','raid',false)
+       ${art.rail(s,pick,lane,m,true)}</div>`,s.field.beat+' / '+H.limit+' 拍','raid',false)
   }
   function rules(){
     pop('双灯守港 · 规则',`<div class="qt-help">
