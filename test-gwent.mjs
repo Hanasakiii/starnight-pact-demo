@@ -73,6 +73,9 @@ test('二十群芳名录完整性与 1..20 号高清立绘资源校验', () => {
     assert.ok(h && h.name && h.whisper && h.defeatLine, `角色 #${id} 必须具备完整人设与战败侍寝台词`)
     assert.ok(existsSync(new URL(`assets/asset${id}.webp`, here)), `assets/asset${id}.webp 立绘文件必须存在`)
   }
+  for (const extra of ['gwent-table.webp', 'boudoir1.webp', 'boudoir2.webp', 'boudoir3.webp', 'edge-ur.webp', 'edge-ssr.webp', 'edge-sr.webp']) {
+    assert.ok(existsSync(new URL(`assets/${extra}`, here)), `赌榻与破防换装/珠宝牌框资源 assets/${extra} 必须存在`)
+  }
   assert.equal(StarGwent.CHAPTERS.length, 8, '八幕王权征伐章节齐全')
 })
 

@@ -190,61 +190,85 @@
     },
   ]
 
-  // 八幕后宫王权征伐对手配置
+  // 八幕后宫脱衣王权征伐对手配置（含破防换装 CG 与侍寝赌注）
   const CHAPTERS = [
     {
-      stage: 1, bossId: 12, title: '第一幕 · 贴身女仆的赌约', reward: 3, xp: 60,
-      intro: '「主人若能在三局两胜的牌桌上赢过薇薇安，今晚从沐浴到侍寝都由我一人包办。」',
-      broken: '「唔……第一局就被主人骗出了号角……蕾丝围裙都热得湿透了，下一局我会认真的！」',
-      deck: [12, 8, 1, 2, 7, 18, 19, 5, 6, 3, 'sp_horn1', 'sp_clear'],
-      leader: 1,
-    },
-    {
-      stage: 2, bossId: 13, title: '第二幕 · 砂海舞娘的迷香', reward: 3, xp: 70,
-      intro: '「小心我的潜伏间谍哦……你每让我抽两张牌，今晚腰上的金铃就多缠你一圈。」',
-      broken: '「呀……间谍居然被你反手收回去了！面纱滑下来了，不许盯着人家胸口看！」',
-      deck: [13, 17, 1, 5, 20, 7, 18, 8, 2, 12, 'sp_decoy1', 'sp_horn1'],
-      leader: 1,
-    },
-    {
-      stage: 3, bossId: 14, title: '第三幕 · 雪夜私汤的破戒（首胜赠密探罗莎）', reward: 3, xp: 80, giftHero: 17,
-      intro: '「寒潮落下来时，再猛的近卫也会浑身发抖……除非你肯躲进我的羽织里取暖。」',
-      broken: '「泉水怎么越来越烫了……巫女服的系带散开了，下一局绝不能再让你得逞……」',
-      deck: [14, 2, 6, 19, 1, 8, 3, 7, 13, 12, 'sp_horn1', 'sp_scorch'],
-      leader: 2,
-    },
-    {
-      stage: 4, bossId: 16, title: '第四幕 · 船长室的脱衣赌局', reward: 3, xp: 90,
-      intro: '「姐妹们，集结铺场！小子，输了今晚就乖乖锁在老娘船长室的大床上！」',
-      broken: '「啧，居然算准时机让局骗光了我的先锋……外套脱就脱，第三局老娘照样压死你！」',
-      deck: [16, 3, 7, 18, 8, 12, 1, 13, 20, 19, 'sp_horn1', 'sp_horn2'],
+      stage: 1, bossId: 3, stripArt: 'boudoir3.webp',
+      title: '第一幕 · 九尾灵狐的红线赌衣',
+      stake: '赌注：褪下巫女外褂 · 红蕾丝金铃贴身侍奉',
+      reward: 3, xp: 60,
+      intro: '「腰窝的金铃系在红线上……团长赢下一局，狐狸就把外褂褪下来跳给你看哦～」',
+      broken: '「呀啊……外褂真的被你赢走了！不许一直盯着人家的红蕾丝胸衣看……下一局狐狸要动真格了！」',
+      deck: [3, 7, 18, 8, 12, 1, 2, 19, 5, 6, 'sp_horn1', 'sp_clear'],
       leader: 3,
     },
     {
-      stage: 5, bossId: 15, title: '第五幕 · 彼岸花魁的红绡帐', reward: 4, xp: 100,
-      intro: '「退场的妹妹们都能被奴家唤回来……长夜漫漫，你撑得住第二轮吗？」',
-      broken: '「呼……烟管都拿不稳了，你这欲擒故纵的让局比催情香还磨人……」',
+      stage: 2, bossId: 2, stripArt: 'boudoir2.webp',
+      title: '第二幕 · 潮汐祭司的湿身私汤',
+      stake: '赌注：珍珠微纱湿透 · 烛光浴池贴身共浴',
+      reward: 3, xp: 75,
+      intro: '「祭司白纱一沾水就会变得半透明……你若在牌桌上压过我，今夜私汤便随你处置。」',
+      broken: '「唔……纱衣湿透贴在胸口好烫……连珍珠系带都松了，团长眼神太犯规了……」',
+      deck: [2, 14, 19, 1, 8, 12, 13, 6, 7, 18, 'sp_horn1', 'sp_clear'],
+      leader: 2,
+    },
+    {
+      stage: 3, bossId: 1, stripArt: 'boudoir1.webp', giftHero: 17,
+      title: '第三幕 · 观星露台的紫纱解扣（首胜赠密探罗莎）',
+      stake: '赌注：裸背蕾丝长裙 · 露台月下彻夜缠绵',
+      reward: 3, xp: 85,
+      intro: '「露台夜风凉，这袭紫纱只靠颈后一枚暗扣挂着……赢了我，便由你亲手解开。」',
+      broken: '「嗯哼……后背的缎带滑开了……被你算准卡差逼到这一步，腿都有点站不稳了……」',
+      deck: [1, 13, 17, 20, 8, 12, 5, 6, 7, 18, 'sp_decoy1', 'sp_horn1'],
+      leader: 1,
+    },
+    {
+      stage: 4, bossId: 5,
+      title: '第四幕 · 绯焰女帝的吊带丝袜赌局',
+      stake: '赌注：黑丝吊带腿环 · 卸冠贴身热舞',
+      reward: 3, xp: 95,
+      intro: '「红雾漫上来的时候，本帝的黑丝长腿可就踩到你膝盖上了……接得住我的魅影攻势吗？」',
+      broken: '「嘶……吊带袜扣子崩开了一颗……好狠的让局，居然把本帝逼得浑身发烫！」',
+      deck: [5, 16, 3, 7, 18, 12, 13, 1, 8, 20, 'sp_horn1', 'sp_horn2'],
+      leader: 3,
+    },
+    {
+      stage: 5, bossId: 15, giftHero: 13,
+      title: '第五幕 · 彼岸花魁的红绡催情帐（首胜赠舞娘莎乐美）',
+      stake: '赌注：滑肩黑纱胸衣 · 红绡帐软腿膝枕',
+      reward: 4, xp: 110,
+      intro: '「烟管里的催情香才燃了一半……退场的妹妹们都能被奴家唤回来，你撑得住第二轮吗？」',
+      broken: '「呼……和服领口滑到胸口了……你这欲擒故纵的骗牌，比催情香还磨人……」',
       deck: [15, 13, 17, 1, 2, 6, 8, 12, 20, 3, 'sp_decoy1', 'sp_scorch', 'sp_horn1'],
       leader: 2,
     },
     {
-      stage: 6, bossId: 11, title: '第六幕 · 失乐园炽天使的堕落', reward: 4, xp: 120,
-      intro: '「金身圣翼不惧风霜与烈火……若你能令天使折翼，这具圣洁之躯便任你染指。」',
-      broken: '「啊……光环歪了……为什么被你压制战力的时候，胸口反而烫得这么厉害……」',
-      deck: [11, 15, 12, 8, 2, 19, 3, 7, 18, 13, 1, 'sp_horn1', 'sp_decoy1'],
-      leader: 11,
+      stage: 6, bossId: 4,
+      title: '第六幕 · 赤龙女王的龙榻锁腕赌约',
+      stake: '赌注：卸下王冠披风 · 龙榻黑丝缠腰侍寝',
+      reward: 4, xp: 125,
+      intro: '「本王的赤龙金身不惧风霜与灼烧！敢上这张赌榻，输了今晚就跪下来替本王褪黑丝。」',
+      broken: '「啧……王冠都歪了，龙火把身子烧得滚烫……再敢压本王一头，今晚把你榨干在龙榻上！」',
+      deck: [4, 11, 15, 12, 8, 2, 19, 3, 7, 18, 13, 'sp_horn1', 'sp_decoy1'],
+      leader: 4,
     },
     {
-      stage: 7, bossId: 10, title: '第七幕 · 血月夫人的红酒盛宴', reward: 4, xp: 135,
-      intro: '「敢把战力堆得太高，本夫人的红莲灼烧可会一口气吃干抹净哦。」',
-      broken: '「嘶……红酒洒进锁骨里了……好狡猾的控分，居然卡着同战力防住了我的灼烧！」',
+      stage: 7, bossId: 10,
+      title: '第七幕 · 血月夫人的锁骨红酒盛宴',
+      stake: '赌注：高开叉红丝绒 · 锁骨红酒亲吻盛宴',
+      reward: 4, xp: 140,
+      intro: '「敢把战力养得太肥，本夫人的红莲灼烧可会连人带心一口吞掉哦……先喝下这杯交杯酒？」',
+      broken: '「啊……红酒洒进乳沟里了……好狡猾的控分，还不快凑过来替本夫人舔干净！」',
       deck: [10, 4, 13, 17, 5, 15, 12, 1, 20, 8, 'sp_scorch', 'sp_decoy1', 'sp_horn1'],
       leader: 10,
     },
     {
-      stage: 8, bossId: 9, title: '终幕 · 深渊魅魔夜皇的侍寝王座', reward: 5, xp: 150,
-      intro: '「连你养得最强的部下都会被我魅惑倒戈……来吧，赢过本皇，整座后宫都听你号令！」',
-      broken: '「唔嗯……尾巴都被你攥紧了……卡差居然落后两张，魅魔今晚真要被你吃掉了吗……」',
+      stage: 8, bossId: 9,
+      title: '终幕 · 深渊魅魔夜皇的侍寝王座',
+      stake: '赌注：魅魔尾巴缠腰 · 整座后宫彻夜侍奉',
+      reward: 5, xp: 160,
+      intro: '「连你麾下最得意的宠妃都会被本皇魅惑倒戈……赢过我，从今往后二十群芳任你翻牌侍寝！」',
+      broken: '「唔嗯……尾巴根都被你攥紧了……卡差落后这么多，魅魔夜皇今晚真要被你按在赌桌上吃掉了吗……」',
       deck: [9, 10, 11, 4, 13, 17, 15, 12, 16, 3, 7, 18, 'sp_scorch', 'sp_decoy1', 'sp_horn1'],
       leader: 9,
     },
@@ -1177,7 +1201,50 @@
     return move
   }
 
-  // ================== UI 渲染层（牌桌 / 20人牌组构筑 / 扩充群芳召唤 / 20人全图鉴 & 侍寝录） ==================
+  // ================== UI 渲染层（三栏绯纱赌榻对决台 / 20人牌组构筑 / 扩充召唤 / 全身侍寝录） ==================
+  function touchLineFor(hero, zone) {
+    const z = zone === 'chest' ? 0 : zone === 'waist' ? 1 : 2
+    const custom = {
+      1: [
+        '「唔嗯……别在牌桌底下碰胸口的紫晶扣……呼吸乱了还怎么瞄准嘛……」',
+        '「手指好烫……裸背的系带被你勾松了，赢下这局随你解开……」',
+        '「白丝腿环勒得好紧……团长坏心眼，居然趁我思考时摸大腿内侧……」',
+      ],
+      2: [
+        '「呀……水珠还挂在胸口呢，被你掌心一贴，浑身都软成水了……」',
+        '「腰上的珍珠链一碰就响……再往肚脐下面滑，祭司真的要破戒了……」',
+        '「湿透的大腿好滑吧……今晚泡在私汤里，任你抱紧慢慢揉……」',
+      ],
+      3: [
+        '「呜喵！红蕾丝胸衣太薄了，隔着布料都能感觉到你指尖的热度……」',
+        '「腰窝的金铃被你拨响啦！尾巴根一阵阵发麻，别在出牌时欺负狐狸嘛～」',
+        '「吊带黑丝的边缘最敏感了……赢了这一局，狐狸用双腿缠着你赔罪好不好？」',
+      ],
+      4: [
+        '「胆子不小，敢在赌桌上摸赤龙的胸衣？今晚不把你榨干在龙榻上可不算完……」',
+        '「细腰也是你能随便搂的？哼……掌心还挺热，再贴紧半寸试试。」',
+        '「眼神都黏在本王的黑丝腿环上了？赢下本王，今晚让你亲自一寸寸褪下来。」',
+      ],
+      9: [
+        '「嗯哼♥ 魅魔的酥胸好摸吗？再揉两下，本皇可要直接跨坐到你腿上打牌了～」',
+        '「尾巴尖都缠紧你手腕了……摸我的腰，不如想想怎么挡住我的摄魂倒戈？」',
+        '「蕾丝吊带袜滑不滑？今晚整座深渊王座，本皇用这双腿好好伺候你♥」',
+      ],
+      10: [
+        '「嘶……红酒刚洒进胸口就被你按住了……要用嘴替本夫人吸干净吗？」',
+        '「高开叉丝绒底下可没穿多余的东西……手往腰侧滑这么深，想犯规？」',
+        '「伯爵夫人的黑丝长腿只准赢家触碰……看你表现这么猛，先赏你摸一下♥」',
+      ],
+    }
+    if (custom[hero.id]) return custom[hero.id][z]
+    const generic = [
+      `「唔嗯……${hero.name}胸口的衣襟都被你弄乱了，心跳快得没法看牌面了啦……」`,
+      `「呀……手指贴在${hero.name}腰窝上好痒，等牌局结束再关起门任你抱紧好不好♥」`,
+      `「丝袜大腿被你摩挲得直发烫……再这么撩拨下去，${hero.name}今晚只能乖乖侍寝认输了……」`,
+    ]
+    return generic[z]
+  }
+
   function mount(el, ctx) {
     const { st, asset, icon, save, sfx, toast, home, initialTab = 'stages' } = ctx
     const gs = loadState()
@@ -1188,9 +1255,14 @@
     let selectedStage = Math.min(8, (gs.cleared.length ? Math.max(...gs.cleared) : 0) + 1)
     let match = null
     let selectedHandUid = null
+    let spotlightHeroId = null
+    let teaseHeat = 0
+    let lastCutin = null
+    let haremStripped = false
     let pullResults = null
-    let inspectedHeroId = 9
+    let inspectedHeroId = 3
     let aiTimer = null
+    let cutinTimer = null
     let deckFilter = 'all'
 
     const root = document.createElement('section')
@@ -1198,12 +1270,32 @@
     el.replaceChildren(root)
 
     const artOf = (id) => asset('asset' + id + '.webp')
+    const stripArtOf = (id) => (id >= 1 && id <= 3 ? asset('boudoir' + id + '.webp') : artOf(id))
+    const frameOf = (rank) => asset('edge-' + (rank || 'sr').toLowerCase() + '.webp')
     const gemsHtml = (lives) =>
       `<span class="gw-gems" aria-label="胜局红宝石 ${lives}/2"><i class="${lives >= 1 ? 'on' : ''}"></i><i class="${lives >= 2 ? 'on' : ''}"></i></span>`
 
     function persistBoth() {
       saveState(gs)
       save?.()
+    }
+
+    function flashCutin(card, side) {
+      clearTimeout(cutinTimer)
+      const hid = card.isSpecial ? card.artId : card.heroId
+      const h = heroById(hid) || ROSTER[0]
+      lastCutin = {
+        side,
+        artId: hid,
+        name: card.full || card.name,
+        badge: card.isSpecial ? '战术秘牌' : `${card.rank} · ${ROW_META[card.row].name}`,
+        line: card.isSpecial ? card.desc : h.whisper,
+      }
+      cutinTimer = setTimeout(() => {
+        lastCutin = null
+        const bar = root.querySelector('.gw-cutin-float')
+        if (bar) bar.classList.add('is-fade')
+      }, 2400)
     }
 
     function launchStage(stageNum) {
@@ -1217,7 +1309,10 @@
         chapter,
         levelFn: (id) => heroLevel(st, gs, id),
       })
-      selectedHandUid = null
+      selectedHandUid = match.player.hand[0]?.uid || null
+      spotlightHeroId = null
+      teaseHeat = 0
+      lastCutin = null
       tab = 'table'
       sfx?.('magic')
       render()
@@ -1229,12 +1324,15 @@
       if (match.phase === 'play' && match.turn === 'enemy') {
         aiTimer = setTimeout(() => {
           if (!match || match.phase !== 'play' || match.turn !== 'enemy') return
+          const previewMove = aiChoose(match)
+          const aiCard = previewMove.action === 'play' ? match.enemy.hand.find((c) => c.uid === previewMove.uid) : null
           const act = stepAi(match)
+          if (aiCard) flashCutin(aiCard, 'enemy')
           sfx?.(act.action === 'pass' ? 'tap' : 'page')
           checkMatchRewards()
           render()
           scheduleAiIfNeeded()
-        }, 560)
+        }, 620)
       }
     }
 
@@ -1255,37 +1353,51 @@
         let giftMsg = ''
         if (first && match.chapter.giftHero && !allOwnedIds(st, gs).includes(match.chapter.giftHero)) {
           gs.owned.push(match.chapter.giftHero)
-          giftMsg = ` · 结契新女主「${heroById(match.chapter.giftHero).full}」`
+          giftMsg = ` · 结契新宠妃「${heroById(match.chapter.giftHero).full}」`
         }
         persistBoth()
         sfx?.('win')
-        matchRewardSummary = `${first ? '首通凯旋' : '复战获胜'}：契约信 +${tickets} · 出战群芳经验 +${gainXp} · 亲密度 +${gainBond}${giftMsg}${first ? ' · 已解锁「' + match.boss.name + '」败北侍寝录！' : ''}`
+        matchRewardSummary = `${first ? '首通脱衣凯旋' : '复战征服'}：契约信 +${tickets} · 出战群芳经验 +${gainXp} · 好感 +${gainBond}${giftMsg}`
         toast?.(matchRewardSummary)
       } else {
-        matchRewardSummary = '牌局惜败：善用间谍赚卡差、领先时果断「让局 (Pass)」骗出对手金卡即可轻松翻盘！'
+        matchRewardSummary = '赌局惜败：用间谍赚取卡差、在对手贪牌时果断「让局 Pass」即可在决胜局令她彻底失守！'
       }
     }
 
     function renderCardChip(u, opts = {}) {
+      const styleVars = [
+        u.heroId ? `--tc:${TONES[u.heroId] || '#ffd59e'}` : '--tc:#f39ac0',
+        opts.fanStyle || '',
+      ].filter(Boolean).join(';')
+      const frameImg = `<img class="gw-cframe" src="${frameOf(u.rank)}" alt="" aria-hidden="true">`
       if (u.isSpecial) {
-        return `<button type="button" class="gw-card is-special rank-${u.rank.toLowerCase()}${opts.sel ? ' is-sel' : ''}" data-gw="${opts.act || 'hand'}" data-uid="${u.uid}" title="${u.name}：${u.desc}">
-          <img src="${artOf(u.artId)}" alt="">
+        return `<button type="button" class="gw-card is-special rank-${u.rank.toLowerCase()}${opts.sel ? ' is-sel' : ''}${opts.inHand ? ' is-handcard' : ''}" style="${styleVars}" data-gw="${opts.act || 'hand'}" data-uid="${u.uid}" title="${u.name}：${u.desc}">
+          <img class="gw-cart" src="${artOf(u.artId)}" alt="">
+          ${frameImg}
           <em class="gw-pow sp">秘</em>
-          <span class="gw-ctag">战术</span>
+          <span class="gw-ctag">秘策</span>
           <b>${u.name}</b>
         </button>`
       }
       const p = u.current ?? u.base
       const buffed = p > u.base
       const hurt = p < u.base
-      const rowBadge = u.row === 'melee' ? '近' : u.row === 'ranged' ? '魅' : '秘'
-      return `<button type="button" class="gw-card${u.gold ? ' is-gold' : ''} rank-${u.rank.toLowerCase()}${opts.sel ? ' is-sel' : ''}${opts.targetable ? ' is-target' : ''}" style="--tc:${TONES[u.heroId] || '#ffd59e'}" data-gw="${opts.act || 'hand'}" data-uid="${u.uid}" title="${u.full}（${ROW_META[u.row].name} · 基础${u.base}）&#10;${u.abilityName}：${u.desc}">
-        <img src="${artOf(u.heroId)}" alt="">
+      const rowBadge = u.row === 'melee' ? '近卫' : u.row === 'ranged' ? '魅影' : '秘仪'
+      return `<button type="button" class="gw-card${u.gold ? ' is-gold' : ''} rank-${u.rank.toLowerCase()}${opts.sel ? ' is-sel' : ''}${opts.targetable ? ' is-target' : ''}${opts.inHand ? ' is-handcard' : ''}" style="${styleVars}" data-gw="${opts.act || 'hand'}" data-uid="${u.uid}" title="${u.full}（${ROW_META[u.row].name} · 基础${u.base}）&#10;${u.abilityName}：${u.desc}">
+        <img class="gw-cart" src="${artOf(u.heroId)}" alt="">
+        ${frameImg}
         <em class="gw-pow${buffed ? ' up' : hurt ? ' down' : ''}">${p}</em>
-        <i class="gw-rowbadge">${u.tag === 'spy' ? '谍' : rowBadge}</i>
-        ${u.gold ? '<span class="gw-goldcrown">UR金身</span>' : ''}
+        <i class="gw-rowbadge">${u.tag === 'spy' ? '间谍' : rowBadge}</i>
+        ${u.gold ? '<span class="gw-goldcrown">♛ 金身</span>' : ''}
         <b>${u.name}</b>
       </button>`
+    }
+
+    function computeRivalHeat(m) {
+      if (m.winner === 'player') return 100
+      const lifeLoss = (2 - m.enemy.lives) * 46
+      const diffBoost = Math.max(0, Math.min(38, Math.round((m.player.total - m.enemy.total + 6) * 1.45)))
+      return Math.max(8, Math.min(98, lifeLoss + diffBoost + teaseHeat))
     }
 
     function renderTable() {
@@ -1293,159 +1405,254 @@
       const pLead = m.player.total > m.enemy.total
       const eLead = m.enemy.total > m.player.total
       const prompt = m.pendingPrompt
+      const heat = computeRivalHeat(m)
+      const isStripped = heat >= 54 || m.enemy.lives <= 1 || m.winner === 'player'
+      const rivalImg = isStripped && m.chapter.stripArt ? asset(m.chapter.stripArt) : artOf(m.boss.id)
+      const heatLabel =
+        heat >= 100 ? '♥ 彻底失守 · 今夜侍寝' :
+        heat >= 72 ? '♥ 香汗淋漓 · 濒临臣服' :
+        heat >= 48 ? '✦ 衣衫滑落 · 呼吸急促' : '♛ 矜持坐庄 · 唇角挑逗'
+
+      // 左侧出牌特写主角：优先当前选中的手牌，其次棋盘点选角色，其次我方女皇统帅
+      const selCard = m.player.hand.find((c) => c.uid === selectedHandUid) || m.player.hand[0] || null
+      const spotHero =
+        (spotlightHeroId && heroById(spotlightHeroId)) ||
+        (selCard ? heroById(selCard.isSpecial ? selCard.artId : selCard.heroId) : null) ||
+        m.player.leader
+
       const renderRow = (sideKey, rKey) => {
         const side = m[sideKey]
         const meta = ROW_META[rKey]
         const wOn = m.weather[meta.weather]
         const hOn = side.horns[rKey] || side.rows[rKey].some((u) => !u.gold && u.tag === 'horn')
         const pickRow = sideKey === 'player' && prompt?.type === 'horn' && prompt.options.includes(rKey)
+        const rowEmblem = rKey === 'melee' ? '⚔' : rKey === 'ranged' ? '🏹' : '🔮'
         const unitsHtml = side.rows[rKey]
           .map((u) => {
             const targetable = sideKey === 'player' && (prompt?.type === 'decoy' || prompt?.type === 'decoyUnit') && !u.gold
             return renderCardChip(u, { act: targetable ? 'pick-target' : 'inspect-board', targetable })
           })
           .join('')
-        return `<div class="gw-row ${wOn ? 'is-weathered ' + meta.weather : ''}${pickRow ? ' is-pickrow' : ''}" ${pickRow ? `data-gw="pick-row" data-val="${rKey}"` : ''}>
+        return `<div class="gw-row ${sideKey}-row ${wOn ? 'is-weathered ' + meta.weather : ''}${pickRow ? ' is-pickrow' : ''}" ${pickRow ? `data-gw="pick-row" data-val="${rKey}"` : ''}>
           <div class="gw-rowhead">
-            <strong>${ side.rowScores[rKey] }</strong>
-            <span>${meta.name}</span>
-            ${hOn ? '<em class="gw-horn-on" title="号角翻倍生效中">×2</em>' : ''}
+            <strong class="${side.rowScores[rKey] > 0 ? 'has-pts' : ''}">${side.rowScores[rKey]}</strong>
+            <span><i>${rowEmblem}</i>${meta.name.slice(0, 2)}</span>
+            ${hOn ? '<em class="gw-horn-on" title="侍寝号角 ×2 翻倍生效中">×2</em>' : ''}
             ${wOn ? `<em class="gw-weather-on" title="${meta.wName}压制中">${meta.wName.slice(2)}</em>` : ''}
           </div>
-          <div class="gw-rowcards">${unitsHtml || `<small class="gw-empty">${pickRow ? '点击此排吹响 ×2 号角' : meta.sub}</small>`}</div>
+          <div class="gw-rowcards">${unitsHtml || `<small class="gw-empty">${pickRow ? '✦ 点击此排开启 ×2 翻倍号角' : meta.sub}</small>`}</div>
         </div>`
       }
 
-      const activeWeather = Object.entries(m.weather).filter(([, v]) => v).map(([k]) => ({ frost: '❄️ 寒潮(近卫=1)', fog: '🌫️ 绯雾(魅影=1)', storm: '⛈️ 星暴(秘仪=1)' }[k]))
-      const selCard = m.player.hand.find((c) => c.uid === selectedHandUid) || m.player.hand[0]
+      const activeWeather = Object.entries(m.weather)
+        .filter(([, v]) => v)
+        .map(([k]) => ({ frost: '❄️ 寒潮(近卫=1)', fog: '🌫️ 绯雾(魅影=1)', storm: '⛈️ 星暴(秘仪=1)' }[k]))
 
-      let overlay = ''
+      let modalOverlay = ''
       if (m.phase === 'mulligan') {
-        overlay = `<div class="gw-banner">
-          <span><b>开局手牌调度（剩余 ${m.mulligansLeft} 次）</b>：点击下方任意手牌可重抽替换，或直接锁定开局。</span>
-          <button type="button" class="ctl gold" data-gw="lock-mulligan">锁定手牌 · 开战</button>
+        modalOverlay = `<div class="gw-banner is-mulligan">
+          <span><b>✦ 开局香闺调度（可换 ${m.mulligansLeft} 张）</b>：轻触下方任意手牌重抽，或直接锁定手牌揭开赌局。</span>
+          <button type="button" class="ctl gold" data-gw="lock-mulligan">锁定手牌 · 揭幕开赌</button>
         </div>`
       } else if (prompt?.type === 'medic') {
         const revList = m.player.grave.filter((u) => !u.isSpecial && !u.gold)
-        overlay = `<div class="gw-banner is-prompt">
-          <span><b>春宵回魂</b>：选择要从弃牌堆复活登场的女主：</span>
+        modalOverlay = `<div class="gw-banner is-prompt">
+          <span><b>♥ 春宵回魂</b>：选择要从弃牌堆唤回赌桌的宠妃：</span>
           <div class="gw-revive-strip">${revList.map((u) => `<button type="button" class="ctl gold" data-gw="pick-target" data-uid="${u.uid}">${u.name}（${u.base}点 · ${u.abilityName}）</button>`).join('')}</div>
           <button type="button" class="ctl" data-gw="cancel-prompt">取消</button>
         </div>`
       } else if (prompt) {
-        overlay = `<div class="gw-banner is-prompt">
-          <span><b>${prompt.type === 'horn' ? '选择要开启【×2 翻倍号角】的我方战排' : '点击我方场上任意 1 张非金单位将其收回手牌'}</b></span>
-          <button type="button" class="ctl" data-gw="cancel-prompt">取消选择</button>
+        modalOverlay = `<div class="gw-banner is-prompt">
+          <span><b>${prompt.type === 'horn' ? '✦ 请点击上方我方任意一排开启【×2 侍寝金号角】' : '✦ 请点击我方场上任意 1 张非金卡牌将其收回手牌'}</b></span>
+          <button type="button" class="ctl" data-gw="cancel-prompt">取消</button>
         </div>`
       } else if (m.phase === 'roundEnd') {
         const last = m.roundHistory[m.roundHistory.length - 1]
-        const msg = last.winner === 'player' ? `你以 ${last.player} : ${last.enemy} 赢下第 ${last.round} 局！${m.boss.name}呼吸微乱，衣襟松动……` : last.winner === 'enemy' ? `${m.boss.name}以 ${last.enemy} : ${last.player} 拿下第 ${last.round} 局。保存实力准备反击！` : `第 ${last.round} 局 ${last.player} : ${last.enemy} 平分秋色，双方各失一玉！`
-        overlay = `<div class="gw-modal-strip">
-          <div><strong>第 ${last.round} 局结算</strong><p>${msg}</p></div>
-          <button type="button" class="ctl gold" data-gw="next-round">进入第 ${m.round + 1} 局（各摸1牌）</button>
+        const wonR = last.winner === 'player'
+        const msg = wonR
+          ? `你以 ${last.player} : ${last.enemy} 拿下第 ${last.round} 局！${m.boss.name}脸颊绯红、外衣滑落，羞耻热度飙升！`
+          : last.winner === 'enemy'
+            ? `${m.boss.name}以 ${last.enemy} : ${last.player} 赢下第 ${last.round} 局。保留手牌卡差，下一局令她连本带利偿还！`
+            : `第 ${last.round} 局 ${last.player} : ${last.enemy} 平局，双方各碎一枚红玉！`
+        modalOverlay = `<div class="gw-climax-modal is-round">
+          <div class="gw-cm-card">
+            <img class="gw-cm-pic" src="${rivalImg}" alt="${m.boss.name}">
+            <div class="gw-cm-copy">
+              <small>ROUND ${last.round} · ${wonR ? '芳心失守' : '牌局中场'}</small>
+              <h3>第 ${last.round} 局结算（${last.player} : ${last.enemy}）</h3>
+              <p>${msg}</p>
+              <blockquote>${wonR ? m.chapter.broken : m.boss.whisper}</blockquote>
+              <div class="gw-end-btns">
+                <button type="button" class="ctl gold" data-gw="next-round">进入第 ${m.round + 1} 局（双方各摸 1 牌）</button>
+              </div>
+            </div>
+          </div>
         </div>`
       } else if (m.phase === 'matchEnd') {
-        overlay = `<div class="gw-modal-strip ${m.winner === 'player' ? 'is-win' : 'is-lose'}">
-          <div>
-            <strong>${m.winner === 'player' ? '✦ 王权征服 · ' + m.boss.full + ' 侍寝臣服' : '牌桌惜败 · 再整旗鼓'}</strong>
-            <p>${matchRewardSummary}</p>
-          </div>
-          <div class="gw-end-btns">
-            ${m.winner === 'player' && m.chapter.stage < 8 ? `<button type="button" class="ctl gold" data-gw="stage" data-val="${m.chapter.stage + 1}">下一幕征伐</button>` : ''}
-            <button type="button" class="ctl ${m.winner === 'player' ? '' : 'gold'}" data-gw="stage" data-val="${m.chapter.stage}">再战本幕</button>
-            <button type="button" class="ctl" data-gw="tab" data-val="harem">查看侍寝录</button>
-            <button type="button" class="ctl" data-gw="tab" data-val="gacha">群芳召唤 (${st.pool.tickets})</button>
+        const win = m.winner === 'player'
+        const canVideo = win && m.boss.id <= 4 && window.G?.heroVideo
+        modalOverlay = `<div class="gw-climax-modal ${win ? 'is-win' : 'is-lose'}">
+          <div class="gw-cm-card">
+            <img class="gw-cm-pic" src="${rivalImg}" alt="${m.boss.name}">
+            <div class="gw-cm-copy">
+              <small>${win ? '♥ 赌衣契约达成 · 羞耻破防 100%' : '牌桌惜败 · 重整旗鼓'}</small>
+              <h3>${win ? '✦ 王权征服 · ' + m.boss.full + ' 彻夜侍寝' : '惜败赌榻 · 巧用让局再战'}</h3>
+              <blockquote>${win ? m.boss.defeatLine : m.boss.whisper}</blockquote>
+              <p class="gw-cm-reward">${matchRewardSummary}</p>
+              <div class="gw-end-btns">
+                ${win && m.chapter.stage < 8 ? `<button type="button" class="ctl gold" data-gw="stage" data-val="${m.chapter.stage + 1}">下一幕脱衣赌局 →</button>` : ''}
+                ${canVideo ? `<button type="button" class="ctl gold" data-gw="play-boss-video" data-val="${m.boss.id}">▶ 播放侍寝动态短片</button>` : ''}
+                <button type="button" class="ctl" data-gw="tease-rival" data-val="chest">♥ 掀纱贴身抚摸</button>
+                <button type="button" class="ctl ${win ? '' : 'gold'}" data-gw="stage" data-val="${m.chapter.stage}">再战本幕</button>
+                <button type="button" class="ctl" data-gw="tab" data-val="harem">查看侍寝录</button>
+              </div>
+            </div>
           </div>
         </div>`
       }
 
-      return `<div class="gw-table">
-        <aside class="gw-left">
-          <div class="gw-leader-box is-enemy ${m.turn === 'enemy' && m.phase === 'play' ? 'is-turn' : ''}">
-            <img src="${artOf(m.boss.id)}" alt="">
-            <div class="gw-lmeta">
-              <small>对手 · 第 ${m.chapter.stage} 幕</small>
-              <b>${m.boss.full}</b>
-              <div class="gw-lstats">${gemsHtml(m.enemy.lives)}<span>手牌 ${m.enemy.hand.length}</span><span>牌库 ${m.enemy.deck.length}</span></div>
-            </div>
-            <strong class="gw-tot ${eLead ? 'lead' : ''}">${m.enemy.total}</strong>
-          </div>
+      const handLen = m.player.hand.length
+      const mid = (handLen - 1) / 2
+      const handHtml = m.player.hand
+        .map((c, idx) => {
+          const offset = idx - mid
+          const rot = (offset * (handLen > 8 ? 1.55 : 2.1)).toFixed(2)
+          const lift = (Math.abs(offset) * (handLen > 8 ? 1.9 : 2.4)).toFixed(1)
+          const fanStyle = `--rot:${rot}deg;--lift:${lift}px`
+          return renderCardChip(c, {
+            act: m.phase === 'mulligan' ? 'mulligan-card' : 'hand',
+            sel: selCard?.uid === c.uid,
+            inHand: true,
+            fanStyle,
+          })
+        })
+        .join('')
 
-          <div class="gw-mid-hud">
-            <div class="gw-round-pill">第 <b>${m.round}</b> / 3 局 · ${m.phase === 'mulligan' ? '开局调度' : m.turn === 'player' ? '我方出牌' : '对手思考…'}</div>
-            <div class="gw-weathers">${activeWeather.length ? activeWeather.map((w) => `<span>${w}</span>`).join('') : '<span class="calm">☀️ 晴朗夜空 · 无天象压制</span>'}</div>
-            <div class="gw-controls">
-              <button type="button" class="gw-leader-btn ${m.player.leaderUsed ? 'used' : ''}" data-gw="use-leader" ${m.player.leaderUsed || m.phase !== 'play' || m.turn !== 'player' ? 'disabled' : ''} title="${m.player.leader.leaderName}：${m.player.leader.leaderDesc}（快捷键 L）">
-                <img src="${artOf(m.player.leader.id)}" alt="">
-                <span><b>${m.player.leader.leaderName || '统帅秘技'}</b><small>${m.player.leaderUsed ? '本场已发动' : '女皇技 (L)'}</small></span>
-              </button>
-              <button type="button" class="gw-pass-btn" data-gw="pass" ${m.player.passed || m.phase !== 'play' || m.turn !== 'player' ? 'disabled' : ''} title="锁定本局分数并不再出牌，保留手牌优势到下一局（快捷键 P）">
-                <b>${m.player.passed ? '已让局' : '让局 Pass'}</b><small>保留手牌 (P)</small>
-              </button>
-            </div>
-          </div>
-
+      return `<div class="gw-table" style="--table-bg:url('${asset('gwent-table.webp')}')">
+        <!-- 左翼：我方统帅与当前选中宠妃全身性感特写席 -->
+        <aside class="gw-ally-wing">
           <div class="gw-leader-box is-player ${m.turn === 'player' && m.phase === 'play' ? 'is-turn' : ''}">
             <img src="${artOf(m.player.leader.id)}" alt="">
             <div class="gw-lmeta">
-              <small>我方统帅 · Lv.${heroLevel(st, gs, m.player.leader.id)}</small>
+              <small>我方女皇 · Lv.${heroLevel(st, gs, m.player.leader.id)}${m.player.passed ? ' · 已让局' : ''}</small>
               <b>${m.player.leader.full}</b>
               <div class="gw-lstats">${gemsHtml(m.player.lives)}<span>手牌 ${m.player.hand.length}</span><span>墓地 ${m.player.grave.length}</span></div>
             </div>
             <strong class="gw-tot ${pLead ? 'lead' : ''}">${m.player.total}</strong>
           </div>
 
-          <div class="gw-rival-stage mood-${m.bossMood}">
-            <div class="gw-rival-pic"><img src="${artOf(m.boss.id)}" alt="${m.boss.name}">
-              <span class="gw-mood-tag">${m.bossMood === 'defeated' ? '♥ 微醺侍寝' : m.bossMood === 'broken' ? '✦ 衣衫微乱' : '♛ 牌桌对峙'}</span>
+          <div class="gw-controls">
+            <button type="button" class="gw-leader-btn ${m.player.leaderUsed ? 'used' : ''}" data-gw="use-leader" ${m.player.leaderUsed || m.phase !== 'play' || m.turn !== 'player' ? 'disabled' : ''} title="${m.player.leader.leaderName}：${m.player.leader.leaderDesc}（快捷键 L）">
+              <img src="${artOf(m.player.leader.id)}" alt="">
+              <span><b>${m.player.leader.leaderName || '女皇秘技'}</b><small>${m.player.leaderUsed ? '已释放' : '统帅技 (L)'}</small></span>
+            </button>
+            <button type="button" class="gw-pass-btn" data-gw="pass" ${m.player.passed || m.phase !== 'play' || m.turn !== 'player' ? 'disabled' : ''} title="锁定本局战力并不再出牌，引诱对手多交好牌（快捷键 P）">
+              <b>${m.player.passed ? '已让局' : '让局 Pass'}</b><small>诱敌骗牌 (P)</small>
+            </button>
+          </div>
+
+          <div class="gw-spotlight" style="--tc:${TONES[spotHero.id] || '#f48fb8'}">
+            <div class="gw-spot-art">
+              <img src="${artOf(spotHero.id)}" alt="${spotHero.full}">
+              <span class="gw-spot-badge">${selCard?.isSpecial ? '秘策 · ' + selCard.rank : spotHero.rank + ' · ' + ROW_META[spotHero.row].name + ' · 战力 ' + (selCard && !selCard.isSpecial ? selCard.base : spotHero.base)}</span>
             </div>
-            <p class="gw-rival-quote">${m.bossQuote}</p>
+            <div class="gw-spot-info">
+              <strong>${selCard ? selCard.full || selCard.name : spotHero.full}</strong>
+              <p class="gw-spot-whisper">${spotHero.whisper}</p>
+              <div class="gw-spot-skill">${selCard ? (selCard.abilityName ? `<b>【${selCard.abilityName}】</b>` : '') + selCard.desc : `<b>【${spotHero.abilityName}】</b>${spotHero.ability}`}</div>
+              ${selCard && m.phase === 'play' ? `<button type="button" class="gw-deploy-cta" data-gw="deploy" data-uid="${selCard.uid}" ${m.turn !== 'player' || m.player.passed ? 'disabled' : ''}>✦ 翻牌宠幸 · 派遣上阵 (Enter)</button>` : ''}
+            </div>
           </div>
         </aside>
 
+        <!-- 中轴：绯纱烛光玫瑰赌桌 + 六排塔罗战阵 + 扇形大卡手牌 -->
         <div class="gw-center">
+          <div class="gw-topline">
+            <span class="gw-round-tag">♛ 第 <b>${m.round}</b> / 3 局 · ${m.phase === 'mulligan' ? '开局换牌' : m.turn === 'player' ? '轮到团长翻牌' : m.boss.name + '思索中…'}</span>
+            <span class="gw-stake-tag">♥ ${m.chapter.stake || '胜出解锁彻夜侍寝'}</span>
+            <div class="gw-weathers">${activeWeather.length ? activeWeather.map((w) => `<span>${w}</span>`).join('') : '<span class="calm">🌙 烛光良宵 · 无天象压制</span>'}</div>
+          </div>
+
           <div class="gw-board">
+            <div class="gw-table-art" aria-hidden="true"></div>
             <div class="gw-half is-enemy-half">
               ${renderRow('enemy', 'siege')}
               ${renderRow('enemy', 'ranged')}
               ${renderRow('enemy', 'melee')}
             </div>
-            <div class="gw-divider"><span>${m.log[0] || ''}</span></div>
+
+            <div class="gw-divider">
+              ${lastCutin ? `<div class="gw-cutin-float is-${lastCutin.side}">
+                <img src="${artOf(lastCutin.artId)}" alt="">
+                <div><b>${lastCutin.name} <small>${lastCutin.badge}</small></b><span>${lastCutin.line}</span></div>
+              </div>` : `<span>✦ ${m.log[0] || ''}</span>`}
+            </div>
+
             <div class="gw-half is-player-half">
               ${renderRow('player', 'melee')}
               ${renderRow('player', 'ranged')}
               ${renderRow('player', 'siege')}
             </div>
+
+            ${modalOverlay}
           </div>
 
-          ${overlay}
-
-          <div class="gw-hand-area">
-            <div class="gw-hand" role="group" aria-label="我方手牌">
-              ${m.player.hand.map((c) => renderCardChip(c, { act: m.phase === 'mulligan' ? 'mulligan-card' : 'hand', sel: selCard?.uid === c.uid })).join('')}
+          <div class="gw-hand-area ${handLen >= 9 ? 'is-crowded' : ''}">
+            <div class="gw-hand-fan" role="group" aria-label="我方扇形塔罗手牌">
+              ${handHtml || '<span class="gw-empty-hand">本局手牌已倾数尽出，点击「让局 Pass」结算胜负</span>'}
             </div>
-            ${selCard && m.phase === 'play' ? `<div class="gw-card-preview">
-              <div><strong>${selCard.full || selCard.name}</strong> <small>${selCard.isSpecial ? '战术秘牌' : ROW_META[selCard.row].name + ' · 战力 ' + selCard.base + (selCard.gold ? ' · 金身免控' : '')}</small>
-              <p>${selCard.abilityName ? selCard.abilityName + '：' : ''}${selCard.desc}</p></div>
-              <button type="button" class="ctl gold" data-gw="deploy" data-uid="${selCard.uid}" ${m.turn !== 'player' || m.player.passed ? 'disabled' : ''}>打出此牌 (Enter)</button>
-            </div>` : ''}
           </div>
         </div>
+
+        <!-- 右翼：对手坐庄妖姬全身可触碰赌衣破防舞台 -->
+        <aside class="gw-rival-wing mood-${m.bossMood} ${isStripped ? 'is-stripped' : ''}">
+          <div class="gw-leader-box is-enemy ${m.turn === 'enemy' && m.phase === 'play' ? 'is-turn' : ''}">
+            <img src="${artOf(m.boss.id)}" alt="">
+            <div class="gw-lmeta">
+              <small>坐庄妖姬 · 第 ${m.chapter.stage} 幕${m.enemy.passed ? ' · 已让局' : ''}</small>
+              <b>${m.boss.full}</b>
+              <div class="gw-lstats">${gemsHtml(m.enemy.lives)}<span>手牌 ${m.enemy.hand.length}</span><span>牌库 ${m.enemy.deck.length}</span></div>
+            </div>
+            <strong class="gw-tot ${eLead ? 'lead' : ''}">${m.enemy.total}</strong>
+          </div>
+
+          <div class="gw-heat-box">
+            <div class="gw-heat-head"><span>${heatLabel}</span><b>羞耻度 ${heat}%</b></div>
+            <div class="gw-heat-track"><i style="width:${heat}%"></i></div>
+          </div>
+
+          <div class="gw-rival-stage">
+            <div class="gw-rival-pic">
+              <img class="gw-rival-fullimg" src="${rivalImg}" alt="${m.boss.full}">
+              <div class="gw-touch-zones" aria-label="牌桌撩拨对手敏感部位">
+                <button type="button" class="gw-tz tz-chest" data-gw="tease-rival" data-val="chest" title="隔桌撩拨${m.boss.name}的酥胸"><span>♥ 酥胸</span></button>
+                <button type="button" class="gw-tz tz-waist" data-gw="tease-rival" data-val="waist" title="轻抚${m.boss.name}的纤腰"><span>♥ 纤腰</span></button>
+                <button type="button" class="gw-tz tz-legs" data-gw="tease-rival" data-val="legs" title="摩挲${m.boss.name}的丝袜美腿"><span>♥ 丝袜腿</span></button>
+              </div>
+              <div class="gw-tease-pills">
+                <button type="button" data-gw="tease-rival" data-val="chest">♥ 撩拨酥胸</button>
+                <button type="button" data-gw="tease-rival" data-val="waist">♥ 轻抚腰窝</button>
+                <button type="button" data-gw="tease-rival" data-val="legs">♥ 摩挲美腿</button>
+              </div>
+            </div>
+            <p class="gw-rival-quote">${m.bossQuote}</p>
+          </div>
+        </aside>
       </div>`
     }
 
     function renderStages() {
       const ownedCount = allOwnedIds(st, gs).length
       return `<div class="gw-hub">
-        <div class="gw-hero-banner">
+        <div class="gw-hero-banner" style="--table-bg:url('${asset('gwent-table.webp')}')">
           <div>
-            <small>三排站位 · 三局两胜 · 间谍诱饵让局博弈 · 战败侍寝解锁</small>
-            <h3>绯夜王权 · 后宫昆特牌桌</h3>
-            <p>开局 10 张手牌定三局胜负——用<b>潜伏间谍</b>白赚卡差、用<b>留香丝巾</b>回收战吼、用<b>寒潮灼烧</b>粉碎敌阵，在对手贪牌时果断<b>让局 (Pass)</b>，令八幕女皇与花魁在牌桌边微醺臣服！</p>
+            <small>绯纱赌榻 · 三排三局两胜 · 破防换装 CG · 牌桌实时触碰调情</small>
+            <h3>绯夜王权 · 脱衣昆特赌局</h3>
+            <p>烛光红酒已备，二十位群芳坐镇丝绒赌桌——用<b>潜伏间谍</b>白赚卡差、用<b>留香丝巾</b>反收敌谍、在领先时果断<b>让局 (Pass)</b>，一边隔桌撩拨她的敏感部位推高<b>羞耻破防度</b>，一边赢下她的贴身衣衫与彻夜侍寝！</p>
           </div>
           <div class="gw-quick-stats">
-            <span>已结契群芳<b>${ownedCount} / 20</b></span>
-            <span>当前牌组<b>${gs.deck.length} 张</b></span>
+            <span>已收入后宫<b>${ownedCount} / 20</b></span>
+            <span>出战牌组<b>${gs.deck.length} 张</b></span>
             <span>契约信<b>${st.pool.tickets} 封</b></span>
           </div>
         </div>
@@ -1453,18 +1660,20 @@
           ${CHAPTERS.map((c) => {
             const boss = heroById(c.bossId)
             const won = gs.cleared.includes(c.stage)
+            const previewArt = won && c.stripArt ? asset(c.stripArt) : artOf(boss.id)
             return `<article class="gw-stage-card ${won ? 'is-cleared' : ''}" style="--tc:${TONES[boss.id]}">
-              <div class="gw-sc-art"><img src="${artOf(boss.id)}" alt="${boss.name}">
+              <div class="gw-sc-art"><img src="${previewArt}" alt="${boss.name}">
                 <span class="gw-sc-rank">${boss.rank} · ${boss.element}</span>
-                ${won ? '<em class="gw-sc-won">♥ 已征服侍寝</em>' : ''}
+                ${won ? '<em class="gw-sc-won">♥ 已褪衣侍寝</em>' : c.stripArt ? '<em class="gw-sc-strip">✦ 破防换装CG</em>' : ''}
               </div>
               <div class="gw-sc-body">
                 <h4>${c.title}</h4>
                 <strong>${boss.full} <small>${boss.job}</small></strong>
+                <span class="gw-sc-stake">♥ ${c.stake}</span>
                 <p>${c.intro}</p>
                 <div class="gw-sc-foot">
-                  <small>${won ? '复战奖励：契约信 +1 · 经验 +25' : `首通：契约信 +${c.reward} · 经验 +${c.xp}`}</small>
-                  <button type="button" class="ctl gold" data-gw="stage" data-val="${c.stage}">${won ? '再次对局' : '坐上牌桌'}</button>
+                  <small>${won ? '复战：契约信 +1 · 经验 +25' : `首胜：契约信 +${c.reward} · 经验 +${c.xp}`}</small>
+                  <button type="button" class="ctl gold" data-gw="stage" data-val="${c.stage}">${won ? '重温赌局' : '掀帘入座'}</button>
                 </div>
               </div>
             </article>`
@@ -1589,36 +1798,43 @@
       </div>`
     }
 
+    let haremReaction = ''
     function renderHarem() {
       const owned = new Set(allOwnedIds(st, gs))
-      const h = heroById(inspectedHeroId) || ROSTER[8]
+      const h = heroById(inspectedHeroId) || ROSTER[2]
       const isOwned = owned.has(h.id)
       const conquered = gs.cleared.some((s) => CHAPTERS.find((c) => c.stage === s)?.bossId === h.id) || h.id <= 4
       const lv = heroLevel(st, gs, h.id)
       const bond = heroBond(st, gs, h.id)
+      const hasNightArt = h.id >= 1 && h.id <= 3
+      const shownArt = hasNightArt && haremStripped ? stripArtOf(h.id) : artOf(h.id)
       return `<div class="gw-hub gw-harem-view">
         <div class="gw-harem-detail" style="--tc:${TONES[h.id]}">
-          <div class="gw-hd-art">
-            <img src="${artOf(h.id)}" alt="${h.full}">
+          <div class="gw-hd-art ${haremStripped ? 'is-night-pose' : ''}">
+            <img src="${shownArt}" alt="${h.full}">
             <span class="gw-hd-rank rank-${h.rank.toLowerCase()}">${h.rank}</span>
+            ${hasNightArt ? `<button type="button" class="gw-pose-toggle" data-gw="harem-strip">${haremStripped ? '✦ 切回盛装全身' : '♥ 褪衣侍寝姿态'}</button>` : ''}
           </div>
           <div class="gw-hd-info">
             <small>${h.element}属性 · ${h.job} · ${ROW_META[h.row].name}（基础战力 ${h.base}${h.gold ? ' · 金身不朽' : ''}）</small>
-            <h3>${h.full} <em>${isOwned ? 'Lv.' + lv + ' · ♥ ' + bond : '待结契'}</em></h3>
-            <div class="gw-hd-skill"><b>【${h.abilityName}】</b>${h.ability}${h.leaderName ? `<br><b>【统帅技 · ${h.leaderName}】</b>${h.leaderDesc}` : ''}</div>
+            <h3>${h.full} <em>${isOwned ? 'Lv.' + lv + ' · 好感 ♥ ' + bond : '待邂逅'}</em></h3>
+            <div class="gw-hd-skill"><b>【${h.abilityName}】</b>${h.ability}${h.leaderName ? `<br><b>【女皇统帅技 · ${h.leaderName}】</b>${h.leaderDesc}` : ''}</div>
             <blockquote class="gw-hd-quote">
-              <span>牌桌挑逗私语</span>
-              <p>${h.whisper}</p>
+              <span>${haremReaction ? '♥ 贴身触碰娇喘回应' : '牌桌挑逗私语'}</span>
+              <p>${haremReaction || h.whisper}</p>
             </blockquote>
             <blockquote class="gw-hd-quote is-secret ${conquered || isOwned ? 'unlocked' : ''}">
-              <span>${conquered || isOwned ? '♥ 闺房战败侍寝录（已解锁）' : '🔒 闺房战败侍寝录（击败对应幕或结契解锁）'}</span>
-              <p>${conquered || isOwned ? h.defeatLine : '「想听她在寝宫里彻底卸下防备的娇喘？先在昆特牌桌上赢过她，或用契约信将她迎入后宫吧……」'}</p>
+              <span>${conquered || isOwned ? '♥ 闺房战败侍寝录（已解锁）' : '🔒 闺房战败侍寝录（牌桌击败或结契解锁）'}</span>
+              <p>${conquered || isOwned ? h.defeatLine : '「想看她在烛光赌榻上输光底牌、羞红着脸任你摆布的模样？先在牌桌上赢过她，或用契约信将她纳入后宫吧……」'}</p>
             </blockquote>
             <div class="gw-hd-actions">
-              <button type="button" class="ctl gold" data-gw="flirt-hero" data-val="${h.id}">♥ 贴近调情互动</button>
-              ${isOwned && !gs.deck.includes(h.id) ? `<button type="button" class="ctl" data-gw="toggle-card" data-val="${h.id}">+ 编入当前昆特牌组</button>` : ''}
+              <button type="button" class="ctl gold" data-gw="harem-touch" data-val="${h.id}:chest">♥ 轻揉酥胸</button>
+              <button type="button" class="ctl gold" data-gw="harem-touch" data-val="${h.id}:waist">♥ 抚弄腰窝</button>
+              <button type="button" class="ctl gold" data-gw="harem-touch" data-val="${h.id}:legs">♥ 摩挲丝袜</button>
+              ${isOwned && !gs.deck.includes(h.id) ? `<button type="button" class="ctl" data-gw="toggle-card" data-val="${h.id}">+ 编入昆特牌组</button>` : ''}
               ${!isOwned ? `<button type="button" class="ctl" data-gw="tab" data-val="gacha">前往群芳召唤</button>` : ''}
-              ${h.id <= 4 ? `<button type="button" class="ctl" data-gw="jump-boudoir" data-val="${h.id}">进入专属侍寝剧情</button>` : ''}
+              ${h.id <= 4 ? `<button type="button" class="ctl" data-gw="jump-boudoir" data-val="${h.id}">专属侍寝剧情</button>` : ''}
+              ${h.id <= 4 && window.G?.heroVideo ? `<button type="button" class="ctl" data-gw="play-boss-video" data-val="${h.id}">▶ 动态视频</button>` : ''}
             </div>
           </div>
         </div>
@@ -1647,6 +1863,28 @@
         <div class="gw-body">
           ${tab === 'table' && match ? renderTable() : tab === 'deck' ? renderDeckBuilder() : tab === 'gacha' ? renderGacha() : tab === 'harem' ? renderHarem() : renderStages()}
         </div>`
+    }
+
+    root.onmouseover = (e) => {
+      if (tab !== 'table' || !match || match.phase !== 'play') return
+      const cardBtn = e.target.closest('.gw-hand-fan [data-uid]')
+      if (!cardBtn) return
+      const hovered = match.player.hand.find((c) => c.uid === cardBtn.dataset.uid)
+      if (!hovered) return
+      const h = heroById(hovered.isSpecial ? hovered.artId : hovered.heroId)
+      const box = root.querySelector('.gw-spotlight')
+      if (!h || !box || box.dataset.previewUid === hovered.uid) return
+      box.dataset.previewUid = hovered.uid
+      const imgEl = box.querySelector('.gw-spot-art img')
+      const badgeEl = box.querySelector('.gw-spot-badge')
+      const titleEl = box.querySelector('.gw-spot-info strong')
+      const whisperEl = box.querySelector('.gw-spot-whisper')
+      const skillEl = box.querySelector('.gw-spot-skill')
+      if (imgEl) imgEl.src = artOf(h.id)
+      if (badgeEl) badgeEl.textContent = hovered.isSpecial ? '秘策 · ' + hovered.rank : `${h.rank} · ${ROW_META[h.row].name} · 战力 ${hovered.base}`
+      if (titleEl) titleEl.textContent = hovered.full || hovered.name
+      if (whisperEl) whisperEl.textContent = h.whisper
+      if (skillEl) skillEl.innerHTML = (hovered.abilityName ? `<b>【${hovered.abilityName}】</b>` : '') + hovered.desc
     }
 
     root.onclick = (e) => {
@@ -1680,12 +1918,14 @@
       }
       if (act === 'hand' && match) {
         if (match.pendingPrompt) match.pendingPrompt = null
+        spotlightHeroId = null
         if (selectedHandUid === uid && match.turn === 'player' && !match.player.passed) {
-          // 双击或再次点击同一张手牌直接打出！
+          const cardObj = match.player.hand.find((c) => c.uid === uid)
           const res = playCard(match, 'player', uid)
           if (!res.ok) toast?.(res.reason)
           else {
-            selectedHandUid = null
+            if (!res.pending && cardObj) flashCutin(cardObj, 'player')
+            selectedHandUid = match.player.hand[0]?.uid || null
             sfx?.('page')
             checkMatchRewards()
           }
@@ -1698,10 +1938,13 @@
         return
       }
       if (act === 'deploy' && match) {
+        const cardObj = match.player.hand.find((c) => c.uid === uid)
         const res = playCard(match, 'player', uid)
         if (!res.ok) toast?.(res.reason)
         else {
-          selectedHandUid = null
+          if (!res.pending && cardObj) flashCutin(cardObj, 'player')
+          selectedHandUid = match.player.hand[0]?.uid || null
+          spotlightHeroId = null
           sfx?.('page')
           checkMatchRewards()
         }
@@ -1710,8 +1953,10 @@
         return
       }
       if (act === 'pick-row' && match?.pendingPrompt) {
+        const cardObj = match.player.hand.find((c) => c.uid === match.pendingPrompt.uid)
         playCard(match, 'player', match.pendingPrompt.uid, val)
-        selectedHandUid = null
+        if (cardObj) flashCutin(cardObj, 'player')
+        selectedHandUid = match.player.hand[0]?.uid || null
         sfx?.('magic')
         checkMatchRewards()
         render()
@@ -1719,8 +1964,10 @@
         return
       }
       if (act === 'pick-target' && match?.pendingPrompt) {
+        const cardObj = match.player.hand.find((c) => c.uid === match.pendingPrompt.uid)
         playCard(match, 'player', match.pendingPrompt.uid, uid)
-        selectedHandUid = null
+        if (cardObj) flashCutin(cardObj, 'player')
+        selectedHandUid = match.player.hand[0]?.uid || null
         sfx?.('magic')
         checkMatchRewards()
         render()
@@ -1730,7 +1977,39 @@
       if (act === 'inspect-board' && match) {
         const allBoard = [...ROW_KEYS.flatMap((r) => match.player.rows[r]), ...ROW_KEYS.flatMap((r) => match.enemy.rows[r])]
         const unit = allBoard.find((u) => u.uid === uid)
-        if (unit) toast?.(`${unit.full || unit.name}（当前战力 ${unit.current ?? unit.base} / 基础 ${unit.base}）· ${unit.abilityName}：${unit.desc}`)
+        if (unit) {
+          spotlightHeroId = unit.heroId
+          sfx?.('tap')
+          toast?.(`${unit.full || unit.name}（战力 ${unit.current ?? unit.base}）· ${unit.abilityName}：${unit.desc}`)
+          render()
+        }
+        return
+      }
+      if (act === 'tease-rival' && match) {
+        const wasBelow = computeRivalHeat(match) < 54
+        teaseHeat = Math.min(44, teaseHeat + 13)
+        const line = touchLineFor(match.boss, val || 'chest')
+        match.bossQuote = line
+        const nowAbove = computeRivalHeat(match) >= 54
+        sfx?.('magic')
+        if (wasBelow && nowAbove && match.chapter.stripArt) {
+          toast?.(`♥ ${match.boss.name}羞耻破防！外衫滑落露出贴身蕾丝！`)
+        }
+        render()
+        const picEl = root.querySelector('.gw-rival-fullimg')
+        picEl?.animate?.(
+          [
+            { transform: 'scale(1.035) translateX(-3px)', filter: 'brightness(1.16) saturate(1.18)' },
+            { transform: 'scale(1.02) translateX(3px)', filter: 'brightness(1.08)' },
+            { transform: 'scale(1)', filter: 'none' },
+          ],
+          { duration: 420 },
+        )
+        return
+      }
+      if (act === 'play-boss-video') {
+        const hid = Number(val)
+        if (window.G?.heroVideo) window.G.heroVideo(hid)
         return
       }
       if (act === 'cancel-prompt' && match) {
@@ -1831,21 +2110,34 @@
       }
       if (act === 'inspect-hero' || act === 'select-harem') {
         inspectedHeroId = Number(val)
+        haremReaction = ''
+        haremStripped = false
         tab = 'harem'
         sfx?.('tap')
         render()
         return
       }
-      if (act === 'flirt-hero') {
-        const h = heroById(Number(val))
+      if (act === 'harem-strip') {
+        haremStripped = !haremStripped
+        sfx?.('magic')
+        render()
+        return
+      }
+      if (act === 'harem-touch' || act === 'flirt-hero') {
+        const [rawId, zone = 'chest'] = String(val || inspectedHeroId).split(':')
+        const h = heroById(Number(rawId))
         if (!h) return
         if (allOwnedIds(st, gs).includes(h.id)) {
           addHeroReward(st, gs, h.id, 0, 1)
           persistBoth()
         }
+        haremReaction = touchLineFor(h, zone)
+        if (h.id <= 3 && zone === 'chest') haremStripped = true
         sfx?.('magic')
-        toast?.(`${h.name}脸颊微红：${h.defeatLine}`)
+        toast?.(`${h.name}娇喘微颤（好感 +1）：${haremReaction}`)
         render()
+        const artImg = root.querySelector('.gw-hd-art img')
+        artImg?.animate?.([{ transform: 'scale(1.03)' }, { transform: 'scale(1)' }], { duration: 360 })
         return
       }
       if (act === 'jump-boudoir') {
@@ -1939,6 +2231,7 @@
 
     return () => {
       clearTimeout(aiTimer)
+      clearTimeout(cutinTimer)
       document.removeEventListener('keydown', onKey)
       root.remove()
     }
