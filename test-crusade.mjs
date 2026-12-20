@@ -1,4 +1,4 @@
-// node --test test-crusade.mjs · 验证原型主线多目标回合制战斗、团长调情秘术、破盾双飞追击、战前/战后女皇臣服剧情、11套闺房CG与存档兼容闭环
+// node --test test-crusade.mjs · 验证原型主线多目标回合制战斗、动态行动队列、双姝合欢奥义、12套闺房CG、6段视频与存档兼容闭环
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { existsSync, readFileSync, statSync } from 'node:fs'
@@ -59,7 +59,7 @@ function makeMainSave() {
   }
 }
 
-test('20 位五属性成年伙伴、11 套 UR/SSR 闺房褪衣 CG、女皇战后臣服剧情与 12 关全奖励资源完整性校验', () => {
+test('20 位五属性成年伙伴、12 套 UR/SSR 100%全员闺房褪衣 CG、6 段实机 MP4 视频与 12 关全奖励资源完整性校验', () => {
   const { StarCrusade } = loadCrusadeEnv()
   assert.equal(StarCrusade.ROSTER.length, 20, '必须拥有完整的 20 位后宫角色')
   assert.equal(StarCrusade.STAGES.length, 12, '必须拥有 4 章 × 3 关 = 12 关打怪升级主线')
@@ -84,6 +84,8 @@ test('20 位五属性成年伙伴、11 套 UR/SSR 闺房褪衣 CG、女皇战后
     }
   }
   assert.equal(stripRosterCount, 12, '4 位 UR 女皇 + 8 位 SSR 全员 100% 共计 12 套专属闺房褪衣 CG')
+  assert.equal(StarCrusade.heroById(16).stripArt, 'boudoir16.webp', 'SSR 怒涛·卡琳娜必须绑定第 12 套专属闺房蕾丝 CG boudoir16.webp')
+  assert.equal(StarCrusade.stageById(10).unlockVideo.file, 'story2.mp4', '4-1 熔岩龙巢必须挂载第 6 段实机侍寝视频 story2.mp4')
 
   assert.equal(StarCrusade.EROTIC_SFX_FILES.length, 22, '必须包含完整的 22 段真人女声优四声线娇喘/湿吻/舐音/破衣/绝顶实录音效')
   for (const mp3 of StarCrusade.EROTIC_SFX_FILES) {
@@ -273,6 +275,8 @@ test('三阶亲密催情绯香喂养、立项评审台全解锁 11 套 CG 与 Ar
   assert.equal(StarCrusade.allOwnedIds(st, cs).length, 20)
   assert.equal(cs.outfits.length, 12)
   assert.equal(cs.videos.length, 6)
+  assert.equal(StarCrusade.isStripUnlocked(st, cs, 16), true, 'isStripUnlocked 必须同时支持传入角色 ID 与角色对象')
+  assert.equal(StarCrusade.isStripUnlocked(st, cs, StarCrusade.heroById(16)), true)
   assert.equal(cs.relics.length, 8, '评审全解锁应同时解锁全部 8 件闺房情趣信物')
 
   // 验证闺房情趣信物装备与实战词条生效（初始绯欲、额外破盾、吸血、奥义余韵、开局圣盾）

@@ -156,7 +156,7 @@
     return CRUSADE_RELICS.find((r) => r.id === id) || null
   }
 
-  // 20 位成年女性伙伴完整 RPG 数值、属性、职能、三技能、11 套第二形态闺房 CG 与爆衣奥义台词
+  // 20 位成年女性伙伴完整 RPG 数值、属性、职能、三技能、12 套第二形态闺房 CG 与爆衣奥义台词
   const ROSTER = [
     {
       id: 1, title: '月影', name: '紫弦', rank: 'SSR', element: '月', role: '强袭', job: '星月弓姬',
@@ -380,7 +380,7 @@
     },
   ].map((h) => ({ ...h, full: h.title + '·' + h.name, fxId: FX_BY_ID[h.id] || 1, voiceType: VOICE_BY_ID[h.id] || 1 }))
 
-  // 12 关主线：关关解锁 11 套私密闺房褪衣 CG 或 5 段实机 MP4 剧情视频节点！
+  // 12 关主线：关关解锁 12 套私密闺房褪衣 CG 与 6 段实机 MP4 剧情视频节点！
   const STAGES = [
     {
       id: 1, code: '1-1', chapter: 1, chapterName: '第一章 · 星港裂隙',
@@ -969,7 +969,8 @@
     }
   }
 
-  function isStripUnlocked(st, cs, hero) {
+  function isStripUnlocked(st, cs, heroOrId) {
+    const hero = typeof heroOrId === 'object' ? heroOrId : heroById(heroOrId)
     if (!hero) return false
     const bond = heroBond(st, cs, hero.id)
     if (bond >= 10) return true
@@ -2200,6 +2201,7 @@
       13: '「唔嗯♥ 面纱掉了、腰链也散了……舞姬整具滚烫的身子都在缠着团长求欢呢♥！」',
       14: '「哈啊……雪乃的冰肌全化成热泉了……再抱紧些，剑姬今夜只为你一个人绽放♥！」',
       15: '「嗯啊♥ 花魁的束胸红绳彻底绷断了……团长好坏，把椿弄得满脸潮红喘不过气了♥！」',
+      16: '「哈啊♥ 海盗船长居然被团长揉到浑身发软……大衣和皮靴都不脱了，今晚就在船长室骑在你怀里摇到天亮♥！」',
     }
     return special[hero.id] || `「哈啊♥ 不行了……${hero.name}整具身子都被团长揉到酥麻潮红，今晚彻底融化在你怀里侍寝到天亮♥！」`
   }
@@ -2260,7 +2262,7 @@
     syncUnlockedRelics(st, cs)
     const ownedCount = allOwnedIds(st, cs).length
     const html = `<div class="cr-rv-console">
-      <p class="cr-rv-lead">面向部门立项集中评审的快捷沙盒：无需枯燥刷关，<b>一键注入抽卡资源体验流星召唤仪式、佩戴闺房情趣信物直达满绯欲女皇 Boss 战、或全解锁 20 角色侍寝夜话 + 11 套闺房 CG + 5 段 MP4 视频节点</b>。</p>
+      <p class="cr-rv-lead">面向部门立项集中评审的快捷沙盒：无需枯燥刷关，<b>一键注入抽卡资源体验流星召唤仪式、佩戴闺房情趣信物直达满绯欲双姝合欢女皇 Boss 战、或全解锁 20 角色侍寝夜话 + 12 套 UR/SSR 闺房 CG + 6 段 MP4 视频回想馆</b>。</p>
       <div class="cr-rv-metrics">
         <span>已结契群芳 <b>${ownedCount}/20</b></span>
         <span>主线讨伐 <b>${cs.cleared.length}/12</b></span>
@@ -2275,12 +2277,16 @@
           <span>立即跳转 20 人五属性卡池，体验十连星轨流星降临演出、UR 女皇缔约特写与保底养成。</span>
         </button>
         <button type="button" class="cr-rv-btn is-crimson" data-rv="boss-burst">
-          <strong>🔥 满绯欲+秘饰直入女皇 Boss 战 (3-3)</strong>
-          <span>配齐 Lv.12 豪华小队与 3 件情趣秘饰并预充 100% 绯欲，实测破盾打断蓄力、双飞追击、真人女声娇喘与女皇战后臣服调教！</span>
+          <strong>🔥 满绯欲+双姝合欢直入女皇 Boss 战 (3-3)</strong>
+          <span>配齐 Lv.12 豪华小队与 3 件情趣秘饰并预充全队 100% 绯欲，实测动态行动队列、双姝合欢爆衣奥义与女皇战后臣服调教！</span>
         </button>
         <button type="button" class="cr-rv-btn is-plum" data-rv="unlock-all">
-          <strong>♥ 一键全满配 11 套闺房 CG + 5 段视频</strong>
-          <span>解锁全 20 位角色 + 8 件闺房信物 + 20 篇侍寝小剧场，体验真人声线试听、全屏三段潮红绝顶侍寝模式与全部 MP4 视频！</span>
+          <strong>♥ 一键全满配 12 套闺房 CG + 6 段视频</strong>
+          <span>解锁全 20 位角色（UR+SSR 全员 12 套褪衣 CG 100% 覆盖）+ 8 件信物 + 20 篇侍寝夜话与全部 6 段实机 MP4 视频！</span>
+        </button>
+        <button type="button" class="cr-rv-btn" data-rv="go-gallery">
+          <strong>🎞️ 直达春宵回想馆 (12 CG + 6 MP4 总览)</strong>
+          <span>一屏检阅 6 幕实机动态侍寝视频、12 套 UR/SSR 私密蕾丝 CG（一键进入 2.5D 烛光微视差全屏直触）与 4 大女皇臣服剧情。</span>
         </button>
         <button type="button" class="cr-rv-btn" data-rv="go-studio">
           <strong>👗 检阅 3D 实时光影试衣间</strong>
@@ -2288,8 +2294,8 @@
         </button>
       </div>
       <div class="cr-rv-spec">
-        <div><b>① 玩法完整度</b>：五属性×四职能召唤 → 12 关战前挑逗抉择 + 8 件情趣秘饰 + 团长秘术 + 破盾蓄力打断与双飞追击 → 20 角色侍寝夜话 + 11 套褪衣 CG + 5 段 MP4 视频完整闭环。</div>
-        <div><b>② 交互流畅度</b>：22 段真人女声优母带级娇喘/湿吻/舐音/高潮实录、60fps 矢量连携刀光、全屏烛光三段快感敏锐度侍寝模式、五视口自适应与全键盘焦点无障碍支持。</div>
+        <div><b>① 玩法完整度</b>：五属性×四职能召唤 → 12 关战前克制诊断 + 动态行动队列 + 魔物催情缠绕 + 双姝合欢连携奥义 → 春宵回想馆（12 套 CG + 6 段 MP4 + 20 角色夜话）完整闭环。</div>
+        <div><b>② 交互流畅度</b>：22 段真人女声优母带级娇喘/湿吻/舐音/高潮实录（主页+讨伐全贯通）、2.5D 视线追随潮红汗珠侍寝剧场、五视口自适应与全键盘快捷键支持。</div>
         <div><b>③ 框架扩展性</b>：数据驱动 <code>ROSTER</code> / <code>STAGES</code> / <code>CRUSADE_RELICS</code> / <code>HERO_TRYSTS</code> 配置表支持 AI 内容部正式素材零代码替换，<code>Archive.pack</code> 存档兼容与 <code>build.mjs</code> 离线单文件交付。</div>
       </div>
     </div>`
@@ -2303,6 +2309,11 @@
       if (key === 'go-studio') {
         sfx?.('magic')
         goStudio?.()
+        return
+      }
+      if (key === 'go-gallery') {
+        sfx?.('magic')
+        goCrusade?.('gallery')
         return
       }
       const res = applyReviewAction(key, st, cs)
@@ -2811,7 +2822,7 @@
       </div>`
     }
 
-    // 全屏烛光闺房私密直触侍寝剧场（含烛火微粒、三段快感敏锐度攀升与真人声线试听）
+    // 全屏烛光闺房私密直触侍寝剧场（含 2.5D 视线微视差追随、肌肤潮红升温、香汗微光与三段快感敏锐度）
     function renderFullscreenBoudoir() {
       if (!haremFullscreen) return ''
       const h = heroById(inspectedHeroId) || ROSTER[0]
@@ -2821,11 +2832,13 @@
       const pStage = pleasure >= 80 ? 3 : pleasure >= 40 ? 2 : 1
       const pLabel = pStage === 3 ? '三阶 · 潮红绝顶 ♥' : pStage === 2 ? '二阶 · 娇喘濡湿' : '一阶 · 微醺耳热'
       const vMeta = VOICE_META[h.voiceType] || VOICE_META[1]
+      const blushAlpha = (0.14 + (pleasure / 100) * 0.56).toFixed(2)
+      const sweatAlpha = pleasure >= 35 ? Math.min(0.95, (pleasure - 25) / 72).toFixed(2) : '0'
       return `<div class="cr-boudoir-theater stage-${pStage}" role="dialog" aria-label="${h.full}全屏闺房侍寝">
         <div class="cr-bt-embers" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
         <div class="cr-bt-top">
           <div>
-            <span>♥ 烛光闺房侍寝 · 🎙 ${vMeta.label} · 连续轻触敏感带推至 100% 潮红绝顶</span>
+            <span>♥ 2.5D 烛光微视差闺房侍寝 · 🎙 ${vMeta.label} · 移动视线轻抚敏感带推至 100% 潮红绝顶</span>
             <h3>${h.rank} · ${h.full} <em>好感 ♥ ${bond}</em></h3>
           </div>
           <div class="cr-bt-ctrls">
@@ -2839,8 +2852,11 @@
           </div>
         </div>
         <div class="cr-bt-stage">
-          <div class="cr-bt-figure ${showStrip ? 'is-strip' : ''} ${pStage === 3 ? 'is-climax' : pStage === 2 ? 'is-aroused' : ''}">
+          <div class="cr-bt-figure ${showStrip ? 'is-strip' : ''} ${pStage === 3 ? 'is-climax' : pStage === 2 ? 'is-aroused' : ''}" style="--blush-alpha:${blushAlpha};--sweat-alpha:${sweatAlpha}">
             <img src="${artOf(h.id, showStrip)}" alt="${h.full}">
+            <div class="cr-bt-blush" aria-hidden="true"></div>
+            <div class="cr-bt-sheen" aria-hidden="true"></div>
+            <div class="cr-bt-sweat" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
             <button type="button" class="cr-hotspot is-chest" data-cr="touch-hero" data-val="${h.id}:chest" aria-label="轻揉酥胸"><i>♥</i><span>酥胸</span></button>
             <button type="button" class="cr-hotspot is-waist" data-cr="touch-hero" data-val="${h.id}:waist" aria-label="抚弄纤腰"><i>♥</i><span>纤腰</span></button>
             <button type="button" class="cr-hotspot is-legs" data-cr="touch-hero" data-val="${h.id}:legs" aria-label="摩挲丝袜"><i>♥</i><span>丝袜</span></button>
@@ -2850,7 +2866,7 @@
           <div class="cr-bt-pleasure" role="progressbar" aria-valuenow="${pleasure}" aria-valuemin="0" aria-valuemax="100" aria-label="侍寝快感敏锐度">
             <div class="cr-btp-head">
               <b>♥ 快感敏锐度：${pleasure}%</b>
-              <span>${pLabel}${pStage === 3 ? '（满溢绝顶奖励好感 +2！）' : '（继续触碰敏感部位升温）'}</span>
+              <span>${pLabel}${pStage === 3 ? '（肌肤潮红微汗 · 满溢绝顶奖励好感 +2！）' : '（继续触碰敏感部位升温潮红）'}</span>
             </div>
             <div class="cr-btp-track"><i style="width:${pleasure}%"></i></div>
           </div>
@@ -2868,13 +2884,14 @@
       return `<div class="cr-hub">
         <div class="cr-proto-hero">
           <div class="cr-ph-copy">
-            <small>MAIN CAMPAIGN · 20群芳召唤 · 团长秘术与双飞追击回合制升级 · 11套闺房CG与5段视频</small>
+            <small>MAIN CAMPAIGN · 20群芳召唤 · 动态行动队列与双姝合欢奥义 · 12套闺房CG与6段视频</small>
             <h3>团长 Lv.${cmdLv} · 率领后宫讨伐星夜裂隙</h3>
-            <p>编组 <b>3 位不同属性与职能</b>女伴迎战<b>前排护卫 + 堕落女皇 Boss</b>：战前挑逗抉择获取增益、战中施展<b>团长免费调情秘术</b>与<b>破盾姐妹双飞追击</b>，击败女皇解锁<b>战后臣服调教剧情</b>、<b>11 套 UR/SSR 闺房蕾丝 CG</b> 与 <b>5 段实机动态剧情视频</b>！</p>
+            <p>编组 <b>3 位不同属性与职能</b>女伴迎战<b>前排护卫 + 堕落女皇 Boss</b>：战前挑逗与属性克制诊断、战中施展<b>团长免费调情秘术</b>、<b>破盾姐妹双飞追击</b>与<b>双姝合欢连携爆衣奥义</b>，解锁<b>12 套 UR/SSR 闺房蕾丝 CG</b> 与 <b>6 段实机动态侍寝视频</b>！</p>
             <div class="cr-ph-btns">
               <button type="button" class="ctl gold" data-cr="start-stage" data-val="${nextStage.id}">⚔ 立即讨伐 ${nextStage.code} ${nextStage.name}</button>
               <button type="button" class="ctl" data-cr="tab" data-val="squad">♛ 调整三人编队（战力 ${pwr}）</button>
               <button type="button" class="ctl" data-cr="tab" data-val="gacha">✦ 群芳召唤（${st.pool.tickets} 封）</button>
+              <button type="button" class="ctl" data-cr="tab" data-val="gallery">🎞️ 春宵回想馆（${cs.outfits.length}/12 CG · ${cs.videos.length}/6 视频）</button>
             </div>
           </div>
           <div class="cr-ph-squad">
@@ -3182,7 +3199,7 @@
               <div class="cr-sk-top">
                 <b>♥ ${actor.hero.ult.name}</b>
                 <span class="cr-ult-ring-wrap">
-                  <svg class="cr-ult-ring" width="22" height="22" viewBox="0 0 42 42" aria-hidden="true">
+                  <svg class="cr-ult-ring ${actor.lust >= 100 ? 'is-full' : ''}" width="22" height="22" viewBox="0 0 42 42" aria-hidden="true">
                     <circle cx="21" cy="21" r="18" fill="none" stroke="#ffffff24" stroke-width="4"/>
                     <circle cx="21" cy="21" r="18" fill="none" stroke="${actor.lust >= 100 ? '#ffe494' : '#ff6a9e'}" stroke-width="4" stroke-dasharray="${ringCirc}" stroke-dashoffset="${ringOff}" transform="rotate(-90 21 21)"/>
                   </svg>
@@ -3476,6 +3493,123 @@
       </div>`
     }
 
+    // 🎞️ 春宵回想馆：一屏总览 6 段实机动态侍寝视频 + 12 套 UR/SSR 私密蕾丝 CG + 4 大女皇臣服调教 + 20 角色闺房夜话
+    function renderGallery() {
+      const owned = new Set(allOwnedIds(st, cs))
+      const videoHeroMap = { 3: 1, 6: 14, 9: 10, 10: 4, 11: 11, 12: 9 }
+      const videoStages = STAGES.filter((s) => s.unlockVideo)
+      const cgHeroes = [...ROSTER.filter((h) => h.stripArt)].sort((a, b) => (a.rank === b.rank ? a.id - b.id : a.rank === 'UR' ? -1 : 1))
+      const surrenderStages = STAGES.filter((s) => s.surrender)
+      const trystDone = (cs.completedTrysts || []).length
+
+      return `<div class="cr-gallery-wrap">
+        <div class="cr-gal-hero">
+          <div class="cr-gal-copy">
+            <small>BOUDOIR ARCHIVE &amp; CINEMA · 春宵回想馆 · 100% UR/SSR 私密褪衣 CG 与 6 幕实机动态视频总览</small>
+            <h3>🎞️ 春宵回想馆 · 星夜群芳私密典藏</h3>
+            <p>汇集随讨伐进度与好感解锁的 <b>6 幕实机 MP4 侍寝剧情视频</b>、<b>12 套 UR/SSR 第二形态闺房蕾丝 CG</b>（点击任一已解锁立绘即刻进入 <b>2.5D 烛光微视差全屏直触</b>）、<b>4 大女皇战后臣服调教</b>与<b>20 群芳侍寝夜话</b>。</p>
+          </div>
+          <div class="cr-gal-stats">
+            <div><b>${cs.videos.length} / 6</b><span>🎬 动态侍寝视频</span></div>
+            <div><b>${cs.outfits.length} / ${ALL_BOUDOIR_ARTS.length}</b><span>👗 闺房褪衣 CG</span></div>
+            <div><b>${cs.tamedBosses.length} / 4</b><span>👑 女皇臣服调教</span></div>
+            <div><b>${trystDone} / 20</b><span>🌙 群芳侍寝夜话</span></div>
+          </div>
+        </div>
+
+        <section class="cr-gal-section" aria-label="六幕实机动态侍寝视频馆">
+          <div class="cr-gal-sec-head">
+            <h4>🎬 六幕实机动态侍寝视频馆 <em>已解锁 ${cs.videos.length} / 6 幕</em></h4>
+            <span>通关对应章节节点或将关联女伴好感培养至 ♥20 即可随时重温</span>
+          </div>
+          <div class="cr-gal-videos">
+            ${videoStages.map((s) => {
+              const hid = videoHeroMap[s.id] || s.bossHeroId || 1
+              const h = heroById(hid) || ROSTER[0]
+              const unlocked = cs.videos.includes(s.unlockVideo.key) || heroBond(st, cs, h.id) >= 20
+              return `<article class="cr-gal-vcard ${unlocked ? 'is-open' : 'is-locked'}">
+                <div class="cr-gal-vposter" role="button" tabindex="0" data-cr="${unlocked ? 'play-unlocked-video' : 'start-stage'}" data-val="${s.id}" aria-label="${s.unlockVideo.title}">
+                  <img src="${artOf(h.id, unlocked && !!h.stripArt)}" alt="${s.unlockVideo.title}" loading="lazy" decoding="async">
+                  <span class="cr-gal-vtag">${s.code} · ${h.rank} ${h.name}</span>
+                  <i class="cr-gal-vplay">${unlocked ? '▶ MP4 实机播放' : '🔒 待解锁'}</i>
+                </div>
+                <div class="cr-gal-vbody">
+                  <strong>${s.unlockVideo.title}</strong>
+                  <p>${s.unlockVideo.caption}</p>
+                  ${unlocked
+                    ? `<button type="button" class="ctl gold" data-cr="play-unlocked-video" data-val="${s.id}">▶ 立即播放动态侍寝视频</button>`
+                    : `<button type="button" class="ctl" data-cr="start-stage" data-val="${s.id}">⚔ 讨伐 ${s.code} 或培养 ${h.name} ♥20 解锁</button>`}
+                </div>
+              </article>`
+            }).join('')}
+          </div>
+        </section>
+
+        <section class="cr-gal-section" aria-label="十二群芳私密褪衣CG画廊">
+          <div class="cr-gal-sec-head">
+            <h4>👗 十二群芳私密褪衣 CG 画廊 <em>4 UR + 8 SSR 100% 全员覆盖 · 已解锁 ${cs.outfits.length} / ${ALL_BOUDOIR_ARTS.length}</em></h4>
+            <span>点击已解锁卡片直接开启全屏 2.5D 烛光微视差敏感带揉捏与真人娇喘试听</span>
+          </div>
+          <div class="cr-gal-cgs">
+            ${cgHeroes.map((h) => {
+              const unlocked = isStripUnlocked(st, cs, h.id)
+              const uStage = STAGES.find((s) => s.unlockOutfit?.art === h.stripArt)
+              const bond = heroBond(st, cs, h.id)
+              return `<article class="cr-gal-cg-card ${unlocked ? 'is-open' : 'is-locked'} is-${h.rank.toLowerCase()}">
+                <div class="cr-gal-cg-art" role="button" tabindex="0" data-cr="${unlocked ? 'gallery-boudoir' : 'inspect-hero'}" data-val="${h.id}" aria-label="${h.full}私密褪衣CG">
+                  <img src="${artOf(h.id, unlocked)}" alt="${h.full}" loading="lazy" decoding="async">
+                  <span class="cr-gal-rank">${h.rank} · ${ELEM_META[h.element].icon}</span>
+                  <em class="cr-gal-state">${unlocked ? '♥ 闺房褪衣已解锁' : `🔒 ${uStage ? uStage.code : '好感'} / ♥10`}</em>
+                </div>
+                <div class="cr-gal-cg-foot">
+                  <div>
+                    <strong>${h.full}</strong>
+                    <small>好感 ♥${bond} · ${uStage ? uStage.unlockOutfit.title : '私密闺房蕾丝装'}</small>
+                  </div>
+                  ${unlocked
+                    ? `<button type="button" class="ctl gold" data-cr="gallery-boudoir" data-val="${h.id}">🔍 全屏 2.5D 直触</button>`
+                    : `<button type="button" class="ctl" data-cr="inspect-hero" data-val="${h.id}">♥ 前往喂香解锁</button>`}
+                </div>
+              </article>`
+            }).join('')}
+          </div>
+        </section>
+
+        <section class="cr-gal-section" aria-label="四大女皇战后臣服调教与二十群芳侍寝夜话">
+          <div class="cr-gal-sec-head">
+            <h4>👑 四大女皇战后臣服调教 &amp; 二十群芳侍寝小剧场 <em>女皇 ${cs.tamedBosses.length}/4 · 群芳夜话 ${trystDone}/20</em></h4>
+            <span>所有已击败女性首领与已结契伙伴均可随时重温双分支成人向互动剧情</span>
+          </div>
+          <div class="cr-gal-bosses">
+            ${surrenderStages.map((s) => {
+              const bh = heroById(s.bossHeroId)
+              const open = cs.cleared.includes(s.id) || (bh && heroBond(st, cs, bh.id) >= 10)
+              return `<div class="cr-gal-bcard ${open ? 'is-open' : 'is-locked'}">
+                <img src="${artOf(bh.id, open)}" alt="${bh.full}" loading="lazy" decoding="async">
+                <div>
+                  <small>${s.code} 首领调教 · ${cs.tamedBosses.includes(s.id) ? '已臣服 ✓' : '可调教'}</small>
+                  <strong>${s.surrender.title}</strong>
+                  ${open
+                    ? `<button type="button" class="ctl gold" data-cr="open-surrender" data-val="${s.id}">♥ 重温女皇臣服调教</button>`
+                    : `<button type="button" class="ctl" data-cr="start-stage" data-val="${s.id}">⚔ 击败 ${s.code} 解锁</button>`}
+                </div>
+              </div>`
+            }).join('')}
+          </div>
+          <div class="cr-gal-trysts" role="group" aria-label="二十群芳侍寝小剧场快捷入口">
+            ${ROSTER.map((h) => {
+              const got = owned.has(h.id)
+              const done = cs.completedTrysts?.includes(h.id)
+              return `<button type="button" class="cr-gal-tchip ${done ? 'is-done' : ''} ${got ? '' : 'is-locked'}" data-cr="open-tryst" data-val="${h.id}">
+                <img src="${artOf(h.id, wearsStripInField(h.id))}" alt="${h.name}" loading="lazy" decoding="async">
+                <span><b>${h.name}</b><small>${done ? '夜话已阅 ✓' : got ? '🌙 侍寝夜话' : '🔒 未结契'}</small></span>
+              </button>`
+            }).join('')}
+          </div>
+        </section>
+      </div>`
+    }
+
     function render() {
       root.innerHTML = `
         <div class="cr-subnav" role="tablist" aria-label="主线讨伐导航">
@@ -3484,9 +3618,10 @@
           <button type="button" role="tab" aria-selected="${tab === 'squad'}" class="${tab === 'squad' ? 'on' : ''}" data-cr="tab" data-val="squad">♛ 出战编队 (战力 ${squadPower()})</button>
           <button type="button" role="tab" aria-selected="${tab === 'gacha'}" class="${tab === 'gacha' ? 'on' : ''}" data-cr="tab" data-val="gacha">✦ 二十群芳召唤 (${st.pool.tickets}封)</button>
           <button type="button" role="tab" aria-selected="${tab === 'harem'}" class="${tab === 'harem' ? 'on' : ''}" data-cr="tab" data-val="harem">♥ 后宫图鉴与喂养 (${allOwnedIds(st, cs).length}/20 · CG ${cs.outfits.length}/${ALL_BOUDOIR_ARTS.length})</button>
+          <button type="button" role="tab" aria-selected="${tab === 'gallery'}" class="${tab === 'gallery' ? 'on' : ''}" data-cr="tab" data-val="gallery">🎞️ 春宵回想 (${cs.outfits.length}/${ALL_BOUDOIR_ARTS.length} · 🎬 ${cs.videos.length}/6)</button>
         </div>
         <div class="cr-body">
-          ${tab === 'battle' && battle ? renderBattle() : tab === 'squad' ? renderSquad() : tab === 'gacha' ? renderGacha() : tab === 'harem' ? renderHarem() : renderStages()}
+          ${tab === 'battle' && battle ? renderBattle() : tab === 'squad' ? renderSquad() : tab === 'gacha' ? renderGacha() : tab === 'harem' ? renderHarem() : tab === 'gallery' ? renderGallery() : renderStages()}
         </div>
         ${renderPreludeOverlay()}
         ${renderSurrenderOverlay()}
@@ -3615,15 +3750,17 @@
         render()
         return
       }
-      if (actKey === 'tryst-to-boudoir') {
+      if (actKey === 'tryst-to-boudoir' || actKey === 'gallery-boudoir') {
         const hid = Number(val)
         activeTryst = null
         inspectedHeroId = hid
         const h = heroById(hid)
-        if (h?.stripArt) haremStripped = true
-        pleasureByHero[hid] = Math.max(pleasureByHero[hid] || 0, 55)
+        if (h?.stripArt && isStripUnlocked(st, cs, hid)) haremStripped = true
+        else if (actKey === 'tryst-to-boudoir' && h?.stripArt) haremStripped = true
+        pleasureByHero[hid] = Math.max(pleasureByHero[hid] || 0, actKey === 'tryst-to-boudoir' ? 55 : 35)
         haremFullscreen = true
         playHeartbeat(st, true)
+        if (h) playHeroMoveEroticSfx(st, asset, h, 'basic')
         sfx?.('magic')
         render()
         return
@@ -4003,6 +4140,33 @@
       }
     }
 
+    let parallaxRaf = 0
+    root.onpointermove = (e) => {
+      if (!haremFullscreen) return
+      const theater = root.querySelector('.cr-boudoir-theater')
+      if (!theater) return
+      const cx = e.clientX
+      const cy = e.clientY
+      if (parallaxRaf) return
+      parallaxRaf = requestAnimationFrame(() => {
+        parallaxRaf = 0
+        const w = window.innerWidth || 1280
+        const h = window.innerHeight || 800
+        const mx = Math.max(-1, Math.min(1, (cx / w - 0.5) * 2))
+        const my = Math.max(-1, Math.min(1, (cy / h - 0.5) * 2))
+        theater.style.setProperty('--mx', mx.toFixed(3))
+        theater.style.setProperty('--my', my.toFixed(3))
+      })
+    }
+    root.onpointerleave = () => {
+      if (!haremFullscreen) return
+      const theater = root.querySelector('.cr-boudoir-theater')
+      if (theater) {
+        theater.style.setProperty('--mx', '0')
+        theater.style.setProperty('--my', '0')
+      }
+    }
+
     root.onkeydown = (e) => {
       if (e.key === 'Enter' || e.key === ' ') {
         const roleBtn = e.target.closest('[role="button"][data-cr]')
@@ -4113,6 +4277,7 @@
       clearTimeout(cutinTimer)
       clearTimeout(shakeTimer)
       clearTimeout(gachaTimer)
+      if (parallaxRaf) cancelAnimationFrame(parallaxRaf)
       clearFxTimers()
       pauseModalVideos()
       stopEroticSfx()
