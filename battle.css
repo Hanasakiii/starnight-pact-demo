@@ -874,8 +874,23 @@
     height: 42px;
   }
 }
+.hb-bubble {
+  animation: hb-rise 2.1s ease-in-out infinite alternate;
+  animation-delay: calc(-0.22s * var(--bi, 0));
+}
+@keyframes hb-rise {
+  from {
+    transform: translateY(3px);
+    opacity: 0.72;
+  }
+  to {
+    transform: translateY(-7px);
+    opacity: 1;
+  }
+}
 @media (prefers-reduced-motion: reduce) {
   .hb .hb-fin,
+  .hb .hb-bubble,
   .hb .hb-monster,
   .hb .hb-compass,
   .hb .hb-point svg,

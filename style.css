@@ -407,8 +407,12 @@ dialog#panel {
   margin-bottom: 0.8em;
 }
 .friends {
-  gap: 10px;
+  gap: 8px;
   flex-wrap: wrap;
+}
+.friends .round-pic {
+  width: clamp(36px, 3.1vw, 44px);
+  height: clamp(36px, 3.1vw, 44px);
 }
 .friends button {
   display: flex;

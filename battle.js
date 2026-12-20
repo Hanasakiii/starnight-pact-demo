@@ -69,7 +69,7 @@
       `translate(${480 + (i - 1) * 289} ${highlight ? 230 : 218}) scale(${highlight ? 1.2 : 0.89})`,
       `
       <ellipse cy="122" rx="154" ry="16" fill="#0a1a33" opacity=".65" stroke="#95ece2"/>
-      ${highlight ? '<ellipse cy="120" rx="92" ry="11" stroke="#a5ffff" stroke-width="4" fill="none" class="hb-splash"/><ellipse cy="120" rx="142" ry="21" stroke="#75e7fa" stroke-width="2" fill="none"/>' : ''}
+      ${highlight ? '<ellipse cy="120" rx="96" ry="12" stroke="#b5ffff" stroke-width="5" fill="#7ff7ff1c" class="hb-splash"/><ellipse cy="120" rx="146" ry="22" stroke="#85eeff" stroke-width="2.5" fill="none"/>' : ''}
       <path d="M-130 -9Q-138 -134 0 -143 Q138 -134 130 -9L103 85H-103Z" stroke="#8bbed5" stroke-width="3" fill="url(#hb-night)"/>
       ${upper}
       <path d="M-135 6 Q-138 -48 -76 -56 Q0 -159 76 -56 Q138 -48 135 6 L89 48H-89Z" fill="#152345" stroke="url(#hb-gold)" stroke-width="4"/>
@@ -78,7 +78,7 @@
         highlight && !open
           ? `<path d="M-135 0 Q-134 -39 -71 -56Q0 -144 71 -56Q134 -39 135 0Q0 29 -135 0" fill="url(#hb-sea)" stroke="#ebb983"/>
       ${mirror('<path d="M-89 2L-70 30L-51 7 M-49 7L-28 42L-8 10" fill="#fff6e9"/>')}
-      ${repeat(15, (j) => `<circle cx="${(j % 2 ? -1 : 1) * (108 + ((j * 7) % 45))}" cy="${97 - j * 11}" r="${2 + (j % 6)}" fill="none" stroke="#99f2ff" stroke-width="1.5"/>`)}`
+      ${repeat(15, (j) => `<circle class="hb-bubble" style="--bi:${j}" cx="${(j % 2 ? -1 : 1) * (104 + ((j * 7) % 45))}" cy="${98 - j * 11}" r="${3.6 + (j % 5) * 1.45}" fill="#9ef9ff47" stroke="#c8ffff" stroke-width="2.2"/>`)}`
           : `<circle cy="-14" r="49" fill="${highlight ? 'url(#hb-rose)' : 'url(#hb-orb)'}" stroke="#f7fedb" stroke-width="2"/>${i === 0 ? '<ellipse cy="-14" rx="10" ry="32" fill="#101733"/>' + star(-12, -33, 8) : highlight ? star(0, -16, 28) : '<path d="M-5 -42V-6A14 10 -25 1 0 -2 -2L2 -29C30 -17 8 -22 23 -29Z" fill="#352658"/>'}`
       }
       ${mirror(`<path d="M0 39 Q-126 27 -166 -9L-136 50L-145 67Q-93 81 -60 97L-17 94L0 113" fill="url(#hb-sea)" stroke="#efc894" stroke-width="2"/>
@@ -147,7 +147,7 @@
     const asset = (i) => esc(ctx.asset('asset' + i + '.webp'))
     const face = (who) => `<img class="hb-face" alt="" src="${asset(who)}">`
     const contact = aid
-      ? `<button class="hb-aid" title="${bonusText[a] || '协助攻击'}" aria-label="召唤${esc(aid.name)}支援"><span><b>${esc(aid.name).split('·').pop()} · 支援</b><small>${esc(aid.skill || '协助攻击')}</small></span>${face(a)}</button>`
+      ? `<button class="hb-aid" title="${bonusText[a] || '协助攻击'}（快捷键 S）" aria-label="召唤${esc(aid.name)}支援" aria-keyshortcuts="S"><span><b>${esc(aid.name).split('·').pop()} · 支援</b><small>${esc(aid.skill || '协助攻击')}</small></span>${face(a)}</button>`
       : '<span></span>'
     const root = document.createElement('section')
     root.className = 'hb hb-' + id
@@ -761,10 +761,17 @@
       )
         return
       const key = e.key.toLowerCase()
-      if (key === 's' && aid) {
+      if ((key === 's' || key === 'q') && aid) {
         e.preventDefault()
         aidAction()
         return
+      }
+      if ((e.key === ' ' || e.key === 'Enter') && !e.target?.closest?.('button')) {
+        if (currentScene === 'timing' || steps.length === 1) {
+          e.preventDefault()
+          action(0)
+          return
+        }
       }
       const index = { 1: 0, 2: 1, 3: 2, a: 0, b: 1, c: 2 }[key]
       if (Number.isInteger(index) && steps[index]) {

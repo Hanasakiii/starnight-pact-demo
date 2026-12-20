@@ -50,7 +50,7 @@
       turns: 4,
       name: '圣剑裁决',
       tint: '#ffe499',
-      tip: '点任意星雀蓄力。金色蓄力条过半时再次点击，挥剑横扫全场。',
+      tip: '点星雀或「开始蓄力」（可按空格），金条过半再按一次即可横扫全场。',
     },
   }
   const palettes = [
@@ -124,7 +124,7 @@
     const find = (id) => heroes.find((p) => p.id === id)
     const art = (id) => ctx.asset('asset' + id + '.webp')
     const q = (s) => live.querySelector(s)
-    let id, trial, hp, moves, healing, marked, burn, reflecting, chain, charge, wave, locked, ended
+    let id, trial, hp, moves, healing, marked, burn, reflecting, chain, charge, wave, locked, ended, history = []
     let pulse = 0,
       timer = 0
     const left = () => hp.filter((h) => h > 0).length
@@ -167,6 +167,7 @@
       wave = 0
       ended = false
       locked = false
+      history = []
       const p = find(id)
       live.style.setProperty('--hp-accent', trial.tint)
       live.style.setProperty('--hp-back', 'url("' + ctx.asset('port0.jpg') + '")')
@@ -185,7 +186,7 @@
         '</strong><span>' +
         trial.tip +
         '</span></div>' +
-        '<button type="button" class="hp-reset" data-hp="reset">重新试炼</button></div>' +
+        '<div class="hp-top-acts"><button type="button" class="hp-undo" data-hp="undo" disabled title="撤销上一步（Z）">撤销</button><button type="button" class="hp-reset" data-hp="reset" title="重新试炼（R）">重新试炼</button></div></div>' +
         '<div class="hp-arena">' +
         '<div class="hp-stats"><span class="hp-turns"></span><span class="hp-goal"></span></div>' +
         '<div class="hp-ground' +
@@ -201,7 +202,7 @@
               '">' +
               '<div class="hp-fly">' +
               sprite(i) +
-              '</div><span class="hp-cross"></span><span class="hp-tag"></span><span class="hp-hearts"></span></button>',
+              '</div><span class="hp-cross"></span><span class="hp-tag"></span><em class="hp-preview" aria-hidden="true"></em><span class="hp-hearts"></span></button>',
           )
           .join('') +
         '</div>' +
@@ -225,7 +226,113 @@
         charge < 0 ? '点击星雀起剑' : '过半可横扫，蓄满伤害 3 点',
       ][id]
     }
+    function clearPreview() {
+      if (!hp) return
+      hp.forEach((_, j) => {
+        const m = target(j)
+        m.classList.toggle('hp-aimed', false)
+        m.querySelector('.hp-preview').textContent = ''
+      })
+    }
+    function showPreview(idx) {
+      clearPreview()
+      if (locked || ended || !hp) return
+      const map = new Map()
+      const add = (j, n, note = '') => {
+        if (j < 0 || j >= hp.length || !hp[j]) return
+        const prev = map.get(j) || { dmg: 0, note: '' }
+        map.set(j, { dmg: prev.dmg + n, note: note || prev.note })
+      }
+      if (idx === 'burst') {
+        if (id === 5 && marked.length === 2) {
+          hp.forEach((h, j) => {
+            if (!h) return
+            const d = marked.includes(j) ? 2 : marked.filter((m) => Math.abs(m - j) === 1).length
+            if (d) add(j, d)
+          })
+        } else if (id === 8) {
+          if (charge < 0) {
+            const e = enemy()
+            if (e >= 0) map.set(e, { dmg: 0, note: '起剑' })
+          } else {
+            hp.forEach((h, j) => {
+              if (!h) return
+              if (wave >= 0.5) add(j, wave >= 1 ? 3 : 2)
+              else if (j === charge) add(j, 1)
+            })
+          }
+        }
+      } else if (typeof idx === 'number' && hp[idx]) {
+        if (id === 1) map.set(idx, idx === enemy() ? { dmg: 1, note: '' } : { dmg: 0, note: '偏斜' })
+        else if (id === 2) {
+          hp.forEach((h, j) => {
+            if (h && Math.abs(j - idx) <= 1) add(j, j === idx ? 2 : 1)
+          })
+        } else if (id === 3) {
+          for (let j = idx; j < Math.floor(idx / 3) * 3 + 3; j++) add(j, 1)
+        } else if (id === 4) {
+          burn.forEach((j) => add(j, 2))
+          add(idx, 3)
+        } else if (id === 5) {
+          const next = marked.includes(idx) ? marked.filter((n) => n !== idx) : marked.length < 2 ? [...marked, idx] : marked
+          hp.forEach((h, j) => {
+            if (!h) return
+            const d = next.includes(j) ? 2 : next.filter((m) => Math.abs(m - j) === 1).length
+            if (d) add(j, d)
+          })
+        } else if (id === 6) {
+          if (reflecting < 0) map.set(idx, { dmg: 0, note: idx === enemy() ? '架镜' : '需蓄势' })
+          else if (idx !== reflecting) {
+            add(reflecting, 1)
+            add(idx, 1)
+          }
+        } else if (id === 7) add(idx, chain, hp[idx] <= chain ? '击破' : '')
+        else if (id === 8) {
+          if (charge < 0) map.set(idx, { dmg: 0, note: '起剑' })
+          else hp.forEach((h, j) => { if (h) add(j, wave >= 0.5 ? (wave >= 1 ? 3 : 2) : j === charge ? 1 : 0) })
+        }
+      }
+      map.forEach(({ dmg, note }, j) => {
+        if (!dmg && !note) return
+        const m = target(j)
+        m.classList.toggle('hp-aimed', true)
+        m.querySelector('.hp-preview').textContent = (dmg ? '−' + dmg : '') + (dmg && note ? ' ' : '') + note
+      })
+    }
+    function snapshot() {
+      history.push({
+        hp: hp.slice(),
+        moves,
+        healing,
+        marked: marked.slice(),
+        burn: burn.slice(),
+        reflecting,
+        chain,
+      })
+    }
+    function undo() {
+      if (locked || !history.length) return
+      clearTimeout(timer)
+      cancelAnimationFrame(pulse)
+      const prev = history.pop()
+      hp = prev.hp
+      moves = prev.moves
+      healing = prev.healing
+      marked = prev.marked
+      burn = prev.burn
+      reflecting = prev.reflecting
+      chain = prev.chain
+      charge = -1
+      wave = 0
+      ended = false
+      q('.hp-end').hidden = true
+      ctx.sfx('tap')
+      refresh()
+    }
     function refresh() {
+      clearPreview()
+      const undoBtn = q('.hp-undo')
+      if (undoBtn) undoBtn.disabled = !history.length || ended
       q('.hp-turns').textContent = '行动　' + moves + ' / ' + trial.turns
       q('.hp-goal').textContent = '星雀　' + left() + ' / ' + hp.length
       q('.hp-progress').innerHTML =
@@ -370,6 +477,7 @@
           ctx.toast('先瞄准标有「蓄势」的星雀')
           return
         }
+        snapshot()
         reflecting = i
         ctx.sfx('magic')
         refresh()
@@ -395,6 +503,7 @@
         ctx.toast('选择另一只星雀来承受反射')
         return
       }
+      snapshot()
       if (id === 8) i = charge
       weapon(i)
       ctx.sfx('weapon'+id)
@@ -452,11 +561,13 @@
       e.stopPropagation()
       const [verb, arg] = b.dataset.hp.split('-')
       if (verb === 'reset') reset(id)
+      if (verb === 'undo') undo()
       if (verb === 'choose') reset(+arg)
       if (verb === 'hit') turn(+arg)
       if (verb === 'burst' && !ended && !locked) {
         if (id === 8) turn(charge < 0 ? enemy() : charge)
         if (id === 5 && marked.length === 2) {
+          snapshot()
           weapon(marked[0])
           weapon(marked[1])
           ctx.sfx('weapon'+id)
@@ -468,9 +579,85 @@
         }
       }
     }
+    function over(e) {
+      const b = e.target?.closest?.('[data-hp]')
+      if (!b || b.disabled) return clearPreview()
+      const [verb, arg] = (b.dataset?.hp || '').split('-')
+      if (verb === 'hit') showPreview(+arg)
+      else if (verb === 'burst') showPreview('burst')
+      else clearPreview()
+    }
+    function keydown(e) {
+      if (
+        e.repeat ||
+        e.ctrlKey ||
+        e.metaKey ||
+        e.altKey ||
+        e.isComposing ||
+        document.querySelector?.('dialog[open]')
+      )
+        return
+      const k = e.key.toLowerCase()
+      if (k === 'z' || e.key === 'Backspace') {
+        if (history.length && !locked) {
+          e.preventDefault()
+          undo()
+        }
+        return
+      }
+      if (k === 'r') {
+        e.preventDefault()
+        reset(id)
+        return
+      }
+      if (ended || locked) return
+      if (/^[1-6]$/.test(k)) {
+        const idx = +k - 1
+        if (hp[idx]) {
+          e.preventDefault()
+          turn(idx)
+        }
+        return
+      }
+      if (e.key === ' ' && !e.target?.closest?.('button')) {
+        if (id === 8 || (id === 5 && marked.length === 2)) {
+          e.preventDefault()
+          const burst = q('.hp-burst')
+          if (burst && !burst.disabled) click({ target: { closest: () => ({ dataset: { hp: 'burst' }, disabled: false }) }, stopPropagation() {} })
+        }
+        return
+      }
+      if (['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].includes(e.key)) {
+        const alive = hp.map((h, i) => (h ? i : -1)).filter((i) => i >= 0)
+        if (!alive.length) return
+        e.preventDefault()
+        const active = document.activeElement?.dataset?.hp
+        const cur = active?.startsWith('hit-') ? +active.slice(4) : -1
+        let next = alive[0]
+        if (cur >= 0) {
+          if (id === 3 && (e.key === 'ArrowUp' || e.key === 'ArrowDown')) {
+            const alt = cur >= 3 ? cur - 3 : cur + 3
+            if (hp[alt]) next = alt
+            else next = alive[(alive.indexOf(cur) + (e.key === 'ArrowDown' ? 1 : alive.length - 1)) % alive.length]
+          } else {
+            const step = e.key === 'ArrowRight' || e.key === 'ArrowDown' ? 1 : alive.length - 1
+            next = alive[(Math.max(0, alive.indexOf(cur)) + step) % alive.length]
+          }
+        }
+        const btn = target(next)
+        btn?.focus?.({ preventScroll: true })
+        showPreview(next)
+      }
+    }
     live.addEventListener('click', click)
+    live.addEventListener('pointerover', over)
+    live.addEventListener('focusin', over)
+    live.addEventListener('pointerleave', clearPreview)
+    live.addEventListener('focusout', clearPreview)
+    window.addEventListener?.('keydown', keydown)
     reset(ctx.id || 1)
     return () => {
+      window.removeEventListener?.('keydown', keydown)
       clearTimeout(timer)
       cancelAnimationFrame(pulse)
       live.remove()

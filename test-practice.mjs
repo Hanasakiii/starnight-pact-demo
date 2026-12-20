@@ -124,6 +124,26 @@ for (const { id, name } of people) {
     )
   }
 }
+// Verify hover AOE preview and single-step undo before final dispose.
+click('choose-2')
+{
+  const mid = root.live.querySelector('[data-hp="hit-1"]')
+  mid.dataset = { hp: 'hit-1' }
+  mid.closest = () => mid
+  root.live.pointerover({ target: mid })
+  assert.equal(root.live.querySelector('[data-hp="hit-1"]').querySelector('.hp-preview').textContent, '−2')
+  assert.equal(root.live.querySelector('[data-hp="hit-0"]').querySelector('.hp-preview').textContent, '−1')
+  assert.equal(root.live.querySelector('[data-hp="hit-2"]').querySelector('.hp-preview').textContent, '−1')
+  root.live.pointerleave()
+  assert.equal(root.live.querySelector('[data-hp="hit-1"]').querySelector('.hp-preview').textContent, '')
+  click(0)
+  assert.match(root.live.querySelector('.hp-turns').textContent, /1 \/ 3/)
+  click('undo')
+  assert.match(root.live.querySelector('.hp-turns').textContent, /0 \/ 3/)
+  click(1)
+  click(1)
+  assert.match(verdict(), /试炼通过/)
+}
 dispose()
 assert.equal(pending.size, 0)
 console.log('八人武器试炼通过。未通关不领奖，八次首胜各奖励一次，重复挑战无额外奖励。')

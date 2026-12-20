@@ -130,19 +130,61 @@
   color: var(--hp-gold);
   letter-spacing: 0.05em;
 }
+.hp-top-acts {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+.hp-root .hp-undo,
 .hp-root .hp-reset,
 .hp-root .hp-verdict button,
 .hp-root .hp-burst {
   border: 1px solid var(--hp-line);
   border-radius: 4px;
   color: #f5e4c7;
-  padding: 10px 20px;
+  padding: 10px 18px;
   background: #170f3194;
   flex-shrink: 0;
   font: 600 clamp(14px, 1.15vw, 20px) var(--hp-song);
   transition:
     filter 0.2s,
+    opacity 0.2s,
     background-color 0.2s;
+}
+.hp-root .hp-undo:disabled {
+  opacity: 0.42;
+  cursor: default;
+}
+.hp-mob .hp-preview {
+  position: absolute;
+  bottom: 18%;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 2px 9px;
+  border-radius: 12px;
+  background: #120d26eb;
+  border: 1px solid #ffe49fcc;
+  color: #fff3c4;
+  font: 700 13px/1.25 system-ui, sans-serif;
+  font-style: normal;
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  z-index: 3;
+  box-shadow: 0 2px 10px #060314b3;
+  transition: opacity 0.14s;
+}
+.hp-mob.hp-aimed .hp-preview {
+  opacity: 1;
+}
+.hp-mob.hp-aimed .hp-wisp {
+  filter: drop-shadow(0 0 16px var(--hp-accent)) brightness(1.14);
+}
+.hp-root .hp-mob:focus-visible {
+  outline: 2px solid #ffe9a8;
+  outline-offset: 2px;
+  box-shadow: 0 0 0 4px #0e1328b8, 0 0 18px var(--hp-accent);
 }
 .hp-arena {
   position: relative;
@@ -782,6 +824,85 @@
   .hp-root .hp-verdict button {
     font-size: 13px;
     padding: 8px 12px;
+  }
+}
+@media (max-height: 435px) and (min-width: 600px) {
+  .hp-layout {
+    padding: 46px 3vw 6px;
+  }
+  .hp-top {
+    padding-bottom: 5px;
+    gap: 10px;
+  }
+  .hp-root .hp-undo,
+  .hp-root .hp-reset {
+    padding: 5px 10px;
+    font-size: 12px;
+  }
+  .hp-stats {
+    padding: 2px 0;
+    font-size: 11.5px;
+  }
+  .hp-arena {
+    min-height: 0;
+  }
+  .hp-ground {
+    padding-block: 3px;
+  }
+  .hp-root .hp-mob {
+    width: min(13.5vw, 18.5vh);
+  }
+  .hp-ground.hp-double {
+    min-height: 100px;
+    row-gap: 12px;
+    padding-block: 4px;
+  }
+  .hp-root .hp-double .hp-mob {
+    width: 46px;
+  }
+  .hp-controls {
+    min-height: 28px;
+    padding: 2px 4px;
+  }
+  .hp-what {
+    font-size: 12px;
+  }
+  .hp-tray {
+    padding-top: 4px;
+    gap: 10px;
+    justify-content: space-between;
+  }
+  .hp-progress {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 1px;
+  }
+  .hp-progress b {
+    font-size: 12px;
+    line-height: 1.15;
+  }
+  .hp-progress small {
+    display: block;
+    font-size: 10.5px;
+    line-height: 1.15;
+    color: var(--hp-gold);
+    white-space: nowrap;
+  }
+  .hp-switch {
+    gap: 6px;
+  }
+  .hp-root .hp-portrait {
+    font-size: 10.5px;
+    gap: 1px;
+  }
+  .hp-portrait span {
+    width: 31px;
+  }
+  .hp-mob .hp-preview {
+    font-size: 11px;
+    padding: 1px 6px;
+    bottom: 10%;
   }
 }
 @media (prefers-reduced-motion: reduce) {
