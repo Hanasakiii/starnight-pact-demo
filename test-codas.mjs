@@ -179,7 +179,8 @@ function boot(raw, embedded = false) {
   const wins = () => audio.filter((x) => x === 'win').length
   function view(mode) {
     assert.equal(document.body.className, 'mode-' + mode)
-    assert.equal(actors, Number(['home', 'afterhours'].includes(mode)))
+    const soloHome = mode === 'home' && !app.querySelector('.port').classList.contains('is-ensemble')
+    assert.equal(actors, Number(mode === 'afterhours' || soloHome))
     assert.equal(paused, mode === 'film')
     assert.equal(scenes.at(-1)[0], mode)
   }
@@ -194,6 +195,10 @@ function boot(raw, embedded = false) {
     G.home()
     view('home')
     const port = app.querySelector('.port')
+    if (id === 1) {
+      button(port, { port: 'viewmode' })
+      view('home')
+    }
     button(port, { girl: String(id) })
     assert.match(port.querySelector('.port-night').innerHTML, /data-port="after"/)
     button(port, { port: 'after' })

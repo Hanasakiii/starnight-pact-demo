@@ -214,7 +214,7 @@
     auto = false,
     timer,
     toastTime
-  const shown = (id) => endings[id].filter((e) => st.endings[e]).length
+  const shown = (id) => (endings[id] || []).filter((e) => st.endings[e]).length
   const xp = (id) => StarRuntime.progression.xp(st, id)
   const level = (id) => StarRuntime.progression.rank(xp(id))
   const inc = (obj, id, n) => (obj[id] = (obj[id] || 0) + n)
@@ -400,6 +400,7 @@
     r = null
     dispose = Lobby.mount(app, {
       mains,
+      queen: by(4),
       asset,
       level,
       shown,
@@ -772,6 +773,14 @@
       'velour-art',
     )
     artRig=window.Companion?.mount(panel.querySelector('.art-frame'),{asset,id,key,name:by(id).name,sfx,scope:'art'})
+  }
+  function ensembleArt() {
+    const stars = [by(4), ...mains]
+    dialog(
+      '绯月良宵 · 星夜群芳',
+      `<div class="art-frame ens-art-frame"><img class="ens-art-img" src="${asset('ensemble.webp')}" alt="星夜群芳：紫弦、焰姬、璃歌、绯雪"><div class="touch-quote spoken">「赤龙卸冠，星弦低语，潮歌微醺，白狐系铃——这一夜的露台软榻，只为你一人留座。」</div><div class="touch-menu ens-art-cast">${stars.map((p) => `<button onclick="G.card(${p.id})">${p.rank} · ${p.full}</button>`).join('')}</div></div>`,
+      'velour-art ens-art-modal',
+    )
   }
   function wear(id, look) {
     if (!Wardrobe.available(st, id, look)) {
@@ -1512,6 +1521,7 @@
     toast('已选为两人共同的记忆')
   }
   function memories(id) {
+    if (id < 1 || id > 3) id = st.featured || 1
     const nightCount = mains.reduce((n, u) => n + (window.Afterhours?.progress(st, u.id).seen || 0), 0)
     const keepsakes = window.Afterhours?.keepsakes(st,id) || []
     screen('mem', '回忆长廊', home, `<span class="counter">结局　${Object.keys(st.endings).length + nightCount} / 19</span>`)
@@ -1615,6 +1625,7 @@
     useToken,
     card,
     art,
+    ensembleArt,
     wear,
     closet,
     cardDate,

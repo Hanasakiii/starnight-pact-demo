@@ -843,3 +843,27 @@ console.log('私密邀约返回牌槽通过。验证大厅、图鉴与专属战�
 }
 console.log('试演与存档隔离通过，战斗十连、双灯残局、争牌、巡夜、夜间私笺和短片全程未写入原进度。')
 
+{
+  const h = boot()
+  assert.ok(h.q('.port').classList.contains('is-ensemble'), '主页默认启用 UR+SSR 星夜合照')
+  assert.equal(h.q('.ens-spots').querySelectorAll('button').length, 4, '合照包含四位女主点选热区')
+  h.tap('girl', 2)
+  assert.equal(h.state().featured, 2)
+  h.tap('spot', 4)
+  assert.equal(h.q('.port').dataset.scene, '4')
+  assert.match(h.q('.port-copy').textContent, /UR[\s\S]*赤龙女王[\s\S]*焰姬/)
+  assert.equal(h.state().featured, 2, '切换 UR 焰姬不覆盖 SSR 存档 featured 字段')
+  assert.doesNotThrow(() => h.world.Archive.read(h.world.Archive.pack(h.state())))
+  const line0 = h.q('.port-line').textContent
+  h.tap('spot', 4)
+  assert.notEqual(h.q('.port-line').textContent, line0, '再次轻触合照中当前女主触发新台词')
+  h.port('zoom')
+  assert.ok(h.q('dialog[open]').classList.contains('ens-art-modal'), '合照模式放大展示群芳原画')
+  h.call('close')
+  h.port('viewmode')
+  assert.ok(!h.q('.port').classList.contains('is-ensemble'), '可切换至单人立绘模式')
+  h.port('viewmode')
+  assert.ok(h.q('.port').classList.contains('is-ensemble'), '可切回星夜合照模式')
+}
+console.log('大厅 UR+SSR 星夜合照点选、UR 焰姬互动与存档兼容性通过。')
+
