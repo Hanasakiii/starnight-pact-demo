@@ -74,6 +74,9 @@ test('20 位五属性成年伙伴、11 套 UR/SSR 闺房褪衣 CG、女皇战后
     const h = StarCrusade.heroById(id)
     assert.ok(h && h.basic?.name && h.skill?.name && h.ult?.name && h.cutinLine && h.fxId >= 1 && h.fxId <= 8)
     assert.ok(h.voiceType >= 1 && h.voiceType <= 4, '每位角色必须绑定四大色情娇喘声线之一')
+    const tryst = StarCrusade.trystForHero(id)
+    assert.ok(tryst && tryst.title && tryst.scene.length > 20 && tryst.choices?.length === 2, `角色 #${id} (${h.name}) 必须拥有专属闺房侍寝小剧场双选事件`)
+    assert.ok(existsSync(new URL(`assets/${tryst.bg}`, here)), `角色 #${id} 侍寝小剧场背景 ${tryst.bg} 必须存在`)
     assert.ok(existsSync(new URL(`assets/asset${id}.webp`, here)), `assets/asset${id}.webp 必须存在`)
     if (h.stripArt) {
       stripRosterCount++
@@ -108,8 +111,9 @@ test('20 位五属性成年伙伴、11 套 UR/SSR 闺房褪衣 CG、女皇战后
       videoNodes++
       assert.ok(existsSync(new URL(`assets/${s.unlockVideo.file}`, here)), `剧情视频 ${s.unlockVideo.file} 必须存在`)
     }
+    assert.ok(s.prelude && s.prelude.title && s.prelude.scene && s.prelude.enemyLine, `关卡 ${s.code} 必须具备完整战前挑逗战术抉择剧情`)
     if (s.bossHeroId) {
-      assert.ok(s.prelude && s.surrender && s.surrender.choices.length === 2, `女性首领关 ${s.code} 必须具备战前挑逗与战后臣服调教剧情`)
+      assert.ok(s.surrender && s.surrender.choices.length === 2, `女性首领关 ${s.code} 必须具备战后臣服调教剧情`)
       surrenderNodes++
     }
   }
@@ -256,6 +260,16 @@ test('三阶亲密催情绯香喂养、立项评审台全解锁 11 套 CG 与 Ar
   const drainRes = StarCrusade.engine.act(bRelic, 'skill') // 焰姬施放黑曜焚城触发圣爵吸血
   assert.equal(drainRes.ok, true)
   assert.ok(bRelic.allies[0].hp > 500, '血月催情圣爵应将造成伤害的 22% 转化为自身回血')
+
+  // 验证 20 角色专属闺房侍寝小剧场首次好感/经验奖励与防刷去重
+  const bond16Before = StarCrusade.heroBond(st, cs, 16) // 怒涛·卡琳娜 (SSR)
+  const tRes1 = StarCrusade.pickHeroTryst(st, cs, 16, 0)
+  assert.equal(tRes1.ok, true)
+  assert.equal(tRes1.firstClear, true)
+  assert.equal(StarCrusade.heroBond(st, cs, 16), bond16Before + 4, '首次完成侍寝小剧场应奖励 +4 好感')
+  const tRes2 = StarCrusade.pickHeroTryst(st, cs, 16, 1)
+  assert.equal(tRes2.firstClear, false, '重温另一分支不再重复刷取好感')
+  assert.equal(StarCrusade.heroBond(st, cs, 16), bond16Before + 4)
 
   const packed = Archive.pack(st)
   const restored = Archive.read(packed)

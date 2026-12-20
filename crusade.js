@@ -405,6 +405,11 @@
       desc: '双目标协同战！可点击敌方切换集火前排幼体，或直接用破盾战技打断主怪蓄力！',
       unlockOutfit: { heroId: 3, art: 'boudoir3.webp', title: '白狐·绯雪「红绡蕾丝金铃」私密装扮' },
       unlockNote: '解锁服装 CG：绯雪「红绡蕾丝金铃」',
+      prelude: {
+        title: '潮汐暗礁 · 触手缠丝',
+        scene: '星港栈桥下暗潮涌动，半透明的深海触手晶兽伸出湿滑晶须窥伺着岸上的美人们。绯雪晃了晃腰间金铃，狐尾悄悄蹭过你的手背讨要战前亲昵。',
+        enemyLine: '「咕噜噜……白嫩的长腿与温热的体香……全都拖进潮汐巢穴里缠紧吧！」',
+      },
     },
     {
       id: 3, code: '1-3', chapter: 1, chapterName: '第一章 · 星港裂隙', isBoss: true,
@@ -430,6 +435,11 @@
       desc: '潜伏在温泉雾气中的魔眼与水母编队，获胜解锁砂海舞娘·莎乐美摘下面纱的波斯软毯闺房装！',
       unlockOutfit: { heroId: 13, art: 'boudoir13.webp', title: '幻纱·莎乐美「金鳞红纱卸面」私密装扮' },
       unlockNote: '解锁服装 CG：莎乐美「金鳞红纱卸面」',
+      prelude: {
+        title: '绯雾温泉 · 偷窥魔眼',
+        scene: '刚踏入第二章的露天温泉回廊，淡粉色的催情水雾便将女伴们的衣衫浸得半透。雾气深处浮现出贪婪眨动的紫月魔眼，令众女羞愤交加。',
+        enemyLine: '「嗡——多么曼妙的湿身曲线……在迷雾中卸下防备沉沦吧！」',
+      },
     },
     {
       id: 5, code: '2-2', chapter: 2, chapterName: '第二章 · 绯雾私汤',
@@ -440,6 +450,11 @@
       desc: '双盾重甲编队，用破盾角色击碎护盾触发姐妹双飞追击，或用群攻龙火同时灼烧双敌！',
       unlockOutfit: { heroId: 2, art: 'boudoir2.webp', title: '碧海·璃歌「烛光湿身微纱」私密装扮' },
       unlockNote: '解锁服装 CG：璃歌「烛光湿身微纱」',
+      prelude: {
+        title: '私汤内苑 · 重铠拦路',
+        scene: '通往私汤核心泉眼的石阶被两尊失控圣铠魔卫封死。璃歌轻掩被热气熏湿的珍珠白纱，柔声请求团长先赐予贴身庇护再一举破甲。',
+        enemyLine: '「擅闯禁泉者……唯有被魔铠碾碎护盾、剥尽衣甲一途！」',
+      },
     },
     {
       id: 6, code: '2-3', chapter: 2, chapterName: '第二章 · 绯雾私汤', isBoss: true,
@@ -475,6 +490,11 @@
       desc: '散布催情花粉的魔蝶双群，获胜解锁彼岸大花魁·椿半褪和服的绯红蕾丝束衣 CG！',
       unlockOutfit: { heroId: 15, art: 'boudoir15.webp', title: '冥蝶·椿「红绡半褪绯红束衣」花魁闺房装' },
       unlockNote: '解锁服装 CG：大花魁·椿「红绡半褪束衣」',
+      prelude: {
+        title: '红绡门廊 · 催情蝶舞',
+        scene: '踏入红绡魔堡的前庭，成群绯红魔蝶扑扇着磷粉迎面袭来。空气里满是令人心跳失控的甜香，女伴们纷纷靠紧你滚烫的胸膛。',
+        enemyLine: '「嘻嘻……吸一口红绡花粉，连最贞洁的圣女也会浑身发软求欢哦～」',
+      },
     },
     {
       id: 8, code: '3-2', chapter: 3, chapterName: '第三章 · 红绡魔堡',
@@ -485,6 +505,11 @@
       desc: '镇守古堡长廊的重甲双卫，提前开启艾琳或薇薇安的全队护盾可无伤接下重劈。',
       unlockOutfit: { heroId: 1, art: 'boudoir1.webp', title: '月影·紫弦「裸背蕾丝晚礼」私密装扮' },
       unlockNote: '解锁服装 CG：紫弦「裸背蕾丝晚礼」',
+      prelude: {
+        title: '烛影长廊 · 寝堡门卫',
+        scene: '血月女伯爵寝殿外，暗夜重装审判者高举巨刃拦下去路。紫弦微侧过裸背晚礼的系带，示意你借战前调情先一步点燃全队绯欲。',
+        enemyLine: '「止步！女伯爵的红丝绒寝殿，岂容尔等凡人长驱直入！」',
+      },
     },
     {
       id: 9, code: '3-3', chapter: 3, chapterName: '第三章 · 红绡魔堡', isBoss: true,
@@ -520,6 +545,11 @@
       desc: '盘踞王座阶梯的成年魔龙与战卫，获胜解锁赤龙女王·焰姬专属黑金蕾丝龙榻装！',
       unlockOutfit: { heroId: 4, art: 'boudoir4.webp', title: '赤龙·焰姬「龙榻黑金蕾丝」UR 闺房装扮' },
       unlockNote: '解锁焰姬 UR 闺房装 + 经验 +450',
+      prelude: {
+        title: '王座黑阶 · 烬火龙威',
+        scene: '迈上第四章绯夜王座的熔岩黑阶，黑曜烬火孽龙咆哮着喷吐热浪。赤龙女王·焰姬冷艳挑眉，握紧你的手掌按在自己滚烫的锁骨下宣示真龙主权。',
+        enemyLine: '「吼嗷——低等混血孽龙，绝不允许任何人踏上深渊王座半步！」',
+      },
     },
     {
       id: 11, code: '4-2', chapter: 4, chapterName: '第四章 · 绯夜王座', isBoss: true,
@@ -583,6 +613,214 @@
     return STAGES.find((s) => s.bossHeroId === Number(heroId) && s.surrender) || null
   }
 
+  // 全 20 位角色专属「闺房夜话 / 侍寝小剧场」双选互动事件（首次完成奖励好感 +4 与经验 +60）
+  const HERO_TRYSTS = {
+    1: {
+      title: '观星露台 · 裸背紫纱的系带',
+      bg: 'view1.webp',
+      scene: '夜风拂过星港露台的纱幔，紫弦背对着你坐在软榻边，主动将裸背晚礼那根纤细的丝绒系带递到你指尖，耳根红透。',
+      leadQuote: '「系带交到团长手里了……今晚不用看星轨，你想从肩膀亲下来，还是先解开白丝腿环♥？」',
+      choices: [
+        ['抽开裸背丝带贴紧她滚烫脊背轻吻', '「哈啊♥ 紫纱全滑到腰上了……被团长从背后抱得这么紧，紫弦连脚趾都蜷起来了♥」'],
+        ['将她抱上观星软榻摩挲白丝吊带', '「唔嗯♥ 那里一碰就湿透了……今夜整片星空的月光，都照着紫弦为你绽放的身子♥」'],
+      ],
+    },
+    2: {
+      title: '烛光私汤 · 潮汐祭司的湿纱破戒',
+      bg: 'view6.webp',
+      scene: '私汤池畔烛影摇晃，璃歌仅披一层湿透贴肤的珍珠微纱浮出水面，饱满雪腻的曲线在水波与烛火间一览无余。',
+      leadQuote: '「圣泉水温刚刚好……团长快下来抱紧我，祭司今晚不想念祷词，只想听你在耳边喘息♥」',
+      choices: [
+        ['揽住湿滑纤腰隔着透明白纱深吻', '「呀啊♥ 珍珠胸扣都被你吻开了……泉水荡得好厉害，璃歌快融化在团长怀里了♥」'],
+        ['握住她水中修长玉腿贴身纠缠', '「呜嗯♥ 水声和人家的娇喘混在一起好羞人……别停，把祭司彻底灌满吧♥」'],
+      ],
+    },
+    3: {
+      title: '红绡金铃 · 九尾灵狐的讨赏夜',
+      bg: 'view3.webp',
+      scene: '绯雪褪去巫女外褂跪坐在红绒被褥间，绯红蕾丝胸衣与腰窝金铃随着毛茸茸的九尾轻轻摇晃，湿润眼眸满是期待。',
+      leadQuote: '「摇铃摇铃～团长白天答应过打赢就好好疼爱狐狸的，先揉耳朵还是先摸尾巴根呀♥？」',
+      choices: [
+        ['捏住敏感狐耳顺着红蕾丝胸衣揉下', '「喵呜♥ 耳朵和胸口一起被欺负太犯规啦！狐狸浑身软得只能趴在团长胸口喘气了♥」'],
+        ['拉紧手腕红线轻拢最敏感的尾巴根', '「呀啊♥ 金铃响个不停……尾巴全都缠紧团长的腰了，今晚不喂饱狐狸不准睡♥！」'],
+      ],
+    },
+    4: {
+      title: '黑金龙榻 · 赤龙女王的彻夜索取',
+      bg: 'view8.webp',
+      scene: '寝宫龙烛燃起暖香，赤龙女王·焰姬卸下王冠斜倚黑金龙榻，黑丝长腿高傲而又诱人地勾住你的腰带往怀里一拉。',
+      leadQuote: '「磨蹭什么？白日替你焚尽敌阵，入夜还不快上龙榻，亲自灭火侍奉本王♥！」',
+      choices: [
+        ['欺身压下吻住女王滚烫的锁骨与双峰', '「唔……胆子肥了敢把本王按在枕上亲……哈啊♥ 不准停，再用力一点讨好本王♥！」'],
+        ['顺着黑丝吊带褪下金链宣示占有', '「嘶♥ 连龙尾都给你揉得发软了……记住今晚的温度，本王这辈子只准你一人上榻♥」'],
+      ],
+    },
+    5: {
+      title: '红雾纱帐 · 绯焰女帝的贴身脱衣舞',
+      bg: 'view7.webp',
+      scene: '绛雪在寝阁点起绯红熏香，赤红吊带长裙随旋转舞步滑落半边香肩，火羽折扇轻挑起你的下巴。',
+      leadQuote: '「说好只跳给团长一人看的艳舞……现在裙扣就在你手边，要亲手剥开吗♥？」',
+      choices: [
+        ['扣住她旋转的细腰一把扯落红裙暗扣', '「嗯哼♥ 这么急色呀……绛雪整具滚烫的身子都贴上来了，今晚陪我烧到天亮吧♥」'],
+        ['夺过火羽折扇轻刷她吊带黑丝大腿内侧', '「呀啊♥ 羽毛蹭得那里好痒好麻……女帝认输了，快抱我去床上灭灭火♥」'],
+      ],
+    },
+    6: {
+      title: '魔镜倒影 · 月影魔女的羞耻试炼',
+      bg: 'view4.webp',
+      scene: '瑶光将等身紫晶魔镜移至床榻正前方，半透紫纱睡裙下的白丝长腿盘上你的膝头，镜中映出两人交叠的绯红身影。',
+      leadQuote: '「团长看魔镜里……瑶光光是坐在你腿上，胸口就已经烫得起伏成这样了呢♥」',
+      choices: [
+        ['扶着她的腰让她在魔镜前直视自己娇态', '「哈啊♥ 镜子里的表情太淫荡了……不敢看了啦，团长快堵住瑶光的嘴♥！」'],
+        ['掀开半透紫纱抚弄白丝包裹的丰润腿根', '「呜嗯♥ 魔女的魔力全化成水了……今晚随便团长怎么摆弄都依你♥」'],
+      ],
+    },
+    7: {
+      title: '暗夜卸刃 · 翡翠影刃的贴身缠绵',
+      bg: 'view2.webp',
+      scene: '平日冷冽敏捷的刺客夜莺卸下双匕，紧身黑丝皮束衣勾勒出惊心动魄的腰臀弧度，悄无声息地钻进你的被窝。',
+      leadQuote: '「今晚没有潜行任务……大腿上的战术皮带勒了一整天，团长帮我解开揉一揉好不好♥？」',
+      choices: [
+        ['一寸寸解开大腿皮带轻吻微红勒痕', '「唔嗯♥ 团长的嘴唇好热……平日再冷静的影刃，被你这么亲也彻底失守了♥」'],
+        ['拉开紧身束衣将她整个人锁入怀中', '「哈啊……心跳快得藏不住了……今晚不做影子，只做团长怀里最乖的女人♥」'],
+      ],
+    },
+    8: {
+      title: '卸甲献身 · 圣光女骑士的破戒誓言',
+      bg: 'view5.webp',
+      scene: '沉重的秘银胸甲整齐摆在墙角，女骑士艾琳只穿着薄如蝉翼的纯白丝绸衬裙与白丝长袜，红着脸单膝跪在榻前。',
+      leadQuote: '「白日用盾牌守护团长，夜晚……请团长尽情享用女骑士毫无防备的身躯吧♥」',
+      choices: [
+        ['托起她的下巴将端庄女骑士拉上软榻', '「啊♥ 衬裙被扯开了……在团长身下发抖的滋味，比任何圣光洗礼都要销魂♥」'],
+        ['轻抚纯白丝袜包裹的紧致双腿', '「唔嗯……骑士团的戒律全忘光了……今晚艾琳只想为团长一人娇喘到天明♥」'],
+      ],
+    },
+    9: {
+      title: '魅魔夜宴 · 深渊夜皇的贪欢索求',
+      bg: 'view9.webp',
+      scene: '入夜后的寝宫被魅紫烛火笼罩，莉莉丝换上深渊魅紫蕾丝束衣跨坐在你腰间，心形魔尾一圈圈缠紧你的手腕。',
+      leadQuote: '「白天那点战斗哪够喂饱魅魔呀……今晚主人不把本皇喂到哭出来，可不准合眼哦♥」',
+      choices: [
+        ['反客为主翻身将魅魔夜皇压入丝绒深处', '「呀啊♥ 好凶好喜欢！连魅魔都被主人顶得浑身痉挛了……再深一点赐予我♥！」'],
+        ['揉捏敏感魔尾根部同时吻遍傲人雪峰', '「哈啊♥ 尾巴根不能那样揉啦……本皇彻底化成水了，整晚都任凭主人采补♥」'],
+      ],
+    },
+    10: {
+      title: '红酒私酿 · 伯爵夫人的微醺交杯',
+      bg: 'view9.webp',
+      scene: '瑟琳娜身着红酒蕾丝吊带斜卧在壁炉绒毯上，含了一口微温的陈年红酒，媚眼如丝地勾住你的领口凑近唇边。',
+      leadQuote: '「这杯催情私酿，本夫人亲自嘴对嘴喂你……喝干之后，该怎么报答不用我教你吧♥？」',
+      choices: [
+        ['仰头深吻饮尽红酒并顺势解开酒红束衣', '「唔嗯♥ 酒液流到胸口了……快用舌尖替本夫人舔干净，今晚我们不醉不休♥」'],
+        ['握住黑丝脚踝将高傲伯爵拥入深怀', '「哈啊……明明本夫人才是古堡主人，怎么每次都在你怀里叫得这么浪荡♥」'],
+      ],
+    },
+    11: {
+      title: '纯白羽巢 · 炽天使的蜜月初夜',
+      bg: 'view7.webp',
+      scene: '六片雪白羽翼在床榻上围成温暖私密的羽巢，米迦勒穿着纯白透明破戒婚纱，羞得用翅膀半遮住滚烫绯红的脸庞。',
+      leadQuote: '「这套花嫁蕾丝太羞人了……团长，快钻进羽翼里来抱紧米迦勒好不好♥？」',
+      choices: [
+        ['拨开纯白羽翼亲吻颤抖的蕾丝酥胸', '「呀啊♥ 翅膀根部都酥麻得张开了……能为团长堕落成新娘，是米迦勒最幸福的神迹♥」'],
+        ['十指相扣将她拥入羽巢深处温柔缠绵', '「唔嗯♥ 全身都被团长填得满满的……请一辈子把米迦勒锁在你的怀抱里♥」'],
+      ],
+    },
+    12: {
+      title: '摇铃传召 · 皇家女仆长的深夜侍奉',
+      bg: 'view1.webp',
+      scene: '午夜银铃轻响，薇薇安脱去外层长裙，仅着法式束胸蕾丝围裙与白丝吊带推门而入，端着温热红茶跪坐在你腿间。',
+      leadQuote: '「主人深夜摇铃，是要品尝安神红茶……还是要直接品尝女仆长为您暖好的身子呢♥？」',
+      choices: [
+        ['放下茶盏解开她背后蝴蝶结围裙系带', '「呀♥ 只剩贴身蕾丝了……主人请随意享用，女仆长今晚的职责就是让您尽兴到天亮♥」'],
+        ['挑起她白丝腿环命令她坐上膝头侍奉', '「唔嗯♥ 有失体统的姿势却烫得停不下来……请主人狠狠宠爱薇薇安吧♥」'],
+      ],
+    },
+    13: {
+      title: '波斯软毯 · 砂海舞姬的卸面欢愉',
+      bg: 'view4.webp',
+      scene: '金铃叮当落地，莎乐美摘下神秘面纱躺倒在厚实的波斯绒毯上，金鳞红纱下的蜜色肌肤泛着诱人的香汗光泽。',
+      leadQuote: '「七层面纱都替团长揭开啦……摸摸看，莎乐美的腰肢是不是比丝绸还要软♥？」',
+      choices: [
+        ['顺着镶钻肚脐一路向上吻开金鳞胸衣', '「哈啊♥ 腰链都在跟着发抖……团长再亲重一点，舞姬整个人都烧起来了♥！」'],
+        ['握住她缀满金铃的脚踝拉入怀中深宠', '「唔嗯♥ 金铃响成一片了啦……今晚就在软毯上跳一整夜只属于你的床第之舞♥」'],
+      ],
+    },
+    14: {
+      title: '雪夜暖帐 · 冰泉巫女的融雪温存',
+      bg: 'view6.webp',
+      scene: '窗外细雪纷飞，暖阁内雪乃半披着白羽织缩在你怀中，冰蓝色蕾丝内衣被两人的体温烘得滚烫湿润。',
+      leadQuote: '「以前雪乃最怕冷了……可一贴着团长的胸膛，连骨头缝里都热得直冒汗呢♥」',
+      choices: [
+        ['褪去半湿白羽织将冰肌玉骨揉入掌心', '「呀啊♥ 冰蓝蕾丝都被揉湿了……雪乃的身子已经记住团长的形状了♥」'],
+        ['拉过锦被盖住两人贴耳低语厮磨', '「呜嗯……被窝里全是团长滚烫的气息……今晚巫女绝不放你离开半步♥」'],
+      ],
+    },
+    15: {
+      title: '红绡熏香 · 彼岸大花魁的销魂膝枕',
+      bg: 'view7.webp',
+      scene: '红烛高烧，大花魁·椿慵懒地褪下半边黑金和服，绯红蕾丝束衣托起惊人弧度，拍了拍丰腴雪白的大腿邀你入怀。',
+      leadQuote: '「烟管里的催情香正好燃到最浓时……冤家，快躺下来让姐姐好好疼你♥」',
+      choices: [
+        ['埋首花魁温软胸怀抽去她发间玉簪', '「呼啊♥ 青丝全散在枕上了……冤家这么会撩拨，奴家今晚可要被你折腾散架了♥」'],
+        ['握住她涂着丹蔻的柔夷压入红绡锦帐', '「嗯啊♥ 不愧是奴家倾心的男人……春宵苦短，尽情在椿身上留满你的印记吧♥」'],
+      ],
+    },
+    16: {
+      title: '微醺船长室 · 绯海女霸主的交杯赌约',
+      bg: 'view2.webp',
+      scene: '海浪轻拍舷窗，豪爽的女船长卡琳娜喝得双颊绯红，索性解开紧身皮束衣铜扣扔掉船长帽，跨步坐到你腿上。',
+      leadQuote: '「愿赌服输！今晚这间船长室由你掌舵——敢不敢把老娘征服到下不了床♥？」',
+      choices: [
+        ['揽住她结实火辣的腰肢直接按倒在航海大床', '「嘶♥ 好大的力气！哈啊……统领绯海的女船长，今晚心甘情愿做你的俘虏了♥！」'],
+        ['扯开皮束衣系带狠狠亲吻起伏傲人的双峰', '「唔嗯♥ 比烈朗姆酒还要够劲……再来！今晚谁先求饶谁就听对方一辈子♥」'],
+      ],
+    },
+    17: {
+      title: '卸下面具 · 假面女密探的贴身审讯',
+      bg: 'view8.webp',
+      scene: '罗莎摘下蕾丝眼罩，卡在胸口深沟处的黑色紧身衣拉链半开半合，双手主动背到身后向你展示毫无防备的曲线。',
+      leadQuote: '「密探落进团长手里了……要先把拉链拉到底搜身，还是用蕾丝丝带拷问我呢♥？」',
+      choices: [
+        ['将胸前紧身拉链一路拉到底彻底搜身', '「呀啊♥ 全露出来了……团长的手掌贴上来审讯的话，罗莎什么秘密都招了♥」'],
+        ['用蕾丝眼罩轻缚她皓腕压在榻间深吻', '「唔嗯♥ 越是被团长束缚，身子就越烫得发疯……请一辈子把罗莎锁在身边吧♥」'],
+      ],
+    },
+    18: {
+      title: '呼噜猫窝 · 金铃猫舞娘的发情撒娇',
+      bg: 'view3.webp',
+      scene: '琥珀摇着颈间金铃四肢着地爬上你的床铺，金色薄纱下的柔软小肚皮毫无保留地翻向你，喉咙里发出甜腻呼噜声。',
+      leadQuote: '「喵呜～今晚的琥珀浑身发烫直打呼噜，团长不揉遍全身的话猫娘可睡不着喵♥！」',
+      choices: [
+        ['挠弄金铃下巴一路揉向软绵绵的胸口与肚皮', '「喵啊♥ 那里好舒服好麻喵！琥珀连爪子都软成棉花啦，快抱紧人家喵♥！」'],
+        ['握住乱晃的猫尾将甜腻猫娘搂入怀里深宠', '「呜喵♥ 尾巴根被捏住啦……今晚琥珀就蜷在团长怀里当一整晚专属小母猫♥」'],
+      ],
+    },
+    19: {
+      title: '星盘宿命 · 幻镜占星师的真空星纱',
+      bg: 'view1.webp',
+      scene: '星象仪投下璀璨银河，露娜披着高开叉半透星纱款款走近，真如白日所言，星纱之下寸缕未着、玉体生香。',
+      leadQuote: '「星盘早就预示了今夜的交合之兆……团长，亲手掀开这层星纱应验宿命吧♥」',
+      choices: [
+        ['掀开高开叉星纱将寸缕未着的玉体拥入怀中', '「呀啊♥ 肌肤相贴的瞬间像星河炸开一样烫……露娜整个人都属于团长了♥」'],
+        ['在璀璨星影下吻遍她轻颤的敏感腰窝', '「唔嗯♥ 占卜从没算到会舒服到连声音都发不出来……请抱紧露娜直到黎明吧♥」'],
+      ],
+    },
+    20: {
+      title: '偷心失手 · 丝巾怪盗娘的床头束缚',
+      bg: 'view8.webp',
+      scene: '深夜潜入你寝室偷香的怪盗克洛伊被你当场擒获，燕尾马甲扣子松开露出黑丝蕾丝内衬，她笑着递出绯红丝巾。',
+      leadQuote: '「哎呀，怪盗失手被团长抓获啦～要用这条丝巾把人家绑在床头惩罚一整晚吗♥？」',
+      choices: [
+        ['接过绯红丝巾轻缚皓腕展开彻夜贴身惩罚', '「唔嗯♥ 明明是被团长惩罚，心跳却快得要炸开了……今晚连怪盗的心也归你了♥」'],
+        ['解开燕尾束腰马甲抚遍黑丝包裹的曼妙长腿', '「哈啊♥ 团长的手法比怪盗还会偷心……别停，把克洛伊彻底占有吧♥！」'],
+      ],
+    },
+  }
+
+  function trystForHero(heroId) {
+    return HERO_TRYSTS[Number(heroId)] || null
+  }
+
   // 每位角色在达到三阶好感(♥20)或通关对应首领后，均可鉴赏专属侍寝动态视频节点
   function videoStageForHero(heroId) {
     const direct = STAGES.find((s) => s.unlockVideo?.heroId === heroId)
@@ -622,6 +860,7 @@
       gifts: 3,
       wearStrip: [],
       tamedBosses: [], // 已完成战后臣服调教领奖的首领关卡 ID
+      completedTrysts: [], // 已完成个人闺房侍寝小剧场的角色 ID (1..20)
       relics: ['garter_lace', 'velvet_choker'],
       equippedRelics: { 1: 'garter_lace', 3: 'velvet_choker' },
     }
@@ -669,6 +908,9 @@
         gifts: Number.isInteger(p.gifts) && p.gifts >= 0 ? p.gifts : base.gifts,
         wearStrip: Array.isArray(p.wearStrip) ? [...new Set(p.wearStrip.filter((n) => Number.isInteger(n) && n >= 1 && n <= 20))] : [],
         tamedBosses: Array.isArray(p.tamedBosses) ? [...new Set(p.tamedBosses.filter((n) => Number.isInteger(n) && n >= 1 && n <= 12))] : [],
+        completedTrysts: Array.isArray(p.completedTrysts)
+          ? [...new Set(p.completedTrysts.filter((n) => Number.isInteger(n) && n >= 1 && n <= 20))]
+          : [],
         relics,
         equippedRelics,
       }
@@ -827,6 +1069,38 @@
     }
     const newlyUnlockedRelics = syncUnlockedRelics(st, cs)
     return { ok: true, bond, newlyUnlockedArt, newlyUnlockedVideo, newlyUnlockedRelics }
+  }
+
+  function pickHeroTryst(st, cs, heroId, choiceIdx = 0) {
+    const h = heroById(heroId)
+    const tryst = trystForHero(heroId)
+    if (!h || !tryst) return { ok: false, reason: '未找到该角色的闺房夜话剧本' }
+    const idx = choiceIdx === 1 ? 1 : 0
+    cs.completedTrysts ||= []
+    let firstClear = false
+    if (!cs.completedTrysts.includes(h.id)) {
+      cs.completedTrysts.push(h.id)
+      firstClear = true
+      if (allOwnedIds(st, cs).includes(h.id)) {
+        addHeroProgress(st, cs, h.id, 60, 4)
+      }
+      const nowBond = heroBond(st, cs, h.id)
+      if (nowBond >= 10 && h.stripArt && !cs.outfits.includes(h.stripArt)) {
+        cs.outfits.push(h.stripArt)
+      }
+      const vStage = videoStageForHero(h.id)
+      if (nowBond >= 20 && vStage?.unlockVideo && !cs.videos.includes(vStage.unlockVideo.key)) {
+        cs.videos.push(vStage.unlockVideo.key)
+      }
+      syncUnlockedRelics(st, cs)
+    }
+    return {
+      ok: true,
+      firstClear,
+      choiceIdx: idx,
+      reply: tryst.choices[idx][1],
+      bond: heroBond(st, cs, h.id),
+    }
   }
 
   let hbCtx = null
@@ -1875,6 +2149,7 @@
     let activeVideoModal = null
     let activePreludeStage = null // 战前挑逗战术抉择剧情层
     let activeSurrender = null // { stage, pickedIdx } 女皇战后臣服调教剧情层
+    let activeTryst = null // { heroId, pickedIdx, firstClear } 20角色专属闺房侍寝小剧场
     let victoryReport = null
     let pullResults = null
     let gachaCeremony = null // { bestRank, spotlightHero, showStrip }
@@ -1931,6 +2206,7 @@
       clearTimeout(cutinTimer)
       activePreludeStage = null
       activeSurrender = null
+      activeTryst = null
       const stage = stageById(stageId)
       normalizeSquad(st, cs)
       battle = createBattle({
@@ -2265,6 +2541,51 @@
       </div>`
     }
 
+    // 20 角色专属「闺房夜话 / 侍寝小剧场」双选互动弹层
+    function renderTrystOverlay() {
+      if (!activeTryst) return ''
+      const h = heroById(activeTryst.heroId)
+      const tryst = trystForHero(activeTryst.heroId)
+      if (!h || !tryst) return ''
+      const pickedIdx = activeTryst.pickedIdx
+      const picked = pickedIdx != null ? tryst.choices[pickedIdx] : null
+      const useStrip = !!h.stripArt && (picked != null || wearsStripInField(h.id) || haremStripped)
+      const vMeta = VOICE_META[h.voiceType] || VOICE_META[1]
+      return `<div class="cr-vn-modal is-tryst" role="dialog" aria-label="${h.full} · ${tryst.title}">
+        <div class="cr-vn-stage is-boudoir-vn" style="--vn-bg:url('${asset(tryst.bg || 'view7.webp')}')">
+          <div class="cr-vn-top">
+            <span>🌙 闺房侍寝小剧场 · ${h.full}（🎙 ${vMeta.label}）</span>
+            <button type="button" class="cr-pill" data-cr="close-tryst">返回闺房 ×</button>
+          </div>
+          <div class="cr-surrender-layout">
+            <div class="cr-surrender-art">
+              <img src="${artOf(h.id, useStrip)}" alt="${h.full}">
+              <span class="cr-boss-blush-tag">♥ ${useStrip ? '私密褪衣侍寝态' : '烛光微醺侍寝态'}</span>
+            </div>
+            <div class="cr-surrender-copy">
+              <small>BOUDOIR TRYST · ${h.job} · 好感 ♥ ${heroBond(st, cs, h.id)}</small>
+              <h3>${h.rank} · ${h.full} · 《${tryst.title}》</h3>
+              <p class="cr-vn-narration">${tryst.scene}</p>
+              <blockquote class="is-panting"><b>${h.name}（贴耳娇喘）：</b>${picked ? picked[1] : tryst.leadQuote}</blockquote>
+              ${picked ? `<div class="cr-surrender-after">
+                <p>✦ ${activeTryst.firstClear ? `首次完成「${h.full}」侍寝夜话，获得好感 <b>+4</b> 与经验 <b>+60</b>！` : `与「${h.full}」重温闺房春宵，夜色愈发滚烫迷人♥`}</p>
+                <div class="cr-ph-btns">
+                  <button type="button" class="ctl gold" data-cr="tryst-to-boudoir" data-val="${h.id}">🔍 进入全屏敏感带直触 →</button>
+                  <button type="button" class="ctl" data-cr="tryst-pick" data-val="${1 - pickedIdx}">换一种疼爱方式</button>
+                  <button type="button" class="ctl" data-cr="close-tryst">完成侍寝</button>
+                </div>
+              </div>` : `<div class="cr-vn-choices">
+                ${tryst.choices.map(([choiceLabel], idx) => `<button type="button" class="cr-vn-choice ${idx === 0 ? 'is-pink' : 'is-gold'}" data-cr="tryst-pick" data-val="${idx}">
+                  <strong>♥ 0${idx + 1} · ${choiceLabel}</strong>
+                  <span>触发「${h.name}」的羞耻娇喘回应${cs.completedTrysts?.includes(h.id) ? '（可自由重温）' : '（首次好感 +4 · 经验 +60）'}</span>
+                </button>`).join('')}
+              </div>`}
+            </div>
+          </div>
+        </div>
+      </div>`
+    }
+
     // 全屏烛光闺房私密直触侍寝剧场（含烛火微粒、三段快感敏锐度攀升与真人声线试听）
     function renderFullscreenBoudoir() {
       if (!haremFullscreen) return ''
@@ -2285,6 +2606,7 @@
           <div class="cr-bt-ctrls">
             <button type="button" class="ctl" data-cr="audition-voice" data-val="${h.id}:tease" title="试听真人挑逗微喘与湿吻声线">🔊 试听微喘</button>
             <button type="button" class="ctl" data-cr="audition-voice" data-val="${h.id}:climax" title="试听真人绝顶高潮娇啼">🔊 试听高潮</button>
+            <button type="button" class="ctl" data-cr="open-tryst" data-val="${h.id}">🌙 侍寝小剧场</button>
             ${h.stripArt ? `<button type="button" class="ctl ${showStrip ? 'gold' : ''}" data-cr="toggle-strip">👗 ${showStrip ? '当前：闺房褪衣CG' : '切换闺房褪衣CG'}</button>` : ''}
             <button type="button" class="ctl" data-cr="gift-incense" data-val="${h.id}" ${cs.gifts < 1 ? 'disabled' : ''}>🎁 喂催情香 (余${cs.gifts})</button>
             <button type="button" class="ctl" data-cr="play-hero-video" data-val="${h.id}">🎬 侍寝视频</button>
@@ -2854,6 +3176,7 @@
               <button type="button" class="ctl gold" data-cr="touch-hero" data-val="${h.id}:waist">♥ 抚弄纤腰</button>
               <button type="button" class="ctl gold" data-cr="touch-hero" data-val="${h.id}:legs">♥ 摩挲丝袜</button>
               <button type="button" class="ctl" data-cr="gift-incense" data-val="${h.id}" ${!isOwned || cs.gifts < 1 ? 'disabled' : ''}>🎁 赠催情绯香 (+5♥ · 余${cs.gifts})</button>
+              <button type="button" class="ctl ${cs.completedTrysts?.includes(h.id) ? '' : 'gold'}" data-cr="open-tryst" data-val="${h.id}">🌙 ${cs.completedTrysts?.includes(h.id) ? '重温侍寝夜话 ✓' : '闺房侍寝小剧场 (+4♥)'}</button>
               <button type="button" class="ctl ${rel ? 'gold' : ''}" data-cr="cycle-relic" data-val="${h.id}">${rel ? `${rel.icon} 秘饰：${rel.name}` : '💍 佩戴闺房秘饰'}</button>
               <button type="button" class="ctl" data-cr="toggle-fullscreen-boudoir">🔍 全屏闺房直触</button>
               ${h.stripArt && tier2 ? `<button type="button" class="ctl ${permanentStrip ? 'gold' : ''}" data-cr="toggle-wear-strip" data-val="${h.id}">👗 ${permanentStrip ? '已设常驻褪衣出战 ✓' : '设为常驻褪衣出战'}</button>` : ''}
@@ -2891,6 +3214,7 @@
         </div>
         ${renderPreludeOverlay()}
         ${renderSurrenderOverlay()}
+        ${renderTrystOverlay()}
         ${renderGachaCeremonyModal()}
         ${renderFullscreenBoudoir()}
         ${renderVideoOverlay()}`
@@ -2977,6 +3301,56 @@
       }
       if (actKey === 'close-surrender') {
         activeSurrender = null
+        render()
+        return
+      }
+      if (actKey === 'open-tryst') {
+        const hid = Number(val)
+        const h = heroById(hid)
+        if (!h || !trystForHero(hid)) return
+        if (!allOwnedIds(st, cs).includes(hid)) {
+          toast?.(`请先在「二十群芳召唤」或关卡中结契「${h.full}」，即可开启她的专属闺房侍寝小剧场！`)
+          return
+        }
+        activeTryst = { heroId: hid, pickedIdx: null, firstClear: false }
+        playHeartbeat(st, false)
+        playEroticSfx(st, asset, 'erotic_kiss.mp3', hid, 0)
+        sfx?.('magic')
+        render()
+        return
+      }
+      if (actKey === 'tryst-pick') {
+        if (!activeTryst) return
+        const idx = Number(val)
+        const h = heroById(activeTryst.heroId)
+        const res = pickHeroTryst(st, cs, activeTryst.heroId, idx)
+        if (!res.ok) return
+        activeTryst.pickedIdx = res.choiceIdx
+        activeTryst.firstClear = activeTryst.firstClear || res.firstClear
+        haremTouchQuote = res.reply
+        if (h?.stripArt) haremStripped = true
+        if (res.firstClear) persistBoth()
+        playHeartbeat(st, true)
+        playEroticSfx(st, asset, idx === 0 ? `erotic_ult_${h?.voiceType || 1}.mp3` : 'erotic_climax.mp3', h?.id || 0, 0)
+        sfx?.('UR')
+        render()
+        return
+      }
+      if (actKey === 'tryst-to-boudoir') {
+        const hid = Number(val)
+        activeTryst = null
+        inspectedHeroId = hid
+        const h = heroById(hid)
+        if (h?.stripArt) haremStripped = true
+        pleasureByHero[hid] = Math.max(pleasureByHero[hid] || 0, 55)
+        haremFullscreen = true
+        playHeartbeat(st, true)
+        sfx?.('magic')
+        render()
+        return
+      }
+      if (actKey === 'close-tryst') {
+        activeTryst = null
         render()
         return
       }
@@ -3374,6 +3748,13 @@
           render()
           return
         }
+        if (activeTryst) {
+          e.preventDefault()
+          e.stopPropagation()
+          activeTryst = null
+          render()
+          return
+        }
         if (activeSurrender) {
           e.preventDefault()
           e.stopPropagation()
@@ -3443,6 +3824,7 @@
     ROSTER,
     STAGES,
     CRUSADE_RELICS,
+    HERO_TRYSTS,
     ELEM_META,
     VOICE_META,
     ENEMY_INTENTS,
@@ -3452,6 +3834,8 @@
     heroById,
     stageById,
     relicById,
+    trystForHero,
+    pickHeroTryst,
     unlockedRelics,
     heroRelic,
     equipRelic,
