@@ -110,9 +110,9 @@
     const tab=(action,text,on,isTab=false)=>`<button type="button" data-rv="${action}" ${isTab?`role="tab" aria-selected="${on}" tabindex="${on?0:-1}"`:`aria-pressed="${on}"`}>${text}</button>`
     const hub=()=>`<div class="rv-poster" style="--rv-sea:url('${asset('port0.jpg')}')">
       <div class="rv-orbit" style="--rv-orbit:url('${asset('art-orbit.webp')}');--rv-dance:url('${asset('art-orbit-dance.webp')}')"></div>
-      <div><small>绯色后宫 · 星夜契约</small>
-      <h3>${page===0?'从这一手开始':page===1?'与高手过招':'与她相约'}</h3>
-      <p>${page===0?'先看对手要出什么，再决定用谁的牌。':page===1?'试试同一套牌在不同规则下的打法。':'选一位同行者，换个角度认识她。'}</p></div></div>`
+      <div><small>立项核心闭环 · 抽卡 / 回合讨伐升级 / 换装CG / 动态视频</small>
+      <h3>${page===0?'回合实战与十连抽卡':page===1?'策略进阶与多模扩展':'私密换装与动态剧情视频'}</h3>
+      <p>${page===0?'体验属性克制、技能连携、战后经验升级与凑齐契约信十连召唤。':page===1?'验证同一套底层战斗框架在争牌、双灯与三十关传奇首领中的扩展性。':'直接体验私密约会分支、3D 实时换装留影与实机 MP4 剧情视频触发节点。'}</p></div></div>`
     function draw(focus) {
       const chips=page===2?`<div class="rv-cast" role="group" aria-label="试演角色">${[1,2,3].map(h=>tab('lead'+h,actor(h),h===chosen)).join('')}</div>`:''
       root.innerHTML=`<div class="rv-body">${hub()}<section>

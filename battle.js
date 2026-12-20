@@ -17,6 +17,7 @@
     ${linear('aqua', 'e3ffff 72fff8 437ee8 52369e')}
     ${linear('sea', '80fff1 3a84ac 234570 171735 37578b')}
     ${linear('rose', 'fff6b7 f68c97 dc2a61 750d45 b73262')}
+    ${linear('ember', 'fff8cc ffb057 e02838 590818 a51b32')}
     ${linear('ivory', 'fff8dc fff7ec efdbdc c7a3bc 916893')}
     <radialGradient id="hb-orb" cx=".35" cy=".28" r=".76">
       <stop stop-color="white"/><stop offset=".35" stop-color="#c7ffff"/><stop offset=".66" stop-color="#77e0ea"/><stop offset=".9" stop-color="#7086d4"/><stop offset="1" stop-color="#bcfffa"/>
@@ -113,11 +114,32 @@
     `,
     )
   }
+  function drake(open) {
+    const wing = `<path d="M-34 -42C-145 -132 -284 -168 -406 -118Q-335 -34 -362 28L-296 -4Q-298 62 -344 112L-248 64Q-224 115 -255 154Q-146 88 -42 118Z" fill="url(#hb-night)" stroke="url(#hb-gold)" stroke-width="2.4"/>
+      <path d="M-372 -98Q-252 -42 -62 56L-82 -24Q-184 -68 -372 -98Z" fill="url(#hb-ember)" opacity=".88"/>
+      <path d="M-268 -68L-210 18M-192 -32L-146 54" stroke="#ffd58c" stroke-width="2.2"/>`
+    const horn = `<path d="M-28 -86Q-96 -178 -62 -214Q-24 -166 -6 -98Z" fill="url(#hb-gold)" stroke="#fff4cc" stroke-width="1.8"/>`
+    return group(
+      'translate(480 206)',
+      `
+      ${mirror(`<g class="hb-fin">${wing}</g>${horn}`)}
+      <path d="M0 -132L66 -68L88 26L48 134L0 166L-48 134L-88 26L-66 -68Z" fill="#1b0d1e" stroke="url(#hb-gold)" stroke-width="3"/>
+      ${mirror('<path d="M-64 -52L-18 -18L-26 78L-76 22Z" fill="url(#hb-ember)" stroke="#ffcf8b" stroke-width="1.6"/>')}
+      <path d="M-38 -74L0 -46L38 -74L22 -108L0 -94L-22 -108Z" fill="url(#hb-rose)" stroke="#ffe7b4" stroke-width="2"/>
+      ${mirror('<path d="M-34 -68L-14 -56L-20 -46Z" fill="#fff8cf"/>')}
+      ${open
+        ? `<circle cy="18" r="46" fill="url(#hb-ember)" stroke="#fff6cf" stroke-width="3"/>${star(0, 18, 28, '#fff9dc')}`
+        : `<path d="M0 -24L38 18L0 66L-38 18Z" fill="url(#hb-gold)" stroke="#fff3c4" stroke-width="2.2"/>
+           <path d="M-278 -22Q-152 24 -36 18M278 -22Q152 24 36 18" stroke="#ffd48a" stroke-width="4" stroke-dasharray="10 6" fill="none"/>`}
+      ${repeat(10, (i) => star(-250 + i * 55, -110 + (i % 3) * 42, 4 + (i % 3), '#ffd39b'))}`,
+    )
+  }
   const heroes = [
     null,
     { name: '紫弦', skill: '弦月穿心', gear: '星月长弓', enemy: '窃声鳐', scene: '防波堤', hp: 620 },
     { name: '璃歌', skill: '潮歌回响', gear: '潮汐法杖', enemy: '回声蚌', scene: '回音礁', hp: 720 },
     { name: '绯雪', skill: '千樱吹雪', gear: '长柄刃枪', enemy: '千灯纸狐', scene: '千灯鸟居', hp: 810 },
+    { name: '焰姬', skill: '赤龙天陨', gear: '龙首权杖', enemy: '烬铠孽龙', scene: '黑曜熔窟', hp: 960 },
   ]
   const esc = (t) => String(t ?? '').replace(/[<>&"']/g, (x) => '&#' + x.charCodeAt() + ';')
   const reticle = `<svg aria-hidden="true" viewBox="-30 -30 60 60" fill="none" stroke="currentColor" stroke-width="1.8"><circle r="19"/><circle r="26" stroke-dasharray="12 6" opacity=".9"/><path d="M0 -30v15m0 30v15M-30 0h15m30 0h15"/></svg>`
@@ -151,7 +173,7 @@
       : '<span></span>'
     const root = document.createElement('section')
     root.className = 'hb hb-' + id
-    root.style.setProperty('--hb-art', 'url("' + ctx.asset('port' + [0, 0, 2, 1][id] + '.jpg') + '")')
+    root.style.setProperty('--hb-art', 'url("' + ctx.asset('port' + [0, 0, 2, 1, 0][id] + '.jpg') + '")')
     root.innerHTML = `
     <div class="hb-head">
       <div class="hb-hero">${face(id)}<span><b>${h.name} <i>${bonus ? '+' + bonus + '%' : ''}</i></b><em aria-label="体力 3/3">♥ ♥ ♥</em></span></div>
@@ -214,7 +236,7 @@
       root.classList.toggle('hb-busy', locked)
     }
     function draw(open = false) {
-      $('monster').innerHTML = id === 1 ? ray(open) : id === 2 ? repeat(3, (i) => shell(i, open)) : fox()
+      $('monster').innerHTML = id === 1 ? ray(open) : id === 2 ? repeat(3, (i) => shell(i, open)) : id === 4 ? drake(open) : fox()
     }
     const pt = (x, y) => `left:${x / 9.6}%;top:${y / 4.4}%`
     const skill = (name, desc, x, y, run, style = '') => ({ name, desc, x, y, run, style })
@@ -344,6 +366,7 @@
                 '射翼会扫尾，射钟会引发声浪',
                 '水纹从中间向外扩散，盯住中间的蚌壳',
                 '右边铃铛先闪，左边在模仿她',
+                '劈碎翼链可夺金链，贯喉可断黑炎蓄势',
               ][id],
             )
         },
@@ -359,9 +382,13 @@
             : '八音簧'
           : id === 2
             ? flags.shell + '贝壳'
-            : flags.first === '右'
-              ? '狐狸面具'
-              : '画须彩墨'
+            : id === 4
+              ? flags.core === '锁'
+                ? '黑金龙纹链'
+                : '赤龙温火晶'
+              : flags.first === '右'
+                ? '狐狸面具'
+                : '画须彩墨'
       const subtitle =
         id === 1
           ? flags.item === '灯'
@@ -371,9 +398,13 @@
             ? flags.protect === '护琴'
               ? '「琴没事。说好了，今晚你弹。」'
               : '「琴只剩三个音了。这下你得想想法子。」'
-            : flags.rope === '连'
-              ? '「一整根红线。给你牵着，别弄丢了。」'
-              : '「一人一截。还去逛夜市吗？」'
+            : id === 4
+              ? flags.core === '锁'
+                ? '「这截金链还烫着……回寝宫后，你想扣在谁手腕上？」'
+                : '「龙火烧得浑身发烫……过来，替本王把后背的暗扣解开。」'
+              : flags.rope === '连'
+                ? '「一整根红线。给你牵着，别弄丢了。」'
+                : '「一人一截。还去逛夜市吗？」'
       render(
         '与' + h.name + '并肩获胜',
         subtitle,
@@ -402,6 +433,7 @@
         ['腹甲已露出', '射穿腹甲', 480, 245],
         ['核心浮出水面', '击碎蚌心', 480, 210],
         ['符纸现形', '刺穿符纸', 480, 343],
+        ['逆鳞火核洞开', '降下赤龙天陨', 480, 224],
       ][id]
       render(action[0], msg, [
         skill(
@@ -780,9 +812,69 @@
       }
     }
     window.addEventListener?.('keydown', hotkey)
+    function drakeTurn2() {
+      turn = 2
+      render(
+        '孽龙仰首蓄吐黑炎！瞄准喉心打断，或硬抗余波反扑',
+        '焰姬  「敢在本王面前玩火？看准它喉间亮起的逆鳞（也可按 S 唤伙伴支援）！」',
+        [
+          skill(
+            '贯喉破焰',
+            '精准打断黑炎蓄势',
+            480,
+            148,
+            (x, y) =>
+              hit(x, y, 360, '龙杖 · 破逆鳞', () =>
+                finisher('焰姬  「跪下吧——这一击，连灰都不会留！」'),
+              ),
+            'hb-good',
+          ),
+          cmd(
+            '龙翼障壁 · 焚心反扑',
+            '承受余波，倾泻近身龙焰',
+            () =>
+              hurt('黑炎冲击', () =>
+                hit(480, 224, 390, '红莲 · 贴身焚灭', () =>
+                  finisher('焰姬  「弄乱本王的寝衣……拿命来偿！」'),
+                ),
+              ),
+          ),
+        ],
+      )
+    }
+    function drakeStart() {
+      render(
+        '点选击破部位，夺取今晚带回寝宫的战利品',
+        '焰姬  「盯紧了——先扯断它左翼的黑金锁链，还是轰出它右翼的温火晶？」',
+        [
+          skill(
+            '轰断翼骨金链',
+            '夺取黑金龙纹链',
+            228,
+            184,
+            (x, y) => {
+              flags.core = '锁'
+              hit(x, y, 310, '赤龙 · 断金锁', drakeTurn2)
+            },
+            'hb-teal',
+          ),
+          skill(
+            '灼穿右翼火脉',
+            '夺取赤龙温火晶',
+            732,
+            184,
+            (x, y) => {
+              flags.core = '晶'
+              hit(x, y, 330, '赤龙 · 夺火晶', drakeTurn2)
+            },
+          ),
+        ],
+      )
+    }
     draw()
     if (id === 1) startRay()
     else if (id === 2) startShell()
+    else if (id === 4) drakeStart()
     else foxStart()
     return () => {
       window.removeEventListener?.('keydown', hotkey)

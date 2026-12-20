@@ -24,40 +24,46 @@
   const arrow = '<svg aria-hidden="true" class="az-arrow" width="28" height="14" viewBox="0 0 28 14"><path d="M0 7H25L18 2M25 7L18 12" fill="none" stroke="currentColor"/><path fill="currentColor" d="M11 7L15 4L19 7L15 10Z"/></svg>'
   const talks = {
     1: [
-      ['今晚没有箭，我想看看，', '你会抱多久。'],
-      ['你来的时候，', '星星正好亮了。'],
-      ['别碰弓弦，', '牵我的手就好。'],
-      ['四个人都在看你，', '今晚你的视线，想先停在谁身上？'],
+      ['今晚没有箭，肩带也松了……', '过来，我想试试你能抱紧多久。'],
+      ['别只盯着我的后背看……', '手指伸过来，替我把这截紫纱拉住。'],
+      ['露台风凉，我腿有点软……', '贴近些，把你的体温分我一半。'],
+      ['她们三个都在偷瞄你……', '今晚第一杯交杯酒，先喂给我好不好？'],
     ],
     2: [
-      ['今晚，让我坐在台下，', '听你唱一次。'],
-      ['还记得那首歌吗？', '我只哼给你听过。'],
-      ['海风有点凉。', '再靠近我一点吧。'],
-      ['露台的夜风真暖……', '挨得这么近，连你的心跳都听清了。'],
+      ['水珠顺着锁骨滑进去了……', '你不凑近一点，怎么帮我擦干？'],
+      ['今晚不当祭司了……', '只想缩在你怀里，听你心跳变快。'],
+      ['纱衣湿透贴在身上好热……', '抱我去软榻那边，别让人看见。'],
+      ['挨得这么近，连你呼吸变粗都听清了……', '今晚最后一个愿望，是让你别停下。'],
     ],
     3: [
-      ['没有这根红线，', '你还会跟我走吗？'],
-      ['我的尾巴？', '只许摸一下哦。'],
-      ['祭典的第一朵烟花，', '想跟你一起看。'],
-      ['红线绕过她们几个，', '最后还是系在你手腕上啦。'],
+      ['红线一头系在我腰窝的金铃上……', '你敢顺着摸进来解开它吗？'],
+      ['外褂滑下来就别拢了……', '反正今晚门锁死了，只跳给你一个人看。'],
+      ['我的尾巴根很敏感的……', '只许你揉，弄乱了得赔我一整晚。'],
+      ['红线绕过她们几个，还是缠紧你手腕啦……', '今夜先宠宠狐狸好不好？'],
     ],
     4: [
-      ['王冠在你那儿吗？', '我在露台软榻上，今晚先别送来。'],
-      ['她们三个都在看你……', '过来，先坐到本王身边。'],
-      ['龙火把酒温好了，', '你敢喝我杯口这一侧吗？'],
-      ['披风滑下来了？别急着替我拢，', '今夜只准你一个人看。'],
+      ['杯口沾着本王的红酒……', '过来坐近些，今晚用嘴接着喝。'],
+      ['黑丝腿环勒得有些紧……', '傻站着干嘛？还不蹲下来替本王松一松。'],
+      ['龙火把身子烧得滚烫……', '替我解开后背那枚金扣，今晚这扇门你不准出。'],
+      ['她们三个都在等你翻牌子……', '先躺到本王身边，看谁敢跟你抢。'],
     ],
+  }
+  const deepTalks = {
+    1: '手腕还留着昨晚紫缎带缠过的红印……今夜不许关灯，我要看着你亲。',
+    2: '一被你抱进怀里浑身就软成水了……今晚别隔着白纱了，好不好？',
+    3: '耳朵一碰到你的呼吸就发麻……坏心眼，今晚狐狸就任你欺负到底了。',
+    4: '王冠早卸了，金链也在你掌心里……天亮之前，本王每一寸都归你管。',
   }
   const elements = ['', 'moon', 'water', 'wind', 'fire']
   const fireSvg =
     '<svg class="i i-fire" aria-hidden="true" width="20" height="20" viewBox="0 0 32 32" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="M16 2C18 9 26 12 26 20A10 10 0 0 1 6 20C6 14 11 11 12 7C12 10 15 11 16 2ZM16 15C14 18 12 19 12 22A4 4 0 0 0 20 22C20 19 18 18 16 15Z"/></svg>'
-  const tipMark =
-    '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.55" aria-hidden="true"><path d="M10 12V6a1.65 1.65 0 1 0-3.3 0v8.3l-1.8-1.8c-1.65-1.5-3.3.4-2.2 2l4.8 6a3.6 3.6 0 0 0 3 1.35h6.1c1.9 0 3.4-1.8 3.5-4l.25-5.4c.03-1.9-2.95-2.1-3.38-.65v-1.4c-.2-1.9-3.05-1.76-3.38-.38v-.85c-.16-1.96-3.4-1.96-3.59.12M3.2 7.2a5.22 5.22 0 1 1 10.25-1.6M16.2 3.4h4.7M18.55 1v4.8"/></svg>'
+  const filmSvg =
+    '<svg class="i i-film" aria-hidden="true" width="16" height="16" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="26" height="20" rx="3"/><path d="M13 12L21 16L13 20Z" fill="currentColor"/></svg>'
   const spotMap = [
-    [1, 'left:8%;top:14%;width:23%;height:70%;z-index:2', '44%', '90%'],
-    [4, 'left:31%;top:15%;width:38%;height:71%;z-index:1', '31%', '89%'],
-    [2, 'left:51%;top:14%;width:18.5%;height:53%;z-index:2', '53%', '94%'],
-    [3, 'left:69.5%;top:11%;width:23.5%;height:68%;z-index:2', '48%', '94%'],
+    [1, 'left:8%;top:14%;width:23%;height:71%;z-index:2', '44%', '89%', '14%', '4%', '1.25', 'right'],
+    [4, 'left:31%;top:15%;width:38%;height:72%;z-index:1', '31%', '88%', '-7%', '3%', '1.24', 'right'],
+    [2, 'left:51%;top:14%;width:18.5%;height:53%;z-index:2', '53%', '93%', '8%', '5%', '1.26', 'left'],
+    [3, 'left:69.5%;top:11%;width:23.5%;height:69%;z-index:2', '48%', '93%', '-12%', '4%', '1.24', 'left'],
   ]
   const navItems = [
     ['cards', '契约召唤'],
@@ -66,14 +72,19 @@
     ['fitting','3D 试衣间'],
     ['book', '回忆长廊'],
   ]
+  function bondStage(n) {
+    return n >= 15 ? '缠绵' : n >= 6 ? '侍寝' : n >= 2 ? '微醺' : '初识'
+  }
   function header(n, sound, settings, stamp, ledger, pin, rehearsal=false) {
     const pending = ledger ? ledger.ready + ledger.pending : 0
     const badge = ledger?.pin ? `<img class="port-pin" src="${pin}" alt="${ledger.girls[ledger.pin - 1].title}">` : icon('book', 21)
     const logTitle = !pending ? '星港手账' : `星港手账 · ${ledger.ready} 项可领取 · ${ledger.pending} 封待回复`
+    const demoBtn = rehearsal ? '' : `<button class="port-demo round" onclick="G.showcase()" aria-label="玩法试演" title="立项核心闭环一键试演（抽卡/战斗/换装/视频）">${icon('play', 14)}<span>试演</span></button>`
     return `<div class="port-head">
     ${rehearsal?'<button class="port-logo rv-logo" onclick="G.showcase()" aria-label="返回星港试演">'+crest+'<div>试演中<small>切 换 场 景</small></div></button>':
       '<div class="port-logo">'+crest+'<div>绯色后宫<small>星 夜 契 约</small></div></div>'}
     <div class="port-tools">
+    ${demoBtn}
     <button class="port-log round" aria-label="${logTitle}" title="${logTitle}" onclick="G.logbook()">${badge}<span>手账</span>${pending ? `<i>${pending}</i>` : ''}</button>
     <button class="port-ticket" aria-label="契约信 ${n}，前往召唤" title="契约信 · 前往召唤" onclick="G.summon()">${stamp ? `<img src="${stamp}" alt="">` : icon('ticket',25)}<b>${n}</b>${icon('plus', 16)}</button>
     <span id="audio">${sound}</span>${settings}</div></div>`
@@ -84,7 +95,7 @@
   function nightLink(st, id, album = false) {
     const entry = window.Afterhours?.progress(st, id)
     if (!entry) return ''
-    if (!album) return `<button class="az-route az-night" data-port="after">${emblem('moon')}<span><b>${entry.running?'继续夜游':'夜游邀约'}</b><small>${entry.title} · ${entry.seen}/${entry.total}</small></span>${arrow}</button>`
+    if (!album) return `<button class="az-route az-night" data-port="after">${emblem('moon')}<span><b>${entry.running?'继续夜游':'深夜幽会'}</b><small>${entry.title} · ${entry.seen}/${entry.total} · 含动态视频</small></span>${arrow}</button>`
     const { seen, total, title, running } = entry
     return `<button class="night-link" ${album ? 'onclick="G.afterhours(' + id + ')"' : 'data-port="after"'}>
       ${icon('moon', 17)}<b>${running ? '继续夜游' : '夜游邀约'}</b><span>${title}</span>
@@ -99,17 +110,16 @@
   }
   function mount(app, ctx) {
     const { mains, queen, asset, level, shown, st, save, sfx } = ctx
-    const roster = queen ? [queen, ...mains] : mains
     const sofaOrder = queen ? [mains[0], queen, mains[1], mains[2]].filter(Boolean) : mains
     let active = mains.find((p) => p.id === st.featured) || mains[0],
       line = 0,
       ensemble = true,
-      showSpots = false,
+      focused = false,
       firstPeek = true,
       peekTimer
     const running = (id) => st.runs[id] && st.runs[id].phase !== 'end'
-    const verb = (id) => (running(id) ? '继续邀约' : shown(id) ? '再次邀约' : '主线邀约')
-    const choices = roster
+    const verb = (id) => (running(id) ? '继续邀约' : shown(id) ? '再次邀约' : '主线讨伐')
+    const choices = sofaOrder
       .map((p) => {
         const isUr = p.id === 4
         const pic = isUr
@@ -120,25 +130,36 @@
      </button>`
       })
       .join('')
-    app.innerHTML = `<div class="port is-ensemble">
+    const gems = sofaOrder
+      .map((p) => `<button class="boudoir-gem${p.id === 4 ? ' is-ur' : ''}" data-focus="${p.id}"><i>${p.id === 4 ? 'UR' : 'SSR'}</i><b>${p.name}</b></button>`)
+      .join('')
+    app.innerHTML = `<div class="port is-ensemble" data-drawer="right">
       <div class="port-stage"></div>
       <button class="port-character" data-port="talk" title="交谈"></button>
+      <div class="boudoir-invite">
+        <span class="boudoir-lead"><i></i>绯夜侍寝 · 轻触画中女郎推镜私语</span>
+        <div class="boudoir-gems" role="group" aria-label="点选寝宫女主">${gems}</div>
+        <button class="boudoir-art" data-port="zoom" aria-label="全屏鉴赏寝宫原画" title="全屏鉴赏寝宫原画">${icon('full', 16)}</button>
+      </div>
       <div class="port-hud">
-        <div class="port-choices" role="group" aria-label="切换角色">${choices}</div>
+        <div class="hud-top">
+          <div class="port-choices" role="group" aria-label="切换角色">${choices}</div>
+          <div class="port-ctrls">
+            <button class="port-view" data-port="viewmode" aria-label="切换单人立绘" aria-pressed="true" title="切换单人触碰立绘 / 星夜合照（G）">${icon('eye', 17)}<span>单人触碰</span></button>
+            <button class="port-zoom" aria-label="欣赏原画" data-port="zoom" title="欣赏高清互动原画">${icon('full', 19)}</button>
+            <button class="port-unfocus" data-port="unfocus" aria-label="返回全景合照" title="返回四人全景卧榻（Esc）">${icon('close', 17)}</button>
+          </div>
+        </div>
         <section class="az-bio">
           <div class="port-copy"></div>
           <button class="port-line" data-port="talk" aria-live="polite"></button>
+          <div class="bliss-strip" role="group" aria-label="角色解锁进度"></div>
         </section>
-        <section class="port-side" aria-label="邀约">
+        <section class="port-side" aria-label="邀约与战斗">
          <button class="az-route az-main" data-port="go">${emblem('story')}<span class="port-start"></span>${arrow}</button>
          <button class="az-route az-date" data-port="date">${emblem('heart')}<span class="date-start"></span>${arrow}</button>
          <div class="port-night"></div>
         </section>
-        <div class="port-ctrls">
-          <button class="port-view" data-port="viewmode" aria-label="切换单人立绘" aria-pressed="true" title="切换单人立绘 / 星夜合照（G）">${icon('eye', 18)}<span>单人立绘</span></button>
-          <button class="ens-tip touch-tip" data-port="tips" aria-label="显示角色名牌" aria-pressed="false" title="显示或隐藏全部画中角色名牌">${tipMark}<span>互动提示</span></button>
-          <button class="port-zoom" aria-label="欣赏原画" data-port="zoom" title="欣赏原画">${icon('full', 21)}</button>
-        </div>
       </div>
       <section class="az-rack" hidden>
         <div class="az-racktitle">今夜装扮 <small class="attire-count"></small><button data-port="rack" aria-label="关闭装扮">${icon('close',17)}</button></div>
@@ -158,68 +179,83 @@
     </div>`
     const root = app.querySelector('.port')
     const q = (s) => root.querySelector(s)
-    const now = () => (active.id <= 3 ? Wardrobe.current(st, active.id) : 'queen')
+    const now = () => (active.id <= 3 ? Wardrobe.current(st, active.id) : st.viewed?.[55] ? 'unveiled' : 'royal')
     let live
     function speak() {
       const { id, name } = active
+      const bond = st.bonds[id] || 0
+      const deep = bond >= 5 ? deepTalks[id] : ''
       let texts
       if (id === 4) {
-        texts = [window.StarRuntime?.returning?.greeting?.(st, 4), ...talks[4].map((a) => a.join(''))].filter(Boolean)
+        const qSuit = Wardrobe.queen?.[now()]
+        texts = [deep, window.StarRuntime?.returning?.greeting?.(st, 4), qSuit?.lead, ...talks[4].map((a) => a.join(''))].filter(Boolean)
       } else {
         const trace = (window.Afterhours?.keepsakes(st, id) || []).find(item => item.latest)
-        texts = [window.StarRuntime?.returning?.greeting(st,id),trace?.line, Wardrobe.catalog[id][now()].lead, ...talks[id].map((a) => a.join(''))].filter(Boolean)
+        texts = [deep, window.StarRuntime?.returning?.greeting(st,id), trace?.line, Wardrobe.catalog[id][now()].lead, ...talks[id].map((a) => a.join(''))].filter(Boolean)
       }
       q('.port-line').innerHTML = `<span>「${texts[line % texts.length]}」</span><b>···</b>`
-      q('.port-line').title = '与' + name + '交谈'
+      q('.port-line').title = '轻触继续倾听' + name + '的私语'
+    }
+    function applyCamera(id) {
+      const spec = spotMap.find((s) => s[0] === id) || spotMap[1]
+      root.dataset.drawer = spec[7]
+      root.style.setProperty('--fx', focused && ensemble ? spec[4] : '0%')
+      root.style.setProperty('--fy', focused && ensemble ? spec[5] : '0%')
+      root.style.setProperty('--fs', focused && ensemble ? spec[6] : '1')
     }
     function update() {
-      const { id, name, chapter, job } = active
+      const { id, name, chapter, job, skill: heroSkill } = active
       const isUr = id === 4
+      const bond = st.bonds[id] || 0
       ctx.musicTheme?.(isUr ? st.featured || 1 : id)
       const key = now(),
-        look = isUr ? null : Wardrobe.catalog[id][key]
+        look = isUr ? Wardrobe.queen?.[key] : Wardrobe.catalog[id][key]
       root.classList.toggle('is-ensemble', ensemble)
+      root.classList.toggle('is-focused', ensemble && focused)
       root.dataset.scene = String(id)
-      root.dataset.look = key
+      root.dataset.look = isUr ? 'field' : key
+      applyCamera(id)
       root
         .querySelectorAll('[data-girl]')
         .forEach((b) => b.setAttribute('aria-pressed', String(Number(b.dataset.girl) === id)))
+      root
+        .querySelectorAll('[data-focus]')
+        .forEach((b) => b.setAttribute('aria-pressed', String(focused && Number(b.dataset.focus) === id)))
       live?.dispose()
       live = null
       q('.port-character').hidden = ensemble
-      q('.ens-tip').hidden = !ensemble
-      q('.ens-tip').setAttribute('aria-pressed', String(showSpots))
+      q('.boudoir-invite').hidden = !ensemble || focused
+      q('.port-unfocus').hidden = !ensemble
       q('.port-view').setAttribute('aria-pressed', String(ensemble))
-      q('.port-view').innerHTML = `${icon(ensemble ? 'eye' : 'team', 18)}<span>${ensemble ? '单人立绘' : '星夜合照'}</span>`
-      q('.port-view').title = ensemble ? '切换为单人立绘与触碰换装（G）' : '返回 UR+SSR 星夜群芳合照（G）'
+      q('.port-view').innerHTML = `${icon(ensemble ? 'eye' : 'team', 17)}<span>${ensemble ? '单人触碰' : '星夜合照'}</span>`
+      q('.port-view').title = ensemble ? '切换为单人立绘与六处敏感触碰（G）' : '返回四人绯夜寝宫合照（G）'
       q('.port-view').setAttribute('aria-label', ensemble ? '切换单人立绘' : '切换星夜合照')
       if (ensemble) {
         const existingSpots = root.querySelectorAll('.ens-spot')
         if (existingSpots.length) {
-          q('.ens-spots').classList.toggle('show-spots', showSpots)
           existingSpots.forEach((b) => {
             const sid = Number(b.dataset.spot)
-            const p = roster.find((u) => u.id === sid)
-            const sel = sid === id
+            const p = sofaOrder.find((u) => u.id === sid)
+            const sel = focused && sid === id
             b.classList.toggle('is-active', sel)
             b.setAttribute('aria-pressed', String(sel))
-            if (p) b.setAttribute('aria-label', sel ? '与' + p.name + '交谈' : '切换至' + p.name)
+            if (p) b.setAttribute('aria-label', sel ? '与' + p.name + '私语交谈' : '推镜聚焦' + p.name)
           })
         } else {
           const spots = spotMap
             .map(([sid, box, bx, by]) => {
-              const p = roster.find((u) => u.id === sid)
+              const p = sofaOrder.find((u) => u.id === sid)
               if (!p) return ''
               const ur = sid === 4,
-                sel = sid === id
-              return `<button class="ens-spot${ur ? ' is-ur' : ''}${sel ? ' is-active' : ''}" data-spot="${sid}" style="${box};--bx:${bx};--by:${by}" aria-label="${sel ? '与' + p.name + '交谈' : '切换至' + p.name}" aria-pressed="${sel}"><span class="ens-tag"><i>${ur ? 'UR' : 'SSR'}</i><b>${p.name}</b></span></button>`
+                sel = focused && sid === id
+              return `<button class="ens-spot${ur ? ' is-ur' : ''}${sel ? ' is-active' : ''}" data-spot="${sid}" style="${box};--bx:${bx};--by:${by}" aria-label="${sel ? '与' + p.name + '私语交谈' : '推镜聚焦' + p.name}" aria-pressed="${sel}"><span class="ens-tag"><i>${ur ? 'UR' : 'SSR'}</i><b>${p.name}</b></span></button>`
             })
             .join('')
-          q('.port-stage').innerHTML = `<div class="ens-stage"><div class="ens-glow"><img src="${asset('boudoir.webp')}" alt=""></div><div class="ens-frame"><img class="ens-photo" src="${asset('boudoir.webp')}" alt="星夜群芳合照：紫弦、焰姬、璃歌、绯雪"><div class="ens-spots${showSpots ? ' show-spots' : ''}${firstPeek ? ' peek' : ''}">${spots}</div></div><div class="velour-haze"></div></div>`
+          q('.port-stage').innerHTML = `<div class="ens-stage"><div class="ens-glow"><img src="${asset('palace.webp')}" alt=""></div><div class="ens-frame"><img class="ens-photo" src="${asset('palace.webp')}" alt="绯夜寝宫合照：紫弦、焰姬、璃歌、绯雪"><div class="boudoir-candle"></div><div class="ens-spots${firstPeek ? ' peek' : ''}">${spots}</div></div><div class="velour-haze"></div></div>`
           if (firstPeek) {
             firstPeek = false
             clearTimeout(peekTimer)
-            peekTimer = setTimeout(() => q('.ens-spots')?.classList.remove('peek'), 2800)
+            peekTimer = setTimeout(() => q('.ens-spots')?.classList.remove('peek'), 2600)
           }
         }
       } else {
@@ -231,21 +267,25 @@
         }
       }
       q('.port-character').setAttribute('aria-label', '与' + name + '交谈')
-      q('.port-copy').innerHTML = `<div class="port-job"><i class="${isUr ? 'is-ur' : ''}">${isUr ? 'UR' : 'SSR'}</i><b></b>${isUr ? fireSvg : icon(elements[id], 20)}${job}</div>
+      const skillTag = heroSkill ? ` · ${heroSkill}` : ''
+      q('.port-copy').innerHTML = `<div class="port-job"><i class="${isUr ? 'is-ur' : ''}">${isUr ? 'UR' : 'SSR'}</i><b></b>${isUr ? fireSvg : icon(elements[id], 19)}${job}${skillTag}<em class="bond-tier">${bondStage(bond)}</em></div>
         <div class="az-name"><h1>${name}</h1>
-        <button data-port="more" title="角色资料" aria-label="查看${name}的资料，好感度${st.bonds[id] || 0}">Lv.${level(id)} <i></i> ${icon('heart', 16)} ${st.bonds[id] || 0} ${icon('next', 14)}</button>
+        <button data-port="more" title="角色属性与战术牌组" aria-label="查看${name}的资料，好感度${bond}">Lv.${level(id)} <i></i> ${icon('heart', 15)} ${bond} ${icon('next', 13)}</button>
         ${isUr
-          ? `<button data-port="queenCard" class="az-wear az-queen-card" title="欣赏焰姬 3D 珍藏签绘卡">${icon('star', 16)}珍藏卡</button>`
-          : `<button data-port="rack" class="az-wear" aria-expanded="${!q('.az-rack').hidden}" title="${look.name}">${icon('coat',18)}换装</button>`}</div>`
+          ? `<button data-port="queenCard" class="az-wear az-queen-card" title="欣赏焰姬 3D 珍藏签绘卡">${icon('star', 15)}珍藏卡</button>`
+          : `<button data-port="rack" class="az-wear" aria-expanded="${!q('.az-rack').hidden}" title="${look.name}">${icon('coat',17)}换装</button>`}</div>`
       if (isUr) {
         q('.az-rack').hidden = true
-        const hasQueen = st.pool.owned?.includes(4)
-        const mainTitle = hasQueen ? '赤龙同行' : '迎娶女王'
-        const mainSub = hasQueen ? '携女王出征 · ' + progress(st) : '星海之誓 · UR 契约召唤'
-        q('.port-start').innerHTML = `<b>${mainTitle}</b><small>${mainSub}</small>`
-        q('[data-port="go"]').setAttribute('aria-label', name + ' · ' + mainTitle + ' · ' + mainSub)
-        q('.date-start').innerHTML = `<b>女王私藏</b><small>夜市第七摊 · 珍藏签绘</small>`
-        q('.port-night').innerHTML = `<button class="az-route az-night" data-port="after">${emblem('moon')}<span><b>赤龙试炼</b><small>龙首权杖 · ${st.trained?.[4] ? '试炼已首胜' : '首胜赠契约信'}</small></span>${arrow}</button>`
+        const wonBoss = !!st.viewed?.[55]
+        const qNotes = (Wardrobe.queenCount?.(st, 'royal') || 0) + (Wardrobe.queenCount?.(st, 'unveiled') || 0)
+        q('.port-start').innerHTML = `<b>${wonBoss ? '再战熔窟' : '赤龙讨伐'}</b><small>${wonBoss ? '黑曜熔窟 · 实战升级' : '首胜升级 · 解锁卸冠与视频'}</small>`
+        q('[data-port="go"]').setAttribute('aria-label', name + ' · 赤龙讨伐')
+        q('.date-start').innerHTML = `<b>闺房侍寝</b><small>${look?.location || '绯纱龙榻'} · 私笺 ${qNotes}/4</small>`
+        q('.port-night').innerHTML = `<button class="az-route az-night" data-port="after">${emblem('moon')}<span><b>龙杖试炼</b><small>赤龙天陨 · ${st.trained?.[4] ? '试炼已首胜' : '首胜赠契约信+经验'}</small></span>${arrow}</button>`
+        q('.bliss-strip').innerHTML = `
+          <button class="bliss-pill${wonBoss ? ' is-ready' : ''}" data-port="date" title="切换赤龙寝衣 / 卸冠锁腕侍寝姿态">${icon('coat', 15)}<span>装扮 <b>${wonBoss ? '2/2' : '1/2'}</b></span></button>
+          <button class="bliss-pill is-ready" data-port="queenTouch" title="打开高清原画进行六部位私密触碰">${icon('eye', 15)}<span>触碰CG <b>互动</b></span></button>
+          <button class="bliss-pill${wonBoss ? ' is-ready' : ' is-locked'}" data-port="video" title="${wonBoss ? '播放凯旋动态剧情短片' : '讨伐首胜解锁动态视频（支持抢先预览）'}">${filmSvg}<span>视频 <b>${wonBoss ? '可播放' : '首胜解锁'}</b></span></button>`
       } else {
         q('.port-night').innerHTML = nightLink(st, id)
         if (!ensemble) {
@@ -258,8 +298,13 @@
           }
         }
         const keys = Wardrobe.keys(id)
-        q('.attire-count').textContent =
-          keys.filter((k) => Wardrobe.available(st, id, k)).length + ' / ' + keys.length
+        const unlockedSuits = keys.filter((k) => Wardrobe.available(st, id, k)).length
+        const hasVideo = !!(st.battles?.[id] || st.cinema?.includes(id) || (window.Afterhours?.keepsakes(st, id) || []).length)
+        q('.bliss-strip').innerHTML = `
+          <button class="bliss-pill${unlockedSuits === keys.length ? ' is-ready' : ''}" data-port="rack" title="切换${name}的私密装扮">${icon('coat', 15)}<span>装扮 <b>${unlockedSuits}/${keys.length}</b></span></button>
+          <button class="bliss-pill is-ready" data-port="heroArt" title="打开${name}的高清原画进行六部位触碰互动">${icon('eye', 15)}<span>触碰CG <b>6处</b></span></button>
+          <button class="bliss-pill${hasVideo ? ' is-ready' : ' is-locked'}" data-port="video" title="${hasVideo ? '立即播放已解锁的动态剧情视频' : '讨伐首胜或夜游终章触发动态视频（支持抢先预览）'}">${filmSvg}<span>视频 <b>${hasVideo ? '可播放' : '首胜解锁'}</b></span></button>`
+        q('.attire-count').textContent = unlockedSuits + ' / ' + keys.length
         q('.port-outfits').innerHTML = keys
           .map((k) => {
             const suit = Wardrobe.catalog[id][k],
@@ -270,36 +315,46 @@
           })
           .join('')
         q('.date-start').innerHTML =
-          `<b>私密邀约</b><small>${look.location}　·　私笺 ${Wardrobe.count(st, id, key)}/2</small>`
-        q('.port-start').innerHTML = `<b>${verb(id)}</b><small>${chapter}</small>`
+          `<b>私密侍寝</b><small>${look.location} · 私笺 ${Wardrobe.count(st, id, key)}/2</small>`
+        q('.port-start').innerHTML = `<b>${verb(id)}</b><small>${chapter}${!st.battles?.[id] ? ' · 首胜解锁视频' : ''}</small>`
         q('[data-port="go"]').setAttribute('aria-label', name + ' · ' + verb(id) + ' · ' + chapter)
       }
       speak()
     }
-    function pick(p) {
-      if (!p || p === active) return
+    function pick(p, zoomIn = false) {
+      if (!p) return
+      const changed = p !== active
+      if (!changed && (!zoomIn || focused)) return
       active = p
-      line = 0
-      if (p.id <= 3) {
+      if (changed) line = 0
+      if (zoomIn) focused = true
+      if (changed && p.id <= 3) {
         st.featured = p.id
         save()
       }
       update()
     }
-    function step(n, list = ensemble ? sofaOrder : roster) {
+    function step(n, list = sofaOrder) {
       const idx = list.indexOf(active)
-      pick(list[((idx < 0 ? 0 : idx) + n + list.length) % list.length])
+      pick(list[((idx < 0 ? 0 : idx) + n + list.length) % list.length], ensemble)
     }
     function rack(open) {
       if (active.id > 3) return
-      q('.az-rack').hidden=!open
-      q('.az-wear')?.setAttribute('aria-expanded',String(open))
+      q('.az-rack').hidden = !open
+      q('.az-wear')?.setAttribute('aria-expanded', String(open))
     }
     function key(e) {
-      if(e.key==='Escape' && !q('.az-rack').hidden && !document.querySelector('dialog[open]')){
-        rack(false)
-        q('.az-wear')?.focus?.()
-        return
+      if (e.key === 'Escape' && !document.querySelector('dialog[open]')) {
+        if (!q('.az-rack').hidden) {
+          rack(false)
+          q('.az-wear')?.focus?.()
+          return
+        }
+        if (ensemble && focused) {
+          e.preventDefault()
+          actions.unfocus()
+          return
+        }
       }
       if (e.target.closest?.('.star-stage,input,textarea,select') || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey || e.repeat || document.querySelector('dialog[open]'))
         return
@@ -307,14 +362,14 @@
       if (e.key === 'ArrowLeft' || e.key === 'ArrowRight' || (onRail && (e.key === 'ArrowUp' || e.key === 'ArrowDown'))) {
         e.preventDefault()
         const delta = e.key === 'ArrowLeft' || e.key === 'ArrowUp' ? -1 : 1
-        step(delta, onRail ? roster : ensemble ? sofaOrder : roster)
+        step(delta, sofaOrder)
         if (onRail) q('[data-girl="' + active.id + '"]')?.focus?.({ preventScroll: true })
         else if (e.target.closest?.('[data-spot]')) q('[data-spot="' + active.id + '"]')?.focus?.({ preventScroll: true })
       } else if (/^[1-4]$/.test(e.key)) {
         const target = +e.key === 4 ? queen : mains[+e.key - 1]
         if (!target) return
         e.preventDefault()
-        pick(target)
+        pick(target, ensemble)
         if (onRail) q('[data-girl="' + active.id + '"]')?.focus?.({ preventScroll: true })
       } else if (/^[Gg]$/.test(e.key)) {
         e.preventDefault()
@@ -326,6 +381,9 @@
         e.preventDefault()
         if (active.id === 4) actions.queenCard()
         else actions.rack()
+      } else if (/^[Vv]$/.test(e.key) && window.G?.heroVideo) {
+        e.preventDefault()
+        actions.video()
       } else if (/^[Jj]$/.test(e.key) && window.G?.logbook) {
         e.preventDefault()
         G.logbook()
@@ -338,24 +396,33 @@
         live?.say(q('.port-line span').textContent)
         sfx('page')
       },
+      unfocus() {
+        if (!focused) return
+        focused = false
+        if (!q('.az-rack').hidden) rack(false)
+        update()
+      },
       viewmode() {
         ensemble = !ensemble
+        if (ensemble) focused = true
         if (ensemble && !q('.az-rack').hidden) rack(false)
         update()
       },
-      tips() {
-        showSpots = !showSpots
-        clearTimeout(peekTimer)
-        q('.ens-spots')?.classList.remove('peek')
-        q('.ens-spots')?.classList.toggle('show-spots', showSpots)
-        q('.ens-tip').setAttribute('aria-pressed', String(showSpots))
+      rack() {
+        if (ensemble && !focused) {
+          focused = true
+          update()
+        }
+        rack(q('.az-rack').hidden)
       },
-      rack: () => rack(q('.az-rack').hidden),
       queenCard: () => G.card(4),
-      go: () => (active.id === 4 ? (st.pool.owned?.includes(4) ? G.frontier(4) : G.summon()) : G.start(active.id)),
+      queenTouch: () => G.art(4),
+      heroArt: () => G.art(active.id),
+      video: () => (G.heroVideo ? G.heroVideo(active.id) : G.art(active.id)),
+      go: () => (active.id === 4 ? (G.queenPrep ? G.queenPrep() : G.summon()) : G.start(active.id)),
       after: () => (active.id === 4 ? G.practice(4) : G.afterhours(active.id)),
       frontier: () => G.frontier(),
-      date: () => (active.id === 4 ? G.card(4) : G.date(active.id, now())),
+      date: () => (active.id === 4 ? (G.queenDate ? G.queenDate() : G.card(4)) : G.date(active.id, now())),
       zoom: () => (ensemble && G.ensembleArt ? G.ensembleArt() : G.art(active.id)),
       more: () => G.info(active.id),
       fitting: () => G.dressing(),
@@ -364,29 +431,51 @@
       cards: () => G.summon(),
       team: () => G.gallery(),
     }
+    root.onpointermove = (e) => {
+      if (!ensemble || e.pointerType === 'touch') return
+      const rect = root.getBoundingClientRect()
+      if (!rect.width || !rect.height) return
+      const nx = (e.clientX - rect.left) / rect.width - 0.5
+      const ny = (e.clientY - rect.top) / rect.height - 0.5
+      root.style.setProperty('--px', (nx * -14).toFixed(1) + 'px')
+      root.style.setProperty('--py', (ny * -8).toFixed(1) + 'px')
+    }
+    root.onpointerleave = () => {
+      root.style.setProperty('--px', '0px')
+      root.style.setProperty('--py', '0px')
+    }
     root.onclick = (e) => {
       const b = e.target.closest('button')
-      if (!b) { if(!q('.az-rack').hidden)rack(false);return }
-      const { girl, spot, dress, port } = b.dataset
-      if (!dress && port!=='rack' && !q('.az-rack').hidden) rack(false)
-      if (spot) {
-        const target = roster.find((p) => p.id === Number(spot))
-        if (!target) return
-        if (target === active) return actions.talk()
-        return pick(target)
+      if (!b) {
+        if (!q('.az-rack').hidden) rack(false)
+        else if (ensemble && focused && !e.target.closest?.('.port-hud,.az-rack,.port-foot')) actions.unfocus()
+        return
       }
-      if (girl) return pick(roster.find((p) => p.id === Number(girl)))
+      const { girl, spot, focus: focusId, dress, port } = b.dataset
+      if (!dress && port !== 'rack' && !q('.az-rack').hidden) rack(false)
+      if (focusId) {
+        const target = sofaOrder.find((p) => p.id === Number(focusId))
+        if (target) pick(target, true)
+        return
+      }
+      if (spot) {
+        const target = sofaOrder.find((p) => p.id === Number(spot))
+        if (!target) return
+        if (focused && target === active) return actions.talk()
+        return pick(target, true)
+      }
+      if (girl) return pick(sofaOrder.find((p) => p.id === Number(girl)), focused)
       if (dress) {
         if (active.id > 3 || !G.wear(active.id, dress)) return
         ensemble = false
         line = 0
         update()
         rack(false)
-        if(e.detail===0)q('.az-wear')?.focus?.()
+        if (e.detail === 0) q('.az-wear')?.focus?.()
       } else actions[port]?.()
     }
     let touch
-    root.addEventListener('touchstart', (e) => (touch = e.touches.length === 1 && !e.target.closest('.star-stage,.port-side,.port-choices,nav') ? e.touches[0] : null), {
+    root.addEventListener('touchstart', (e) => (touch = e.touches.length === 1 && !e.target.closest('.star-stage,.port-hud,.port-side,.port-choices,nav') ? e.touches[0] : null), {
       passive: true,
     })
     root.addEventListener(

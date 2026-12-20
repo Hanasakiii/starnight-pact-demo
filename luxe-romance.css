@@ -17,6 +17,23 @@
 }
 .tryst[data-scene="2"],.ah[data-person="2"] {--vn-accent:#9ce8ef}
 .tryst[data-scene="1"],.ah[data-person="1"] {--vn-accent:#dcc5ff}
+.tryst[data-scene="4"] {--vn-accent:#ffa37e;--hue:#9b1e36}
+.queen-tryst .queen-stage img {
+  width:100%;height:100%;object-fit:contain;object-position:center bottom;
+  filter:drop-shadow(0 14px 36px #09020cba);
+}
+.queen-tryst .velour-glow img {width:100%;height:100%;object-fit:cover}
+.queen-tryst-tabs {display:flex;flex-wrap:wrap;gap:8px;margin:.6em 0 .2em}
+.queen-suit-pill {
+  display:inline-flex;align-items:center;gap:6px;padding:6px 13px;border-radius:99px;
+  background:#280d1da8;border:1px solid #ffcaa04f;color:#f5decb;
+  font:500 13px/1.2 var(--vn-type);letter-spacing:.05em;
+}
+.queen-suit-pill.is-on {
+  background:linear-gradient(115deg,#8d1f3e,#59142c);border-color:#ffdba6;color:#fff8ea;
+  box-shadow:0 4px 16px #570d2366;
+}
+.queen-suit-pill.is-locked {opacity:.78;border-style:dashed}
 .mode-read .scene-skirt {
   background:linear-gradient(#060e218c,transparent 32%,transparent 58%,#050c1ad9),
     linear-gradient(254deg,#0b142c9c,transparent 45%);

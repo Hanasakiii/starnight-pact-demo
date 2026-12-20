@@ -763,8 +763,40 @@
     dialog('珍藏卡 · '+p.name,collection.render(person,asset,page),'wide tc-panel')
     artRig=collection.mount(panel.querySelector('.tc-album'),person,sfx)
   }
+  const queenTouches = [
+    ['龙角根', ['唔……角根太敏感了，别用指腹蹭那儿，腿都要软了……', '胆子真大，敢摸赤龙的角……今晚不把你榨干可不算完。']],
+    ['绯红唇瓣', ['杯口还留着红酒，想尝？自己凑上来用嘴取。', '别只碰一下就逃……张嘴，本王教你什么叫真正的深吻。']],
+    ['锁骨酒痕', ['酒滴滑下去了……还不快低头替本王舔干净？', '呼吸这么烫，贴在锁骨上痒得很……再往下一点呢？']],
+    ['镂空胸衣', ['眼睛都看直了？这枚黑金暗扣紧得很，替本王解开试试。', '掌心这么热……隔着黑纱怎么够，今晚只准你一个人碰。']],
+    ['细腰披风', ['披风早滑下来了，不用替我拢……抱紧些，贴着本王的腰。', '手往哪儿滑呢？再往下半寸，今夜这扇寝宫门你可就出不去了。']],
+    ['黑丝腿环', ['蕾丝边勒得有点紧……过来，替本王一寸寸褪下来？', '喜欢本王这双黑丝长腿？乖乖坐好，今晚缠在你腰上不放。']],
+  ]
+  let queenTouchTurn = 0
+  function queenArt() {
+    dialog(
+      '赤龙·焰姬 · 绯纱侍寝原画',
+      `<div class="art-frame queen-art-frame"><div class="queen-art-stage"><img class="queen-art-img" src="${asset('asset4.webp')}" alt="赤龙·焰姬"></div><div class="touch-quote spoken" id="queen-quote">轻触下方敏感部位，倾听女王的寝宫私语</div><div class="touch-menu queen-touch-bar">${queenTouches.map(([part], i) => `<button data-qzone="${i}">${part}</button>`).join('')}<button onclick="G.card(4)">✦ 3D 珍藏卡</button></div></div>`,
+      'velour-art queen-art-modal',
+    )
+    const box = panel.querySelector('.queen-art-frame')
+    if (box)
+      box.onclick = (e) => {
+        const b = e.target.closest('[data-qzone]')
+        if (!b) return
+        const idx = Number(b.dataset.qzone)
+        const [part, lines] = queenTouches[idx] || []
+        if (!lines) return
+        const text = lines[queenTouchTurn++ % lines.length]
+        const qEl = panel.querySelector('#queen-quote')
+        if (qEl) qEl.textContent = `【触碰${part}】「${text}」`
+        const imgEl = panel.querySelector('.queen-art-img')
+        imgEl?.animate?.([{ transform: 'scale(1.025)' }, { transform: 'scale(1)' }], { duration: 360 })
+        sfx(idx === 0 || idx === 3 ? 'magic' : 'page')
+      }
+  }
   function art(id, key = attire(id)) {
-    if(id > 3) return card(id)
+    if (id === 4) return queenArt()
+    if (id > 3) return card(id)
     if (!Wardrobe.available(st, id, key)) return
     const suit = Wardrobe.catalog[id][key]
     dialog(
@@ -778,7 +810,7 @@
     const stars = [by(4), ...mains]
     dialog(
       '绯月良宵 · 星夜群芳',
-      `<div class="art-frame ens-art-frame"><img class="ens-art-img" src="${asset('boudoir.webp')}" alt="星夜群芳：紫弦、焰姬、璃歌、绯雪"><div class="touch-quote spoken">「赤龙卸冠，星弦低语，潮歌微醺，白狐系铃——这一夜的露台软榻，只为你一人留座。」</div><div class="touch-menu ens-art-cast">${stars.map((p) => `<button onclick="G.card(${p.id})">${p.rank} · ${p.full}</button>`).join('')}</div></div>`,
+      `<div class="art-frame ens-art-frame"><img class="ens-art-img" src="${asset('palace.webp')}" alt="星夜群芳：紫弦、焰姬、璃歌、绯雪"><div class="touch-quote spoken">「赤龙卸冠，星弦低语，潮歌微醺，白狐系铃——这一夜的露台软榻，只为你一人留座。」</div><div class="touch-menu ens-art-cast">${stars.map((p) => `<button onclick="G.art(${p.id})">${p.rank} · ${p.full}</button>`).join('')}</div></div>`,
       'velour-art ens-art-modal',
     )
   }
@@ -874,6 +906,183 @@
     live?.say(chosen ? chosen[2] : suit.question)
     dispose = () => live?.dispose()
     if (first) sfx('magic')
+  }
+  let queenSupport = 1,
+    queenLoot = '锁',
+    queenFresh = false
+  function queenDate(look = st.viewed?.[55] ? 'unveiled' : 'royal', route = null) {
+    const suites = Wardrobe.queen
+    if (!suites) return card(4)
+    if (look === 'unveiled' && !st.viewed?.[55]) {
+      dialog(
+        '卸冠锁腕 · 深宵侍寝',
+        `<p>与 UR 赤龙·焰姬赢下「赤龙讨伐 · 黑曜熔窟」首战，夺取黑金龙纹链并提升等级后，即可解锁她的「卸冠锁腕」深度侍寝剧情与凯旋动态视频节点。</p><div class="btns">${bt('先试赤龙寝衣', "G.close();G.queenDate('royal')")}${bt('立即前往赤龙讨伐', 'G.queenPrep()', 'gold')}</div>`,
+      )
+      return
+    }
+    const key = suites[look] ? look : 'royal'
+    const suit = suites[key],
+      p = by(4),
+      chosen = route != null ? suit.choices[route] : null
+    const flagId = chosen ? chosen[5] : 0
+    const first = !!(flagId && !st.viewed?.[flagId])
+    if (first) {
+      st.viewed[flagId] = true
+      inc(st.bonds, 4, 4)
+      inc(st.xp, 4, 35)
+      save()
+      sfx('magic')
+    }
+    const unlockedUnveiled = !!st.viewed?.[55]
+    screen(
+      'tryst',
+      '女王侍寝 · 私密邀约',
+      home,
+      `<button class="toptext" aria-label="欣赏原画" onclick="G.art(4)">${icon('eye', 17)}<span>触碰原画</span></button>`,
+    )
+    musicTheme(1)
+    const lookTabs = `<div class="queen-tryst-tabs">${['royal', 'unveiled']
+      .map((k) => {
+        const s = suites[k],
+          ok = k === 'royal' || unlockedUnveiled
+        return `<button class="queen-suit-pill${k === key ? ' is-on' : ''}${ok ? '' : ' is-locked'}" onclick="G.queenDate('${k}')">${ok ? icon('heart', 14) : icon('lock', 14)}<span>${s.name} · ${Wardrobe.queenCount(st, k)}/2</span></button>`
+      })
+      .join('')}</div>`
+    const answers = suit.choices
+      .map(([action, , , , , fid], i) => {
+        const got = !!st.viewed?.[fid]
+        return `<button class="tryst-answer" onclick="G.queenDate('${key}',${i})"><i>0${i + 1}</i><span>${action}</span>${icon(got ? 'check' : 'next', 19)}</button>`
+      })
+      .join('')
+    const otherKey = key === 'royal' ? 'unveiled' : 'royal'
+    const after = chosen
+      ? `<div class="tryst-keepsake">
+      <small>${icon('date', 18)} ${first ? '收录闺房私笺' : '已收录'} · ${chosen[3]} ${first ? '<strong>好感 +4 · 经验 +35</strong>' : ''}</small>
+      <p>${chosen[4]}</p>
+      </div>
+      <div class="tryst-buttons">${bt('换个挑逗方式', `G.queenDate('${key}')`)}
+      ${unlockedUnveiled ? bt('切换「' + suites[otherKey].name + '」', `G.queenDate('${otherKey}')`, 'gold') : bt('赤龙讨伐 · 解锁卸冠锁腕', 'G.queenPrep()', 'gold')}</div>`
+      : ''
+    app.innerHTML = `<div class="tryst queen-tryst" data-scene="4" data-look="${key}">
+      <div class="velour-glow"><img src="${asset('asset4.webp')}" alt=""></div>
+      <div class="velour-paint stage-print queen-stage"><img src="${asset('asset4.webp')}" alt="${p.name}"></div>
+      <div class="velour-haze"></div>
+      <section class="tryst-side">
+        <div class="tryst-meta">${icon('pin', 17)}${suit.location}<i></i>UR · ${suit.name}</div>
+        ${lookTabs}
+        <h1>${suit.title}</h1>
+        ${chosen ? `<div class="tryst-action">你 · ${chosen[0]}</div>` : ''}
+        <p class="tryst-scene">${chosen ? chosen[1] : suit.scene}</p>
+        <div class="tryst-voice"><h2>${p.name}</h2><p>${chosen ? chosen[2] : suit.question}</p></div>
+        ${chosen ? after : `<div class="tryst-responses">${answers}</div>`}
+      </section></div>`
+  }
+  function queenPrep(supportId) {
+    const candidates = st.pool.owned.filter((i) => i !== 4)
+    if (supportId && candidates.includes(supportId)) queenSupport = supportId
+    else if (!candidates.includes(queenSupport)) queenSupport = candidates[0] || 1
+    screen('prep', '赤龙讨伐 · 出战编队', home)
+    const p = by(4),
+      h = by(queenSupport)
+    app.innerHTML = `<div class="duo"><div class="duoFocus"><img src="${img(4)}" alt="${p.name}"></div><div class="brief">
+ <div class="kicker">${icon('blade', 20)} 黑曜熔窟　／　女王讨伐战</div>
+ <h1>烬铠孽龙</h1>
+ <p>盘踞熔窟的孽龙披着黑金锁链与温火晶重甲。与焰姬并肩击碎部位夺取寝宫战利品，首胜直升等级并解锁「卸冠锁腕」深宵侍寝与凯旋动态视频！</p>
+ <div class="battlelead">${pic(4, 48)}<div><b>UR ${p.name}　Lv.${level(4)}</b><small>${p.weapon}　/　${p.skill}</small></div></div>
+ <h4>选择同行支援伙伴</h4>
+ <div class="friends">${candidates.map((u) => `<button title="${by(u).name}" aria-label="支援 ${by(u).name}" class="${queenSupport === u ? 'picked' : ''}" onclick="G.queenPrep(${u})">${pic(u, 46)}</button>`).join('')}</div>
+ <p class="supportdesc">${h.name} · ${h.weapon}　${window.supportTips[h.id]}</p>
+ <div class="btns">${bt(icon('blade') + '开始回合讨伐', 'G.queenFight()', 'gold')}${bt('龙火技能预演', 'weaponFx(4,innerWidth*.32,innerHeight*.43)')}</div>
+ </div></div>`
+  }
+  function queenFilm(after = home) {
+    const title = '赤龙·焰姬 · 凯旋侍寝动态短片'
+    const src = asset('story0.mp4')
+    screen('film', title, after)
+    app.innerHTML = `<video playsinline ${st.music ? '' : 'muted'} aria-label="${title}" src="${src}"></video><div class="filmActs">${bt('跳过短片' + icon('more'), 'G.back()')}</div>`
+    const v = $('video')
+    v.volume = st.sound.effects
+    let playing = true
+    const change = () => {
+      if (!playing || mode !== 'film') return
+      playing = false
+      after()
+    }
+    v.onended = change
+    v.onerror = change
+    v.play().catch(() => {
+      if (playing) v.controls = true
+    })
+    dispose = () => {
+      playing = false
+      v.onended = v.onerror = null
+      v.pause()
+    }
+  }
+  function queenRewards() {
+    screen('reward', '讨伐凯旋 · 寝宫战利', home)
+    const item = queenLoot === '锁' ? '黑金龙纹链' : '赤龙温火晶'
+    app.innerHTML = `<div class="mid"><section class="report"><div class="kicker">${lineStar}　赤龙凯旋　${lineStar}</div>
+ <h1>${item}</h1><p>${queenLoot === '锁' ? '焰姬把温热的金链绕在指尖，眼尾泛着微醺潮红：「回寝宫吧……今晚这根链子归你管。」' : '滚烫的龙火晶映红了她的锁骨与胸口：「仗打痛快了……今晚轮到你在榻上伺候本王了。」'}</p>
+ <div class="lineup">${[4, queenSupport].map((n, j) => `<div>${pic(n, 54)}<b>${by(n).name} · Lv.${level(n)}</b>${queenFresh ? `<small>经验 +${j ? 50 : 100}</small>` : ''}</div>`).join('')}</div>
+ <p class="drop">${queenFresh ? '契约信 +4　好感 +6　已解锁私密侍寝「卸冠锁腕」与动态视频节点' : '复战凯旋　·　「卸冠锁腕」侍寝与动态短片已解锁'}</p>
+ <div class="btns">${bt(icon('heart') + '进入卸冠侍寝', "G.queenDate('unveiled')", 'gold')}${bt('回看动态短片', 'G.queenFilm(G.queenRewards)')}${bt('返回寝宫大厅', 'G.home()')}</div></section></div>`
+  }
+  function queenFight() {
+    const el = ext('battle', '黑曜熔窟', () => queenPrep())
+    dispose = window.mountBattle(el, {
+      id: 4,
+      asset,
+      support: by(queenSupport),
+      power: Math.min(10, (level(4) - 1) * 2 + (level(queenSupport) - 1)),
+      toast,
+      sfx,
+      weaponFx,
+      settle(result) {
+        queenLoot = result?.core || '锁'
+        queenFresh = !st.viewed?.[55]
+        if (queenFresh) {
+          st.viewed[55] = true
+          st.pool.tickets += 4
+          inc(st.xp, 4, 100)
+          inc(st.xp, queenSupport, 50)
+          inc(st.bonds, 4, 6)
+          save()
+        }
+      },
+      done() {
+        if (queenFresh) queenFilm(queenRewards)
+        else queenRewards()
+      },
+    })
+  }
+  function heroVideo(id, forcePreview = false) {
+    const p = by(id)
+    if (!p) return
+    if (id === 4) {
+      if (st.viewed?.[55] || forcePreview) return queenFilm(home)
+      dialog(
+        '剧情视频节点 · 赤龙·焰姬',
+        `<p>随战斗进度触发的动态视频节点：率领 <b>UR 赤龙·焰姬</b> 赢下「黑曜熔窟」回合讨伐首战，即可升级角色、解锁「卸冠锁腕」深宵侍寝并自动播放动态视频。</p><div class="btns">${bt('抢先预览视频', 'G.close();G.heroVideo(4,true)')}${bt('前往赤龙讨伐解锁', 'G.close();G.queenPrep()', 'gold')}</div>`,
+      )
+      return
+    }
+    const hasCoda = st.cinema?.includes(id) || (window.Afterhours?.keepsakes(st, id) || []).length > 0
+    const hasBattle = !!st.battles?.[id]
+    if (forcePreview) return film(id, home, forcePreview === 'night')
+    if (hasCoda && hasBattle) {
+      dialog(
+        '剧情视频节点 · ' + p.name,
+        `<p>${p.name} 的两段动态剧情视频均已解锁，选择要回看的节点：</p><div class="btns">${bt('🎬 讨伐战后短片', `G.close();G.heroVideo(${id},true)`)}${bt('🎬 深夜终章视频', `G.close();G.heroVideo(${id},'night')`, 'gold')}</div>`,
+      )
+      return
+    }
+    if (hasCoda) return film(id, home, true)
+    if (hasBattle) return film(id, home, false)
+    dialog(
+      '剧情视频节点 · ' + p.name,
+      `<p>随进度触发动态视频：完成 <b>${p.name}</b> 的「${p.chapter}」讨伐战首胜即可升级并触发<b>战后动态短片</b>（通关夜游终章还可解锁第二段深夜视频）。</p><div class="btns">${bt('抢先预览短片', `G.close();G.heroVideo(${id},true)`)}${bt('前往讨伐战解锁', `G.close();G.start(${id})`, 'gold')}</div>`,
+    )
   }
   function letterBook(id) {
     const personal = Wardrobe.keys(id)
@@ -1630,6 +1839,12 @@
     closet,
     cardDate,
     date,
+    queenDate,
+    queenPrep,
+    queenFight,
+    queenFilm,
+    queenRewards,
+    heroVideo,
     practice,
     memories,
     concert,
