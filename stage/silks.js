@@ -1,0 +1,153 @@
+import * as T from 'three'
+// Swatches refer to small, local GPU atlases. No dependence on Unity runtime shaders.
+const swatches = {
+ mantle:['flowers','mantle'],embroidery:['flowers','embroidery'],cord:['chant','cord'],lily:['lily','lily'],lilyMetal:['lily','lily'],
+ velour:['sleeve','midnight'],satin:['satin','satin'],lining:[null,'lining'],lace:['lace','lace'],sheer:['sheer','sheer'],
+ face1:['glance1','face'],face2:['glance2','face'],face3:['glance3','face'],
+ detail1:['glance1','detail'],detail2:['glance2','detail'],detail3:['glance3','detail'],
+ skin:['warmth','skin'],silver:['silver','hair','#fff5ff'],amethyst:['amethyst','violet'],amethyst2:['amethyst2','violet'],
+ amethystJ:['amethystJ','trim'],lagoon:['lagoon','lagoon'],ivory:['ivory','fur'],
+ gold:[null,'metal','#ffd281'],garnet:[null,'metal','#dd2459'],aqua:[null,'metal','#3bcfdf'],pearl:[null,'metal','#fff8ee'],
+ blossom:['blossom','trim'],jewel:['blossom','metal'],ribbon:['knot','trim'],
+ silk:['silk','silk'],sash:['sash','sash'],soles:['soles','shoe'],stocking:['soles','sock'],
+ corset:['corset','midnight'],boot:['boot','midnight'],nylon:['stocking','nylon'],sleeve:['sleeve','midnight'],
+ steps:['steps','brocade'],dress:['dress','brocade'],wave:['wave','wave'],foam:['foam','foam'],seaGlass:['seaGlass','seaGlass'],
+}
+swatches.tideSilk=swatches.seaGlass
+const stitchMaps={corset:'arcana.webp',tideSilk:'tides.webp',dress:'delphinium.webp'}
+const tex = new Map()
+export function texture(name){
+ if(tex.has(name))return tex.get(name)
+ const reading=new T.TextureLoader().loadAsync(window.media?.[name]||'assets/'+name)
+ .then(map=>{
+  map.colorSpace=(name==='detail.png'||Object.values(stitchMaps).includes(name))?T.NoColorSpace:T.SRGBColorSpace
+  map.wrapS=map.wrapT=T.RepeatWrapping
+  map.flipY=false
+  map.anisotropy=4
+  return map
+ }).catch(err=>{if(tex.get(name)===reading)tex.delete(name);throw err})
+ tex.set(name,reading)
+ return reading
+}
+export function purge(used=new Set()){
+ for(const [key,p]of tex)if(!used.has(key)){tex.delete(key);p.then(t=>t.dispose()).catch(()=>{})}
+}
+const dye = {
+ sheer:'diffuseColor.a*=(1.-smoothstep(.767,.786,localV.y));',
+ satin:'float motif = texture2D(map,vMapUv).a;d*=smoothstep(.12,1.,motif)*.58+.42;d+=vec3(.28,.17,.112)*pow(1.-motif,3.);',
+ lace:'d=mix(d*.88,vec3(.55,.342,.125),1.-smoothstep(.03,.49,texture2D(map,vMapUv).g));',
+
+ lily:'d=mix(d,vec3(.07,.52,.49)*(.6+l),step(.07,max(d.b-d.g,d.r-d.g)));',
+ mantle:'d=vec3(.022,.007,.014)+d*vec3(1.21,.95,1.01);',
+ embroidery:'d=d*1.27+.017;',
+ cord:'d=d*1.18+vec3(.021,.003,.005);',
+ lagoon:'d = mix(vec3(.008,.044,.062),vec3(.058,.472,.446),clamp((l-.28)*1.67,0.,1.)); d+=.235*smoothstep(.775,.94,l);',
+ violet:'d=d*vec3(1.35,1.29,1.82)+vec3(.018,.006,.045);',
+ hair:'d=d*vec3(.995,.986,1.018);',
+ fur:'d=mix(vec3(.23,.17,.26),vec3(1.,.94,1.),sqrt(clamp(l*1.38,.0,1.)));',
+ silk:'d=mix(vec3(.009,.011,.044)+l*vec3(.33,.42,.69),d, smoothstep(.10,.36,l));',
+ sash:'d=mix(vec3(.046,.034,.136)+l*vec3(.3,.4,.58),d, smoothstep(.20,.36,l));',
+ shoe:'d+=vec3(.027,.018,.063);',
+ sock:'d=d*3.5+vec3(.060,.031,.081);',
+ midnight:'d=vec3(.004,.001,.011)+d*vec3(2.93,1.62,3.44);',
+ nylon:'d=d*.36+vec3(.11,.067,.155);',
+ wave:'float blue=d.b-d.r; d=mix(vec3(.009,.045,.115)+vec3(.043,.185,.24)*sqrt(clamp(l*45.,0.,1.)),vec3(.99,.926,.795),smoothstep(.006,.024,l)); d=mix(d,vec3(.94,.68,.34),smoothstep(.052,.115,blue));',
+ foam:'d=mix(vec3(.008,.155,.225),vec3(.93,.98,.99),smoothstep(.06,.55,sqrt(l)));',
+ seaGlass:'d=mix(vec3(.04,.29,.41),vec3(.82,.965,1.),smoothstep(.005,.08,l));d+=.18*pow(max(0.,sin((localV.y+localV.x*.45)*117.)),36.);',
+ brocade:'d=mix(vec3(.048,.013,.12),vec3(.62,.37,.84),l*l)*(.68+.52*l);',
+}
+export async function fabric(key,id,look,used){
+ const spec=swatches[key]
+ if(!spec)throw new Error('未配置材质 '+key)
+ const [file,kind,tint]=spec
+ const face=kind==='face'||kind==='detail',skin=kind==='skin',hair=['hair','lagoon','violet','fur'].includes(kind)
+ const metal=kind==='metal',detail=kind==='detail'
+ const alpha=['lace','mantle','cord','lily','hair','lagoon','violet','silk','foam','nylon'].includes(kind)
+ if(file)used.add(file+'.webp')
+ if(detail)used.add('detail.png')
+ const motifName=stitchMaps[key]
+ if(motifName)used.add(motifName)
+ const [map,mask,motif]=await Promise.all([file?texture(file+'.webp'):null,detail?texture('detail.png'):null,motifName?texture(motifName):null])
+ const satin=['','#682488','#fff3de','#a10a22'][id]
+ const custom={
+  lace:['','#643474','#f9ecd6','#901327'][id],satin,
+  lining:satin,sheer:['','#3b1b54','#ffeada','#831128'][id]
+ }
+ const sheer=kind==='sheer'
+ const m=new T.MeshLambertMaterial({
+   color:custom[kind]||tint||0xffffff,map,alphaMap:mask,side:face||skin||sheer?T.FrontSide:T.DoubleSide,alphaTest:alpha?.33:0,opacity:detail?.64:sheer?.46:1,
+   depthWrite:!detail&&!sheer,transparent:detail||sheer
+ })
+ m.name=key
+ m.userData.emotion={value:0}
+ m.userData.locationLight={value:new T.Vector3(1,1,1)}
+ m.userData.edgeLight={value:new T.Vector3(0,0,0)}
+ m.customProgramCacheKey=()=>motifName||kind
+ m.onBeforeCompile=(s)=>{
+  s.uniforms.rouge=m.userData.emotion
+  s.uniforms.locationLight=m.userData.locationLight
+  s.uniforms.edgeLight=m.userData.edgeLight
+  s.fragmentShader='uniform vec3 locationLight, edgeLight;\n'+s.fragmentShader
+  if(motif){
+    s.uniforms.goldwork={value:motif}
+    s.fragmentShader='uniform sampler2D goldwork;\n'+s.fragmentShader
+  }
+  s.vertexShader='attribute float occlusion; varying float aoFactor; varying vec3 localV;\n'+s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n aoFactor = occlusion; localV = position;')
+  s.fragmentShader='varying float aoFactor; varying vec3 localV; uniform float rouge;\n'+s.fragmentShader.replace('#include <opaque_fragment>',`
+   vec3 v=normalize(vViewPosition);
+   vec3 N=normalize(normal);
+   float nL=dot(N,normalize(vec3(-.42,.71,.74)));
+   float shade=.59*smoothstep(-.32,.58,nL)+.41*smoothstep(-.035,.085,nL);
+   float edge=pow(max(0.,1.-max(0.,dot(v,N))),3.4);
+   vec3 rim=mix(vec3(.4,.65,.93),vec3(1.,.72,.39),smoothstep(-.42,.42,N.x));
+   float sheen=max(0.,dot(N,normalize(vec3(.17,.67,.93))));
+   vec3 d=diffuseColor.rgb;
+   float l=dot(d,vec3(.31,.58,.11));
+   ${dye[kind]||''}
+   ${motif?`
+    // Keep the velvet dark under the embroidery. The raised thread catches
+    // direct light and its lustre depends on the local weave and the view.
+    vec3 silk=texture2D(goldwork,vMapUv).rgb;
+    float grain=.38+.62*abs(dot(N,normalize(vec3(-.82,.23,.51))));
+    d*=${key==='corset'?'vec3(.63,.52,.88)':key==='dress'?'vec3(.56,.61,.95)':'vec3(.75,.889,.956)'};
+    d+=vec3(.069,.047,.175)*silk.b*grain;
+    vec3 brass=mix(vec3(.49,.20,.05),vec3(1.,.78,.397),.32+.68*grain);
+    brass+=vec3(.81,.67,.39)*pow(sheen,13.);
+    d=mix(d,brass,min(1.,silk.r*1.52));
+    d=mix(d,${key==='tideSilk'?'vec3(.018,.25,.34)':key==='dress'?'vec3(1.04,.92,.97)':'vec3(.56,.51,1.03)'},min(1.,silk.g*1.45));
+   `:''}
+   vec3 ramp=mix(vec3(.41,.323,.51),vec3(1.075,1.02,1.045),shade);
+   ${face?`
+    ramp=mix(ramp,vec3(1.015,.954,.933),.71);
+    d=mix(d,d*vec3(1.04,.7,.72),rouge*max(0.,d.r-d.b+.06)*2.);
+    outgoingLight=d*ramp; `:skin?`
+    ramp=mix(vec3(.82,.54,.56),vec3(1.068,.986,.97),.47*shade+.53*smoothstep(-.71,.72,nL));
+    outgoingLight=d*ramp+vec3(1.,.59,.47)*pow(sheen,38.)*.073+rim*edge*.075; `:metal?`
+    float env= .35+.40*shade+.25*max(.0,N.y);
+    env+=.86*pow(max(.0,cos(9.*N.y+.65)),12.);
+    outgoingLight=d*env*vec3(1.4,1.10,.96)+.72*pow(sheen,17.)+vec3(.24,.13,.03)*edge; `:hair?`
+    float band=pow(max(.0,1.-abs(N.y-.52)),14.);
+    outgoingLight=d*(ramp*.913+.084)+(.02+.194*shade)*band*(d+.43)+rim*edge*.147;
+    `:`
+    outgoingLight=d*ramp+rim*edge*(.019+.08*max(N.y,.0))+pow(sheen,42.)*(.015+.068*l);`}
+   float occ=clamp(aoFactor*.93,0.,.76);
+   ${face?`
+    // Keep eye highlights bright even in the shadow of the fringe.
+    float sclera=step(.486,vMapUv.y);
+    float lid=1.-smoothstep(1.571,1.63,localV.y);
+    outgoingLight*=mix(vec3(1.),vec3(.79,.44,.53),occ*(1.-sclera)*(.55+.45*(1.-lid)));
+    outgoingLight+=sclera*max(d.r-.72,.0)*.38;
+   `:skin?`
+    outgoingLight*=mix(vec3(1.),vec3(.59,.225,.245),occ);
+    float sideLight=pow(max(.0,dot(N,normalize(vec3(.67,.23,-.33)))),3.);
+    outgoingLight += (1.-occ)*vec3(.24,.109,.06)*sideLight;
+   `:`
+    outgoingLight*=mix(vec3(1.),vec3(.238,.172,.225),occ);
+    outgoingLight+=vec3(.142,.078,.074)*pow(max(.0,dot(N,normalize(vec3(.76,.38,-.32)))),4.)*(1.-occ);
+   `}
+   outgoingLight*=locationLight;
+   outgoingLight+=edgeLight*(.08+.92*smoothstep(-.82,.53,N.x))*edge*(1.-occ);
+   #include <opaque_fragment>`)
+ }
+ return m
+}
