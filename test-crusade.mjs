@@ -163,6 +163,28 @@ test('多目标战斗深度：战前抉择增益、团长免费调情秘术、�
   assert.equal(r3.ok, true)
   assert.ok(r3.cutin && r3.cutin.hero.id === 2)
   assert.ok(b.allies[2].hp > 400)
+
+  // 5. 高危蓄力破盾打断（heavy intent 被击破时奖励全队 +25% 绯欲与 +1 战技点）
+  const b2 = engine.createBattle({
+    squadIds: [3, 4, 2],
+    stage,
+    levelFn: () => 11,
+  })
+  b2.enemies[1].intent = StarCrusade.ENEMY_INTENTS[2] // heavy 魔核狂暴
+  b2.enemies[1].toughness = 2
+  b2.sp = 2
+  const lustBefore1 = b2.allies[1].lust
+  const lustBefore2 = b2.allies[2].lust
+  const rInterrupt = engine.act(b2, 'skill') // 绯雪千樱破甲枪直接击碎 2 层护盾
+  assert.equal(rInterrupt.ok, true)
+  assert.equal(rInterrupt.interrupted, true, '击破正在高危蓄力的敌军必须触发蓄力打断')
+  assert.equal(b2.sp, 2, '消耗 1 战技点后因打断高危蓄力立刻返还 +1 战技点')
+  assert.equal(b2.allies[2].lust, Math.min(100, lustBefore2 + 25), '全队额外获得 +25% 绯欲')
+  assert.equal(b2.allies[1].lust, Math.min(100, lustBefore1 + 25 + 18), '双飞追击姐妹同时享受打断 +25% 与追击 +18% 绯欲')
+
+  for (const h of StarCrusade.ROSTER) {
+    assert.ok(StarCrusade.climaxLineFor(h).length > 15, `角色 ${h.name} 必须拥有潮红绝顶台词`)
+  }
 })
 
 test('全 12 关多目标自动战斗（含团长秘术 AI 协同）与等级成长曲线验证', () => {
