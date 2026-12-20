@@ -135,3 +135,51 @@ test('手账可从新旧存档进入，六封来信可阅读、回复和重看�
   }
 })
 
+test('手账键盘快捷键支持切目录、切子页、一键全领契约信及回信与退回信箱',()=>{
+  const st = perfect(), initial = st.pool.tickets, readyCount = B.overview(st).ready
+  let keyHandler = null, clickHandler = null, saves = 0
+  env.document = {
+    querySelector: () => null,
+    addEventListener(type, fn) { if (type === 'keydown') keyHandler = fn },
+    removeEventListener(type, fn) { if (type === 'keydown' && keyHandler === fn) keyHandler = null },
+  }
+  try {
+    const root = {
+      classList: { add() {} },
+      scrollTop: 0,
+      addEventListener(_, f) { clickHandler = f },
+      removeEventListener() { clickHandler = null },
+      querySelector() { return null },
+      contains: () => true,
+    }
+    const key = (k) => keyHandler({ key: k, preventDefault() {} })
+    const click = (op, n) => clickHandler({ target: { closest: () => ({ dataset: { jr: op, value: n }, matches: () => false }) } })
+    const view = env.Logbook.mount(root, {
+      st, by: id => ({ name: '角色' + id, chapter: '章' }), asset: k => k, level: () => 1,
+      save: () => ++saves, sfx() {}, toast() {}, act: {}, music() {}, attire: () => 'field',
+    })
+    assert.equal(view.place().page, 0)
+    key('ArrowRight')
+    assert.equal(view.place().leaf, 1)
+    key('a')
+    assert.equal(st.pool.tickets, initial + readyCount)
+    key('2')
+    assert.equal(view.place().page, 1)
+    key('ArrowRight')
+    assert.equal(view.place().hero, 2)
+    key('3')
+    assert.equal(view.place().page, 2)
+    click('open', 5)
+    assert.equal(view.place().current, 5)
+    key('2')
+    assert.equal(B.overview(st).posts[0].answer, 1)
+    key('Backspace')
+    assert.equal(view.place().current, 0)
+    view.dispose()
+    assert.equal(keyHandler, null)
+  } finally {
+    delete env.document
+  }
+})
+
+

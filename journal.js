@@ -103,7 +103,7 @@
           <h2>${l.title}</h2>${paragraphs(l.body)}
           <div class="jr-sign">${l.senderName} ${icon('star',17)}</div>
           ${answer < 0 ? `<small>选一封回信寄出 · 寄出后保留这次选择</small>
-            <div class="jr-answers">${l.choices.map((c,i)=>button('reply',i,icon('mail',19)+c.label)).join('')}</div>` :
+            <div class="jr-answers">${l.choices.map((c,i)=>button('reply',i,'<kbd class="jr-kbd">'+(i+1)+'</kbd>'+icon('mail',19)+c.label)).join('')}</div>` :
             `<blockquote>我的回信　「${l.choices[answer].label}」</blockquote>
             <div class="jr-return"><h3>${l.senderName}的回音</h3>${paragraphs(l.choices[answer].response)}</div>`}
         </section>`
@@ -175,12 +175,82 @@
       render(['wear','reply','claim','all'].includes(op), focused ? `[data-jr="${op}"][data-value="${v}"]` : '')
       if (op === 'reply') root.querySelector('.jr-return')?.scrollIntoView({block:'nearest'})
     }
+    function key(e) {
+      if (!live || e.altKey || e.ctrlKey || e.metaKey || e.isComposing || e.repeat) return
+      if (globalThis.document?.querySelector?.('dialog[open]')) return
+      if (page === 2 && current) {
+        const selected = data.posts.find(entry => entry.stage === current && entry.delivered)
+        if (selected && selected.answer < 0 && (e.key === '1' || e.key === '2')) {
+          const idx = +e.key - 1
+          if (book.reply(st, current, idx)) {
+            e.preventDefault()
+            save()
+            sfx('magic')
+            render(true)
+            root.querySelector?.('.jr-return')?.scrollIntoView?.({ block: 'nearest' })
+          }
+          return
+        }
+        if (e.key === 'Backspace' || e.key === 'ArrowLeft') {
+          e.preventDefault()
+          const prev = current
+          current = 0
+          sfx('tap')
+          render(false, `[data-jr="open"][data-value="${prev}"]`)
+          return
+        }
+        return
+      }
+      if (/^[1-3]$/.test(e.key)) {
+        const next = +e.key - 1
+        if (next !== page) {
+          e.preventDefault()
+          current = 0
+          page = next
+          sfx('tap')
+          music(hero)
+          render()
+        }
+        return
+      }
+      if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
+        const delta = e.key === 'ArrowRight' ? 1 : 2
+        if (page === 0) {
+          e.preventDefault()
+          leaf = (leaf + delta) % 3
+          sfx('tap')
+          render()
+        } else if (page === 1) {
+          e.preventDefault()
+          hero = ((hero - 1 + delta) % 3) + 1
+          sfx('tap')
+          music(hero)
+          render()
+        }
+        return
+      }
+      if (page === 0 && /^[Aa]$/.test(e.key) && data.ready > 0) {
+        const total = data.goals.filter(g => book.claim(st, g.id)).length
+        if (total) {
+          e.preventDefault()
+          save()
+          sfx('win')
+          toast('收到契约信 × ' + total + '　现有 ' + st.pool.tickets + ' 封')
+          render(true)
+        }
+      }
+    }
     root.addEventListener('click',tap)
+    globalThis.document?.addEventListener?.('keydown',key)
     render()
     return {
       place:()=>({page,leaf,hero,current}),
       back() { if (page !== 2 || !current) return false; current = 0; render(); return true },
-      dispose() { live = false; root.removeEventListener('click',tap) },
+      dispose() {
+        live = false
+        root.removeEventListener('click',tap)
+        globalThis.document?.removeEventListener?.('keydown',key)
+      },
     }
   }
   window.Logbook = { mount }

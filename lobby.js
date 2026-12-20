@@ -55,7 +55,7 @@
     ${rehearsal?'<button class="port-logo rv-logo" onclick="G.showcase()" aria-label="返回星港试演">'+crest+'<div>试演中<small>切 换 场 景</small></div></button>':
       '<div class="port-logo">'+crest+'<div>绯色后宫<small>星 夜 契 约</small></div></div>'}
     <div class="port-tools">
-    <button class="port-log round" aria-label="${logTitle}" title="${logTitle}" onclick="G.logbook()">${badge}<span>手账</span>${pending ? '<i></i>' : ''}</button>
+    <button class="port-log round" aria-label="${logTitle}" title="${logTitle}" onclick="G.logbook()">${badge}<span>手账</span>${pending ? `<i>${pending}</i>` : ''}</button>
     <button class="port-ticket" aria-label="契约信 ${n}，前往召唤" title="契约信 · 前往召唤" onclick="G.summon()">${stamp ? `<img src="${stamp}" alt="">` : icon('ticket',25)}<b>${n}</b>${icon('plus', 16)}</button>
     <span id="audio">${sound}</span>${settings}</div></div>`
   }
@@ -111,7 +111,12 @@
         <div class="az-racktitle">今夜装扮 <small class="attire-count"></small><button data-port="rack" aria-label="关闭装扮">${icon('close',17)}</button></div>
         <div class="port-outfits" role="group" aria-label="选择服装"></div>
       </section>
-      <nav class="port-foot" aria-label="大厅菜单">${navItems.map(([k, title]) => `<button data-port="${k}"><span class="port-badge">${harborGlyph(k)}${k === 'cards' && st.pool.tickets ? '<i></i>' : ''}</span>${title}</button>`).join('')}
+      <nav class="port-foot" aria-label="大厅菜单">${navItems.map(([k, title]) => {
+        const dot = (k === 'cards' && st.pool.tickets) ||
+          (k === 'blade' && st.pool.owned?.some((u) => !st.trained?.[u])) ||
+          (k === 'book' && st.campaign && ((window.Campaign?.homeward?.list?.(st) || []).some((s) => s.open && !s.read) || (window.Campaign?.keepsake?.all?.(st.campaign) || []).some((s) => s.open && !s.replies.length)))
+        return `<button data-port="${k}"><span class="port-badge">${harborGlyph(k)}${dot ? '<i></i>' : ''}</span>${title}</button>`
+      }).join('')}
        <button data-port="frontier" class="az-expedition"><img src="${asset('isle'+ Math.min(6,1+Math.floor((st.campaign?.cleared||0)/5))+'.webp')}" alt="">
         <span class="az-star">${harborGlyph('frontier')}</span>
         <span class="az-gate"><b>星夜远征</b><small>${progress(st)}</small></span>${arrow}
@@ -187,12 +192,25 @@
         q('.az-wear').focus()
         return
       }
-      if (e.target.closest?.('.star-stage') || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey || e.repeat || document.querySelector('dialog[open]'))
+      if (e.target.closest?.('.star-stage,input,textarea,select') || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey || e.repeat || document.querySelector('dialog[open]'))
         return
       if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
         e.preventDefault()
         step(e.key === 'ArrowLeft' ? -1 : 1)
-        if (e.target.closest('[data-girl]')) q('[data-girl="' + active.id + '"]').focus()
+        if (e.target.closest?.('[data-girl]')) q('[data-girl="' + active.id + '"]')?.focus?.({ preventScroll: true })
+      } else if (/^[1-3]$/.test(e.key)) {
+        e.preventDefault()
+        pick(mains[+e.key - 1])
+        if (e.target.closest?.('[data-girl]')) q('[data-girl="' + active.id + '"]')?.focus?.({ preventScroll: true })
+      } else if (e.key === ' ' && !e.target.matches?.('button:focus-visible')) {
+        e.preventDefault()
+        actions.talk()
+      } else if (/^[Cc]$/.test(e.key)) {
+        e.preventDefault()
+        actions.rack()
+      } else if (/^[Jj]$/.test(e.key) && window.G?.logbook) {
+        e.preventDefault()
+        G.logbook()
       }
     }
     const actions = {
