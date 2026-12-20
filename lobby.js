@@ -59,8 +59,8 @@
     '<svg class="i i-fire" aria-hidden="true" width="20" height="20" viewBox="0 0 32 32" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="M16 2C18 9 26 12 26 20A10 10 0 0 1 6 20C6 14 11 11 12 7C12 10 15 11 16 2ZM16 15C14 18 12 19 12 22A4 4 0 0 0 20 22C20 19 18 18 16 15Z"/></svg>'
   const filmSvg =
     '<svg class="i i-film" aria-hidden="true" width="16" height="16" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="26" height="20" rx="3"/><path d="M13 12L21 16L13 20Z" fill="currentColor"/></svg>'
-  const gwentGlyphFallback =
-    '<svg class="harbor-glyph" width="52" height="52" viewBox="0 0 72 72" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" fill="none" stroke-linecap="round" stroke-linejoin="round"><g transform="rotate(-14 26 42)"><rect x="11" y="19" width="32" height="45" rx="3.5" fill="#edb252" stroke="#fff1be" stroke-width="1.8"/><rect x="14" y="22" width="26" height="39" rx="2" fill="#61132f"/><path d="M27 28L32 41L27 54L22 41Z" fill="#db3559" stroke="#ffd98a" stroke-width="1.2"/></g><g transform="rotate(12 45 41)"><rect x="28" y="18" width="33" height="46" rx="3.5" fill="#ffd97d" stroke="#fff3c6" stroke-width="1.9"/><rect x="31" y="21" width="27" height="40" rx="2" fill="#b82449" stroke="#ffdba0" stroke-width="1.2"/><circle cx="44.5" cy="41" r="9.5" fill="#61132f" stroke="#fff0b8" stroke-width="1.3"/><path d="M44.5 33L48.5 41L44.5 49L40.5 41Z" fill="#fff9df"/></g><path d="M16 26L21 11L30 20L36 6L42 20L51 11L56 26Z" fill="#ffd66b" stroke="#fff6cf" stroke-width="1.6"/><rect x="17" y="24" width="38" height="5" rx="2" fill="#c9294f" stroke="#ffe8a8" stroke-width="1.3"/><circle cx="36" cy="18" r="3.4" fill="#db3559" stroke="#fff8db" stroke-width="1.3"/></svg>'
+  const crusadeGlyphFallback =
+    '<svg class="harbor-glyph" width="52" height="52" viewBox="0 0 72 72" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" fill="none" stroke-linecap="round" stroke-linejoin="round"><circle cx="36" cy="38" r="23" fill="#4f1433" stroke="#ffd98a" stroke-width="2.2"/><path d="M18 54L52 20M52 20H43M52 20V29" stroke="#fff4d6" stroke-width="3.6"/><path d="M54 54L20 20M20 20H29M20 20V29" stroke="#ffd16b" stroke-width="3.6"/><path d="M22 18L27 8L36 15L45 8L50 18Z" fill="#ffd66b" stroke="#fff6cf" stroke-width="1.5"/><path d="M36 29L43 38L36 47L29 38Z" fill="#e6396b" stroke="#fff2cf" stroke-width="1.8"/></svg>'
   const spotMap = [
     [1, 'left:8%;top:14%;width:23%;height:71%;z-index:2', '44%', '89%', '14%', '4%', '1.25', 'right'],
     [4, 'left:31%;top:15%;width:38%;height:72%;z-index:1', '31%', '88%', '-7%', '3%', '1.24', 'right'],
@@ -68,7 +68,7 @@
     [3, 'left:69.5%;top:11%;width:23.5%;height:69%;z-index:2', '48%', '93%', '-12%', '4%', '1.24', 'left'],
   ]
   const navItems = [
-    ['gwent', '王权昆特'],
+    ['crusade', '战术讨伐'],
     ['cards', '契约召唤'],
     ['team', '伙伴图鉴'],
     ['blade', '武器试炼'],
@@ -141,7 +141,7 @@
       <button class="port-character" data-port="talk" title="交谈"></button>
       <div class="boudoir-invite">
         <span class="boudoir-lead"><i></i>绯夜侍寝 · 轻触画中女郎推镜私语</span>
-        <div class="boudoir-gems" role="group" aria-label="点选寝宫女主">${gems}<button class="boudoir-gem is-gwent" data-port="gwent" title="开启三排昆特牌桌与二十群芳侍寝录"><i>♛</i><b>昆特 · 20群芳</b></button></div>
+        <div class="boudoir-gems" role="group" aria-label="点选寝宫女主">${gems}<button class="boudoir-gem is-crusade" data-port="crusade" title="进入三人小队回合制打怪升级与服装视频解锁主线"><i>⚔</i><b>主线讨伐 · 20群芳</b></button></div>
         <button class="boudoir-art" data-port="zoom" aria-label="全屏鉴赏寝宫原画" title="全屏鉴赏寝宫原画">${icon('full', 16)}</button>
       </div>
       <div class="port-hud">
@@ -169,11 +169,12 @@
         <div class="port-outfits" role="group" aria-label="选择服装"></div>
       </section>
       <nav class="port-foot" aria-label="大厅菜单">${navItems.map(([k, title]) => {
-        const dot = (k === 'gwent' && window.StarGwent && (window.StarGwent.loadState?.()?.cleared?.length || 0) < 8) ||
+        const dot = (k === 'crusade' && window.StarCrusade && (window.StarCrusade.loadState?.()?.cleared?.length || 0) < 12) ||
           (k === 'cards' && st.pool.tickets) ||
           (k === 'blade' && st.pool.owned?.some((u) => !st.trained?.[u])) ||
           (k === 'book' && st.campaign && ((window.Campaign?.homeward?.list?.(st) || []).some((s) => s.open && !s.read) || (window.Campaign?.keepsake?.all?.(st.campaign) || []).some((s) => s.open && !s.replies.length)))
-        return `<button data-port="${k}"${k === 'gwent' ? ' class="is-gwent-dock"' : ''}><span class="port-badge">${harborGlyph(k) || (k === 'gwent' ? gwentGlyphFallback : '')}${dot ? '<i></i>' : ''}</span>${title}</button>`
+        const glyph = k === 'crusade' ? (harborGlyph('crusade') || crusadeGlyphFallback) : harborGlyph(k)
+        return `<button data-port="${k}"${k === 'crusade' ? ' class="is-crusade-dock"' : ''}><span class="port-badge">${glyph}${dot ? '<i></i>' : ''}</span>${title}</button>`
       }).join('')}
        <button data-port="frontier" class="az-expedition"><img src="${asset('isle'+ Math.min(6,1+Math.floor((st.campaign?.cleared||0)/5))+'.webp')}" alt="">
         <span class="az-star">${harborGlyph('frontier')}</span>
@@ -391,9 +392,9 @@
       } else if (/^[Jj]$/.test(e.key) && window.G?.logbook) {
         e.preventDefault()
         G.logbook()
-      } else if (/^[Kk]$/.test(e.key) && window.G?.gwent) {
+      } else if (/^[Kk]$/.test(e.key) && window.G?.crusade) {
         e.preventDefault()
-        G.gwent()
+        G.crusade()
       }
     }
     const actions = {
@@ -428,7 +429,7 @@
       video: () => (G.heroVideo ? G.heroVideo(active.id) : G.art(active.id)),
       go: () => (active.id === 4 ? (G.queenPrep ? G.queenPrep() : G.summon()) : G.start(active.id)),
       after: () => (active.id === 4 ? G.practice(4) : G.afterhours(active.id)),
-      gwent: () => (G.gwent ? G.gwent() : G.frontier()),
+      crusade: () => (G.crusade ? G.crusade() : G.frontier()),
       frontier: () => G.frontier(),
       date: () => (active.id === 4 ? (G.queenDate ? G.queenDate() : G.card(4)) : G.date(active.id, now())),
       zoom: () => (ensemble && G.ensembleArt ? G.ensembleArt() : G.art(active.id)),

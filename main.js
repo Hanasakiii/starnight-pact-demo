@@ -595,19 +595,19 @@
     })
     dispose = choir.dispose
   }
-  function gwent(initialTab = 'stages') {
-    if (!window.StarGwent) return frontier()
+  function crusade(initialTab = 'stages') {
+    if (!window.StarCrusade) return frontier()
     r = null
-    const extra = `<button type="button" class="toptext" onclick="G.frontier()">${icon('map', 15)}<span>星夜远征</span></button>`
-    const el = ext('gwent', '绯夜王权 · 后宫昆特', home, extra)
-    dispose = StarGwent.mount(el, {
+    const extra = `<button type="button" class="toptext" onclick="G.frontier()">${icon('map', 15)}<span>星港海图</span></button>`
+    const el = ext('crusade', '绯夜讨伐 · 回合制主线', home, extra)
+    dispose = StarCrusade.mount(el, {
       st, asset, icon, save, sfx, toast, home, initialTab,
-      refreshBar() { nav('绯夜王权 · 后宫昆特', home, extra) },
+      refreshBar() { nav('绯夜讨伐 · 回合制主线', home, extra) },
     })
   }
   function frontier(candidate, relic, atlas = false, aid = 0, origin = 0, technique, launch) {
     r = null
-    const extra = window.StarGwent ? `<button type="button" class="toptext" onclick="G.gwent('stages')">${icon('cards', 15)}<span>王权昆特牌桌</span></button>` : ''
+    const extra = window.StarCrusade ? `<button type="button" class="toptext" onclick="G.crusade('stages')">${icon('blade', 15)}<span>三人回合讨伐</span></button>` : ''
     const el = ext('frontier', '星夜远征', home, extra)
     const closeFrontier = Frontier.mount(el, {
       st, cast, by, level, asset, img, tones, sfx, save, home, gallery, toast, clearToast, candidate, relic, atlas, aid,
@@ -667,7 +667,7 @@
     })
   }
   function summon(mission = false, leave = home) {
-    const extra = !mission && window.StarGwent ? `<button type="button" class="toptext" onclick="G.gwent('gacha')">${icon('star', 15)}<span>二十群芳扩充池 (20人)</span></button>` : ''
+    const extra = !mission && window.StarCrusade ? `<button type="button" class="toptext" onclick="G.crusade('gacha')">${icon('star', 15)}<span>二十群芳扩充池 (20人)</span></button>` : ''
     const el = ext('summon', mission ? '召唤支援' : '契约召唤', leave, extra)
     dispose = Pool.mount(el, {
       pool: st.pool,
@@ -738,7 +738,7 @@
   }
   function gallery(page = 0) {
     collectionMode = page === 1 ? 1 : 0
-    const extra = window.StarGwent ? `<button type="button" class="toptext" onclick="G.gwent('harem')">${icon('heart', 15)}<span>二十群芳侍寝录 (${StarGwent.allOwnedIds(st, StarGwent.loadState()).length}/20)</span></button>` : ''
+    const extra = window.StarCrusade ? `<button type="button" class="toptext" onclick="G.crusade('harem')">${icon('heart', 15)}<span>二十群芳后宫档案 (${StarCrusade.allOwnedIds(st, StarCrusade.loadState()).length}/20)</span></button>` : ''
     screen('gallery', '伙伴图鉴', home, extra)
     app.innerHTML = StarRuntime.folio.shelf(cast.map(folioEntry), !!collectionMode, icon)
   }
@@ -1803,7 +1803,7 @@
     home,
     dressing,
     afterhours,
-    gwent,
+    crusade,
     frontier,
     options,
     audio: audioToggle,
@@ -1832,7 +1832,7 @@
     askReset,
     reset() {
       try {
-        window.StarGwent?.resetState?.()
+        window.StarCrusade?.resetState?.()
         replaceProgress(fresh())
       } catch (error) {
         options(2)
@@ -1917,7 +1917,7 @@
       }
       return
     }
-    if (e.key === 'Escape' && ['read', 'mem', 'prep', 'gallery', 'end', 'tryst', 'studio', 'journal','concert','homeward','travel','gwent'].includes(mode)) {
+    if (e.key === 'Escape' && ['read', 'mem', 'prep', 'gallery', 'end', 'tryst', 'studio', 'journal','concert','homeward','travel','crusade'].includes(mode)) {
       back?.()
       return
     }

@@ -149,10 +149,10 @@
   background:linear-gradient(0deg,#080f24fe,#0c1730d9 57%,#0b172e59);border-top:1px solid #e6dac64d;
   padding:0 var(--pad) env(safe-area-inset-bottom);backdrop-filter:blur(6px);
 }
-.mode-home .port-foot button.is-gwent-dock {
+.mode-home .port-foot button.is-crusade-dock {
   color:#ffe3a8;text-shadow:0 0 12px #ff8a5b66,0 1px 4px #12040d;
 }
-.mode-home .port-foot button.is-gwent-dock .port-badge svg {
+.mode-home .port-foot button.is-crusade-dock .port-badge svg {
   filter:drop-shadow(0 0 10px #ff9d4a66) drop-shadow(0 3px 6px #0008);
 }
 .mode-home .port-foot button {
@@ -320,8 +320,8 @@
 .mode-home .boudoir-gem i{font:italic 700 .84em/1 Georgia,serif;color:#ffd588}
 .mode-home .boudoir-gem.is-ur{background:linear-gradient(120deg,#6e172c88,#3c0e2280);border-color:#ffbe8299}
 .mode-home .boudoir-gem.is-ur i{color:#ffb38a}
-.mode-home .boudoir-gem.is-gwent{background:linear-gradient(120deg,#8c1f3dcc,#4c1229cc);border-color:#ffd98ecc;box-shadow:0 0 14px #d42c5444}
-.mode-home .boudoir-gem.is-gwent i{font-style:normal;color:#ffe28a}
+.mode-home .boudoir-gem.is-crusade{background:linear-gradient(120deg,#8c1f3dcc,#4c1229cc);border-color:#ffd98ecc;box-shadow:0 0 14px #d42c5444}
+.mode-home .boudoir-gem.is-crusade i{font-style:normal;color:#ffe28a}
 .mode-home .boudoir-gem:hover{background:#ffdcb829;border-color:#ffe6bd}
 .mode-home .boudoir-art{
   width:30px;height:30px;border-radius:50%;display:grid;place-items:center;
