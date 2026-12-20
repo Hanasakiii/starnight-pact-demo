@@ -2045,8 +2045,14 @@
       }
       cs.squad = [4, 3, 11]
       for (let sid = 1; sid <= 8; sid++) if (!cs.cleared.includes(sid)) cs.cleared.push(sid)
+      for (const rid of ['crimson_goblet', 'jade_bell', 'fallen_halo']) {
+        if (!cs.relics.includes(rid)) cs.relics.push(rid)
+      }
+      equipRelic(st, cs, 4, 'crimson_goblet')
+      equipRelic(st, cs, 3, 'jade_bell')
+      equipRelic(st, cs, 11, 'fallen_halo')
       saveState(cs)
-      return { tab: 'battle', bootAction: 'bossBurst', msg: '🔥 已满绯欲直入 3-3 血月女伯爵双目标 Boss 战！点击粉色奥义卡或团长秘术即刻体验！' }
+      return { tab: 'battle', bootAction: 'bossBurst', msg: '🔥 已满绯欲+全套闺房情趣信物直入 3-3 血月女伯爵 Boss 战！点击粉色奥义卡或团长秘术即刻体验！' }
     }
     if (actionKey === 'unlock-all') {
       for (let id = 1; id <= 20; id++) {
@@ -2075,13 +2081,16 @@
   function openReviewConsole(opts) {
     const { st, dialog, save, sfx, toast, goCrusade, goStudio, refreshHome } = opts
     const cs = loadState()
+    syncUnlockedRelics(st, cs)
     const ownedCount = allOwnedIds(st, cs).length
     const html = `<div class="cr-rv-console">
-      <p class="cr-rv-lead">面向部门立项集中评审的快捷沙盒：无需枯燥刷关，<b>一键注入抽卡资源体验流星召唤仪式、直达满绯欲女皇 Boss 战实测团长秘术与双飞追击、或全解锁 11 套闺房 CG 与 5 段 MP4 视频节点</b>。</p>
+      <p class="cr-rv-lead">面向部门立项集中评审的快捷沙盒：无需枯燥刷关，<b>一键注入抽卡资源体验流星召唤仪式、佩戴闺房情趣信物直达满绯欲女皇 Boss 战、或全解锁 20 角色侍寝夜话 + 11 套闺房 CG + 5 段 MP4 视频节点</b>。</p>
       <div class="cr-rv-metrics">
         <span>已结契群芳 <b>${ownedCount}/20</b></span>
         <span>主线讨伐 <b>${cs.cleared.length}/12</b></span>
+        <span>闺房情趣信物 <b>${cs.relics.length}/${CRUSADE_RELICS.length}</b></span>
         <span>闺房褪衣 CG <b>${cs.outfits.length}/${ALL_BOUDOIR_ARTS.length}</b></span>
+        <span>侍寝小剧场 <b>${(cs.completedTrysts || []).length}/20</b></span>
         <span>剧情视频节点 <b>${cs.videos.length}/5</b></span>
       </div>
       <div class="cr-rv-grid">
@@ -2090,12 +2099,12 @@
           <span>立即跳转 20 人五属性卡池，体验十连星轨流星降临演出、UR 女皇缔约特写与保底养成。</span>
         </button>
         <button type="button" class="cr-rv-btn is-crimson" data-rv="boss-burst">
-          <strong>🔥 满绯欲直入女皇 Boss 战 (3-3)</strong>
-          <span>配齐 Lv.12 豪华小队并预充 100% 绯欲槽，零等待实测团长调情秘术、破盾双飞追击、全屏爆衣与女 Boss 臣服调教！</span>
+          <strong>🔥 满绯欲+秘饰直入女皇 Boss 战 (3-3)</strong>
+          <span>配齐 Lv.12 豪华小队与 3 件情趣秘饰并预充 100% 绯欲，实测破盾打断蓄力、双飞追击、真人女声娇喘与女皇战后臣服调教！</span>
         </button>
         <button type="button" class="cr-rv-btn is-plum" data-rv="unlock-all">
           <strong>♥ 一键全满配 11 套闺房 CG + 5 段视频</strong>
-          <span>全 20 位角色直升 Lv.15 + 三阶好感满级，体验立绘三部位直触热点、全屏闺房侍寝模式与全部 MP4 视频！</span>
+          <span>解锁全 20 位角色 + 8 件闺房信物 + 20 篇侍寝小剧场，体验真人声线试听、全屏三段潮红绝顶侍寝模式与全部 MP4 视频！</span>
         </button>
         <button type="button" class="cr-rv-btn" data-rv="go-studio">
           <strong>👗 检阅 3D 实时光影试衣间</strong>
@@ -2103,9 +2112,9 @@
         </button>
       </div>
       <div class="cr-rv-spec">
-        <div><b>① 玩法完整度</b>：五属性×四职能抽卡仪式 → 战前挑逗抉择 + 团长秘术 + 破盾双飞追击回合制升级 → 11 套褪衣 CG + 女皇战后臣服调教 + 5 段 MP4 视频完整闭环。</div>
-        <div><b>② 交互流畅度</b>：60fps Canvas 矢量粒子连携刀光、震屏与战损弹性乳摇娇喘、立绘敏感点直触与全屏闺房模式、五视口响应式与全键盘快捷键。</div>
-        <div><b>③ 框架扩展性</b>：数据驱动 <code>ROSTER</code> / <code>STAGES</code> 配置表支持 AI 内容部正式素材零代码替换，<code>Archive.pack</code> 存档校验与 <code>build.mjs</code> 离线单文件秒级交付。</div>
+        <div><b>① 玩法完整度</b>：五属性×四职能召唤 → 12 关战前挑逗抉择 + 8 件情趣秘饰 + 团长秘术 + 破盾蓄力打断与双飞追击 → 20 角色侍寝夜话 + 11 套褪衣 CG + 5 段 MP4 视频完整闭环。</div>
+        <div><b>② 交互流畅度</b>：22 段真人女声优母带级娇喘/湿吻/舐音/高潮实录、60fps 矢量连携刀光、全屏烛光三段快感敏锐度侍寝模式、五视口自适应与全键盘焦点无障碍支持。</div>
+        <div><b>③ 框架扩展性</b>：数据驱动 <code>ROSTER</code> / <code>STAGES</code> / <code>CRUSADE_RELICS</code> / <code>HERO_TRYSTS</code> 配置表支持 AI 内容部正式素材零代码替换，<code>Archive.pack</code> 存档兼容与 <code>build.mjs</code> 离线单文件交付。</div>
       </div>
     </div>`
     dialog('👑 部门立项评审控制台', html, 'wide cr-review-dialog')
@@ -2160,6 +2169,31 @@
     let roleFilter = 'all'
     const pleasureByHero = {}
     let auditionStep = 0
+    const fxTimers = new Set()
+
+    function scheduleFx(fn, ms) {
+      const tid = setTimeout(() => {
+        fxTimers.delete(tid)
+        fn()
+      }, ms)
+      fxTimers.add(tid)
+      return tid
+    }
+
+    function clearFxTimers() {
+      for (const tid of fxTimers) clearTimeout(tid)
+      fxTimers.clear()
+    }
+
+    function pauseModalVideos() {
+      root.querySelectorAll('video').forEach((v) => {
+        try {
+          v.pause()
+          v.removeAttribute('src')
+          v.load?.()
+        } catch {}
+      })
+    }
 
     const root = document.createElement('section')
     root.className = 'cr-root'
@@ -2204,6 +2238,7 @@
     function startStage(stageId, prechargeLust = false, preludeBuff = null) {
       clearTimeout(autoTimer)
       clearTimeout(cutinTimer)
+      clearFxTimers()
       activePreludeStage = null
       activeSurrender = null
       activeTryst = null
@@ -2235,7 +2270,7 @@
         actorCard.classList.add('is-lunging')
       }
       if (Number.isInteger(fx.assistIdx) && fx.assistIdx >= 0 && allyCards[fx.assistIdx]) {
-        setTimeout(() => {
+        scheduleFx(() => {
           const assistCard = root.querySelectorAll('.cr-ally-unit')[fx.assistIdx]
           if (assistCard) {
             assistCard.classList.remove('is-chain-assist')
@@ -2267,7 +2302,7 @@
           if (nodes.length) {
             nodes.forEach((n, idx) => {
               const r = n.getBoundingClientRect()
-              setTimeout(() => ctx.weaponFx(fx.fxId, r.left + r.width / 2, r.top + r.height * 0.48), idx * 95)
+              scheduleFx(() => ctx.weaponFx(fx.fxId, r.left + r.width / 2, r.top + r.height * 0.48), idx * 95)
             })
           }
         } else {
@@ -2279,7 +2314,7 @@
         }
         // 破盾触发姐妹双飞连携追击时，230ms 后追加第二道绚烂粒子刀光！
         if (fx.chain) {
-          setTimeout(() => {
+          scheduleFx(() => {
             const cNode = root.querySelector(`.cr-enemy-card[data-eidx="${fx.chain.targetIdx}"]`) || root.querySelector('.cr-enemy-card')
             if (cNode) {
               const r = cNode.getBoundingClientRect()
@@ -2614,7 +2649,7 @@
           </div>
         </div>
         <div class="cr-bt-stage">
-          <div class="cr-bt-figure ${pStage === 3 ? 'is-climax' : pStage === 2 ? 'is-aroused' : ''}">
+          <div class="cr-bt-figure ${showStrip ? 'is-strip' : ''} ${pStage === 3 ? 'is-climax' : pStage === 2 ? 'is-aroused' : ''}">
             <img src="${artOf(h.id, showStrip)}" alt="${h.full}">
             <button type="button" class="cr-hotspot is-chest" data-cr="touch-hero" data-val="${h.id}:chest" aria-label="轻揉酥胸"><i>♥</i><span>酥胸</span></button>
             <button type="button" class="cr-hotspot is-waist" data-cr="touch-hero" data-val="${h.id}:waist" aria-label="抚弄纤腰"><i>♥</i><span>纤腰</span></button>
@@ -2656,8 +2691,8 @@
             ${cs.squad.map((id) => {
               const h = heroById(id)
               const lv = heroLevel(st, cs, id)
-              return `<div class="cr-mini-pillar" data-cr="inspect-hero" data-val="${id}">
-                <img src="${artOf(id, wearsStripInField(id))}" alt="${h.name}">
+              return `<div class="cr-mini-pillar" role="button" tabindex="0" data-cr="inspect-hero" data-val="${id}" aria-label="查看 ${h.full}">
+                <img src="${artOf(id, wearsStripInField(id))}" alt="${h.name}" decoding="async">
                 <span><i>${ELEM_META[h.element].icon} ${h.role}</i><b>${h.name} Lv.${lv}</b></span>
               </div>`
             }).join('')}
@@ -2688,7 +2723,7 @@
             const previewSrc = bossH ? artOf(bossH.id, won && !!bossH.stripArt) : asset('form' + s.foeId + '.webp')
             return `<article class="cr-stage-card ${s.isBoss ? 'is-boss' : ''} ${won ? 'is-won' : ''} ${locked ? 'is-locked' : ''}">
               <div class="cr-sc-art ${bossH ? 'is-hero-boss' : 'is-monster'}">
-                <img src="${previewSrc}" alt="${s.name}">
+                <img src="${previewSrc}" alt="${s.name}" loading="lazy" decoding="async">
                 <span class="cr-sc-code">${s.code} ${s.isBoss ? '· 首领' : s.vanguard ? '· 双敌' : ''}</span>
                 ${won ? '<em class="cr-sc-cleared">✓ 已征服</em>' : ''}
               </div>
@@ -3012,7 +3047,7 @@
             const lv = heroLevel(st, cs, h.id)
             const stObj = levelStats(h, lv)
             return `<button type="button" class="cr-rcard ${on ? 'in-squad' : ''}" data-cr="toggle-squad" data-val="${h.id}">
-              <img src="${artOf(h.id, wearsStripInField(h.id))}" alt="${h.name}">
+              <img src="${artOf(h.id, wearsStripInField(h.id))}" alt="${h.name}" loading="lazy" decoding="async">
               <div class="cr-rc-info">
                 <strong>${h.rank} · ${h.full} <small>Lv.${lv}</small></strong>
                 <span>${ELEM_META[h.element].icon}${h.element} · ${h.role} · 战力 ${stObj.power}</span>
@@ -3072,8 +3107,8 @@
           <div class="cr-ur-showcase">
             ${[4, 9, 10, 11].map((id) => {
               const h = heroById(id)
-              return `<div class="cr-ur-pillar" data-cr="inspect-hero" data-val="${id}">
-                <img src="${artOf(id, wearsStripInField(id))}" alt="${h.name}">
+              return `<div class="cr-ur-pillar" role="button" tabindex="0" data-cr="inspect-hero" data-val="${id}" aria-label="鉴赏 UR ${h.full}">
+                <img src="${artOf(id, wearsStripInField(id))}" alt="${h.name}" decoding="async">
                 <span><i>UR · ${ELEM_META[h.element].icon}${h.role}</i><b>${h.full}</b><small>${h.ult.name}</small></span>
               </div>`
             }).join('')}
@@ -3190,8 +3225,8 @@
         <div class="cr-roster-rail" role="group" aria-label="二十群芳名录">
           ${ROSTER.map((item) => {
             const got = owned.has(item.id)
-            return `<button type="button" class="cr-rthumb ${item.id === h.id ? 'on' : ''} ${got ? '' : 'locked'}" data-cr="select-harem" data-val="${item.id}">
-              <img src="${artOf(item.id, wearsStripInField(item.id))}" alt="${item.name}">
+            return `<button type="button" class="cr-rthumb ${item.id === h.id ? 'on' : ''} ${got ? '' : 'locked'}" data-cr="select-harem" data-val="${item.id}" aria-pressed="${item.id === h.id}">
+              <img src="${artOf(item.id, wearsStripInField(item.id))}" alt="${item.name}" loading="lazy" decoding="async">
               <i>${item.rank}</i>
               <b>${item.name}</b>
             </button>`
@@ -3203,11 +3238,11 @@
     function render() {
       root.innerHTML = `
         <div class="cr-subnav" role="tablist" aria-label="主线讨伐导航">
-          <button type="button" class="${tab === 'stages' ? 'on' : ''}" data-cr="tab" data-val="stages">⚔ 主线讨伐 (${cs.cleared.length}/12)</button>
-          ${battle ? `<button type="button" class="${tab === 'battle' ? 'on' : ''}" data-cr="tab" data-val="battle">🔥 激战中 (${battle.stage.code})</button>` : ''}
-          <button type="button" class="${tab === 'squad' ? 'on' : ''}" data-cr="tab" data-val="squad">♛ 出战编队 (战力 ${squadPower()})</button>
-          <button type="button" class="${tab === 'gacha' ? 'on' : ''}" data-cr="tab" data-val="gacha">✦ 二十群芳召唤 (${st.pool.tickets}封)</button>
-          <button type="button" class="${tab === 'harem' ? 'on' : ''}" data-cr="tab" data-val="harem">♥ 后宫图鉴与喂养 (${allOwnedIds(st, cs).length}/20 · CG ${cs.outfits.length}/11)</button>
+          <button type="button" role="tab" aria-selected="${tab === 'stages'}" class="${tab === 'stages' ? 'on' : ''}" data-cr="tab" data-val="stages">⚔ 主线讨伐 (${cs.cleared.length}/12)</button>
+          ${battle ? `<button type="button" role="tab" aria-selected="${tab === 'battle'}" class="${tab === 'battle' ? 'on' : ''}" data-cr="tab" data-val="battle">🔥 激战中 (${battle.stage.code})</button>` : ''}
+          <button type="button" role="tab" aria-selected="${tab === 'squad'}" class="${tab === 'squad' ? 'on' : ''}" data-cr="tab" data-val="squad">♛ 出战编队 (战力 ${squadPower()})</button>
+          <button type="button" role="tab" aria-selected="${tab === 'gacha'}" class="${tab === 'gacha' ? 'on' : ''}" data-cr="tab" data-val="gacha">✦ 二十群芳召唤 (${st.pool.tickets}封)</button>
+          <button type="button" role="tab" aria-selected="${tab === 'harem'}" class="${tab === 'harem' ? 'on' : ''}" data-cr="tab" data-val="harem">♥ 后宫图鉴与喂养 (${allOwnedIds(st, cs).length}/20 · CG ${cs.outfits.length}/11)</button>
         </div>
         <div class="cr-body">
           ${tab === 'battle' && battle ? renderBattle() : tab === 'squad' ? renderSquad() : tab === 'gacha' ? renderGacha() : tab === 'harem' ? renderHarem() : renderStages()}
@@ -3228,7 +3263,10 @@
 
       if (actKey === 'tab') {
         tab = val
-        if (tab !== 'battle') clearTimeout(autoTimer)
+        if (tab !== 'battle') {
+          clearTimeout(autoTimer)
+          clearFxTimers()
+        }
         sfx?.('tap')
         render()
         scheduleAutoIfNeeded()
@@ -3412,6 +3450,7 @@
         return
       }
       if (actKey === 'close-video') {
+        pauseModalVideos()
         activeVideoModal = null
         render()
         return
@@ -3723,12 +3762,23 @@
       }
     }
 
+    root.onkeydown = (e) => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        const roleBtn = e.target.closest('[role="button"][data-cr]')
+        if (roleBtn && roleBtn.tagName !== 'BUTTON') {
+          e.preventDefault()
+          roleBtn.click()
+        }
+      }
+    }
+
     const onKey = (e) => {
       if (document.querySelector('dialog[open]') || e.altKey || e.ctrlKey || e.metaKey || e.repeat) return
       if (e.key === 'Escape') {
         if (activeVideoModal) {
           e.preventDefault()
           e.stopPropagation()
+          pauseModalVideos()
           activeVideoModal = null
           render()
           return
@@ -3814,6 +3864,8 @@
       clearTimeout(cutinTimer)
       clearTimeout(shakeTimer)
       clearTimeout(gachaTimer)
+      clearFxTimers()
+      pauseModalVideos()
       stopEroticSfx()
       document.removeEventListener('keydown', onKey, true)
       root.remove()

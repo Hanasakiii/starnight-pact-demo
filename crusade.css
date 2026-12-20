@@ -22,6 +22,11 @@
   padding: 0 clamp(10px, 1.5vw, 24px) clamp(6px, 1.1dvh, 14px);
   gap: clamp(6px, .9dvh, 10px);
 }
+.cr-root :focus-visible {
+  outline: 2px solid #ffe49c;
+  outline-offset: 2px;
+  box-shadow: 0 0 0 4px #ff4d8855;
+}
 .cr-subnav {
   display: flex;
   align-items: center;
@@ -134,7 +139,7 @@
 
 .cr-stage-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 306px), 1fr));
   gap: 13px;
 }
 .cr-stage-card {
@@ -236,7 +241,7 @@
   border: 1px solid #f3bed53d;
   backdrop-filter: blur(8px);
 }
-.cr-bstage { display: grid; gap: 3px; min-width: 0; flex: 1 }
+.cr-bstage { display: grid; gap: 3px; min-width: 0; flex: 1 1 320px }
 .cr-bstage strong { font: 700 16px var(--serif); color: var(--cr-gold) }
 .cr-bstage > span { font-size: 12px; color: #f4dce9 }
 .cr-bstage > span b { color: #ffe09e }
@@ -842,6 +847,7 @@
 }
 .cr-res-card {
   width: min(780px, 96%);
+  margin: auto;
   padding: 20px 24px;
   border-radius: 20px;
   background: linear-gradient(140deg, #311330fa, #170a22fa);
@@ -900,6 +906,7 @@
 }
 .cr-vm-box {
   width: min(920px, 96vw);
+  margin: auto;
   padding: 18px 22px;
   border-radius: 20px;
   background: linear-gradient(145deg, #2b112cf8, #14081df8);
@@ -1264,6 +1271,7 @@ dialog#panel.cr-review-dialog .panel-content {
 }
 .cr-vn-stage {
   width: min(980px, 96vw);
+  margin: auto;
   padding: 18px 22px;
   border-radius: 22px;
   background:
@@ -1401,9 +1409,10 @@ dialog#panel.cr-review-dialog .panel-content {
 .cr-gc-center small { color: #ffe094; font-weight: 800; letter-spacing: .18em; font-size: 12.5px }
 .cr-gc-center h2 { font: 800 clamp(26px, 3vw, 42px) var(--serif); color: #fff8ee; text-shadow: 0 0 28px #ff4785; margin: 0 }
 
-.cr-gacha-spotlight { background: #080310eb; backdrop-filter: blur(12px) }
+.cr-gacha-spotlight { background: #080310eb; backdrop-filter: blur(12px); overflow-y: auto }
 .cr-gs-card {
   width: min(880px, 95vw);
+  margin: auto;
   display: grid;
   grid-template-columns: 310px 1fr;
   border-radius: 22px;
@@ -1457,9 +1466,15 @@ dialog#panel.cr-review-dialog .panel-content {
 .cr-hotspot:hover { opacity: 1; transform: translate(-50%, -50%) scale(1.18) }
 .cr-hotspot i { font-style: normal; font-size: 14px; line-height: 1 }
 .cr-hotspot span { font-size: 11px; font-weight: 700; padding-right: 4px }
-.cr-hotspot.is-chest { top: 31%; left: 50% }
-.cr-hotspot.is-waist { top: 49%; left: 48%; animation-delay: -.45s }
-.cr-hotspot.is-legs { top: 71%; left: 52%; animation-delay: -.9s }
+.cr-hotspot.is-chest { top: 36%; left: 50% }
+.cr-hotspot.is-waist { top: 53%; left: 48%; animation-delay: -.45s }
+.cr-hotspot.is-legs { top: 74%; left: 52%; animation-delay: -.9s }
+.cr-hd-art.is-strip .cr-hotspot.is-chest { top: 53%; left: 50% }
+.cr-hd-art.is-strip .cr-hotspot.is-waist { top: 69%; left: 48% }
+.cr-hd-art.is-strip .cr-hotspot.is-legs { top: 84%; left: 53% }
+.cr-bt-figure .cr-hotspot.is-chest { top: 43%; left: 50% }
+.cr-bt-figure .cr-hotspot.is-waist { top: 58%; left: 48% }
+.cr-bt-figure .cr-hotspot.is-legs { top: 77%; left: 53% }
 @keyframes cr-heart-beat {
   0%, 100% { box-shadow: 0 0 10px #ff478588 }
   50% { box-shadow: 0 0 22px #ff7aa8ff, 0 0 0 5px #ff478529 }
@@ -1596,7 +1611,7 @@ dialog#panel.cr-review-dialog .panel-content {
 }
 .cr-bt-whisper p { margin: 0; font: 500 15px/1.52 var(--serif); color: #fff4f8 }
 
-/* 多视口自适应 */
+/* 多视口自适应（超宽屏 / 标准桌面 / 方屏 820×820 / 手机竖屏 390×844 / 矮横屏 844×390） */
 @media (max-width: 1020px) {
   .cr-proto-hero, .cr-gacha-stage, .cr-harem-detail, .cr-command-dock { grid-template-columns: 1fr }
   .cr-stage-arena { grid-template-columns: 1fr }
@@ -1605,23 +1620,69 @@ dialog#panel.cr-review-dialog .panel-content {
   .cr-relic-rack { grid-template-columns: repeat(2, minmax(0, 1fr)) }
 }
 @media (max-width: 650px) {
-  .mode-crusade .toolgroup h2 { max-width: 165px; overflow: hidden }
+  .mode-crusade .toolgroup h2 { max-width: 150px; overflow: hidden }
+  .cr-subnav { gap: 5px }
+  .cr-subnav button { padding: 5px 10px; font-size: 11.5px }
+  .cr-btop { flex-direction: column; align-items: stretch; gap: 6px; padding: 7px 10px }
+  .cr-bstage { flex: none; width: 100% }
+  .cr-bstage > span {
+    display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+  }
+  .cr-btools { justify-content: flex-start; flex-wrap: wrap }
+  .cr-pill { padding: 4px 10px; font-size: 11px }
   .cr-skill-cards, .cr-lvup-grid, .cr-intimacy-ladder, .cr-rv-grid, .cr-enemy-zone.is-multi, .cr-vn-choices, .cr-surrender-layout, .cr-gs-card, .cr-relic-rack { grid-template-columns: 1fr }
-  .cr-surrender-art, .cr-gs-art { height: 240px }
-  .cr-unit-art { min-height: 150px }
-  .cr-unit-elem, .cr-blush-tag, .cr-ult-ready-tag { font-size: 9px; padding: 1px 5px }
+  .cr-stage-card { grid-template-columns: 102px 1fr }
+  .cr-slot-pillar { grid-template-columns: 98px 1fr }
+  .cr-ur-showcase { grid-template-columns: repeat(2, minmax(0, 1fr)); min-height: 250px }
+  .cr-pull-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 5px }
+  .cr-pcard b { font-size: 9.5px }
+  .cr-vn-actors { grid-template-columns: 1fr; gap: 8px; min-height: 0 }
+  .cr-vn-figure { height: 155px }
+  .cr-vn-vs { text-align: center; font-size: 18px }
+  .cr-surrender-art, .cr-gs-art { height: 235px }
+  .cr-gs-copy { padding: 16px 18px }
+  .cr-unit-art { min-height: 146px }
+  .cr-unit-elem, .cr-unit-relic, .cr-blush-tag, .cr-ult-ready-tag { font-size: 9px; padding: 1px 5px }
+  .cr-unit-relic { top: 27px }
   .cr-unit-bars { padding: 5px 6px 7px }
   .cr-uname b { font-size: 12px }
   .cr-uname span { font-size: 9px }
   .cr-cutin-card { grid-template-columns: 1fr; height: auto }
-  .cr-cutin-card img { max-height: 210px }
-  .cr-hd-art { height: 320px }
+  .cr-cutin-card img { max-height: 205px }
+  .cr-cutin-copy { padding: 16px 18px }
+  .cr-hd-detail, .cr-harem-detail { padding: 13px 14px }
+  .cr-hd-art { height: 315px }
+  .cr-boudoir-theater { padding: 10px 12px 14px; overflow-y: auto }
+  .cr-bt-top h3 { font-size: 19px }
+  .cr-bt-ctrls .ctl { min-height: 30px; padding: 4px 10px; font-size: 11.5px }
+  .cr-bt-figure { max-height: 54dvh }
 }
 @media (max-height: 520px) and (orientation: landscape) {
-  .cr-battle-screen { height: auto; min-height: 0 }
-  .cr-stage-arena { grid-template-columns: 1.25fr 1fr }
-  .cr-unit-art { min-height: 138px }
-  .cr-foe-stage { min-height: 130px }
-  .cr-command-dock { grid-template-columns: 1fr; padding: 6px 10px }
+  .cr-battle-screen { height: auto; min-height: 0; padding: 7px 10px }
+  .cr-stage-arena { grid-template-columns: 1.22fr 1fr }
+  .cr-unit-art { min-height: 132px }
+  .cr-foe-stage { min-height: 124px }
+  .cr-command-dock { grid-template-columns: 1fr; padding: 6px 10px; gap: 7px }
   .cr-cmd-actor p { display: none }
+  .cr-cutin-card { height: min(300px, 86dvh); grid-template-columns: 220px 1fr }
+  .cr-cutin-copy { padding: 14px 18px }
+  .cr-surrender-art, .cr-gs-art { height: 220px }
+  .cr-vn-figure { height: 150px }
+  .cr-boudoir-theater { padding: 6px 16px 8px }
+  .cr-bt-top { gap: 6px }
+  .cr-bt-top span { font-size: 10.5px }
+  .cr-bt-top h3 { font-size: 16.5px }
+  .cr-bt-ctrls { gap: 5px }
+  .cr-bt-ctrls .ctl { min-height: 26px; padding: 2px 8px; font-size: 10.5px }
+  .cr-bt-stage { padding: 3px 0 }
+  .cr-bt-figure { max-height: 58dvh; aspect-ratio: 3 / 4 }
+  .cr-bt-figure .cr-hotspot { width: 24px; height: 24px; padding: 0; border-radius: 50% }
+  .cr-bt-figure .cr-hotspot span { display: none }
+  .cr-bt-figure .cr-hotspot i { font-size: 11.5px }
+  .cr-bt-bottom { gap: 4px }
+  .cr-bt-pleasure { padding: 3px 10px; gap: 3px }
+  .cr-btp-head { font-size: 11px }
+  .cr-btp-track { height: 6px }
+  .cr-bt-whisper { padding: 5px 12px }
+  .cr-bt-whisper p { font-size: 12px; line-height: 1.38 }
 }
