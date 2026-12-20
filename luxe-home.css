@@ -37,10 +37,14 @@
   display:flex;justify-content:center;align-items:center;
 }
 .mode-home .port-tools .round[hidden],.mode-home .port .touch-tip[hidden],.mode-home .port-view[hidden],.mode-home .port-unfocus[hidden],.mode-home .boudoir-invite[hidden]{display:none}
-.mode-home .port-tools .port-log,.mode-home .port-tools .port-demo{width:auto;padding:0 1.05em;border-radius:3em;gap:.38em}
+.mode-home .port-tools .port-log,.mode-home .port-tools .port-demo{width:auto;padding:0 1.05em;border-radius:3em;gap:.38em;white-space:nowrap;flex-shrink:0}
 .mode-home .port-tools .port-demo{
   background:linear-gradient(125deg,#7a1b36cc,#3d1024b8);border-color:#ffdba08c;color:#fff4dc;
   font:600 clamp(13px,1.02vw,17px)/1 var(--serif);letter-spacing:.08em;
+}
+.mode-home .port-tools .port-demo.is-review-btn{
+  background:linear-gradient(125deg,#b52452e6,#561334d9);border-color:#ffe3a4cc;
+  box-shadow:0 0 18px #df306855,inset 0 1px 6px #fff3d633;
 }
 .mode-home .port-tools .port-demo .i{width:1.05em;color:#ffd584}
 .mode-home .port-tools .port-ticket{order:-1;padding-inline:.82em;min-width:clamp(104px,9vw,170px);width:auto;border-radius:3em;font-size:clamp(16px,1.54vw,29px)}

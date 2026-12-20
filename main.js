@@ -595,14 +595,39 @@
     })
     dispose = choir.dispose
   }
-  function crusade(initialTab = 'stages') {
+  function crusade(initialTab = 'stages', bootAction = null) {
     if (!window.StarCrusade) return frontier()
     r = null
-    const extra = `<button type="button" class="toptext" onclick="G.frontier()">${icon('map', 15)}<span>星港海图</span></button>`
+    const extra =
+      `<button type="button" class="toptext" onclick="G.reviewConsole()">${icon('star', 15)}<span>评审台</span></button>` +
+      `<button type="button" class="toptext" onclick="G.summon()">${icon('cards', 15)}<span>八人仪式</span></button>` +
+      `<button type="button" class="toptext" onclick="G.gallery()">${icon('book', 15)}<span>3D兵装卡架</span></button>`
     const el = ext('crusade', '绯夜讨伐 · 回合制主线', home, extra)
     dispose = StarCrusade.mount(el, {
-      st, asset, icon, save, sfx, toast, home, initialTab,
+      st, asset, icon, save, sfx, toast, home, initialTab, bootAction, weaponFx,
       refreshBar() { nav('绯夜讨伐 · 回合制主线', home, extra) },
+    })
+  }
+  function reviewConsole() {
+    if (!window.StarCrusade?.openReviewConsole) return showcase()
+    StarCrusade.openReviewConsole({
+      st, dialog, close, save, sfx, toast, asset,
+      goCrusade: (tabName, bootAct) => {
+        close(false)
+        crusade(tabName, bootAct)
+      },
+      goStudio: () => {
+        close(false)
+        dressing()
+      },
+      goClassicShowcase: () => {
+        close(false)
+        if (mode !== 'home') home()
+        showcase()
+      },
+      refreshHome: () => {
+        if (mode === 'home') home()
+      },
     })
   }
   function frontier(candidate, relic, atlas = false, aid = 0, origin = 0, technique, launch) {
@@ -1798,6 +1823,7 @@
   window.G = {
     close,
     showcase,
+    reviewConsole,
     logbook,
     back: () => back?.(),
     home,

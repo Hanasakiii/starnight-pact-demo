@@ -68,13 +68,21 @@
     [3, 'left:69.5%;top:11%;width:23.5%;height:69%;z-index:2', '48%', '93%', '-12%', '4%', '1.24', 'left'],
   ]
   const navItems = [
-    ['crusade', '战术讨伐'],
+    ['sea', '星港海图'],
     ['cards', '契约召唤'],
     ['team', '伙伴图鉴'],
     ['blade', '武器试炼'],
     ['fitting','3D 试衣间'],
     ['book', '回忆长廊'],
   ]
+  function crusadeProgress(st) {
+    const cs = window.StarCrusade?.loadState?.()
+    if (!cs) return progress(st)
+    const done = cs.cleared?.length || 0
+    if (done >= 12) return '全 12 关制霸'
+    const next = window.StarCrusade.STAGES?.[done] || { code: '1-1' }
+    return '主线 ' + next.code + ' · 打怪升级'
+  }
   function bondStage(n) {
     return n >= 15 ? '缠绵' : n >= 6 ? '侍寝' : n >= 2 ? '微醺' : '初识'
   }
@@ -82,14 +90,17 @@
     const pending = ledger ? ledger.ready + ledger.pending : 0
     const badge = ledger?.pin ? `<img class="port-pin" src="${pin}" alt="${ledger.girls[ledger.pin - 1].title}">` : icon('book', 21)
     const logTitle = !pending ? '星港手账' : `星港手账 · ${ledger.ready} 项可领取 · ${ledger.pending} 封待回复`
-    const demoBtn = rehearsal ? '' : `<button class="port-demo round" onclick="G.showcase()" aria-label="玩法试演" title="立项核心闭环一键试演（抽卡/战斗/换装/视频）">${icon('play', 14)}<span>试演</span></button>`
+    const demoBtn = rehearsal ? '' : (window.StarCrusade
+      ? `<button class="port-demo is-review-btn round" onclick="G.reviewConsole()" aria-label="立项评审台" title="立项评审一键演示台（送50抽/满绯欲爆衣大招/一键全解锁视频CG）">${icon('star', 14)}<span>评审台</span></button>`
+      : `<button class="port-demo round" onclick="G.showcase()" aria-label="玩法试演" title="立项核心闭环一键试演（抽卡/战斗/换装/视频）">${icon('play', 14)}<span>试演</span></button>`)
+    const summonClick = window.StarCrusade ? "G.crusade('gacha')" : 'G.summon()'
     return `<div class="port-head">
     ${rehearsal?'<button class="port-logo rv-logo" onclick="G.showcase()" aria-label="返回星港试演">'+crest+'<div>试演中<small>切 换 场 景</small></div></button>':
       '<div class="port-logo">'+crest+'<div>绯色后宫<small>星 夜 契 约</small></div></div>'}
     <div class="port-tools">
     ${demoBtn}
     <button class="port-log round" aria-label="${logTitle}" title="${logTitle}" onclick="G.logbook()">${badge}<span>手账</span>${pending ? `<i>${pending}</i>` : ''}</button>
-    <button class="port-ticket" aria-label="契约信 ${n}，前往召唤" title="契约信 · 前往召唤" onclick="G.summon()">${stamp ? `<img src="${stamp}" alt="">` : icon('ticket',25)}<b>${n}</b>${icon('plus', 16)}</button>
+    <button class="port-ticket" aria-label="契约信 ${n}，前往召唤" title="契约信 · 前往二十群芳召唤" onclick="${summonClick}">${stamp ? `<img src="${stamp}" alt="">` : icon('ticket',25)}<b>${n}</b>${icon('plus', 16)}</button>
     <span id="audio">${sound}</span>${settings}</div></div>`
   }
   function backdrop(asset, id, key) {
@@ -169,16 +180,15 @@
         <div class="port-outfits" role="group" aria-label="选择服装"></div>
       </section>
       <nav class="port-foot" aria-label="大厅菜单">${navItems.map(([k, title]) => {
-        const dot = (k === 'crusade' && window.StarCrusade && (window.StarCrusade.loadState?.()?.cleared?.length || 0) < 12) ||
-          (k === 'cards' && st.pool.tickets) ||
+        const dot = (k === 'cards' && st.pool.tickets) ||
           (k === 'blade' && st.pool.owned?.some((u) => !st.trained?.[u])) ||
           (k === 'book' && st.campaign && ((window.Campaign?.homeward?.list?.(st) || []).some((s) => s.open && !s.read) || (window.Campaign?.keepsake?.all?.(st.campaign) || []).some((s) => s.open && !s.replies.length)))
-        const glyph = k === 'crusade' ? (harborGlyph('crusade') || crusadeGlyphFallback) : harborGlyph(k)
-        return `<button data-port="${k}"${k === 'crusade' ? ' class="is-crusade-dock"' : ''}><span class="port-badge">${glyph}${dot ? '<i></i>' : ''}</span>${title}</button>`
+        const glyph = k === 'sea' ? (harborGlyph('frontier') || crusadeGlyphFallback) : harborGlyph(k)
+        return `<button data-port="${k}"><span class="port-badge">${glyph}${dot ? '<i></i>' : ''}</span>${title}</button>`
       }).join('')}
        <button data-port="frontier" class="az-expedition"><img src="${asset('isle'+ Math.min(6,1+Math.floor((st.campaign?.cleared||0)/5))+'.webp')}" alt="">
-        <span class="az-star">${harborGlyph('frontier')}</span>
-        <span class="az-gate"><b>星夜远征</b><small>${progress(st)}</small></span>${arrow}
+        <span class="az-star">${window.StarCrusade ? (harborGlyph('crusade') || crusadeGlyphFallback) : harborGlyph('frontier')}</span>
+        <span class="az-gate"><b>${window.StarCrusade ? '星夜讨伐' : '星夜远征'}</b><small>${crusadeProgress(st)}</small></span>${arrow}
        </button>
       </nav>
     </div>`
@@ -429,16 +439,17 @@
       video: () => (G.heroVideo ? G.heroVideo(active.id) : G.art(active.id)),
       go: () => (active.id === 4 ? (G.queenPrep ? G.queenPrep() : G.summon()) : G.start(active.id)),
       after: () => (active.id === 4 ? G.practice(4) : G.afterhours(active.id)),
-      crusade: () => (G.crusade ? G.crusade() : G.frontier()),
-      frontier: () => G.frontier(),
+      crusade: () => (G.crusade ? G.crusade('stages') : G.frontier()),
+      sea: () => G.frontier(),
+      frontier: () => (window.StarCrusade && G.crusade ? G.crusade('stages') : G.frontier()),
       date: () => (active.id === 4 ? (G.queenDate ? G.queenDate() : G.card(4)) : G.date(active.id, now())),
       zoom: () => (ensemble && G.ensembleArt ? G.ensembleArt() : G.art(active.id)),
       more: () => G.info(active.id),
       fitting: () => G.dressing(),
       blade: () => G.practice(active.id),
       book: () => G.memories(active.id <= 3 ? active.id : st.featured || 1),
-      cards: () => G.summon(),
-      team: () => G.gallery(),
+      cards: () => (window.StarCrusade && G.crusade ? G.crusade('gacha') : G.summon()),
+      team: () => (window.StarCrusade && G.crusade ? G.crusade('harem') : G.gallery()),
     }
     root.onpointermove = (e) => {
       if (!ensemble || e.pointerType === 'touch') return
