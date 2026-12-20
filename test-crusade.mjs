@@ -73,6 +73,7 @@ test('20 位五属性成年伙伴、11 套 UR/SSR 闺房褪衣 CG、女皇战后
   for (let id = 1; id <= 20; id++) {
     const h = StarCrusade.heroById(id)
     assert.ok(h && h.basic?.name && h.skill?.name && h.ult?.name && h.cutinLine && h.fxId >= 1 && h.fxId <= 8)
+    assert.ok(h.voiceType >= 1 && h.voiceType <= 4, '每位角色必须绑定四大色情娇喘声线之一')
     assert.ok(existsSync(new URL(`assets/asset${id}.webp`, here)), `assets/asset${id}.webp 必须存在`)
     if (h.stripArt) {
       stripRosterCount++
@@ -80,6 +81,11 @@ test('20 位五属性成年伙伴、11 套 UR/SSR 闺房褪衣 CG、女皇战后
     }
   }
   assert.equal(stripRosterCount, 11, '4 位 UR 女皇 + 7 位人气 SSR 共计 11 套专属闺房褪衣 CG')
+
+  assert.equal(StarCrusade.EROTIC_SFX_FILES.length, 14, '必须包含完整的 14 段四声线普攻/战技/爆衣奥义/受击/湿吻色情音效')
+  for (const mp3 of StarCrusade.EROTIC_SFX_FILES) {
+    assert.ok(existsSync(new URL(`assets/${mp3}`, here)), `色情技能音效 assets/${mp3} 必须存在`)
+  }
 
   let outfitNodes = 0
   let videoNodes = 0

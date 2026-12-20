@@ -19,6 +19,22 @@
     17: 1, 18: 3, 19: 2, 20: 4,
   }
 
+  // 四大女性娇喘声线：1=御姐女王媚音、2=圣女湿润吐息、3=妖姬挑逗媚喘、4=兽耳甜腻娇啼
+  const VOICE_BY_ID = {
+    1: 3, 2: 2, 3: 4, 4: 1, 5: 1,
+    6: 3, 7: 3, 8: 2, 9: 1, 10: 1,
+    11: 2, 12: 2, 13: 3, 14: 2, 15: 1,
+    16: 1, 17: 3, 18: 4, 19: 2, 20: 3,
+  }
+
+  const EROTIC_SFX_FILES = [
+    'erotic_basic_1.mp3', 'erotic_skill_1.mp3', 'erotic_ult_1.mp3',
+    'erotic_basic_2.mp3', 'erotic_skill_2.mp3', 'erotic_ult_2.mp3',
+    'erotic_basic_3.mp3', 'erotic_skill_3.mp3', 'erotic_ult_3.mp3',
+    'erotic_basic_4.mp3', 'erotic_skill_4.mp3', 'erotic_ult_4.mp3',
+    'erotic_hit.mp3', 'erotic_caress.mp3',
+  ]
+
   // 全部 11 套第二形态私密闺房蕾丝 CG 清单（4 UR + 7 SSR）
   const ALL_BOUDOIR_ARTS = [
     'boudoir1.webp', 'boudoir2.webp', 'boudoir3.webp', 'boudoir4.webp',
@@ -248,7 +264,7 @@
       cutinLine: '「华丽谢幕的时间到啦——连同你的视线一起夺走♥！」',
       boudoirLine: '「失手被团长抓个正着……丝巾给你，今晚怪盗甘愿被你绑在床头。」',
     },
-  ].map((h) => ({ ...h, full: h.title + '·' + h.name, fxId: FX_BY_ID[h.id] || 1 }))
+  ].map((h) => ({ ...h, full: h.title + '·' + h.name, fxId: FX_BY_ID[h.id] || 1, voiceType: VOICE_BY_ID[h.id] || 1 }))
 
   // 12 关主线：关关解锁 11 套私密闺房褪衣 CG 或 5 段实机 MP4 剧情视频节点！
   const STAGES = [
@@ -630,6 +646,41 @@
     } catch {}
   }
 
+  // 角色色情娇喘/湿吻/裂帛音效播放器（兼容 HTTP 与离线单文件 Blob URL，自动避让重叠语音并随角色微调音色）
+  let activeEroticAudio = null
+  function playEroticSfx(st, asset, clipName, heroId = 0, delayMs = 0) {
+    if (st?.music === false || !asset || typeof Audio === 'undefined') return
+    const run = () => {
+      if (st?.music === false) return
+      try {
+        if (activeEroticAudio && !activeEroticAudio.paused) {
+          activeEroticAudio.pause()
+          activeEroticAudio.currentTime = 0
+        }
+        const audio = new Audio(asset(clipName))
+        const fxVol = Number.isFinite(st?.sound?.effects) ? st.sound.effects : 0.75
+        if (fxVol <= 0) return
+        audio.volume = Math.min(1, Math.max(0.18, fxVol * 0.96))
+        if (heroId > 0) {
+          const detune = (((heroId * 7) % 5) - 2) * 0.018
+          if ('preservesPitch' in audio) audio.preservesPitch = false
+          else if ('webkitPreservesPitch' in audio) audio.webkitPreservesPitch = false
+          audio.playbackRate = Math.max(0.92, Math.min(1.08, 1 + detune))
+        }
+        activeEroticAudio = audio
+        audio.play()?.catch?.(() => {})
+      } catch {}
+    }
+    if (delayMs > 0) setTimeout(run, delayMs)
+    else run()
+  }
+
+  function playHeroMoveEroticSfx(st, asset, hero, moveType) {
+    const vt = hero?.voiceType || 1
+    const key = moveType === 'ult' ? `erotic_ult_${vt}.mp3` : moveType === 'skill' ? `erotic_skill_${vt}.mp3` : `erotic_basic_${vt}.mp3`
+    playEroticSfx(st, asset, key, hero?.id || 0, 0)
+  }
+
   function normalizeSquad(st, cs) {
     const owned = allOwnedIds(st, cs)
     const clean = []
@@ -863,6 +914,7 @@
   function clearPopups(b) {
     b.shake = false
     b.lastChain = null
+    b.lastBossStrip = false
     for (const e of b.enemies) {
       e.popup = null
       e.moan = null
@@ -999,6 +1051,7 @@
     if (e.bossHero && (brokeNow || (e.hp > 0 && e.hp / e.maxHp <= 0.55))) {
       if (!e.stripped) {
         e.stripped = true
+        b.lastBossStrip = true
         e.moan = e.bossHero.hitLine
         b.log.unshift(`♥ 战损褪衣！「${e.bossHero.full}」护甲碎裂显露绯红媚态：${e.bossHero.hitLine}`)
       } else if (brokeNow) {
@@ -1018,6 +1071,7 @@
       b.phase = 'win'
       return
     }
+    let allyWasHit = false
     for (const e of b.enemies) {
       if (e.hp <= 0) continue
       if (e.broken) {
@@ -1045,6 +1099,7 @@
             totalHit += incoming
             t.lust = Math.min(100, t.lust + 18)
             if (incoming > 0) {
+              allyWasHit = true
               t.jiggle = true
               if (t.alive) t.moan = t.hero.hitLine
             }
@@ -1082,6 +1137,7 @@
       if (a.atkBuff > 0) a.atkBuff--
     }
     b.activeIdx = b.allies.findIndex((a) => a.alive)
+    return allyWasHit
   }
 
   function act(b, moveType) {
@@ -1223,19 +1279,20 @@
     if (b.enemies.every((e) => e.hp <= 0)) {
       b.phase = 'win'
       b.log.unshift(`✦ 讨伐凯旋！「${b.stage.name}」敌阵已被彻底击溃！`)
-      return { ok: true, cutin: b.cutin, fx, chain: b.lastChain }
+      return { ok: true, cutin: b.cutin, fx, chain: b.lastChain, actorHero: h, bossStripped: !!b.lastBossStrip, enemyTurnHit: false }
     }
 
     actor.acted = true
     const nextIdx = b.allies.findIndex((a, idx) => idx > b.activeIdx && a.alive && !a.acted)
+    let enemyTurnHit = false
     if (nextIdx >= 0) {
       b.activeIdx = nextIdx
     } else {
       const anyUnacted = b.allies.findIndex((a) => a.alive && !a.acted)
       if (anyUnacted >= 0) b.activeIdx = anyUnacted
-      else runEnemyTurn(b)
+      else enemyTurnHit = !!runEnemyTurn(b)
     }
-    return { ok: true, cutin: b.cutin, fx, chain: b.lastChain }
+    return { ok: true, cutin: b.cutin, fx, chain: b.lastChain, actorHero: h, bossStripped: !!b.lastBossStrip, enemyTurnHit }
   }
 
   function autoPickMove(b) {
@@ -1638,12 +1695,18 @@
 
     function performCommanderMove(cmdKey) {
       if (!battle || battle.phase !== 'play' || activeCutin) return
+      const actorBefore = battle.allies[battle.activeIdx]
       const res = commanderAct(battle, cmdKey)
       if (!res.ok) {
         toast?.(res.reason)
         return
       }
       if (res.heartbeat) playHeartbeat(st, true)
+      if (cmdKey === 'caress' || cmdKey === 'nectar') {
+        playEroticSfx(st, asset, 'erotic_caress.mp3', actorBefore?.id || 0, 0)
+      } else {
+        playEroticSfx(st, asset, 'erotic_skill_1.mp3', 9, 0)
+      }
       sfx?.('magic')
       render()
       triggerBattleVisualFx(res.fx)
@@ -1651,15 +1714,18 @@
 
     function performPlayerMove(moveType) {
       if (!battle || battle.phase !== 'play' || activeCutin) return
+      const actingHero = battle.allies[battle.activeIdx]?.hero
       const res = act(battle, moveType)
       if (!res.ok) {
         toast?.(res.reason)
         return
       }
+      const heroForVoice = res.actorHero || actingHero
       if (res.cutin) {
         activeCutin = res.cutin
         sfx?.('UR')
         playHeartbeat(st, true)
+        playHeroMoveEroticSfx(st, asset, heroForVoice, 'ult')
         render()
         triggerBattleVisualFx(res.fx)
         cutinTimer = setTimeout(() => {
@@ -1667,10 +1733,16 @@
           if (battle?.phase === 'win') settleVictory()
           render()
           scheduleAutoIfNeeded()
-        }, fastMode ? 650 : 1280)
+        }, fastMode ? 650 : 1450)
         return
       }
-      sfx?.(res.chain ? 'UR' : moveType === 'skill' ? 'magic' : 'hit')
+      sfx?.('weapon' + (heroForVoice?.fxId || 1))
+      playHeroMoveEroticSfx(st, asset, heroForVoice, moveType)
+      if (res.bossStripped) {
+        playEroticSfx(st, asset, 'erotic_hit.mp3', battle.bossHero?.id || 0, fastMode ? 280 : 540)
+      } else if (res.enemyTurnHit) {
+        playEroticSfx(st, asset, 'erotic_hit.mp3', 0, fastMode ? 320 : 580)
+      }
       if (battle.phase === 'win') settleVictory()
       render()
       triggerBattleVisualFx(res.fx)
@@ -2028,7 +2100,7 @@
               const dead = foe.hp <= 0
               const hpPct = Math.max(0, Math.min(100, Math.round((foe.hp / foe.maxHp) * 100)))
               const bossStripped = foe.bossHero && (foe.stripped || foe.broken || hpPct <= 55)
-              return `<div class="cr-enemy-card ${foe.slot === 'leader' ? 'is-leader' : 'is-vanguard'} ${isTargeted ? 'is-targeted' : ''} ${foe.broken ? 'is-broken' : ''} ${bossStripped ? 'is-boss-stripped' : ''} ${dead ? 'is-dead' : ''}" data-cr="target-enemy" data-val="${eIdx}" data-eidx="${eIdx}" role="button" tabindex="${dead ? -1 : 0}" aria-pressed="${isTargeted}" aria-label="锁定目标 ${foe.name}">
+              return `<div class="cr-enemy-card ${foe.slot === 'leader' ? 'is-leader' : 'is-vanguard'} ${isTargeted ? 'is-targeted' : ''} ${foe.broken ? 'is-broken' : ''} ${bossStripped ? 'is-boss-stripped' : ''} ${foe.popup ? 'is-hit-react' : ''} ${dead ? 'is-dead' : ''}" data-cr="target-enemy" data-val="${eIdx}" data-eidx="${eIdx}" role="button" tabindex="${dead ? -1 : 0}" aria-pressed="${isTargeted}" aria-label="锁定目标 ${foe.name}">
                 <div class="cr-boss-hud">
                   <div class="cr-bh-top">
                     <strong><i>${isTargeted ? '🎯 集火' : foe.roleTag}</i> ${foe.name}</strong>
@@ -2046,7 +2118,6 @@
                 <div class="cr-foe-stage">
                   ${foe.bossHero ? `<div class="cr-corrupt-queen ${bossStripped ? 'is-stripped' : ''}">
                     <img src="${artOf(foe.bossHero.id, bossStripped)}" alt="${foe.bossHero.full}">
-                    <div class="cr-minion-sprite" style="--foe:url('${asset('foe' + foe.foeId + '.webp')}')"></div>
                     ${bossStripped && !dead ? '<em class="cr-boss-blush-tag">♥ 破防褪衣</em>' : ''}
                   </div>` : `<div class="cr-monster-sprite" style="--foe:url('${asset('foe' + foe.foeId + '.webp')}')"></div>`}
                   ${foe.moan && !dead ? `<div class="cr-moan-bubble is-boss-moan">${foe.moan}</div>` : ''}
@@ -2381,7 +2452,12 @@
       if (actKey === 'prelude-go') {
         const [sidRaw, buffKey] = String(val).split(':')
         const buff = buffKey === 'none' ? null : buffKey
-        if (buff === 'lust') playHeartbeat(st, true)
+        if (buff === 'lust') {
+          playHeartbeat(st, true)
+          playEroticSfx(st, asset, 'erotic_caress.mp3', cs.squad[0] || 1, 0)
+        } else if (buff === 'shred') {
+          playEroticSfx(st, asset, 'erotic_skill_1.mp3', 9, 0)
+        }
         startStage(Number(sidRaw), false, buff)
         return
       }
@@ -2389,7 +2465,9 @@
         const stg = stageById(Number(val))
         if (stg?.surrender) {
           activeSurrender = { stage: stg, pickedIdx: null }
+          const bHero = heroById(stg.bossHeroId)
           playHeartbeat(st, true)
+          playEroticSfx(st, asset, 'erotic_hit.mp3', bHero?.id || 0, 0)
           sfx?.('magic')
           render()
         }
@@ -2401,14 +2479,15 @@
         activeSurrender.pickedIdx = idx
         const stg = activeSurrender.stage
         const bossId = stg.bossHeroId
+        const bHero = heroById(bossId)
         if (!cs.tamedBosses.includes(stg.id)) {
           cs.tamedBosses.push(stg.id)
           if (bossId) addHeroProgress(st, cs, bossId, 50, 4)
-          const bHero = heroById(bossId)
           if (bHero?.stripArt && !cs.outfits.includes(bHero.stripArt)) cs.outfits.push(bHero.stripArt)
           persistBoth()
         }
         playHeartbeat(st, true)
+        playHeroMoveEroticSfx(st, asset, bHero, 'ult')
         sfx?.('UR')
         render()
         return
@@ -2520,6 +2599,7 @@
         haremTouchQuote = touchLineFor(h, 'chest', res.bond)
         persistBoth()
         playHeartbeat(st, true)
+        playHeroMoveEroticSfx(st, asset, h, 'ult')
         sfx?.('UR')
         const extraMsg = res.newlyUnlockedVideo
           ? ` · 解锁三阶侍寝视频！`
@@ -2678,6 +2758,9 @@
         haremTouchQuote = touchLineFor(h, zone, bondNow)
         if (h.stripArt && zone === 'chest') haremStripped = true
         playHeartbeat(st, zone === 'chest')
+        if (zone === 'chest') playHeroMoveEroticSfx(st, asset, h, bondNow >= 3 ? 'skill' : 'basic')
+        else if (zone === 'legs') playEroticSfx(st, asset, 'erotic_caress.mp3', h.id, 0)
+        else playHeroMoveEroticSfx(st, asset, h, 'basic')
         sfx?.('magic')
         toast?.(`${h.name}脸颊绯红（好感 +1 → ♥${bondNow}）：${haremTouchQuote}`)
         render()
@@ -2785,6 +2868,9 @@
       clearTimeout(cutinTimer)
       clearTimeout(shakeTimer)
       clearTimeout(gachaTimer)
+      if (activeEroticAudio && !activeEroticAudio.paused) {
+        activeEroticAudio.pause()
+      }
       document.removeEventListener('keydown', onKey, true)
       root.remove()
     }
@@ -2795,6 +2881,7 @@
     STAGES,
     ELEM_META,
     ALL_BOUDOIR_ARTS,
+    EROTIC_SFX_FILES,
     COMMANDER_SKILLS,
     heroById,
     stageById,
