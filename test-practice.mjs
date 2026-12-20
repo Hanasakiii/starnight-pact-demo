@@ -8,13 +8,17 @@ class Element {
   classList = { toggle() {} }
   style = { setProperty() {} }
   set innerHTML(value) {
-    this.html = value
+    const hadDom = !!this.html
+    this.html = ''
     this.children.clear()
+    if (hadDom && this.focusout) this.focusout()
+    this.html = value
   }
   get innerHTML() {
     return this.html || ''
   }
   querySelector(key) {
+    if (key.startsWith('[data-hp="hit-') && !(this.html || '').includes(key.slice(1, -1))) return null
     if (!this.children.has(key)) this.children.set(key, new Element())
     return this.children.get(key)
   }
@@ -30,7 +34,14 @@ class Element {
   setAttribute() {}
   append() {}
   animate() {}
-  remove() {}
+  removeEventListener(name, cb) {
+    if (this[name] === cb) delete this[name]
+  }
+  remove() {
+    this.html = ''
+    this.children.clear()
+    if (this.focusout) this.focusout()
+  }
 }
 
 let clock = 0

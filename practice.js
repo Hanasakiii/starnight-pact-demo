@@ -230,8 +230,10 @@
       if (!hp) return
       hp.forEach((_, j) => {
         const m = target(j)
+        if (!m) return
         m.classList.toggle('hp-aimed', false)
-        m.querySelector('.hp-preview').textContent = ''
+        const p = m.querySelector('.hp-preview')
+        if (p) p.textContent = ''
       })
     }
     function showPreview(idx) {
@@ -295,8 +297,10 @@
       map.forEach(({ dmg, note }, j) => {
         if (!dmg && !note) return
         const m = target(j)
+        if (!m) return
         m.classList.toggle('hp-aimed', true)
-        m.querySelector('.hp-preview').textContent = (dmg ? '−' + dmg : '') + (dmg && note ? ' ' : '') + note
+        const p = m.querySelector('.hp-preview')
+        if (p) p.textContent = (dmg ? '−' + dmg : '') + (dmg && note ? ' ' : '') + note
       })
     }
     function snapshot() {
@@ -658,6 +662,11 @@
     reset(ctx.id || 1)
     return () => {
       window.removeEventListener?.('keydown', keydown)
+      live.removeEventListener?.('click', click)
+      live.removeEventListener?.('pointerover', over)
+      live.removeEventListener?.('focusin', over)
+      live.removeEventListener?.('pointerleave', clearPreview)
+      live.removeEventListener?.('focusout', clearPreview)
       clearTimeout(timer)
       cancelAnimationFrame(pulse)
       live.remove()
