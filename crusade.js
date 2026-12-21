@@ -4263,6 +4263,8 @@
     let haremStripped = false
     let haremFullscreen = false
     let haremSubTab = 'intimate'
+    let showHaremDrawer = false
+    let haremAvatarScrollLeft = 0
     let galleryTab = 'videos'
     let showPoolPreview = false
     let haremTouchQuote = ''
@@ -7691,8 +7693,9 @@
       const counterDiag = squadCounterStats(cs.squad, nextStg)
       const sqRes = squadResonances(cs.squad)
       const list = ROSTER.filter((h) => owned.has(h.id) && (roleFilter === 'all' || h.role === roleFilter))
+      const posLabels = ['① 先锋领队', '② 连携中坚', '③ 压阵支援']
       return `<div class="cr-hub is-clean-squad">
-        <div class="cr-squad-showcase">
+        <div class="cr-squad-showcase is-party-stage">
           <div class="cr-sq-header">
             <div class="cr-sq-title-row">
               <h3>出战编队 <b>战力 ${squadPower()}</b></h3>
@@ -7705,23 +7708,38 @@
             </div>
           </div>
 
-          <div class="cr-sq-slots">
-            ${cs.squad.map((id, i) => {
+          <div class="cr-sq-slots is-genshin-party">
+            ${[0, 1, 2].map((i) => {
+              const id = cs.squad[i]
+              if (!id) {
+                const canPickBelow = owned.size > cs.squad.length
+                return `<button type="button" class="cr-party-empty" data-cr="${canPickBelow ? 'auto-squad' : 'tab'}" data-val="${canPickBelow ? '' : 'gacha'}">
+                  <span class="cr-pe-ring" aria-hidden="true"></span>
+                  <i>+</i>
+                  <strong>${posLabels[i]} · 待上阵</strong>
+                  <small>${canPickBelow ? '点击下方角色卡或点此一键补齐编队' : st.pool.tickets >= 1 ? `持有 ${st.pool.tickets} 封契约信 · 点击前往召唤新姐妹` : '推进主线获取契约信召唤新姐妹'}</small>
+                </button>`
+              }
               const h = heroById(id)
               const lv = heroLevel(st, cs, id)
               const rel = heroRelic(st, cs, id)
               const stObj = levelStats(h, lv, rel)
               const countersNext = nextWeakSet.has(h.element)
-              return `<div class="cr-slot-pillar rank-${h.rank.toLowerCase()}">
-                <div class="cr-sp-pic">
+              const em = ELEM_META[h.element] || ELEM_META.火
+              return `<div class="cr-slot-pillar is-standing-pillar rank-${h.rank.toLowerCase()}" style="--ec:${em.color}">
+                <div class="cr-sp-pic" role="button" tabindex="0" data-cr="inspect-hero" data-val="${h.id}" title="进入${h.full}闺房侍寝">
                   <img src="${artOf(id, wearsStripInField(id))}" alt="${h.full}" decoding="async">
+                  <span class="cr-sp-aura" aria-hidden="true"></span>
                   ${countersNext ? `<em class="cr-counter-badge">✦ 克制</em>` : ''}
-                  <span class="cr-sp-pos">${['先锋领队', '连携中坚', '压阵支援'][i]}</span>
+                  <span class="cr-sp-pos">${posLabels[i]}</span>
                 </div>
                 <div class="cr-sp-meta">
-                  <strong><i>${h.rank}</i> ${h.full} <em>Lv.${lv}</em></strong>
+                  <div class="cr-sp-head">
+                    <strong><i>${h.rank}</i> ${h.full} <em>Lv.${lv}</em></strong>
+                    ${cs.squad.length > 1 ? `<button type="button" class="cr-sp-remove" data-cr="toggle-squad" data-val="${h.id}" title="将${h.name}移出编队">下阵</button>` : ''}
+                  </div>
                   <span class="cr-persona-chip">${h.personaTag}</span>
-                  <span>${ELEM_META[h.element].icon}${h.element}·${h.role} · 攻 ${stObj.atk} · 血 ${stObj.maxHp}</span>
+                  <span class="cr-sp-stats">${em.icon}${h.element}·${h.role} · 攻 <b>${stObj.atk}</b> · 血 <b>${stObj.maxHp}</b> · 速 <b>${stObj.spd}</b></span>
                   <button type="button" class="cr-relic-slot ${rel ? 'is-equipped' : ''}" data-cr="cycle-relic" data-val="${h.id}" title="${rel ? rel.desc : '点击切换已解锁闺房秘饰'}">
                     <div>
                       <b>${rel ? `${rel.icon} ${rel.name}` : `💍 佩戴秘饰 (${cs.relics.length}/${CRUSADE_RELICS.length})`}</b>
@@ -7739,27 +7757,29 @@
           </div>
         </div>
 
-        <div class="cr-filter-bar">
-          ${[['all', 'sparkle', `全部 (${owned.size})`], ['强袭', 'flame', '强袭'], ['破盾', 'bolt', '破盾'], ['守护', 'shield', '守护'], ['治愈', 'droplet', '治愈']].map(([k, ic, label]) =>
-            `<button type="button" class="${roleFilter === k ? 'on' : ''}" data-cr="filter" data-val="${k}">${crSvg(ic, 13)}<span>${label}</span></button>`).join('')}
-        </div>
+        <div class="cr-squad-roster-dock">
+          <div class="cr-filter-bar">
+            ${[['all', 'sparkle', `全部 (${owned.size})`], ['强袭', 'flame', '强袭'], ['破盾', 'bolt', '破盾'], ['守护', 'shield', '守护'], ['治愈', 'droplet', '治愈']].map(([k, ic, label]) =>
+              `<button type="button" class="${roleFilter === k ? 'on' : ''}" data-cr="filter" data-val="${k}">${crSvg(ic, 13)}<span>${label}</span></button>`).join('')}
+          </div>
 
-        <div class="cr-roster-cards is-compact-roster">
-          ${list.map((h) => {
-            const on = inSquad.has(h.id)
-            const lv = heroLevel(st, cs, h.id)
-            const stObj = levelStats(h, lv)
-            const countersNext = nextWeakSet.has(h.element)
-            return `<button type="button" class="cr-rcard ${on ? 'in-squad' : ''}" data-cr="toggle-squad" data-val="${h.id}">
-              <img src="${artOf(h.id, wearsStripInField(h.id))}" alt="${h.name}" loading="lazy" decoding="async">
-              <div class="cr-rc-info">
-                <strong>${h.rank}·${h.name} <small>Lv.${lv}</small></strong>
-                <span>${ELEM_META[h.element].icon}${h.element}·${h.role} ${countersNext ? '<em class="cr-counter-chip">克制</em>' : `· ${stObj.power}`}</span>
-                <small class="cr-rc-persona">${h.personaTag}</small>
-              </div>
-              <i class="cr-rc-tag">${on ? '✓' : '上阵'}</i>
-            </button>`
-          }).join('')}
+          <div class="cr-roster-cards is-compact-roster">
+            ${list.map((h) => {
+              const on = inSquad.has(h.id)
+              const lv = heroLevel(st, cs, h.id)
+              const stObj = levelStats(h, lv)
+              const countersNext = nextWeakSet.has(h.element)
+              return `<button type="button" class="cr-rcard ${on ? 'in-squad' : ''}" data-cr="toggle-squad" data-val="${h.id}">
+                <img src="${artOf(h.id, wearsStripInField(h.id))}" alt="${h.name}" loading="lazy" decoding="async">
+                <div class="cr-rc-info">
+                  <strong>${h.rank}·${h.name} <small>Lv.${lv}</small></strong>
+                  <span>${ELEM_META[h.element].icon}${h.element}·${h.role} ${countersNext ? '<em class="cr-counter-chip">克制</em>' : `· ${stObj.power}`}</span>
+                  <small class="cr-rc-persona">${h.personaTag}</small>
+                </div>
+                <i class="cr-rc-tag">${on ? '✓' : '上阵'}</i>
+              </button>`
+            }).join('')}
+          </div>
         </div>
       </div>`
     }
@@ -7809,43 +7829,37 @@
       const urLeft = Math.max(1, 20 - cs.noUR)
       const pityPct = Math.min(100, Math.round(((20 - urLeft) / 20) * 100))
       const featuredPool = ROSTER.filter((h) => h.rank !== 'UR')
-      return `<div class="cr-hub is-clean-gacha">
-        <div class="cr-gacha-stage">
-          <div class="cr-ur-showcase">
+      const featuredSsrs = [1, 2, 3, 12].map((id) => heroById(id)).filter(Boolean)
+      return `<div class="cr-hub is-clean-gacha ${showPoolPreview ? 'has-pool-open' : 'is-wish-fullscreen'}">
+        <div class="cr-gacha-stage is-genshin-wish">
+          <div class="cr-ur-showcase is-wish-accordion" aria-label="四大UR女皇祈愿立绘海报">
             ${[4, 9, 10, 11].map((id) => {
               const h = heroById(id)
-              return `<div class="cr-ur-pillar" role="button" tabindex="0" data-cr="inspect-hero" data-val="${id}" aria-label="鉴赏 UR ${h.full}">
+              const em = ELEM_META[h.element] || ELEM_META.火
+              return `<div class="cr-ur-pillar" style="--ec:${em.color}" role="button" tabindex="0" data-cr="inspect-hero" data-val="${id}" aria-label="鉴赏 UR ${h.full}">
                 <img src="${artOf(id, wearsStripInField(id))}" alt="${h.name}" decoding="async">
-                <em>UR</em>
-                <span><i>${ELEM_META[h.element].icon}${h.element} · ${h.role}</i><b>${h.full}</b><small>${h.personaTag}</small></span>
+                <em>UR · ${em.icon}</em>
+                <span>
+                  <i>${em.icon}${h.element} · ${h.role}</i>
+                  <b>${h.full}</b>
+                  <small>${h.personaTag}</small>
+                  <q class="cr-ur-hover-quote">${h.whisper}</q>
+                </span>
               </div>`
             }).join('')}
           </div>
-          <div class="cr-gacha-panel">
-            <div class="cr-gp-top">
-              <h3>绯月星坛 · 群芳缔约</h3>
-              <button type="button" class="cr-pill" data-cr="toggle-pool-preview" aria-expanded="${showPoolPreview}">📖 卡池一览 ${showPoolPreview ? '▴' : '▾'}</button>
-            </div>
-            <p>十连必得 <b>SSR / UR</b> · 全 UR/SSR 均解锁<b>双形态闺房褪衣 CG</b></p>
-            <div class="cr-pity-box">
-              <div class="cr-pity-top">
-                <span>${crSvg('crown', 13)} 再抽 <b>${urLeft}</b> 次必出 UR</span>
-                <div class="cr-rate-chips"><em>UR 6%</em><em>SSR 32%</em><em>SR 62%</em></div>
+          <div class="cr-gacha-panel is-wish-altar">
+            <div class="cr-wish-head">
+              <div class="cr-gp-top">
+                <span class="cr-wish-ribbon">✦ 限定群芳祈愿 · 褪衣CG全配 ✦</span>
+                <button type="button" class="cr-pill" data-cr="toggle-pool-preview" aria-expanded="${showPoolPreview}">📖 卡池一览 ${showPoolPreview ? '▴' : '▾'}</button>
               </div>
-              <div class="cr-pity-track"><i style="width:${Math.max(8, pityPct)}%"></i></div>
+              <h3>绯月星坛 · 二十群芳缔约</h3>
+              <p>十连必出 <b>SSR / UR</b> · 全 12 位 UR/SSR 均解锁<b>双形态闺房褪衣 CG</b></p>
             </div>
-            <div class="cr-ticket-bar">
-              <span>💌 契约信 <b>${st.pool.tickets}</b> 封</span>
-              <span>🎁 绯香 <b>${cs.gifts}</b> 瓶</span>
-              <span>♥ 收录 <b>${owned.length}/20</b></span>
-            </div>
-            <div class="cr-draw-btns">
-              <button type="button" class="ctl" data-cr="pull" data-val="1" ${st.pool.tickets < 1 ? 'disabled' : ''}>单抽 (1封)</button>
-              <button type="button" class="ctl gold" data-cr="pull" data-val="10" ${st.pool.tickets < 10 ? 'disabled' : ''}>${crSvg('sparkle', 14)} 十连召唤 (10封)</button>
-              <button type="button" class="ctl" data-cr="pull-trial">免费十连试抽</button>
-            </div>
+
             ${pullResults ? `<div class="cr-pull-results">
-              <h4>${pullResults.trial ? '试抽预览（不耗信 · 点击卡牌鉴赏）' : '✦ 缔约结果（点击卡牌直入闺房）'}</h4>
+              <h4>${pullResults.trial ? '试抽预览（不耗信 · 点击卡牌直入闺房鉴赏）' : '✦ 缔约结果（点击卡牌直入闺房互动）'}</h4>
               <div class="cr-pull-grid">
                 ${pullResults.list.map(({ hero, isNew }, idx) => `<button type="button" class="cr-pcard rank-${hero.rank.toLowerCase()}" style="--i:${idx}" data-cr="inspect-hero" data-val="${hero.id}">
                   <img src="${artOf(hero.id)}" alt="${hero.name}" decoding="async">
@@ -7854,7 +7868,50 @@
                   <b>${hero.element}·${hero.name}</b>
                 </button>`).join('')}
               </div>
-            </div>` : ''}
+            </div>` : `<div class="cr-wish-ssr-showcase" aria-label="当期精选SSR女伴">
+              <div class="cr-wss-head">
+                <span>♥ 当期精选盛装 SSR（点击预览声线与褪衣 CG）</span>
+                <em>+4 SSR · 8 SR</em>
+              </div>
+              <div class="cr-wss-row">
+                ${featuredSsrs.map((sh) => `<button type="button" class="cr-wss-chip ${ownedSet.has(sh.id) ? 'is-got' : ''}" data-cr="inspect-hero" data-val="${sh.id}">
+                  <img src="${artOf(sh.id, wearsStripInField(sh.id))}" alt="${sh.name}" decoding="async">
+                  <div>
+                    <b><i>SSR</i> ${sh.name}</b>
+                    <small>${ELEM_META[sh.element].icon}${sh.element}·${sh.role}</small>
+                  </div>
+                </button>`).join('')}
+              </div>
+            </div>`}
+
+            <div class="cr-wish-footer">
+              <div class="cr-pity-box">
+                <div class="cr-pity-top">
+                  <span>${crSvg('crown', 13)} 再抽 <b>${urLeft}</b> 次必出 UR 女皇</span>
+                  <div class="cr-rate-chips"><em>UR 6%</em><em>SSR 32%</em><em>SR 62%</em></div>
+                </div>
+                <div class="cr-pity-track"><i style="width:${Math.max(8, pityPct)}%"></i></div>
+              </div>
+              <div class="cr-ticket-bar">
+                <span>💌 契约信 <b>${st.pool.tickets}</b> 封</span>
+                <span>🎁 绯香 <b>${cs.gifts}</b> 瓶</span>
+                <span>♥ 收录 <b>${owned.length}/20</b></span>
+              </div>
+              <div class="cr-draw-btns is-wish-dock">
+                <button type="button" class="ctl cr-wish-btn is-single" data-cr="pull" data-val="1" ${st.pool.tickets < 1 ? 'disabled' : ''}>
+                  <b>单次祈愿</b>
+                  <small>💌 × 1</small>
+                </button>
+                <button type="button" class="ctl gold cr-wish-btn is-ten" data-cr="pull" data-val="10" ${st.pool.tickets < 10 ? 'disabled' : ''}>
+                  <b>${crSvg('sparkle', 15)} 十连绯月祈愿</b>
+                  <small>💌 × 10 · 必出 SSR/UR</small>
+                </button>
+                <button type="button" class="ctl cr-wish-btn is-trial" data-cr="pull-trial">
+                  <b>免费试抽</b>
+                  <small>十连体验</small>
+                </button>
+              </div>
+            </div>
           </div>
         </div>
 
@@ -7878,10 +7935,99 @@
       </div>`
     }
 
+    const GENSHIN_ELEM_THEME = {
+      月: { main: '#d89eff', glow: '#a450ff', deep: '#220b38', tint: 'rgba(154, 68, 235, .32)' },
+      水: { main: '#7ce8ff', glow: '#2eb8ff', deep: '#0a233f', tint: 'rgba(46, 166, 242, .30)' },
+      风: { main: '#84f5cb', glow: '#2ad69f', deep: '#0b2d2a', tint: 'rgba(44, 206, 154, .28)' },
+      火: { main: '#ff8093', glow: '#ff3868', deep: '#3b0b1e', tint: 'rgba(235, 52, 102, .32)' },
+      光: { main: '#ffe394', glow: '#ffb84a', deep: '#35200c', tint: 'rgba(244, 184, 72, .30)' },
+    }
+
+    function orderedHaremRoster() {
+      const owned = new Set(allOwnedIds(st, cs))
+      const rankWeight = { UR: 0, SSR: 1, SR: 2 }
+      return [...ROSTER].sort((a, b) => {
+        const oa = owned.has(a.id) ? 0 : 1
+        const ob = owned.has(b.id) ? 0 : 1
+        if (oa !== ob) return oa - ob
+        const sa = cs.squad.indexOf(a.id)
+        const sb = cs.squad.indexOf(b.id)
+        const ia = sa >= 0 ? sa : 99
+        const ib = sb >= 0 ? sb : 99
+        if (ia !== ib) return ia - ib
+        const ra = rankWeight[a.rank] ?? 3
+        const rb = rankWeight[b.rank] ?? 3
+        if (ra !== rb) return ra - rb
+        return a.id - b.id
+      })
+    }
+
+    function switchHaremHero(nextId, dir = 1) {
+      const target = heroById(Number(nextId))
+      if (!target) return
+      const rail = root.querySelector('.cr-gh-avatars')
+      if (rail) haremAvatarScrollLeft = rail.scrollLeft
+      const changed = inspectedHeroId !== target.id
+      inspectedHeroId = target.id
+      haremStripped = wearsStripInField(target.id)
+      haremTouchQuote = ''
+      showHaremDrawer = false
+      sfx?.('tap')
+      render()
+      const newRail = root.querySelector('.cr-gh-avatars')
+      if (newRail) {
+        newRail.scrollLeft = haremAvatarScrollLeft
+        const activeAva = newRail.querySelector('.cr-gh-ava.on')
+        if (activeAva) {
+          const rLeft = activeAva.offsetLeft
+          const rRight = rLeft + activeAva.offsetWidth
+          if (rLeft < newRail.scrollLeft + 24 || rRight > newRail.scrollLeft + newRail.clientWidth - 24) {
+            newRail.scrollTo?.({ left: Math.max(0, rLeft - newRail.clientWidth * 0.42), behavior: 'smooth' })
+          }
+        }
+      }
+      if (changed && !cs.liteFx) {
+        const figEl = root.querySelector('.cr-gh-figure')
+        const rightEl = root.querySelector('.cr-gh-right')
+        const leftEl = root.querySelector('.cr-gh-identity')
+        figEl?.animate?.(
+          [
+            { opacity: 0.12, transform: `translate3d(${dir * 32}px, 6px, 0) scale(0.972)` },
+            { opacity: 1, transform: 'translate3d(0, 0, 0) scale(1)' },
+          ],
+          { duration: 260, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' },
+        )
+        rightEl?.animate?.(
+          [
+            { opacity: 0.25, transform: 'translate3d(16px, 0, 0)' },
+            { opacity: 1, transform: 'translate3d(0, 0, 0)' },
+          ],
+          { duration: 230, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' },
+        )
+        leftEl?.animate?.(
+          [
+            { opacity: 0.3, transform: 'translate3d(-12px, 0, 0)' },
+            { opacity: 1, transform: 'translate3d(0, 0, 0)' },
+          ],
+          { duration: 220, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' },
+        )
+      }
+    }
+
+    function stepHaremHero(delta) {
+      const ordered = orderedHaremRoster()
+      if (!ordered.length) return
+      const idx = Math.max(0, ordered.findIndex((x) => x.id === inspectedHeroId))
+      const next = ordered[(idx + delta + ordered.length) % ordered.length]
+      if (next) switchHaremHero(next.id, delta >= 0 ? 1 : -1)
+    }
+
     function renderHarem() {
       const owned = new Set(allOwnedIds(st, cs))
-      const h = heroById(inspectedHeroId) || ROSTER[0]
+      const ordered = orderedHaremRoster()
+      const h = heroById(inspectedHeroId) || ordered[0] || ROSTER[0]
       const isOwned = owned.has(h.id)
+      const inSquad = cs.squad.includes(h.id)
       const lv = heroLevel(st, cs, h.id)
       const rel = heroRelic(st, cs, h.id)
       const stObj = levelStats(h, lv, rel)
@@ -7890,11 +8036,18 @@
       const tier2 = isStripUnlocked(st, cs, h)
       const videoStage = videoStageForHero(h.id)
       const tier3 = bond >= 20 || (videoStage?.unlockVideo && cs.videos.includes(videoStage.unlockVideo.key))
-      const showStrip = h.stripArt && haremStripped
+      const showStrip = !!(h.stripArt && haremStripped)
       const permanentStrip = cs.wearStrip.includes(h.id)
       const bossTameStage = surrenderStageForHero(h.id)
       const pleasure = Math.min(100, pleasureByHero[h.id] || 0)
+      const pStage = pleasure >= 80 ? 3 : pleasure >= 40 ? 2 : 1
+      const blushAlpha = (0.12 + (pleasure / 100) * 0.54).toFixed(2)
+      const sweatAlpha = pleasure >= 35 ? Math.min(0.92, (pleasure - 25) / 72).toFixed(2) : '0'
       const bondPct = Math.min(100, Math.round((bond / 20) * 100))
+      const em = ELEM_META[h.element] || ELEM_META.火
+      const et = GENSHIN_ELEM_THEME[h.element] || GENSHIN_ELEM_THEME.火
+      const vMeta = VOICE_META[h.voiceType] || VOICE_META[1]
+      const rPassive = ROLE_PASSIVES[h.role]
       const nextBondGoal = !tier1
         ? `再升 ${Math.max(1, 3 - bond)} 点好感解锁【微醺深触喘息】`
         : !tier2
@@ -7903,155 +8056,230 @@
             ? `再升 ${Math.max(1, 20 - bond)} 点好感解锁【专属侍寝视频】`
             : '✦ 三阶闺房亲密特权已全部解锁'
 
-      return `<div class="cr-hub is-harem-hub">
-        <div class="cr-harem-detail is-boudoir-v2">
-          <div class="cr-hd-art rank-${h.rank.toLowerCase()} ${showStrip ? 'is-strip' : ''}">
-            <img src="${artOf(h.id, showStrip)}" alt="${h.full}" decoding="async">
-            <span class="cr-hd-rank"><i>${h.rank}</i> ${ELEM_META[h.element].icon}${h.element} · ${h.role}</span>
-            <button type="button" class="cr-zoom-boudoir" data-cr="toggle-fullscreen-boudoir" title="开启全屏 2.5D 烛光微视差直触侍寝">${crSvg('expand', 12)}<span>全屏 2.5D 侍寝</span></button>
-            <button type="button" class="cr-hotspot is-chest" data-cr="touch-hero" data-val="${h.id}:chest" title="轻揉酥胸" aria-label="轻揉酥胸"><i>♥</i></button>
-            <button type="button" class="cr-hotspot is-waist" data-cr="touch-hero" data-val="${h.id}:waist" title="抚弄纤腰" aria-label="抚弄纤腰"><i>♥</i></button>
-            <button type="button" class="cr-hotspot is-legs" data-cr="touch-hero" data-val="${h.id}:legs" title="摩挲丝袜" aria-label="摩挲丝袜"><i>♥</i></button>
-            <span class="cr-hd-pleasure-pill">♥ 快感 <b class="cr-hd-pleasure-val">${pleasure}%</b></span>
-            ${h.stripArt ? `<button type="button" class="cr-pose-btn" data-cr="toggle-strip">${showStrip ? '✦ 切回战斗盛装' : tier2 ? '👗 切换闺房褪衣CG' : '👗 试览闺房褪衣CG'}</button>` : ''}
+      return `<div class="cr-hub is-genshin-harem" style="--ec:${et.main};--ec-glow:${et.glow};--ec-deep:${et.deep};--ec-tint:${et.tint}">
+        <header class="cr-gh-topbar">
+          <button type="button" class="cr-gh-step" data-cr="step-harem" data-val="-1" aria-label="上一位女伴" title="上一位女伴 (←)">‹</button>
+          <div class="cr-gh-avatars" role="tablist" aria-label="二十群芳顶部切换栏">
+            ${ordered.map((item) => {
+              const got = owned.has(item.id)
+              const active = item.id === h.id
+              const itemElem = ELEM_META[item.element] || ELEM_META.火
+              const itemInSq = cs.squad.includes(item.id)
+              return `<button type="button" role="tab" aria-selected="${active}" class="cr-gh-ava rank-${item.rank.toLowerCase()} ${active ? 'on' : ''} ${got ? 'is-owned' : 'is-locked'}" style="--ac:${itemElem.color}" data-cr="select-harem" data-val="${item.id}" title="${item.rank} · ${item.full}${got ? ` (好感 ♥${heroBond(st, cs, item.id)})` : ' (待邂逅)'}">
+                <span class="cr-gha-ring">
+                  <img src="${artOf(item.id, wearsStripInField(item.id))}" alt="${item.name}" loading="lazy" decoding="async">
+                  <i class="cr-gha-elem">${itemElem.icon}</i>
+                  ${itemInSq ? '<u class="cr-gha-sq" title="出战中">⚔</u>' : !got ? '<u class="cr-gha-lock">🔒</u>' : ''}
+                </span>
+                <b>${item.name}</b>
+              </button>`
+            }).join('')}
+          </div>
+          <button type="button" class="cr-gh-step" data-cr="step-harem" data-val="1" aria-label="下一位女伴" title="下一位女伴 (→)">›</button>
+          <button type="button" class="cr-gh-all-btn ${showHaremDrawer ? 'on' : ''}" data-cr="toggle-harem-drawer" aria-expanded="${showHaremDrawer}">${crSvg('sparkle', 13)}<span>总览 ${owned.size}/20</span></button>
+        </header>
+
+        <div class="cr-gh-stage">
+          <div class="cr-gh-backdrop" aria-hidden="true">
+            <div class="cr-gh-bg-echo"><img src="${artOf(h.id, showStrip)}" alt="" decoding="async"></div>
+            <div class="cr-gh-aura"></div>
+            <span class="cr-gh-watermark">${em.icon}</span>
+            <div class="cr-gh-embers"><i></i><i></i><i></i><i></i><i></i><i></i></div>
           </div>
 
-          <div class="cr-hd-info">
-            <div class="cr-hd-header-v2">
-              <div class="cr-hd-title-block">
-                <div class="cr-hd-title-line">
-                  <h3>${h.full}</h3>
-                  <span class="cr-hd-bond-pill">♥ 好感 <b class="cr-hd-bond-val">${bond}</b></span>
-                  <span class="cr-hd-lv-pill">${isOwned ? `Lv.${lv}` : '尚未结契'}</span>
-                  <span class="cr-persona-chip">${h.personaTag}</span>
-                </div>
-                <p class="cr-hd-bio-line">${h.personaBio}</p>
+          <aside class="cr-gh-left">
+            <div class="cr-gh-identity">
+              <div class="cr-gh-rank-line">
+                <i class="cr-gh-rank rank-${h.rank.toLowerCase()}">${h.rank}</i>
+                <span class="cr-gh-elem-tag">${em.icon} ${h.element}系 · ${h.role}</span>
+                ${inSquad ? '<em class="cr-gh-squad-chip">⚔ 出战中</em>' : !isOwned ? '<em class="cr-gh-unowned-chip">待邂逅</em>' : ''}
               </div>
-              <div class="cr-hd-head-right">
-                <div class="cr-voice-audition" role="group" aria-label="真人声优声线试听">
-                  <span class="cr-va-label">${crSvg('voice', 11)} ${(VOICE_META[h.voiceType] || VOICE_META[1]).label}</span>
-                  <button type="button" class="cr-va-btn" data-cr="audition-voice" data-val="${h.id}:tease">🔊 微喘</button>
-                  <button type="button" class="cr-va-btn is-hot" data-cr="audition-voice" data-val="${h.id}:climax">♥ 绝顶</button>
-                </div>
-                <div class="cr-hd-mode-tabs" role="tablist" aria-label="闺房视图切换">
-                  <button type="button" role="tab" aria-selected="${haremSubTab === 'intimate'}" class="${haremSubTab === 'intimate' ? 'on' : ''}" data-cr="harem-subtab" data-val="intimate">♥ 闺房侍寝</button>
-                  <button type="button" role="tab" aria-selected="${haremSubTab === 'combat'}" class="${haremSubTab === 'combat' ? 'on' : ''}" data-cr="harem-subtab" data-val="combat">⚔ 战技与秘饰</button>
-                </div>
+              <h2>${h.full}</h2>
+              <div class="cr-gh-meta-pills">
+                <span class="cr-hd-lv-pill">${isOwned ? `Lv.${lv}` : '预览态'}</span>
+                <span class="cr-hd-bond-pill">♥ 好感 <b class="cr-hd-bond-val">${bond}</b></span>
+                <span class="cr-persona-chip">${h.personaTag}</span>
+              </div>
+              <p class="cr-gh-bio">${h.personaBio}</p>
+              <div class="cr-voice-audition is-gh-voice" role="group" aria-label="真人声优声线试听">
+                <span class="cr-va-label">${crSvg('voice', 11)} ${vMeta.label}</span>
+                <button type="button" class="cr-va-btn" data-cr="audition-voice" data-val="${h.id}:tease">🔊 微喘</button>
+                <button type="button" class="cr-va-btn is-hot" data-cr="audition-voice" data-val="${h.id}:climax">♥ 绝顶</button>
               </div>
             </div>
 
+            <nav class="cr-gh-vtabs" role="tablist" aria-label="角色详情分栏">
+              <button type="button" role="tab" aria-selected="${haremSubTab === 'intimate'}" class="${haremSubTab === 'intimate' ? 'on' : ''}" data-cr="harem-subtab" data-val="intimate">
+                <i aria-hidden="true">◆</i><span>♥ 闺房宠幸</span>
+              </button>
+              <button type="button" role="tab" aria-selected="${haremSubTab === 'combat'}" class="${haremSubTab === 'combat' ? 'on' : ''}" data-cr="harem-subtab" data-val="combat">
+                <i aria-hidden="true">◆</i><span>⚔ 属性与秘饰</span>
+              </button>
+              <button type="button" role="tab" aria-selected="${haremSubTab === 'skills'}" class="${haremSubTab === 'skills' ? 'on' : ''}" data-cr="harem-subtab" data-val="skills">
+                <i aria-hidden="true">◆</i><span>✦ 战技与奥义</span>
+              </button>
+            </nav>
+
+            <div class="cr-gh-pose-dock">
+              ${h.stripArt ? `<button type="button" class="cr-gh-pose-btn ${showStrip ? 'is-strip-on' : ''}" data-cr="toggle-strip">👗 ${showStrip ? '切回战斗盛装' : tier2 ? '切换闺房褪衣CG' : '试览闺房褪衣CG'}</button>` : ''}
+              <button type="button" class="cr-gh-pure-btn" data-cr="toggle-fullscreen-boudoir">${crSvg('expand', 12)}<span>纯净全屏 2.5D 直触</span></button>
+            </div>
+          </aside>
+
+          <div class="cr-gh-center">
+            <span class="cr-gh-pedestal" aria-hidden="true"></span>
+            <div class="cr-gh-figure ${showStrip ? 'is-strip' : ''} ${pStage === 3 ? 'is-climax' : pStage === 2 ? 'is-aroused' : ''}" style="--blush-alpha:${blushAlpha};--sweat-alpha:${sweatAlpha}">
+              <img class="cr-gh-portrait" src="${artOf(h.id, showStrip)}" alt="${h.full}" decoding="async">
+              <div class="cr-bt-blush" aria-hidden="true"></div>
+              <div class="cr-bt-sheen" aria-hidden="true"></div>
+              <div class="cr-bt-sweat" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+              <button type="button" class="cr-hotspot is-chest" data-cr="touch-hero" data-val="${h.id}:chest" title="轻揉酥胸" aria-label="轻揉酥胸"><i>♥</i><span>酥胸</span></button>
+              <button type="button" class="cr-hotspot is-waist" data-cr="touch-hero" data-val="${h.id}:waist" title="抚弄纤腰" aria-label="抚弄纤腰"><i>♥</i><span>纤腰</span></button>
+              <button type="button" class="cr-hotspot is-legs" data-cr="touch-hero" data-val="${h.id}:legs" title="摩挲丝袜" aria-label="摩挲丝袜"><i>♥</i><span>丝袜</span></button>
+            </div>
+            <span class="cr-gh-pleasure-pill">♥ 快感 <b class="cr-hd-pleasure-val">${pleasure}%</b> · 轻触立绘敏感带升温</span>
+          </div>
+
+          <section class="cr-gh-right" aria-label="${h.full}详情面板">
             ${haremSubTab === 'combat' ? `
-              <div class="cr-hd-combat-pane">
-                <div class="cr-hd-stat-strip">
-                  <span>兵装：<b>${h.job}</b></span>
-                  <span>生命 <b>${stObj.maxHp}</b></span>
-                  <span>攻击 <b>${stObj.atk}</b></span>
-                  <span>速度 <b>${stObj.spd}</b></span>
-                  <span>战力 <b>${stObj.power}</b></span>
+              <div class="cr-gh-panel-body is-combat-pane">
+                <div class="cr-gh-card">
+                  <div class="cr-ghc-head">
+                    <strong>角色属性 · ${h.job}</strong>
+                    <em>战力 ${stObj.power}</em>
+                  </div>
+                  <div class="cr-gh-stat-rows">
+                    <div><span>♥ 生命上限</span><b>${stObj.maxHp}</b></div>
+                    <div><span>⚔ 攻击强度</span><b>${stObj.atk}</b></div>
+                    <div><span>⚡ 敏捷速度</span><b>${stObj.spd}</b></div>
+                    <div><span>🎯 元素职能</span><b>${em.icon}${h.element} · ${h.role}</b></div>
+                  </div>
+                  <div class="cr-gh-dual-actions">
+                    <button type="button" class="ctl gold" data-cr="train-up" data-val="${h.id}" ${!isOwned || st.pool.tickets < 1 ? 'disabled' : ''}>⚡ 特训升级 (耗1信 · 余${st.pool.tickets})</button>
+                    ${isOwned
+                      ? `<button type="button" class="ctl ${inSquad ? 'is-on-squad' : ''}" data-cr="toggle-squad" data-val="${h.id}">${inSquad ? '✓ 已在出战小队' : '⚔ 编入出战小队'}</button>`
+                      : `<button type="button" class="ctl" data-cr="tab" data-val="gacha">✦ 前往召唤获取</button>`}
+                  </div>
                 </div>
-                <div class="cr-hd-skills">
-                  <div><b>普攻 · ${h.basic.name}</b>${h.basic.desc}</div>
-                  <div><b>战技 · ${h.skill.name}</b>${h.skill.desc}</div>
-                  <div><b>绝顶褪衣大招 · ${h.ult.name}</b>${h.ult.desc}</div>
+
+                <button type="button" class="cr-gh-card is-interactive ${rel ? 'is-equipped' : ''}" data-cr="cycle-relic" data-val="${h.id}">
+                  <div class="cr-ghc-row">
+                    <i class="cr-ghc-icon">${rel ? rel.icon : '💍'}</i>
+                    <div>
+                      <strong>${rel ? `情趣秘饰：${rel.name}` : `佩戴闺房情趣秘饰 (${cs.relics.length}/${CRUSADE_RELICS.length})`}</strong>
+                      <small>${rel ? rel.desc : '点击切换已解锁情趣信物提升暴击、吸血与绯欲'}</small>
+                    </div>
+                    <span class="cr-relic-cycle">${rel ? '切换' : '佩戴'}</span>
+                  </div>
+                </button>
+
+                ${h.stripArt ? `<button type="button" class="cr-gh-card is-interactive ${permanentStrip ? 'is-equipped' : ''}" data-cr="toggle-wear-strip" data-val="${h.id}" ${!tier2 ? 'disabled' : ''}>
+                  <div class="cr-ghc-row">
+                    <i class="cr-ghc-icon">👗</i>
+                    <div>
+                      <strong>${permanentStrip ? '战场常驻褪衣：已开启 ✓' : '战场常驻褪衣出战'}</strong>
+                      <small>${tier2 ? '直接穿着闺房私密蕾丝造型进入战斗' : '好感达 ♥10 或通关解锁褪衣 CG 后可开启'}</small>
+                    </div>
+                  </div>
+                </button>` : ''}
+              </div>
+            ` : haremSubTab === 'skills' ? `
+              <div class="cr-gh-panel-body is-skills-pane">
+                <div class="cr-gh-skill-card">
+                  <header><b>普攻 · ${h.basic.name}</b><em>+1✦ 战技点</em></header>
+                  <p>${h.basic.desc}</p>
                 </div>
-                <div class="cr-hd-loadout-row">
-                  <button type="button" class="cr-bexp-card is-relic" data-cr="cycle-relic" data-val="${h.id}">
-                    <i>${rel ? rel.icon : '💍'}</i>
-                    <div>
-                      <strong>${rel ? `秘饰：${rel.name}` : '佩戴闺房情趣秘饰'}</strong>
-                      <small>${rel ? rel.short : '点击切换已解锁秘饰提升属性'}</small>
-                    </div>
-                  </button>
-                  <button type="button" class="cr-bexp-card" data-cr="train-up" data-val="${h.id}" ${!isOwned || st.pool.tickets < 1 ? 'disabled' : ''}>
-                    <i>⚡</i>
-                    <div>
-                      <strong>特训升级 (消耗 1 封信)</strong>
-                      <small>当前持有 ${st.pool.tickets} 封契约信 · 直升等级与好感</small>
-                    </div>
-                  </button>
-                  ${h.stripArt && tier2 ? `<button type="button" class="cr-bexp-card ${permanentStrip ? 'is-unlocked' : ''}" data-cr="toggle-wear-strip" data-val="${h.id}">
-                    <i>👗</i>
-                    <div>
-                      <strong>${permanentStrip ? '常驻褪衣出战：已开启 ✓' : '设为战场常驻褪衣'}</strong>
-                      <small>穿着闺房私密蕾丝造型进入战斗</small>
-                    </div>
-                  </button>` : ''}
+                <div class="cr-gh-skill-card">
+                  <header><b>战技 · ${h.skill.name}</b><em>-1✦ 战技点</em></header>
+                  <p>${h.skill.desc}</p>
                 </div>
+                <div class="cr-gh-skill-card is-ult-card">
+                  <header><b>绝顶褪衣大招 · ${h.ult.name}</b><em>100%绯欲 / 揉捏顺从</em></header>
+                  <p>${h.ult.desc}</p>
+                </div>
+                ${rPassive ? `<div class="cr-gh-skill-card is-passive-card">
+                  <header><b>${h.role}专精 · ${rPassive.name}</b><em>常驻被动</em></header>
+                  <p>${rPassive.desc}</p>
+                </div>` : ''}
               </div>
             ` : `
-              <div class="cr-intimacy-bar-card">
-                <div class="cr-ibc-top">
-                  <div class="cr-ibc-steps">
-                    <span class="cr-im-step ${tier1 ? 'is-on' : ''}"><b>${tier1 ? '✦' : '①'} ♥3</b> 微醺深触</span>
-                    <span class="cr-im-step ${tier2 ? 'is-on' : ''}"><b>${tier2 ? '✦' : '②'} ♥10</b> ${h.stripArt ? '闺房褪衣CG' : '微醺常驻'}</span>
-                    <span class="cr-im-step ${tier3 ? 'is-on' : ''}"><b>${tier3 ? '✦' : '③'} ♥20</b> 侍寝动态视频</span>
+              <div class="cr-gh-panel-body is-intimate-pane">
+                <div class="cr-intimacy-bar-card">
+                  <div class="cr-ibc-top">
+                    <div class="cr-ibc-steps">
+                      <span class="cr-im-step ${tier1 ? 'is-on' : ''}"><b>${tier1 ? '✦' : '①'} ♥3</b> 微醺深触</span>
+                      <span class="cr-im-step ${tier2 ? 'is-on' : ''}"><b>${tier2 ? '✦' : '②'} ♥10</b> ${h.stripArt ? '闺房褪衣CG' : '微醺常驻'}</span>
+                      <span class="cr-im-step ${tier3 ? 'is-on' : ''}"><b>${tier3 ? '✦' : '③'} ♥20</b> 侍寝视频</span>
+                    </div>
                   </div>
-                  <button type="button" class="ctl gold cr-feed-incense-btn" data-cr="gift-incense" data-val="${h.id}" ${!isOwned || cs.gifts < 1 ? 'disabled' : ''}>🎁 喂催情绯香 (+5♥ · 余${cs.gifts})</button>
+                  <div class="cr-ibc-track-row">
+                    <div class="cr-im-track"><i class="cr-hd-bond-fill" style="width:${bondPct}%"></i></div>
+                    <small class="cr-hd-bond-goal">${nextBondGoal}</small>
+                  </div>
+                  <button type="button" class="ctl gold cr-feed-incense-btn is-full-btn" data-cr="gift-incense" data-val="${h.id}" ${!isOwned || cs.gifts < 1 ? 'disabled' : ''}>🎁 喂养催情绯香 (+5♥ · 持有 ${cs.gifts} 瓶)</button>
                 </div>
-                <div class="cr-ibc-track-row">
-                  <div class="cr-im-track"><i class="cr-hd-bond-fill" style="width:${bondPct}%"></i></div>
-                  <small class="cr-hd-bond-goal">${nextBondGoal}</small>
+
+                <div class="cr-boudoir-whisper-card">
+                  <div class="cr-bw-head">
+                    <span class="cr-bw-label">${haremTouchQuote ? (tier1 ? '♥ 微醺深触反馈' : '♥ 敏感带反馈') : '🌙 闺房私语'}</span>
+                    <div class="cr-bw-touches" role="group" aria-label="敏感部位抚摸">
+                      <button type="button" data-cr="touch-hero" data-val="${h.id}:chest">👙 酥胸</button>
+                      <button type="button" data-cr="touch-hero" data-val="${h.id}:waist">🎀 纤腰</button>
+                      <button type="button" data-cr="touch-hero" data-val="${h.id}:legs">🧦 丝袜</button>
+                    </div>
+                  </div>
+                  <p class="cr-bw-quote">${haremTouchQuote || h.boudoirLine}</p>
                 </div>
-              </div>
 
-              <div class="cr-boudoir-whisper-card">
-                <div class="cr-bw-head">
-                  <span class="cr-bw-label">${haremTouchQuote ? (tier1 ? '♥ 微醺深触反馈' : '♥ 敏感带反馈') : '🌙 闺房私语'}</span>
-                  <div class="cr-bw-touches" role="group" aria-label="敏感部位抚摸">
-                    <button type="button" data-cr="touch-hero" data-val="${h.id}:chest">👙 轻揉酥胸</button>
-                    <button type="button" data-cr="touch-hero" data-val="${h.id}:waist">🎀 抚弄纤腰</button>
-                    <button type="button" data-cr="touch-hero" data-val="${h.id}:legs">🧦 摩挲丝袜</button>
-                  </div>
+                <div class="cr-gh-exp-stack">
+                  <button type="button" class="cr-bexp-card is-tryst ${cs.completedTrysts?.includes(h.id) ? '' : 'is-unlocked'}" data-cr="open-tryst" data-val="${h.id}">
+                    <i>🌙</i>
+                    <div>
+                      <strong>${cs.completedTrysts?.includes(h.id) ? '重温闺房侍寝小剧场 ✓' : '闺房侍寝小剧场'}</strong>
+                      <small>${cs.completedTrysts?.includes(h.id) ? '专属双选夜话已收录' : '双选调情夜话 · 首次 +4♥ & +60经验'}</small>
+                    </div>
+                  </button>
+                  <button type="button" class="cr-bexp-card is-video ${tier3 ? 'is-unlocked' : ''}" data-cr="play-hero-video" data-val="${h.id}">
+                    <i>🎬</i>
+                    <div>
+                      <strong>${tier3 ? '▶ 播放专属侍寝动态视频' : '专属侍寝动态视频'}</strong>
+                      <small>${tier3 ? '实机 MP4 剧情已解锁' : `好感达 ♥20 或通关 ${videoStage?.code || '首领'} 解锁`}</small>
+                    </div>
+                  </button>
                 </div>
-                <p class="cr-bw-quote">${haremTouchQuote || h.boudoirLine}</p>
-              </div>
 
-              <div class="cr-boudoir-exp-grid">
-                <button type="button" class="cr-bexp-card is-tryst ${cs.completedTrysts?.includes(h.id) ? '' : 'is-unlocked'}" data-cr="open-tryst" data-val="${h.id}">
-                  <i>🌙</i>
-                  <div>
-                    <strong>${cs.completedTrysts?.includes(h.id) ? '重温侍寝小剧场 ✓' : '闺房侍寝小剧场'}</strong>
-                    <small>${cs.completedTrysts?.includes(h.id) ? '专属双选夜话已收录' : '双选调情剧情 · 首次 +4♥'}</small>
-                  </div>
-                </button>
-                <button type="button" class="cr-bexp-card is-25d" data-cr="toggle-fullscreen-boudoir">
-                  <i>🔍</i>
-                  <div>
-                    <strong>全屏 2.5D 烛光直触</strong>
-                    <small>视线微视差 · 揉至 100% 潮红绝顶</small>
-                  </div>
-                </button>
-                <button type="button" class="cr-bexp-card is-video ${tier3 ? 'is-unlocked' : ''}" data-cr="play-hero-video" data-val="${h.id}">
-                  <i>🎬</i>
-                  <div>
-                    <strong>${tier3 ? '▶ 播放侍寝视频' : '侍寝动态视频'}</strong>
-                    <small>${tier3 ? '实机 MP4 剧情已解锁' : `达 ♥20 或通关 ${videoStage?.code || '首领'} 解锁`}</small>
-                  </div>
-                </button>
+                ${(h.stripArt && tier2) || (bossTameStage && (cs.cleared.includes(bossTameStage.id) || tier2)) || h.id <= 4 ? `<div class="cr-hd-extra-strip">
+                  ${h.stripArt && tier2 ? `<button type="button" class="cr-extra-pill ${permanentStrip ? 'on' : ''}" data-cr="toggle-wear-strip" data-val="${h.id}">👗 ${permanentStrip ? '常驻褪衣出战 ✓' : '设为常驻褪衣出战'}</button>` : ''}
+                  ${bossTameStage && (cs.cleared.includes(bossTameStage.id) || tier2) ? `<button type="button" class="cr-extra-pill" data-cr="open-surrender" data-val="${bossTameStage.id}">♥ 重温女皇臣服调教</button>` : ''}
+                  ${h.id <= 4 ? `<button type="button" class="cr-extra-pill" data-cr="jump-date" data-val="${h.id}">💌 海港专属约会</button>` : ''}
+                </div>` : ''}
               </div>
-
-              ${(h.stripArt && tier2) || (bossTameStage && (cs.cleared.includes(bossTameStage.id) || tier2)) || h.id <= 4 ? `<div class="cr-hd-extra-strip">
-                ${h.stripArt && tier2 ? `<button type="button" class="cr-extra-pill ${permanentStrip ? 'on' : ''}" data-cr="toggle-wear-strip" data-val="${h.id}">👗 ${permanentStrip ? '常驻褪衣出战：已开启 ✓' : '设为战场常驻褪衣出战'}</button>` : ''}
-                ${bossTameStage && (cs.cleared.includes(bossTameStage.id) || tier2) ? `<button type="button" class="cr-extra-pill" data-cr="open-surrender" data-val="${bossTameStage.id}">♥ 重温女皇战后臣服调教</button>` : ''}
-                ${h.id <= 4 ? `<button type="button" class="cr-extra-pill" data-cr="jump-date" data-val="${h.id}">💌 前往海港专属约会</button>` : ''}
-              </div>` : ''}
             `}
-          </div>
-        </div>
+          </section>
 
-        <div class="cr-roster-rail is-compact-20" role="group" aria-label="二十群芳名录">
-          ${ROSTER.map((item) => {
-            const got = owned.has(item.id)
-            const itemBond = heroBond(st, cs, item.id)
-            return `<button type="button" class="cr-rthumb-v2 rank-${item.rank.toLowerCase()} ${item.id === h.id ? 'on' : ''} ${got ? '' : 'locked'}" data-cr="select-harem" data-val="${item.id}" aria-pressed="${item.id === h.id}">
-              <img src="${artOf(item.id, wearsStripInField(item.id))}" alt="${item.name}" loading="lazy" decoding="async">
-              <div class="cr-rt-meta">
-                <span><i>${item.rank}</i> ${ELEM_META[item.element].icon}</span>
-                <b>${item.name}</b>
-                <small>${got ? `♥ ${itemBond}` : '待邂逅'}</small>
+          ${showHaremDrawer ? `<div class="cr-gh-drawer-backdrop" data-cr="toggle-harem-drawer">
+            <div class="cr-gh-drawer" role="dialog" aria-label="二十群芳全员名录" onclick="event.stopPropagation()">
+              <div class="cr-ghd-head">
+                <h4>${crSvg('heart', 15)} 二十群芳全员总览 <em>已结契 ${owned.size} / 20（已拥有排前）</em></h4>
+                <button type="button" class="cr-pill" data-cr="toggle-harem-drawer">收起 ×</button>
               </div>
-            </button>`
-          }).join('')}
+              <div class="cr-ghd-grid">
+                ${ordered.map((item) => {
+                  const got = owned.has(item.id)
+                  const itemBond = heroBond(st, cs, item.id)
+                  const active = item.id === h.id
+                  return `<button type="button" class="cr-rthumb-v2 rank-${item.rank.toLowerCase()} ${active ? 'on' : ''} ${got ? '' : 'locked'}" data-cr="select-harem" data-val="${item.id}" aria-pressed="${active}">
+                    <img src="${artOf(item.id, wearsStripInField(item.id))}" alt="${item.name}" loading="lazy" decoding="async">
+                    <div class="cr-rt-meta">
+                      <span><i>${item.rank}</i> ${ELEM_META[item.element].icon}${item.element}·${item.role}</span>
+                      <b>${item.full}</b>
+                      <small>${got ? `Lv.${heroLevel(st, cs, item.id)} · ♥ ${itemBond}` : '待邂逅'}</small>
+                    </div>
+                  </button>`
+                }).join('')}
+              </div>
+            </div>
+          </div>` : ''}
         </div>
       </div>`
     }
@@ -8560,20 +8788,30 @@
         if (whisperP) whisperP.textContent = haremTouchQuote || h.boudoirLine
       }
 
-      const detail = root.querySelector('.cr-harem-detail')
+      const detail = root.querySelector('.cr-genshin-harem, .cr-harem-detail')
       if (detail) {
         const pleasure = Math.min(100, pleasureByHero[h.id] || 0)
-        const artBox = detail.querySelector('.cr-hd-art')
+        const pStage = pleasure >= 80 ? 3 : pleasure >= 40 ? 2 : 1
+        const blushAlpha = (0.12 + (pleasure / 100) * 0.54).toFixed(2)
+        const sweatAlpha = pleasure >= 35 ? Math.min(0.92, (pleasure - 25) / 72).toFixed(2) : '0'
+        const artBox = detail.querySelector('.cr-gh-figure, .cr-hd-art')
         if (artBox) {
           artBox.classList.toggle('is-strip', showStrip)
+          artBox.classList.toggle('is-climax', pStage === 3)
+          artBox.classList.toggle('is-aroused', pStage === 2)
+          artBox.style.setProperty('--blush-alpha', blushAlpha)
+          artBox.style.setProperty('--sweat-alpha', sweatAlpha)
           const img = artBox.querySelector('img')
           if (img && img.getAttribute('src') !== targetSrc) img.setAttribute('src', targetSrc)
         }
+        const echoImg = detail.querySelector('.cr-gh-bg-echo img')
+        if (echoImg && echoImg.getAttribute('src') !== targetSrc) echoImg.setAttribute('src', targetSrc)
         const pVal = detail.querySelector('.cr-hd-pleasure-val')
         if (pVal) pVal.textContent = `${pleasure}%`
-        const poseBtn = detail.querySelector('.cr-pose-btn')
+        const poseBtn = detail.querySelector('.cr-gh-pose-btn, .cr-pose-btn')
         if (poseBtn) {
-          poseBtn.textContent = showStrip ? '✦ 切回战斗盛装' : tier2 ? '👗 切换闺房褪衣CG' : '👗 试览闺房褪衣CG'
+          poseBtn.classList.toggle('is-strip-on', showStrip)
+          poseBtn.textContent = `👗 ${showStrip ? '切回战斗盛装' : tier2 ? '切换闺房褪衣CG' : '试览闺房褪衣CG'}`
         }
         const bVal = detail.querySelector('.cr-hd-bond-val')
         if (bVal) bVal.textContent = String(bond)
@@ -8605,8 +8843,6 @@
         }
         const bwQuote = detail.querySelector('.cr-bw-quote')
         if (bwQuote) bwQuote.textContent = haremTouchQuote || h.boudoirLine
-        const thumbBond = root.querySelector(`.cr-rthumb-v2[data-val="${h.id}"] small`)
-        if (thumbBond && allOwnedIds(st, cs).includes(h.id)) thumbBond.textContent = `♥ ${bond}`
       }
     }
     function render() {
@@ -8672,9 +8908,38 @@
         return
       }
       if (actKey === 'harem-subtab') {
-        haremSubTab = val === 'combat' ? 'combat' : 'intimate'
+        const nextSub = ['intimate', 'combat', 'skills'].includes(val) ? val : 'intimate'
+        if (haremSubTab === nextSub) return
+        const rail = root.querySelector('.cr-gh-avatars')
+        if (rail) haremAvatarScrollLeft = rail.scrollLeft
+        haremSubTab = nextSub
         sfx?.('tap')
         render()
+        const newRail = root.querySelector('.cr-gh-avatars')
+        if (newRail) newRail.scrollLeft = haremAvatarScrollLeft
+        if (!cs.liteFx) {
+          root.querySelector('.cr-gh-panel-body')?.animate?.(
+            [
+              { opacity: 0.2, transform: 'translateY(8px)' },
+              { opacity: 1, transform: 'translateY(0)' },
+            ],
+            { duration: 190, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' },
+          )
+        }
+        return
+      }
+      if (actKey === 'step-harem') {
+        stepHaremHero(Number(val) || 1)
+        return
+      }
+      if (actKey === 'toggle-harem-drawer') {
+        const rail = root.querySelector('.cr-gh-avatars')
+        if (rail) haremAvatarScrollLeft = rail.scrollLeft
+        showHaremDrawer = !showHaremDrawer
+        sfx?.('tap')
+        render()
+        const newRail = root.querySelector('.cr-gh-avatars')
+        if (newRail) newRail.scrollLeft = haremAvatarScrollLeft
         return
       }
       if (actKey === 'gallery-tab') {
@@ -9253,19 +9518,32 @@
       if (actKey === 'inspect-hero' || actKey === 'select-harem') {
         clearTimeout(gachaTimer)
         gachaCeremony = null
-        inspectedHeroId = Number(val)
+        const targetId = Number(val)
+        if (actKey === 'select-harem' && tab === 'harem') {
+          const ordered = orderedHaremRoster()
+          const oldIdx = ordered.findIndex((x) => x.id === inspectedHeroId)
+          const newIdx = ordered.findIndex((x) => x.id === targetId)
+          switchHaremHero(targetId, newIdx >= oldIdx ? 1 : -1)
+          return
+        }
+        inspectedHeroId = targetId
         haremStripped = wearsStripInField(inspectedHeroId)
         haremTouchQuote = ''
+        showHaremDrawer = false
         tab = 'harem'
         sfx?.('tap')
         render()
         return
       }
       if (actKey === 'toggle-strip') {
+        const rail = root.querySelector('.cr-gh-avatars')
+        if (rail) haremAvatarScrollLeft = rail.scrollLeft
         haremStripped = !haremStripped
         playHeartbeat(st, false)
         sfx?.('magic')
         render()
+        const newRail = root.querySelector('.cr-gh-avatars')
+        if (newRail) newRail.scrollLeft = haremAvatarScrollLeft
         return
       }
       if (actKey === 'audition-voice') {
@@ -9293,7 +9571,7 @@
           toast?.(`🔊 正在试听「${h.full}」贴耳挑逗微喘（${(VOICE_META[h.voiceType] || VOICE_META[1]).label}）`)
         }
         patchHaremTouchDOM(h, prevT2, prevT3)
-        const imgTarget = root.querySelector('.cr-bt-figure img') || root.querySelector('.cr-hd-art img')
+        const imgTarget = root.querySelector('.cr-bt-figure img') || root.querySelector('.cr-gh-portrait') || root.querySelector('.cr-hd-art img')
         imgTarget?.animate?.(
           [
             { transform: 'scale(1)' },
@@ -9351,7 +9629,7 @@
             : `${h.name}娇喘升温（快感 ${nextP}% · 好感 +1 → ♥${bondNow}）：${haremTouchQuote}`,
         )
         patchHaremTouchDOM(h, prevT2, prevT3)
-        const imgTarget = root.querySelector('.cr-bt-figure img') || root.querySelector('.cr-hd-art img')
+        const imgTarget = root.querySelector('.cr-bt-figure img') || root.querySelector('.cr-gh-portrait') || root.querySelector('.cr-hd-art img')
         imgTarget?.animate?.(
           [
             { transform: 'scale(1)' },
@@ -9410,8 +9688,8 @@
         }
         return
       }
-      if (!haremFullscreen) return
-      const theater = root.querySelector('.cr-boudoir-theater')
+      if (!haremFullscreen && (tab !== 'harem' || cs.liteFx)) return
+      const theater = haremFullscreen ? root.querySelector('.cr-boudoir-theater') : root.querySelector('.cr-hub.is-genshin-harem')
       if (!theater) return
       const cx = e.clientX
       const cy = e.clientY
@@ -9429,13 +9707,24 @@
     root.onpointerleave = () => {
       kneadHolding = false
       lastKneadPt = null
-      if (!haremFullscreen) return
-      const theater = root.querySelector('.cr-boudoir-theater')
+      const theater = root.querySelector('.cr-boudoir-theater') || root.querySelector('.cr-hub.is-genshin-harem')
       if (theater) {
         theater.style.setProperty('--mx', '0')
         theater.style.setProperty('--my', '0')
       }
     }
+    root.addEventListener(
+      'wheel',
+      (e) => {
+        const rail = e.target?.closest?.('.cr-gh-avatars')
+        if (!rail) return
+        if (Math.abs(e.deltaY) > Math.abs(e.deltaX) && rail.scrollWidth > rail.clientWidth) {
+          rail.scrollLeft += e.deltaY
+          e.preventDefault()
+        }
+      },
+      { passive: false },
+    )
 
     // 悬停 / 键盘聚焦技能与秘术按钮时：零重绘实时点亮目标框、闪烁即将碎裂的护盾格（◆）并悬浮元素反应/破防预演铭牌
     function clearLiveMovePreview() {
@@ -9582,6 +9871,25 @@
           e.stopPropagation()
           activePreludeStage = null
           render()
+          return
+        }
+        if (showHaremDrawer) {
+          e.preventDefault()
+          e.stopPropagation()
+          showHaremDrawer = false
+          render()
+          return
+        }
+      }
+      if (tab === 'harem' && !haremFullscreen && !activeTryst && !activeVideoModal && !activeSurrender && !showHaremDrawer) {
+        if (e.key === 'ArrowLeft' || e.key === '[') {
+          e.preventDefault()
+          stepHaremHero(-1)
+          return
+        }
+        if (e.key === 'ArrowRight' || e.key === ']') {
+          e.preventDefault()
+          stepHaremHero(1)
           return
         }
       }
