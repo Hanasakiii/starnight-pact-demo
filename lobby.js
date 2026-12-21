@@ -184,7 +184,7 @@
         const dot = (k === 'cards' && st.pool.tickets) ||
           (k === 'blade' && st.pool.owned?.some((u) => !st.trained?.[u])) ||
           (k === 'book' && st.campaign && ((window.Campaign?.homeward?.list?.(st) || []).some((s) => s.open && !s.read) || (window.Campaign?.keepsake?.all?.(st.campaign) || []).some((s) => s.open && !s.replies.length)))
-        const glyph = k === 'sea' ? (harborGlyph('frontier') || crusadeGlyphFallback) : harborGlyph(k)
+        const glyph = k === 'sea' && window.StarCrusade ? (harborGlyph('cinema') || harborGlyph('frontier') || crusadeGlyphFallback) : k === 'sea' ? (harborGlyph('frontier') || crusadeGlyphFallback) : harborGlyph(k)
         return `<button data-port="${k}"><span class="port-badge">${glyph}${dot ? '<i></i>' : ''}</span>${displayTitle}</button>`
       }).join('')}
        <button data-port="frontier" class="az-expedition"><img src="${asset('isle'+ Math.min(6,1+Math.floor((st.campaign?.cleared||0)/5))+'.webp')}" alt="">

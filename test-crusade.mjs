@@ -432,3 +432,70 @@ test('治愈/护盾专属视听分类、三部位弱点瞄准、绯欲燃魂增�
   assert.equal(bOd.sp, Math.min(bOd.maxSp, spBeforeParry + 1), '完美弹反应奖励 +1 战技点')
   assert.equal(bOd.round, 2, '弹反结算后正常推进至第 2 回合')
 })
+
+test('高策略战斗博弈：魔障护甲、前排掩护、二阶狂暴锁血震波、魅惑榨取催情引爆、动态战力同步与无脑普攻惩罚校验', () => {
+  const { StarCrusade } = loadCrusadeEnv()
+  const { engine } = StarCrusade
+  const bossStage = StarCrusade.stageById(9) // 3-3 血月女伯爵瑟琳娜
+
+  // 1. 验证【前排掩护】与【未破防魔障减伤】
+  const bCover = engine.createBattle({ squadIds: [1, 3, 2], stage: bossStage, levelFn: () => 11 })
+  assert.equal(engine.hasActiveVanguardCover(bCover, bCover.enemies[1]), true, '前排未破防时后排首领应处于前排掩护状态')
+  const hpStartCovered = bCover.enemies[1].hp
+  engine.act(bCover, 'basic') // 紫弦在前排存活未破防时直射后排首领
+  const dmgWhileCovered = hpStartCovered - bCover.enemies[1].hp
+
+  const bUncovered = engine.createBattle({ squadIds: [1, 3, 2], stage: bossStage, levelFn: () => 11 })
+  bUncovered.enemies[0].broken = true // 前排护卫破防，掩护瓦解
+  const hpStartUncovered = bUncovered.enemies[1].hp
+  engine.act(bUncovered, 'basic')
+  const dmgUncovered = hpStartUncovered - bUncovered.enemies[1].hp
+  assert.ok(dmgWhileCovered < dmgUncovered * 0.72, '前排未破防掩护应使后排首领承受的单体伤害降低约 36%')
+
+  // 破防态 vs 未破防魔障态伤害差距校验
+  const bBrokenBoss = engine.createBattle({ squadIds: [1, 3, 2], stage: bossStage, levelFn: () => 11 })
+  bBrokenBoss.enemies[0].broken = true
+  bBrokenBoss.enemies[1].broken = true
+  const hpBeforeBrk = bBrokenBoss.enemies[1].hp
+  engine.act(bBrokenBoss, 'basic')
+  const dmgOnBroken = hpBeforeBrk - bBrokenBoss.enemies[1].hp
+  assert.ok(dmgOnBroken > dmgUncovered * 2.0, '击破魔障护盾后伤害应较未破防状态提升 2 倍以上')
+
+  // 2. 验证首领【二阶狂暴锁血觉醒 + 魔障护盾 + 魔潮震波】（严禁一击秒杀跳过二阶段）
+  const bPhase2 = engine.createBattle({ squadIds: [4, 9, 11], stage: bossStage, levelFn: () => 11 })
+  bPhase2.allies[0].atk = 99999 // 极端超高攻击测试锁血防秒杀
+  bPhase2.allies[0].lust = 100
+  engine.act(bPhase2, 'ult')
+  const boss = bPhase2.enemies[1]
+  assert.equal(boss.enraged, true, '首领生命跌破阈值时必须触发二阶狂暴觉醒')
+  assert.equal(boss.hp, Math.round(boss.maxHp * 0.42), '首领二阶觉醒必须锁血在 42% 防止被一击秒杀')
+  assert.ok(boss.foeShield > 0, '二阶觉醒应重铸魔障护盾')
+  assert.equal(boss.intent.key, 'heavy', '二阶觉醒应立即切换至终焉狂暴蓄力意图')
+  assert.ok(bPhase2.allies.some((a) => a.hp < a.maxHp), '二阶觉醒魔潮震波应立即对在场女伴造成压血线冲击')
+
+  // 3. 验证【魅惑榨取】引爆【催情缠绕】（扣减女伴绯欲并为首领回血）
+  const bSeduce = engine.createBattle({ squadIds: [1, 3, 2], stage: bossStage, levelFn: () => 11 })
+  bSeduce.enemies[0].hp = 0
+  bSeduce.enemies[1].hp = Math.round(bSeduce.enemies[1].maxHp * 0.6)
+  bSeduce.enemies[1].intent = StarCrusade.ENEMY_INTENTS[3] // seduce 魅惑榨取
+  bSeduce.allies[0].entangled = 2
+  bSeduce.allies[0].lust = 80
+  const bossHpBeforeSeduce = bSeduce.enemies[1].hp
+  engine.act(bSeduce, 'basic')
+  engine.act(bSeduce, 'basic')
+  engine.act(bSeduce, 'basic') // 推进至敌军回合触发魅惑榨取
+  assert.ok(bSeduce.allies[0].lust < 80, '未净化催情缠绕时遭【魅惑榨取】引爆应被夺取绯欲值')
+  assert.ok(bSeduce.enemies[1].hp > bossHpBeforeSeduce - 1200, '魅惑榨取引爆催情应为敌方汲取回血')
+
+  // 4. 验证高等级队伍【动态战力同步】、【炼狱死斗】与【无脑普攻必败、策略配招必胜】
+  const bOverLv = engine.createBattle({ squadIds: [4, 3, 11], stage: bossStage, levelFn: () => 28, hardMode: true })
+  assert.equal(bOverLv.hardMode, true)
+  assert.ok(bOverLv.effectiveLv >= 30, '炼狱死斗应将敌军动态压制等级同步至队伍等级 +2')
+
+  const bMindless = engine.createBattle({ squadIds: [4, 3, 11], stage: bossStage, levelFn: () => 11 })
+  let mGuard = 0
+  while (bMindless.phase === 'play' && mGuard++ < 90) {
+    engine.act(bMindless, 'basic')
+  }
+  assert.equal(bMindless.phase, 'lose', '首领关在无脑乱按普攻、不破前排不净疗不放战技奥义时必须战败')
+})

@@ -8,6 +8,7 @@
     fitting: ['#fff8ef','#ff9eb3','#d94076','#852447'],
     book: ['#fff0ff', '#dfadff', '#a677ef', '#57419d'],
     crusade: ['#fff8c9', '#ffd15c', '#db3559', '#61132f'],
+    cinema: ['#fff7dc', '#ffcf70', '#db3468', '#591233'],
   }
   const sparkle = (x, y, s = 1) =>
     `<path transform="translate(${x} ${y}) scale(${s})" fill="#ffefb8" d="M0-9Q1-1 7 0Q1 1 0 9Q-1 1-7 0Q-1-1 0-9"/>`
@@ -26,7 +27,22 @@
       gem = ink('gem')
     const [ice, light, shade, dark] = palettes[name]
     let body
-    if (name === 'crusade') {
+    if (name === 'cinema') {
+      body = `
+      <rect x="9" y="15" width="54" height="43" rx="6" fill="${dark}" stroke="${gold}" stroke-width="2.5"/>
+      <rect x="13" y="19" width="46" height="35" rx="3.5" fill="${shade}" opacity=".45" stroke="${ivory}" stroke-width="1.2"/>
+      <path d="M10 25H62M10 48H62" stroke="${gold}" stroke-width="1.6"/>
+      <g fill="${ivory}">
+        <rect x="15" y="18" width="5" height="4" rx="1"/><rect x="25" y="18" width="5" height="4" rx="1"/>
+        <rect x="42" y="18" width="5" height="4" rx="1"/><rect x="52" y="18" width="5" height="4" rx="1"/>
+        <rect x="15" y="51" width="5" height="4" rx="1"/><rect x="25" y="51" width="5" height="4" rx="1"/>
+        <rect x="42" y="51" width="5" height="4" rx="1"/><rect x="52" y="51" width="5" height="4" rx="1"/>
+      </g>
+      <circle cx="36" cy="36.5" r="11.5" fill="${dark}" stroke="${gold}" stroke-width="2"/>
+      <path d="M33 30.5L43 36.5L33 42.5Z" fill="${ivory}"/>
+      <path d="M36 9C33 5 26 6 26 11.5C26 15.5 31 18.5 36 22C41 18.5 46 15.5 46 11.5C46 6 39 5 36 9Z" fill="${gem}" stroke="#fff3cf" stroke-width="1.6"/>
+      ${sparkle(11, 12, 0.78)}${sparkle(62, 13, 0.72)}`
+    } else if (name === 'crusade') {
       body = `
       <circle cx="36" cy="39" r="23" fill="${dark}" stroke="${gold}" stroke-width="2.4"/>
       <circle cx="36" cy="39" r="19.5" stroke="${ivory}" stroke-width="1.2" stroke-dasharray="2 4"/>

@@ -12,6 +12,34 @@
     光: { color: '#ffe38e', icon: '✦', bg: '#6b4f1d' },
   }
 
+  // 丝绒鎏金定制矢量 SVG 图标集（统一替代廉价系统彩色 Emoji，对齐大厅奢华金线金属质感）
+  const CR_SVG_PATHS = {
+    swords: '<path d="M5 19L19 5M19 5H14M19 5V10M19 19L5 5M5 5H10M5 5V10" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/><path d="M12 9.5L14.5 12L12 14.5L9.5 12Z" fill="currentColor"/>',
+    crown: '<path d="M3.5 17.5L5.5 7.5L9.8 11.5L12 5.5L14.2 11.5L18.5 7.5L20.5 17.5Z" fill="currentColor" fill-opacity=".28" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round"/><path d="M4.5 19.5H19.5" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/>',
+    sparkle: '<path d="M12 2.5C12.9 8.2 15.8 11.1 21.5 12C15.8 12.9 12.9 15.8 12 21.5C11.1 15.8 8.2 12.9 2.5 12C8.2 11.1 11.1 8.2 12 2.5Z" fill="currentColor"/>',
+    heart: '<path d="M12 20.2C5.2 15.4 3 11.4 3 8.2C3 5.4 5.2 3.5 7.8 3.5C9.6 3.5 11.1 4.5 12 6C12.9 4.5 14.4 3.5 16.2 3.5C18.8 3.5 21 5.4 21 8.2C21 11.4 18.8 15.4 12 20.2Z" fill="currentColor" fill-opacity=".35" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round"/>',
+    cinema: '<rect x="3" y="5" width="18" height="14" rx="2.5" stroke="currentColor" stroke-width="1.75"/><path d="M10 9L15.5 12L10 15Z" fill="currentColor"/><path d="M3.5 8.5H20.5M3.5 15.5H20.5" stroke="currentColor" stroke-width="1.2" opacity=".65"/>',
+    flame: '<path d="M12.5 2.5C13.8 7.2 19 9.2 19 14.5A7 7 0 0 1 5 14.5C5 10.6 7.8 8.6 8.8 5.8C8.9 7.9 10.9 8.6 12.5 2.5Z" fill="currentColor" fill-opacity=".3" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round"/><path d="M12 12C10.8 13.8 9.8 14.6 9.8 16.3A2.3 2.3 0 0 0 14.4 16.3C14.4 14.6 13.3 13.8 12 12Z" fill="currentColor"/>',
+    bolt: '<path d="M13.5 2.5L5.5 13H11.5L10.2 21.5L18.5 10.8H12.5Z" fill="currentColor" fill-opacity=".32" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round"/>',
+    droplet: '<path d="M12 3C12 3 5.5 10.2 5.5 14.8A6.5 6.5 0 0 0 18.5 14.8C18.5 10.2 12 3 12 3Z" fill="currentColor" fill-opacity=".32" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round"/>',
+    shield: '<path d="M12 2.8L19.5 5.8V11.8C19.5 16.6 16.3 19.9 12 21.4C7.7 19.9 4.5 16.6 4.5 11.8V5.8Z" fill="currentColor" fill-opacity=".28" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round"/>',
+    target: '<circle cx="12" cy="12" r="7.5" stroke="currentColor" stroke-width="1.75"/><circle cx="12" cy="12" r="2.8" fill="currentColor"/><path d="M12 2V5M12 19V22M2 12H5M19 12H22" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/>',
+    fast: '<path d="M4.5 6.5L12 12L4.5 17.5V6.5ZM12.5 6.5L20 12L12.5 17.5V6.5Z" fill="currentColor"/>',
+    retreat: '<path d="M9 18L3.5 12L9 6M4 12H16.5A4 4 0 0 1 20.5 16V18" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"/>',
+    voice: '<path d="M4.5 9.5H8L13 5V19L8 14.5H4.5Z" fill="currentColor" fill-opacity=".32" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M16.2 8.8A4.8 4.8 0 0 1 16.2 15.2M18.8 6.4A8 8 0 0 1 18.8 17.6" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>',
+    expand: '<path d="M4 9V4H9M15 4H20V9M20 15V20H15M9 20H4V15" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>',
+    ring: '<circle cx="12" cy="14" r="6.2" stroke="currentColor" stroke-width="1.75"/><path d="M9.2 7.8L12 3.5L14.8 7.8Z" fill="currentColor"/>',
+    moon: '<path d="M15.5 3.8A8.2 8.2 0 1 0 20.2 16.4A6.8 6.8 0 0 1 15.5 3.8Z" fill="currentColor"/>',
+  }
+  function crSvg(name, size = 14) {
+    const body = CR_SVG_PATHS[name] || CR_SVG_PATHS.sparkle
+    return `<svg class="cr-ico" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" aria-hidden="true">${body}</svg>`
+  }
+  function crElemSvg(elem, size = 13) {
+    const map = { 月: 'moon', 水: 'droplet', 风: 'bolt', 火: 'flame', 光: 'sparkle' }
+    return crSvg(map[elem] || 'sparkle', size)
+  }
+
   // 对应 weapon.js 8 套 60fps Canvas 矢量刀光与粒子爆发特效色系
   const FX_BY_ID = {
     1: 1, 2: 2, 3: 3, 4: 4, 5: 5, 6: 6, 7: 7, 8: 8,
@@ -382,10 +410,10 @@
 
   // 敌军四大暗黑特性词条（催情魔香 / 重铠铁壁 / 狂暴魔核 / 魅咒女皇）
   const FOE_TRAITS = {
-    aphro: { key: 'aphro', icon: '♥', label: '催情魔香', aura: '#ff4da6', desc: '攻击散发催情花粉或魅雾，极易令女伴陷入【♥催情缠绕】（每回合绯欲+25%）' },
-    armor: { key: 'armor', icon: '🛡', label: '重铠铁壁', aura: '#7dc4ff', desc: '重甲减免 10% 未破防伤害，但护盾被击碎时承受 +25% 破甲崩解重创' },
-    fury: { key: 'fury', icon: '🔥', label: '狂暴魔核', aura: '#ff6a4d', desc: '魔核高频酝酿高危蓄力，弱点破盾打断可夺取 +25% 全队绯欲与 +1✦' },
-    queen: { key: 'queen', icon: '👑', label: '魅咒女皇', aura: '#ffd37a', desc: '破盾或半血即刻触发【战损褪衣】羞耻娇喘，防御瓦解受伤大幅提升' },
+    aphro: { key: 'aphro', icon: '♥', label: '催情魔香', aura: '#ff4da6', desc: '未破防魔障减伤 32%；散播【♥催情缠绕】并以【魅惑榨取】引爆催情夺取绯欲回血！' },
+    armor: { key: 'armor', icon: '🛡', label: '重铠铁壁', aura: '#7dc4ff', desc: '未破防重甲减免 46% 伤害，但护盾被击碎时承受 1.82× 破甲崩解重创！' },
+    fury: { key: 'fury', icon: '🔥', label: '狂暴魔核', aura: '#ff6a4d', desc: '未破防魔障减伤 32%；高频酝酿致命蓄击，弱点破盾打断可夺取 +25% 全队绯欲与 +1✦！' },
+    queen: { key: 'queen', icon: '👑', label: '魅咒女皇', aura: '#ffd37a', desc: '半血锁血触发【二阶狂暴觉醒】重铸护盾并褪衣暴走，施放魅惑榨取与终焉杀招！' },
   }
 
   // 20 种暗黑成人奇幻敌军原画图鉴（覆盖 4 章 12 关全部主怪、前排护卫与深渊蛛皇试炼）
@@ -412,15 +440,15 @@
     { art: 'enemy_20_arachne_queen.webp', name: '绯梦丝巢蛛皇·阿拉克涅', stage: '深渊试炼', trait: 'aphro', desc: '盘踞欲望深渊的八足蛛皇妖姬，粉红情丝可将整支后宫缚入春梦。' },
   ]
 
-  // 高难可选挑战：深渊欲望试炼（不计入 12 主线关计数，可反复刷取契约信与催情绯香）
+  // 高难终局挑战：深渊欲望试炼（自动同步当前编队等级并随征服层数递进强化，二阶狂暴蛛皇）
   const ABYSS_TRIAL_STAGE = {
-    id: 99, code: 'EX-深渊', chapter: 4, chapterName: '深渊欲望试炼 · 终焉丝巢', isBoss: true, isAbyssTrial: true,
-    name: '【深渊蛛皇】绯梦丝巢 · 阿拉克涅', bg: 'view9.webp', foeId: 30, enemyArt: 'enemy_20_arachne_queen.webp', traitKey: 'aphro',
+    id: 99, code: 'EX-深渊', chapter: 4, chapterName: '深渊欲望试炼 · 动态等级同步', isBoss: true, isAbyssTrial: true,
+    name: '【深渊蛛皇】绯梦丝巢 · 阿拉克涅', bg: 'view9.webp', foeId: 30, enemyArt: 'enemy_20_arachne_queen.webp', traitKey: 'queen',
     vanguard: { name: '深渊魅魔禁卫姬', foeId: 29, enemyArt: 'enemy_19_succubus_guard.webp', traitKey: 'aphro' },
-    hp: 24500, atk: 435, toughness: 5, weak: ['火', '光', '风', '月'],
-    recLv: 15, rewardTickets: 3, xp: 560,
-    desc: '盘踞绯夜深渊的蛛皇妖姬与魅魔禁卫！每次征服均奖励 +3 封契约信与 +3 瓶催情绯香！',
-    unlockNote: '反复挑战掉落：契约信 +3 · 催情绯香 +3',
+    hp: 96000, atk: 1240, toughness: 7, weak: ['火', '光', '风', '月'],
+    recLv: 17, rewardTickets: 3, xp: 560,
+    desc: '随队伍战力动态同步阶位的终焉蛛皇与魅魔禁卫（含前排掩护、控盾打断、催情榨取与二阶狂暴震波）！',
+    unlockNote: '动态等级同步 · 每次征服掉落：契约信 +3 · 催情绯香 +3',
   }
 
   // 12 关主线：关关解锁 12 套私密闺房褪衣 CG 与 6 段实机 MP4 剧情视频节点！
@@ -428,7 +456,7 @@
     {
       id: 1, code: '1-1', chapter: 1, chapterName: '第一章 · 星港裂隙',
       name: '裂隙噬香魅蛾姬', bg: 'view1.webp', foeId: 1, enemyArt: 'enemy_01_moth.webp', traitKey: 'aphro',
-      hp: 1550, atk: 125, toughness: 2, weak: ['月', '水', '风'],
+      hp: 6400, atk: 365, toughness: 5, weak: ['月', '水', '风'],
       recLv: 1, rewardTickets: 2, xp: 110,
       desc: '游荡在观星台裂隙外的噬香魅蛾妖姬，击破弱点护盾即可触发姐妹双飞连携追击！',
       unlockOutfit: { heroId: 12, art: 'boudoir12.webp', title: '金蔷薇·薇薇安「法式束胸白丝」女仆闺房装' },
@@ -443,7 +471,7 @@
       id: 2, code: '1-2', chapter: 1, chapterName: '第一章 · 星港裂隙',
       name: '深海触手海妖姬', bg: 'view2.webp', foeId: 10, enemyArt: 'enemy_03_siren.webp', traitKey: 'aphro',
       vanguard: { name: '潮汐噬梦水母妖', foeId: 6, enemyArt: 'enemy_02_jelly.webp', traitKey: 'aphro' },
-      hp: 2350, atk: 148, toughness: 3, weak: ['风', '月', '火'],
+      hp: 9600, atk: 445, toughness: 5, weak: ['风', '月', '火'],
       recLv: 2, rewardTickets: 2, xp: 135,
       desc: '双妖姬协同战！深海触手海妖与噬梦水母妖会播撒催情缠绕，可集火前排或借催情速满必杀！',
       unlockOutfit: { heroId: 3, art: 'boudoir3.webp', title: '白狐·绯雪「红绡蕾丝金铃」私密装扮' },
@@ -458,7 +486,7 @@
       id: 3, code: '1-3', chapter: 1, chapterName: '第一章 · 星港裂隙', isBoss: true,
       name: '【首领】翡翠魅影翼魔皇', bg: 'view3.webp', foeId: 15, enemyArt: 'enemy_05_harpy_queen.webp', traitKey: 'fury',
       vanguard: { name: '翡翠疾风翼妖侍', foeId: 12, enemyArt: 'enemy_04_harpy_guard.webp', traitKey: 'fury' },
-      hp: 3600, atk: 175, toughness: 3, weak: ['月', '火', '光'],
+      hp: 12800, atk: 510, toughness: 5, weak: ['月', '火', '光'],
       recLv: 3, rewardTickets: 6, xp: 190,
       desc: '第一章关底翼魔女王！善用团长【爱抚催情】助女伴秒满 100% 绯欲，释放全屏爆衣必杀清场！',
       unlockOutfit: { heroId: 16, art: 'boudoir16.webp', title: '怒涛·卡琳娜「微醺船长室皮束衣」私密装扮' },
@@ -474,7 +502,7 @@
       id: 4, code: '2-1', chapter: 2, chapterName: '第二章 · 绯雾私汤',
       name: '紫月窥视魔眼妖', bg: 'view4.webp', foeId: 20, enemyArt: 'enemy_07_gazer.webp', traitKey: 'aphro',
       vanguard: { name: '绯雾催情花妖姬', foeId: 14, enemyArt: 'enemy_06_flower_nymph.webp', traitKey: 'aphro' },
-      hp: 4300, atk: 198, toughness: 3, weak: ['风', '光', '水'],
+      hp: 16500, atk: 590, toughness: 5, weak: ['风', '光', '水'],
       recLv: 4, rewardTickets: 2, xp: 200,
       desc: '潜伏在温泉粉雾中的禁忌魔眼与催情花妖姬，获胜解锁砂海舞娘·莎乐美波斯软毯闺房装！',
       unlockOutfit: { heroId: 13, art: 'boudoir13.webp', title: '幻纱·莎乐美「金鳞红纱卸面」私密装扮' },
@@ -489,7 +517,7 @@
       id: 5, code: '2-2', chapter: 2, chapterName: '第二章 · 绯雾私汤',
       name: '失控圣铠处刑者', bg: 'view5.webp', foeId: 25, enemyArt: 'enemy_09_armor_lord.webp', traitKey: 'armor',
       vanguard: { name: '断剑秘银魔甲卫', foeId: 18, enemyArt: 'enemy_08_knight_guard.webp', traitKey: 'armor' },
-      hp: 5300, atk: 220, toughness: 4, weak: ['水', '火', '月'],
+      hp: 19800, atk: 650, toughness: 5, weak: ['水', '火', '月'],
       recLv: 5, rewardTickets: 3, xp: 230,
       desc: '重铠铁壁双卫编队！用弱点破盾战技轰碎重甲可造成高额破防崩解并触发姐妹双飞追击！',
       unlockOutfit: { heroId: 2, art: 'boudoir2.webp', title: '碧海·璃歌「烛光湿身微纱」私密装扮' },
@@ -504,7 +532,7 @@
       id: 6, code: '2-3', chapter: 2, chapterName: '第二章 · 绯雾私汤', isBoss: true,
       name: '【首领】冰泉妖巫 · 雪乃魅影', bg: 'view6.webp', foeId: 10, bossHeroId: 14, traitKey: 'queen',
       vanguard: { name: '寒泉护法冰晶狼', foeId: 8, enemyArt: 'enemy_10_frost_wolf.webp', traitKey: 'fury' },
-      hp: 6800, atk: 245, toughness: 4, weak: ['火', '风', '月'],
+      hp: 24200, atk: 715, toughness: 6, weak: ['火', '风', '月'],
       recLv: 6, rewardTickets: 5, xp: 280, giftHero: 14,
       desc: '被绯雾侵蚀心智的雪巫女首领！破盾即刻令其白羽织滑落显露冰蓝蕾丝，获胜结契 SSR 雪乃！',
       unlockOutfit: { heroId: 14, art: 'boudoir14.webp', title: '霜华·雪乃「雪夜私汤冰蓝蕾丝」闺房装扮' },
@@ -529,7 +557,7 @@
       id: 7, code: '3-1', chapter: 3, chapterName: '第三章 · 红绡魔堡',
       name: '红绡催情蝶妖姬', bg: 'view7.webp', foeId: 5, enemyArt: 'enemy_12_butterfly_dryad.webp', traitKey: 'aphro',
       vanguard: { name: '催情毒粉夜蛾姬', foeId: 4, enemyArt: 'enemy_11_velvet_moth.webp', traitKey: 'aphro' },
-      hp: 7800, atk: 270, toughness: 3, weak: ['水', '光', '月'],
+      hp: 29800, atk: 805, toughness: 6, weak: ['水', '光', '月'],
       recLv: 8, rewardTickets: 3, xp: 300,
       desc: '散布催情花粉的古堡红蝶妖姬与夜蛾小恶魔，获胜解锁彼岸大花魁·椿半褪和服绯红束衣 CG！',
       unlockOutfit: { heroId: 15, art: 'boudoir15.webp', title: '冥蝶·椿「红绡半褪绯红束衣」花魁闺房装' },
@@ -544,7 +572,7 @@
       id: 8, code: '3-2', chapter: 3, chapterName: '第三章 · 红绡魔堡',
       name: '暗夜血铠审判者', bg: 'view8.webp', foeId: 25, enemyArt: 'enemy_14_inquisitor.webp', traitKey: 'armor',
       vanguard: { name: '蔷薇铁处女魔像', foeId: 22, enemyArt: 'enemy_13_rose_golem.webp', traitKey: 'armor' },
-      hp: 9200, atk: 295, toughness: 4, weak: ['月', '火', '风'],
+      hp: 34800, atk: 885, toughness: 6, weak: ['月', '火', '风'],
       recLv: 9, rewardTickets: 3, xp: 340,
       desc: '镇守古堡长廊的血铠死骑与蔷薇铁处女魔偶，开启护盾并击破重甲可打出爆发连携。',
       unlockOutfit: { heroId: 1, art: 'boudoir1.webp', title: '月影·紫弦「裸背蕾丝晚礼」私密装扮' },
@@ -559,12 +587,12 @@
       id: 9, code: '3-3', chapter: 3, chapterName: '第三章 · 红绡魔堡', isBoss: true,
       name: '【首领】血月盛宴 · 瑟琳娜伯爵', bg: 'view9.webp', foeId: 30, bossHeroId: 10, traitKey: 'queen',
       vanguard: { name: '猩红夜蝠魅魔侍', foeId: 19, enemyArt: 'enemy_15_vamp_bat.webp', traitKey: 'aphro' },
-      hp: 11800, atk: 325, toughness: 4, weak: ['光', '水', '月'],
+      hp: 41500, atk: 965, toughness: 6, weak: ['光', '水', '月'],
       recLv: 11, rewardTickets: 6, xp: 420,
       desc: 'UR 血月伯爵夫人亲自迎战！击破护盾可令女伯爵现场战损褪衣显露红酒蕾丝真容！',
       unlockOutfit: { heroId: 10, art: 'boudoir10.webp', title: '血月·瑟琳娜「红酒蕾丝吊带」UR 闺房装扮' },
-      unlockVideo: { key: 'v3', file: 'after3.mp4', heroId: 3, title: '《红绡铃音 · 彻夜缠绵》动态剧情视频', caption: '古堡红烛摇曳，绯雪滑落半边黑金花嫁外衣，系着金铃的红线在指间轻轻绷紧……' },
-      unlockNote: '解锁瑟琳娜 UR 闺房装 + 视频《红绡铃音》',
+      unlockVideo: { key: 'v3', file: 'after3.mp4', heroId: 10, title: '《血月红烛 · 伯爵初拥》动态剧情视频', caption: '古堡红烛摇曳，血月女伯爵·瑟琳娜滑落高开叉红丝绒礼裙，沾着红酒的锁骨与滚烫呼吸贴上你的颈侧……' },
+      unlockNote: '解锁瑟琳娜 UR 闺房装 + 视频《血月红烛》',
       prelude: {
         title: '血月晚宴 · 绯红女伯爵的挑衅',
         scene: '古堡烛光映照着漫天红纱，高傲的 UR 绯红伯爵夫人·瑟琳娜轻晃高脚杯，猩红酒液顺着白皙锁骨滑入深邃乳沟。',
@@ -584,7 +612,7 @@
       id: 10, code: '4-1', chapter: 4, chapterName: '第四章 · 绯夜王座',
       name: '黑曜烬火孽龙皇', bg: 'view8.webp', foeId: 30, enemyArt: 'enemy_17_obsidian_dragon.webp', traitKey: 'fury',
       vanguard: { name: '熔岩龙鳞黑骑士', foeId: 27, enemyArt: 'enemy_16_dragon_guard.webp', traitKey: 'armor' },
-      hp: 13800, atk: 355, toughness: 4, weak: ['水', '月', '光'],
+      hp: 48500, atk: 1045, toughness: 6, weak: ['水', '月', '光'],
       recLv: 12, rewardTickets: 4, xp: 450,
       desc: '盘踞王座黑阶的远古黑曜魔龙与龙鳞黑骑士，获胜解锁赤龙女王·焰姬黑金蕾丝龙榻装与侍寝短片！',
       unlockOutfit: { heroId: 4, art: 'boudoir4.webp', title: '赤龙·焰姬「龙榻黑金蕾丝」UR 闺房装扮' },
@@ -600,7 +628,7 @@
       id: 11, code: '4-2', chapter: 4, chapterName: '第四章 · 绯夜王座', isBoss: true,
       name: '【首领】失乐园折翼 · 米迦勒', bg: 'view7.webp', foeId: 25, bossHeroId: 11, traitKey: 'queen',
       vanguard: { name: '失乐园堕羽女武神', foeId: 24, enemyArt: 'enemy_18_fallen_valkyrie.webp', traitKey: 'fury' },
-      hp: 16500, atk: 385, toughness: 5, weak: ['月', '火', '风'],
+      hp: 58000, atk: 1150, toughness: 7, weak: ['月', '火', '风'],
       recLv: 14, rewardTickets: 5, xp: 520,
       desc: '圣洁与情欲交织的六翼炽天使首领与黑翼堕羽女武神，击溃护盾见证天使纯白婚纱破戒沉沦！',
       unlockOutfit: { heroId: 11, art: 'boudoir11.webp', title: '堕天·米迦勒「纯白破戒婚纱」UR 闺房装扮' },
@@ -625,7 +653,7 @@
       id: 12, code: '4-3', chapter: 4, chapterName: '第四章 · 绯夜王座', isBoss: true,
       name: '【终章首领】深渊魅魔夜皇 · 莉莉丝', bg: 'view9.webp', foeId: 30, bossHeroId: 9, traitKey: 'queen',
       vanguard: { name: '深渊魅魔禁卫姬', foeId: 29, enemyArt: 'enemy_19_succubus_guard.webp', traitKey: 'aphro' },
-      hp: 21000, atk: 420, toughness: 5, weak: ['光', '火', '风', '水'],
+      hp: 72000, atk: 1260, toughness: 7, weak: ['光', '火', '风', '水'],
       recLv: 16, rewardTickets: 10, xp: 680,
       desc: '统御深渊魅魔与孽龙的终章女皇！击破她的防线令魅魔夜皇褪衣臣服、彻夜侍寝！',
       unlockOutfit: { heroId: 9, art: 'boudoir9.webp', title: '魅夜·莉莉丝「深渊魅紫束衣」UR 闺房装扮' },
@@ -907,6 +935,8 @@
       tamedBosses: [], // 已完成战后臣服调教领奖的首领关卡 ID
       completedTrysts: [], // 已完成个人闺房侍寝小剧场的角色 ID (1..20)
       stars: {}, // 每关最高三星评价 { [stageId]: 1..3 }
+      abyssClears: 0,
+      hardMode: false,
       relics: ['garter_lace', 'velvet_choker'],
       equippedRelics: { 1: 'garter_lace', 3: 'velvet_choker' },
     }
@@ -958,6 +988,8 @@
           ? [...new Set(p.completedTrysts.filter((n) => Number.isInteger(n) && n >= 1 && n <= 20))]
           : [],
         stars: p.stars && typeof p.stars === 'object' ? { ...p.stars } : {},
+        abyssClears: Number.isInteger(p.abyssClears) && p.abyssClears >= 0 ? p.abyssClears : 0,
+        hardMode: !!p.hardMode,
         relics,
         equippedRelics,
       }
@@ -1679,9 +1711,10 @@
 
   // ================== 正统三人小队 VS 多目标编队 + 团长秘术 + 破盾双飞追击引擎 ==================
   const ENEMY_INTENTS = [
-    { key: 'strike', label: '裂爪重击（单体高伤）', mult: 1.02, aoe: false },
-    { key: 'aoe', label: '绯雾冲击（全体扫射）', mult: 0.72, aoe: true },
-    { key: 'heavy', label: '魔核狂暴（强力蓄击）', mult: 1.26, aoe: false },
+    { key: 'strike', label: '裂爪重击（单体破甲）', mult: 1.16, aoe: false },
+    { key: 'aoe', label: '绯雾冲击（全体催情）', mult: 0.84, aoe: true },
+    { key: 'heavy', label: '魔核狂暴（高危蓄击）', mult: 1.56, aoe: false },
+    { key: 'seduce', label: '魅惑榨取（引爆催情）', mult: 0.84, aoe: true },
   ]
 
   const COMMANDER_SKILLS = [
@@ -1840,7 +1873,26 @@
     return readySisters.sort((x, y) => y.atk - x.atk)[0]
   }
 
-  function createBattle({ squadIds, stage, levelFn, prechargeLust = false, preludeBuff = null, relicFn = null }) {
+  function nextEnemyIntent(e) {
+    const usesSeduce = e.trait?.key === 'aphro' || e.trait?.key === 'queen'
+    const seq = usesSeduce
+      ? e.enraged
+        ? [2, 1, 3, 2]
+        : [1, 3, 0, 2]
+      : e.trait?.key === 'fury' || e.enraged
+        ? [2, 0, 2, 1]
+        : [0, 1, 2]
+    e.seqPos = ((e.seqPos ?? 0) + 1) % seq.length
+    e.intentIdx = seq[e.seqPos]
+    e.intent = ENEMY_INTENTS[e.intentIdx] || ENEMY_INTENTS[0]
+  }
+
+  function hasActiveVanguardCover(b, targetEnemy) {
+    if (!b || !targetEnemy || targetEnemy.slot !== 'leader') return false
+    return b.enemies.some((v) => v.slot === 'vanguard' && v.hp > 0 && !v.broken)
+  }
+
+  function createBattle({ squadIds, stage, levelFn, prechargeLust = false, preludeBuff = null, relicFn = null, hardMode = false, abyssClears = 0 }) {
     const resonance = squadResonances(squadIds)
     const allies = squadIds.map((id) => {
       const h = heroById(id) || ROSTER[0]
@@ -1848,7 +1900,7 @@
       const rs = relic?.stats || {}
       const stObj = levelStats(h, levelFn(h.id), relic)
       const maxHp = Math.round(stObj.maxHp * (1 + resonance.hpBonus))
-      const baseLust = prechargeLust ? 100 : preludeBuff === 'lust' ? 78 : 50
+      const baseLust = prechargeLust ? 100 : preludeBuff === 'lust' ? 78 : 25
       const initShield = rs.startShieldPct ? Math.round(maxHp * rs.startShieldPct) : 0
       return {
         id: h.id,
@@ -1873,13 +1925,33 @@
         popup: null,
       }
     })
+
+    // 动态战力同步 & 炼狱死斗压制：确保高等级/全满配队伍重打任意关卡或深渊试炼均拥有饱满多回合策略博弈，杜绝一击秒杀
+    const avgLv = Math.max(1, Math.round(allies.reduce((s, a) => s + a.lv, 0) / Math.max(1, allies.length)))
+    const recLv = Math.max(1, stage.recLv || 1)
+    let effLv = recLv
+    if (stage.isAbyssTrial) {
+      effLv = Math.max(recLv, avgLv + Math.min(12, (abyssClears || 0) * 2) + (hardMode ? 3 : 0))
+    } else if (hardMode) {
+      effLv = Math.max(recLv + 2, avgLv + 2)
+    } else if (avgLv > recLv + 2) {
+      effLv = recLv + Math.round((avgLv - (recLv + 2)) * 0.85)
+    }
+    const hpScale = ((1 + (effLv - 1) * 0.145) / (1 + (recLv - 1) * 0.145)) * (hardMode ? 1.24 : 1.0)
+    const atkScale = ((1 + (effLv - 1) * 0.135) / (1 + (recLv - 1) * 0.135)) * (hardMode ? 1.16 : 1.0)
+    const scaledStageHp = Math.round(stage.hp * hpScale)
+    const scaledStageAtk = Math.round(stage.atk * atkScale)
+    const toughBonus = hardMode ? 1 : effLv >= recLv + 8 ? 1 : 0
+    const baseTough = stage.toughness + toughBonus
+
     const bossHero = stage.bossHeroId ? heroById(stage.bossHeroId) : null
     const leaderTrait = FOE_TRAITS[stage.traitKey] || (bossHero ? FOE_TRAITS.queen : FOE_TRAITS.aphro)
     const enemies = []
     if (stage.vanguard) {
-      const vHp = Math.round(stage.hp * 0.32)
-      const vTough = Math.max(2, stage.toughness - 1)
+      const vHp = Math.round(scaledStageHp * 0.38)
+      const vTough = Math.max(2, baseTough - 1)
       const vTrait = FOE_TRAITS[stage.vanguard.traitKey] || FOE_TRAITS.aphro
+      const vStartIdx = vTrait.key === 'fury' ? 2 : 0
       enemies.push({
         slot: 'vanguard',
         roleTag: '前排护卫',
@@ -1890,21 +1962,25 @@
         bossHero: null,
         hp: vHp,
         maxHp: vHp,
-        atk: Math.round(stage.atk * 0.38),
+        foeShield: 0,
+        atk: Math.round(scaledStageAtk * 0.44),
         toughness: preludeBuff === 'shred' ? Math.max(1, vTough - 1) : vTough,
         maxToughness: vTough,
         weak: stage.weak.slice(0, 2),
         broken: false,
         stripped: false,
+        enraged: false,
         vuln: preludeBuff === 'shred' ? 2 : 0,
         weakened: 0,
-        intentIdx: vTrait.key === 'fury' ? 2 : 0,
-        intent: ENEMY_INTENTS[vTrait.key === 'fury' ? 2 : 0],
+        seqPos: 0,
+        intentIdx: vStartIdx,
+        intent: ENEMY_INTENTS[vStartIdx],
         popup: null,
         moan: null,
         attacked: false,
       })
-      const bHp = Math.round(stage.hp * 0.74)
+      const bHp = Math.round(scaledStageHp * 0.78)
+      const lStartIdx = 1
       enemies.push({
         slot: 'leader',
         roleTag: stage.isBoss ? '首领核心' : '后排主怪',
@@ -1915,16 +1991,19 @@
         bossHero,
         hp: bHp,
         maxHp: bHp,
-        atk: Math.round(stage.atk * 0.72),
-        toughness: preludeBuff === 'shred' ? Math.max(1, stage.toughness - 1) : stage.toughness,
-        maxToughness: stage.toughness,
+        foeShield: 0,
+        atk: Math.round(scaledStageAtk * 0.78),
+        toughness: preludeBuff === 'shred' ? Math.max(1, baseTough - 1) : baseTough,
+        maxToughness: baseTough,
         weak: stage.weak,
         broken: false,
         stripped: false,
+        enraged: false,
         vuln: preludeBuff === 'shred' ? 2 : 0,
         weakened: 0,
-        intentIdx: 1,
-        intent: ENEMY_INTENTS[1],
+        seqPos: 0,
+        intentIdx: lStartIdx,
+        intent: ENEMY_INTENTS[lStartIdx],
         popup: null,
         moan: null,
         attacked: false,
@@ -1938,16 +2017,19 @@
         enemyArt: stage.enemyArt || null,
         trait: leaderTrait,
         bossHero,
-        hp: stage.hp,
-        maxHp: stage.hp,
-        atk: stage.atk,
-        toughness: preludeBuff === 'shred' ? Math.max(1, stage.toughness - 1) : stage.toughness,
-        maxToughness: stage.toughness,
+        hp: scaledStageHp,
+        maxHp: scaledStageHp,
+        foeShield: 0,
+        atk: scaledStageAtk,
+        toughness: preludeBuff === 'shred' ? Math.max(1, baseTough - 1) : baseTough,
+        maxToughness: baseTough,
         weak: stage.weak,
         broken: false,
         stripped: false,
+        enraged: false,
         vuln: preludeBuff === 'shred' ? 2 : 0,
         weakened: 0,
+        seqPos: 0,
         intentIdx: 0,
         intent: ENEMY_INTENTS[0],
         popup: null,
@@ -1961,15 +2043,18 @@
       : preludeBuff === 'shred'
         ? `🍷 战前催情秘香生效！全体敌军护盾削减 1 层并陷入 2 回合【破绽】易伤！`
         : enemies.length > 1
-          ? `遭遇【${stage.vanguard.name} + ${stage.name}】双目标阵线！善用部位瞄准、绯欲燃魂与破盾双飞克敌！`
-          : `遭遇 ${stage.name}！命中【${stage.weak.join('/')}】弱点或瞄准部位可击破护盾触发双飞追击！`
+          ? `遭遇【${stage.vanguard.name} + ${stage.name}】！前排未破防时替首领掩护减伤 36%，请先击破前排或用群攻破局！`
+          : `遭遇 ${stage.name}！未破防魔障减免 32% 伤害，命中【${stage.weak.join('/')}】弱点破盾方可打出崩解爆发！`
 
     const b = {
       stage,
       bossHero,
       resonance,
+      effectiveLv: effLv,
+      hardMode: !!hardMode,
+      levelSynced: effLv > recLv,
       round: 1,
-      sp: prechargeLust ? 5 : 3,
+      sp: prechargeLust ? 5 : 2,
       maxSp: 5,
       activeIdx: 0,
       targetIdx: enemies.length - 1,
@@ -2022,14 +2107,15 @@
   }
 
   function rewardChargeInterrupt(b, brokenEnemy) {
-    if (!brokenEnemy || brokenEnemy.intent?.key !== 'heavy') return false
+    if (!brokenEnemy || (brokenEnemy.intent?.key !== 'heavy' && brokenEnemy.intent?.key !== 'seduce')) return false
+    brokenEnemy.fullStun = true
     b.lastInterrupt = true
     b.sp = Math.min(b.maxSp, b.sp + 1)
     for (const a of b.allies) {
       if (!a.alive) continue
       a.lust = Math.min(100, a.lust + 25)
     }
-    b.log.unshift(`⚡ 高危蓄力打断！成功瓦解「${brokenEnemy.name}」的【魔核狂暴】，全队额外获得 +25% 绯欲与 +1 战技点！`)
+    b.log.unshift(`⚡ 高危杀招打断！成功瓦解「${brokenEnemy.name}」的【${brokenEnemy.intent.label.split('（')[0]}】，敌方完全眩晕且全队获 +25% 绯欲与 +1✦！`)
     return true
   }
 
@@ -2120,6 +2206,74 @@
     return { ok: false, reason: '秘术施放失败' }
   }
 
+  function triggerBossPhase2(b, e) {
+    if (!b || !e || e.enraged) return false
+    e.enraged = true
+    e.broken = false
+    if (b.stage.chapter >= 3 || b.stage.isAbyssTrial) e.maxToughness += 1
+    e.toughness = e.maxToughness
+    e.foeShield = Math.round(e.maxHp * 0.18)
+    e.atk = Math.round(e.atk * 1.22)
+    e.intentIdx = 2
+    e.intent = ENEMY_INTENTS[2]
+    if (e.bossHero) {
+      e.stripped = true
+      b.lastBossStrip = true
+      e.moan = e.bossHero.cutinLine || e.bossHero.hitLine
+    }
+    // 二阶狂暴觉醒震波：立即震退全队并播撒魅雾压血线（保留至少 1 HP，迫使玩家抉择净疗/护盾/破核/弹反！）
+    let pulseTotal = 0
+    for (const a of b.allies) {
+      if (!a.alive) continue
+      let wave = Math.max(15, Math.round(e.atk * 0.48))
+      if (a.shield > 0) {
+        const abs = Math.min(a.shield, wave)
+        a.shield -= abs
+        wave -= abs
+      }
+      if (wave > 0 && a.hp > 1) {
+        const loss = Math.min(a.hp - 1, wave)
+        a.hp -= loss
+        pulseTotal += loss
+        a.jiggle = true
+        if ((a.entangled || 0) === 0 && (e.trait?.key === 'queen' || e.trait?.key === 'aphro')) {
+          a.entangled = 1
+          a.damaged = true
+        }
+        a.popup = { text: `⚡震波 -${loss}`, hurt: true }
+      }
+    }
+    b.shake = true
+    b.lastPhaseAwaken = e.name
+    b.lastCallout = { actor: e.name, skill: '⚠️ 二阶狂暴觉醒 · 魔潮震波!', tone: 'gold' }
+    b.log.unshift(`⚠️ 二阶狂暴觉醒！「${e.name}」锁血释放魔潮震波（全队共受 -${pulseTotal}），重铸 ${e.maxToughness} 层护盾与 ${e.foeShield} 点魔障并蓄力终焉一击！`)
+    return true
+  }
+
+  function applyEnemyHpLoss(b, e, rawDmg) {
+    if (!e || e.hp <= 0 || rawDmg <= 0) return { dealt: 0, awakened: false }
+    let rem = rawDmg
+    if ((e.foeShield || 0) > 0) {
+      const abs = Math.min(e.foeShield, rem)
+      e.foeShield -= abs
+      rem -= abs
+      if (e.foeShield === 0 && !e.broken && e.toughness > 0) {
+        e.toughness = Math.max(0, e.toughness - 1)
+      }
+    }
+    const isPhaseBoss = !!(b?.stage?.isBoss && e.slot === 'leader' && !e.enraged)
+    const gateHp = isPhaseBoss ? Math.max(1, Math.round(e.maxHp * 0.42)) : 0
+    let awakened = false
+    if (isPhaseBoss && e.hp - rem <= gateHp) {
+      const dealt = Math.max(0, e.hp - gateHp) + (rawDmg - rem)
+      e.hp = gateHp
+      awakened = triggerBossPhase2(b, e)
+      return { dealt: Math.max(1, dealt), awakened }
+    }
+    e.hp = Math.max(0, e.hp - rem)
+    return { dealt: rawDmg, awakened }
+  }
+
   function triggerSisterChain(b, actor, brokenEnemy) {
     if (!brokenEnemy || brokenEnemy.hp <= 0) return null
     const sisters = b.allies.filter((a) => a.alive && a !== actor)
@@ -2127,12 +2281,12 @@
     const assist = [...sisters].sort((x, y) => y.atk - x.atk)[0]
     const chainMult = 1 + (assist.relic?.stats?.chainBonus || 0) + (b.resonance?.chainDualBonus || 0)
     const chainDmg = Math.max(1, Math.round(assist.atk * 0.85 * 1.5 * chainMult))
-    brokenEnemy.hp = Math.max(0, brokenEnemy.hp - chainDmg)
+    applyEnemyHpLoss(b, brokenEnemy, chainDmg)
     assist.lust = Math.min(100, assist.lust + 18)
     assist.jiggle = true
     assist.popup = { text: '💞双飞追击!', heal: true }
     brokenEnemy.popup = {
-      text: `💥破防+追击 -${chainDmg}`,
+      text: brokenEnemy.enraged && b.lastPhaseAwaken === brokenEnemy.name ? `⚠️二阶锁血! -${chainDmg}` : `💥破防+追击 -${chainDmg}`,
       crit: true,
     }
     const targetIdx = b.enemies.indexOf(brokenEnemy)
@@ -2150,7 +2304,7 @@
     return chain
   }
 
-  function dealEnemyDamage(b, actor, rawMult, extraBreak = 0, ignoreWeak = false, explicitEnemy = null, isUlt = false) {
+  function dealEnemyDamage(b, actor, rawMult, extraBreak = 0, ignoreWeak = false, explicitEnemy = null, isUlt = false, isAoe = false) {
     syncTarget(b)
     const e = explicitEnemy || b.enemy
     if (!e || e.hp <= 0) return { dmg: 0, brokeNow: false, crit: false, chain: null, drained: 0 }
@@ -2161,14 +2315,18 @@
     const coreChargeShred = aim === 'core' && isChargingHeavy ? 1 : 0
     const isWeak = ignoreWeak || hitWeakElem || coreChargeShred > 0
     const atkVal = actor.atk * (1 + (actor.atkBuff > 0 ? 0.22 : 0))
-    const weakMult = hitWeakElem ? 1.32 + (b.resonance?.weakBonus || 0) : 1.0
-    const armorWall = !e.broken && e.trait?.key === 'armor' ? 0.9 : 1.0
-    const breakMult = e.broken ? (e.trait?.key === 'armor' ? 1.75 : 1.5) : 1.0
+    const weakMult = hitWeakElem ? 1.35 + (b.resonance?.weakBonus || 0) : 1.0
+    // 未破防魔障减伤（普通敌军减伤 32%，重铠铁壁减伤 46%），破盾后瓦解为 1.55×~1.82× 崩解高易伤！
+    const armorWall = !e.broken && e.toughness > 0 ? (e.trait?.key === 'armor' ? 0.54 : 0.68) : 1.0
+    const breakMult = e.broken ? (e.trait?.key === 'armor' ? 1.82 : e.stripped ? 1.65 : 1.55) : 1.0
+    // 前排未破防护卫替后排首领分担掩护（单体减伤 36%，群攻减伤 15%）
+    const guardedByVanguard = hasActiveVanguardCover(b, e)
+    const coverMult = guardedByVanguard ? (isAoe ? 0.85 : 0.64) : 1.0
     const vulnMult = e.vuln > 0 ? 1.25 : 1.0
     const comboBonus = (b.combo || 0) >= 2 ? 1 + Math.min(0.4, ((b.combo || 0) - 1) * 0.05) : 1.0
     const relicWeakMult = (hitWeakElem || e.vuln > 0) && rs.weakBonus ? 1 + rs.weakBonus : 1.0
     const relicUltMult = isUlt && rs.ultBonus ? 1 + rs.ultBonus : 1.0
-    let dmg = Math.max(1, Math.round(atkVal * rawMult * weakMult * armorWall * breakMult * vulnMult * comboBonus * relicWeakMult * relicUltMult))
+    let dmg = Math.max(1, Math.round(atkVal * rawMult * weakMult * armorWall * breakMult * coverMult * vulnMult * comboBonus * relicWeakMult * relicUltMult))
 
     let brokeNow = false
     if (!e.broken && (isWeak || extraBreak > 0)) {
@@ -2178,12 +2336,18 @@
         if (e.toughness === 0) {
           e.broken = true
           brokeNow = true
-          const coreBreakMult = aim === 'core' && isChargingHeavy ? 1.2 : 0.95
+          const coreBreakMult = aim === 'core' && isChargingHeavy ? 1.25 : 0.98
           dmg += Math.round(actor.atk * coreBreakMult)
         }
       }
     }
-    e.hp = Math.max(0, e.hp - dmg)
+    b.lastPhaseAwaken = null
+    const lossRes = applyEnemyHpLoss(b, e, dmg)
+    dmg = lossRes.dealt
+    if (lossRes.awakened) {
+      // 二阶锁血觉醒时立即挣脱本击破防眩晕（保留 brokeNow 破盾打断结算）
+      e.broken = false
+    }
 
     // 部位战术瞄准附加效果：♥攻心（碎衣易伤+震落绯欲珠）/ 🩸封脉（断翼虚弱降攻）
     const eIdx = b.enemies.indexOf(e)
@@ -2200,6 +2364,8 @@
     } else if (aim === 'limb') {
       e.weakened = Math.max(e.weakened || 0, 2)
       aimTag = '🩸封脉 '
+    } else if (guardedByVanguard && !brokeNow && !hitWeakElem) {
+      aimTag = '🛡掩护 '
     }
     if (!b.lastOrbDrop && (brokeNow || hitWeakElem)) {
       b.lastOrbDrop = { kind: brokeNow ? 'sp' : 'lust', enemyIdx: Math.max(0, eIdx) }
@@ -2219,12 +2385,12 @@
     if (brokeNow) {
       if (eIdx >= 0 && !b.lastBrokeIndices.includes(eIdx)) b.lastBrokeIndices.push(eIdx)
       b.shake = true
-      b.log.unshift(`💥 弱点击破 BREAK！「${e.name}」陷入眩晕且受伤提升 50%！`)
+      b.log.unshift(`💥 弱点击破 BREAK！「${e.name}」魔障崩解受伤大幅提升！`)
       interrupted = rewardChargeInterrupt(b, e)
     }
-    const crit = brokeNow || rawMult >= 1.55 || hitWeakElem
+    const crit = brokeNow || rawMult >= 1.55 || hitWeakElem || lossRes.awakened
     e.popup = {
-      text: `${interrupted ? '⚡蓄力打断! ' : brokeNow ? '💥破防! ' : aimTag || (hitWeakElem ? '弱点! ' : '')}-${dmg}`,
+      text: `${lossRes.awakened ? '⚠️二阶觉醒! ' : interrupted ? '⚡蓄力打断! ' : brokeNow ? '💥破防! ' : aimTag || (hitWeakElem ? '弱点! ' : '')}-${dmg}`,
       crit,
     }
     if (e.bossHero && (brokeNow || (e.hp > 0 && e.hp / e.maxHp <= 0.55))) {
@@ -2238,7 +2404,7 @@
       }
     }
     let chain = null
-    if (brokeNow && e.hp > 0 && !b.lastChain) {
+    if (brokeNow && e.hp > 0 && !b.lastChain && !lossRes.awakened) {
       chain = triggerSisterChain(b, actor, e)
     }
     syncTarget(b)
@@ -2255,23 +2421,53 @@
     for (const e of b.enemies) {
       if (e.hp <= 0) continue
       if (e.broken) {
+        const isBossGroggy = !!(b.stage?.isBoss && e.slot === 'leader' && !e.fullStun)
         e.broken = false
+        e.fullStun = false
         e.toughness = e.maxToughness
-        b.log.unshift(`「${e.name}」因护盾破碎眩晕，本回合无法行动，护盾重新凝聚！`)
+        if (isBossGroggy) {
+          // 首领非蓄力期被破盾：虽承受高额破防伤，但仍会以 45% 威力发动【破防挣扎】反扑（鼓励玩家控盾留到狂暴蓄力/魅惑榨取回合一举完全打断！）
+          const living = b.allies.filter((a) => a.alive)
+          if (living.length) {
+            e.attacked = true
+            const t = [...living].sort((x, y) => y.hp - x.hp)[0]
+            let CounterHit = Math.max(15, Math.round(e.atk * 0.46 * dmgScale))
+            if (t.shield > 0) {
+              const abs = Math.min(t.shield, CounterHit)
+              t.shield -= abs
+              CounterHit -= abs
+            }
+            if (CounterHit > 0) {
+              t.hp = Math.max(1, t.hp - CounterHit)
+              allyWasHit = true
+              t.jiggle = true
+              t.popup = { text: `破防反扑 -${CounterHit}`, hurt: true }
+            }
+            b.log.unshift(`「${e.name}」挣脱破防枷锁反扑（-${CounterHit}）并重聚护盾！（提示：在首领蓄力【狂暴/榨取】时破盾可触发完全眩晕！）`)
+          }
+          nextEnemyIntent(e)
+        } else {
+          b.log.unshift(`「${e.name}」因杀招被打断或护盾破碎完全眩晕，本回合无法行动，护盾重新凝聚！`)
+        }
       } else {
         e.attacked = true
         const intent = e.intent
         const living = b.allies.filter((a) => a.alive)
         if (living.length) {
-          const targets = intent.aoe
-            ? living
-            : [
-                [...living].sort((x, y) => (y.hero.role === '守护' ? 1 : 0) - (x.hero.role === '守护' ? 1 : 0) || y.hp - x.hp)[0],
-              ]
+          const isEnragedHeavy = e.enraged && intent.key === 'heavy'
+          const primaryTarget = [...living].sort((x, y) => (y.hero.role === '守护' ? 1 : 0) - (x.hero.role === '守护' ? 1 : 0) || y.hp - x.hp)[0]
+          const targets = intent.aoe || isEnragedHeavy ? living : [primaryTarget]
           const weakenScale = (e.weakened || 0) > 0 ? (intent.aoe ? 0.6 : 0.7) : 1.0
           let totalHit = 0
+          let seduceDrainCount = 0
+          let seduceHealTotal = 0
           for (const t of targets) {
-            let incoming = Math.max(10, Math.round(e.atk * intent.mult * weakenScale * dmgScale))
+            const splashScale = isEnragedHeavy && t !== primaryTarget ? 0.55 : 1.0
+            const hadEntangle = (t.entangled || 0) > 0
+            const isSeduceDetonate = !opts.parried && intent.key === 'seduce' && hadEntangle
+            // 陷入催情缠绕的女伴浑身酥软，承受敌军伤害 +15%；若遭【魅惑榨取】引爆则承受 1.42× 绝顶冲击并被榨取绯欲！
+            const entangleVuln = isSeduceDetonate ? 1.42 : hadEntangle && !opts.parried ? 1.15 : 1.0
+            let incoming = Math.max(12, Math.round(e.atk * intent.mult * splashScale * weakenScale * entangleVuln * dmgScale))
             if (t.shield > 0) {
               const absorbed = Math.min(t.shield, incoming)
               t.shield -= absorbed
@@ -2279,17 +2475,32 @@
             }
             t.hp = Math.max(0, t.hp - incoming)
             totalHit += incoming
-            t.lust = Math.min(100, t.lust + 18 + (t.relic?.stats?.hitLustBonus || 0))
-            const isAphroFoe = e.trait?.key === 'aphro' || [1, 2, 4, 6, 7, 9, 12].includes(b.stage?.id)
-            const inflictsEntangle = !opts.parried && (intent.key === 'aoe' || isAphroFoe)
+            if (isSeduceDetonate) {
+              seduceDrainCount++
+              t.entangled = 0
+              t.lust = Math.max(0, t.lust - 30)
+              const bossLeech = Math.round(incoming * 1.45)
+              e.hp = Math.min(e.maxHp, e.hp + bossLeech)
+              seduceHealTotal += bossLeech
+            } else {
+              t.lust = Math.min(100, t.lust + 15 + (t.relic?.stats?.hitLustBonus || 0))
+            }
+            if (!opts.parried && intent.key === 'strike' && incoming > 0 && t.atkBuff > 0) {
+              t.atkBuff = Math.max(0, t.atkBuff - 1)
+            }
+            const isAphroFoe = e.trait?.key === 'aphro' || e.trait?.key === 'queen'
+            const inflictsEntangle = !opts.parried && intent.key !== 'seduce' && (intent.key === 'aoe' || isAphroFoe)
             if (incoming > 0) {
               allyWasHit = true
               t.jiggle = true
               if (t.alive) {
-                if (inflictsEntangle && (t.entangled || 0) === 0) {
+                if (isSeduceDetonate) {
+                  t.damaged = true
+                  t.moan = `「呀啊♥ 催情被强行引爆了……力气和绯欲都被吸走了（绯欲-24%）！」`
+                } else if (inflictsEntangle && (t.entangled || 0) === 0) {
                   t.entangled = 2
                   t.damaged = true
-                  t.moan = `「唔嗯♥ 催情魔雾缠上来了……浑身滚烫使不上力（每回合绯欲+25%）！」`
+                  t.moan = `「唔嗯♥ 催情魔雾缠上来了……需赶在【魅惑榨取】前净化（每回合绯欲+25%）！」`
                 } else if (!opts.parried) {
                   t.moan = t.hero.hitLine
                 }
@@ -2299,9 +2510,11 @@
             t.popup = {
               text: opts.parried
                 ? `⚡弹反减伤 ${incoming > 0 ? '-' + incoming : '0'}`
-                : incoming > 0
-                  ? `${t.entangled === 2 && inflictsEntangle ? '♥催情 ' : ''}-${incoming}`
-                  : '格挡!',
+                : isSeduceDetonate
+                  ? `♥榨取! -${incoming}`
+                  : incoming > 0
+                    ? `${t.entangled === 2 && inflictsEntangle ? '♥催情 ' : ''}-${incoming}`
+                    : '格挡!',
               hurt: incoming > 0 && !opts.parried,
               heal: !!opts.parried,
             }
@@ -2311,15 +2524,22 @@
               b.combo = 0
             }
           }
+          if (!opts.parried && (intent.key === 'heavy' || seduceDrainCount > 0) && (b.combo || 0) >= 2) {
+            b.combo = Math.floor(b.combo * 0.5)
+          }
+          if (seduceHealTotal > 0) {
+            e.popup = { text: `♥汲取+${seduceHealTotal}`, crit: false }
+          }
           const victim = targets[0]
           b.log.unshift(
             opts.parried
               ? `⚡ 魅影完美弹反！大幅卸除「${e.name}」的【${intent.label.split('（')[0]}】（仅受 -${totalHit}）并免疫催情侵蚀！`
-              : `「${e.name}」施放【${intent.label.split('（')[0]}】${intent.aoe ? '扫射全队' : '击中' + victim.hero.name}（-${totalHit}）！${victim.alive ? victim.hero.hitLine : ''}`,
+              : seduceDrainCount > 0
+                ? `♥ 催情引爆！「${e.name}」施放【魅惑榨取】引爆催情缠绕（-${totalHit} · 夺取绯欲并回血 +${seduceHealTotal}）！下次请提前净疗或弹反！`
+                : `「${e.name}」施放【${intent.label.split('（')[0]}】${targets.length > 1 ? '席卷全队' : '重击' + victim.hero.name}（-${totalHit}）！${victim.alive ? victim.hero.hitLine : ''}`,
           )
         }
-        e.intentIdx = (e.intentIdx + 1) % ENEMY_INTENTS.length
-        e.intent = ENEMY_INTENTS[e.intentIdx]
+        nextEnemyIntent(e)
       }
       if (e.vuln > 0) e.vuln--
       if ((e.weakened || 0) > 0) e.weakened--
@@ -2381,9 +2601,10 @@
       if (attacker) {
         counterTargetIdx = b.enemies.indexOf(attacker)
         counterDmg = Math.max(1, Math.round(defender.atk * 0.95))
-        attacker.hp = Math.max(0, attacker.hp - counterDmg)
+        const parryLoss = applyEnemyHpLoss(b, attacker, counterDmg)
+        counterDmg = parryLoss.dealt
         let brokeByParry = false
-        if (!attacker.broken && attacker.toughness > 0) {
+        if (!parryLoss.awakened && !attacker.broken && attacker.toughness > 0) {
           attacker.toughness = Math.max(0, attacker.toughness - 1)
           if (attacker.toughness === 0) {
             attacker.broken = true
@@ -2496,7 +2717,7 @@
       b.overdrive = false
       const odScale = usedOverdrive ? 1.55 : 1.0
       const odBreak = usedOverdrive ? 1 : 0
-      actor.lust = Math.min(100, actor.lust + (usedOverdrive ? 54 : 42) + (rs.gainLustBonus || 0))
+      actor.lust = Math.min(100, actor.lust + (usedOverdrive ? 46 : 34) + (rs.gainLustBonus || 0))
       const sk = h.skill
       b.lastCallout = {
         actor: h.full,
@@ -2506,7 +2727,7 @@
       if (sk.kind === 'heal') {
         fxScope = 'allies'
         fxKind = 'heal'
-        const healAmt = Math.round((actor.atk * sk.mult + actor.maxHp * 0.16) * healScale * odScale)
+        const healAmt = Math.round((actor.atk * sk.mult * 0.72 + actor.maxHp * 0.11) * healScale * odScale)
         for (const a of b.allies) {
           if (!a.alive) continue
           a.hp = Math.min(a.maxHp, a.hp + healAmt)
@@ -2536,14 +2757,15 @@
         fxKind = 'drain'
         hitCount = 3
         const targetRef = b.enemy
-        const { dmg } = dealEnemyDamage(b, actor, sk.mult * odScale, 1 + relicBreakAdd + odBreak, usedOverdrive, targetRef)
+        const hitW = targetRef ? targetRef.weak.includes(h.element) : false
+        const { dmg } = dealEnemyDamage(b, actor, sk.mult * odScale, (hitW ? 1 : 0) + relicBreakAdd + odBreak, usedOverdrive || relicBreakAdd > 0, targetRef)
         totalDealtDmg += dmg
         anyCrit = true
         if (sk.vuln && targetRef) targetRef.vuln = Math.max(targetRef.vuln, sk.vuln)
         if (usedOverdrive) {
           for (const foe of b.enemies) {
             if (foe === targetRef || foe.hp <= 0) continue
-            totalDealtDmg += dealEnemyDamage(b, actor, sk.mult * 0.65, 1, false, foe).dmg
+            totalDealtDmg += dealEnemyDamage(b, actor, sk.mult * 0.65, 1, false, foe, false, true).dmg
             fxScope = 'all-enemies'
           }
         }
@@ -2563,7 +2785,8 @@
         let totalDmg = 0
         for (const foe of b.enemies) {
           if (foe.hp <= 0) continue
-          const { dmg } = dealEnemyDamage(b, actor, sk.mult * odScale, 1 + relicBreakAdd + odBreak, usedOverdrive, foe)
+          const hitW = foe.weak.includes(h.element)
+          const { dmg } = dealEnemyDamage(b, actor, sk.mult * odScale, (hitW ? 1 : 0) + relicBreakAdd + odBreak, usedOverdrive || relicBreakAdd > 0, foe, false, true)
           if (sk.vuln) foe.vuln = Math.max(foe.vuln, sk.vuln)
           totalDmg += dmg
         }
@@ -2574,9 +2797,10 @@
       } else {
         fxKind = usedOverdrive ? 'overdrive' : 'attack'
         hitCount = 3
-        const extraBrk = (sk.kind === 'break' ? 2 : 1) + relicBreakAdd + odBreak
-        if (sk.buffAtk) for (const a of b.allies) if (a.alive) a.atkBuff = 2
         const targetRef = b.enemy
+        const hitW = targetRef ? targetRef.weak.includes(h.element) : false
+        const extraBrk = (sk.kind === 'break' ? 2 : hitW ? 1 : 0) + relicBreakAdd + odBreak
+        if (sk.buffAtk) for (const a of b.allies) if (a.alive) a.atkBuff = 2
         const { dmg } = dealEnemyDamage(b, actor, sk.mult * odScale, extraBrk, sk.kind === 'break' || relicBreakAdd > 0 || usedOverdrive, targetRef)
         totalDealtDmg = dmg
         anyCrit = true
@@ -2584,7 +2808,7 @@
         if (usedOverdrive) {
           for (const foe of b.enemies) {
             if (foe === targetRef || foe.hp <= 0) continue
-            totalDealtDmg += dealEnemyDamage(b, actor, sk.mult * 0.65, 1, false, foe).dmg
+            totalDealtDmg += dealEnemyDamage(b, actor, sk.mult * 0.65, 1, false, foe, false, true).dmg
             fxScope = 'all-enemies'
           }
         }
@@ -2778,11 +3002,14 @@
   function autoPickMove(b) {
     const actor = b.allies[b.activeIdx]
     if (!actor || !actor.alive) return 'basic'
+    const anyEntangled = b.allies.some((a) => a.alive && (a.entangled || 0) > 0)
+    const seduceIncoming = b.enemies.some((e) => e.hp > 0 && !e.broken && e.intent?.key === 'seduce')
     if (!b.cmdUsedThisRound) {
-      const hurt = b.allies.some((a) => a.alive && a.hp / a.maxHp < 0.55)
+      const hurt = b.allies.some((a) => a.alive && a.hp / a.maxHp < 0.62)
+      const needCleanse = anyEntangled && seduceIncoming
       const heavyCharging = b.enemies.some((e) => e.hp > 0 && !e.broken && e.intent?.key === 'heavy' && e.toughness <= 2)
       const dualSetupIdx = actor.lust >= 100 ? b.allies.findIndex((a, i) => a.alive && i !== b.activeIdx && a.lust >= 65 && a.lust < 100) : -1
-      if (hurt && (b.cmdCd.nectar || 0) === 0) commanderAct(b, 'nectar')
+      if ((hurt || needCleanse) && (b.cmdCd.nectar || 0) === 0) commanderAct(b, 'nectar')
       else if (dualSetupIdx >= 0 && (b.cmdCd.caress || 0) === 0) commanderAct(b, 'caress', dualSetupIdx)
       else if (heavyCharging && (b.cmdCd.incense || 0) === 0) commanderAct(b, 'incense')
       else if (actor.lust >= 65 && actor.lust < 100 && (b.cmdCd.caress || 0) === 0) commanderAct(b, 'caress')
@@ -2791,9 +3018,13 @@
     const livingEnemies = b.enemies.map((e, i) => ({ e, i })).filter((x) => x.e.hp > 0)
     if (livingEnemies.length > 1) {
       const chargingFoe = livingEnemies.find((x) => !x.e.broken && x.e.intent?.key === 'heavy')
-      const lowVanguard = livingEnemies.find((x) => x.e.slot === 'vanguard' && x.e.hp <= actor.atk * 2.2)
+      const unbrokenVanguard = livingEnemies.find((x) => x.e.slot === 'vanguard' && !x.e.broken)
+      const lowVanguard = livingEnemies.find((x) => x.e.slot === 'vanguard' && x.e.hp <= actor.atk * 2.6)
       if (chargingFoe && (chargingFoe.e.weak.includes(actor.hero.element) || actor.hero.skill.kind === 'break' || actor.lust >= 100)) {
         b.targetIdx = chargingFoe.i
+      } else if (unbrokenVanguard && actor.hero.skill.kind !== 'aoe') {
+        // 优先击破前排护卫解除【前排掩护-36%】屏障！
+        b.targetIdx = unbrokenVanguard.i
       } else if (lowVanguard) {
         b.targetIdx = lowVanguard.i
       } else {
@@ -2805,18 +3036,20 @@
     const foeNow = b.enemy
     if (foeNow) {
       if (!foeNow.broken && foeNow.intent?.key === 'heavy') b.aimZone = 'core'
-      else if (b.allies.some((a) => a.alive && a.hp / a.maxHp < 0.6) && (foeNow.weakened || 0) === 0) b.aimZone = 'limb'
+      else if (b.allies.some((a) => a.alive && a.hp / a.maxHp < 0.65) && (foeNow.weakened || 0) === 0) b.aimZone = 'limb'
       else if ((foeNow.vuln || 0) === 0 || actor.lust < 85) b.aimZone = 'chest'
       else b.aimZone = 'core'
     }
     if (actor.lust >= 100 && findDualUltPartner(b)) return 'dualUlt'
+    const sk = actor.hero.skill
+    const urgentCleanseHeal = sk.kind === 'heal' && b.sp >= 1 && ((anyEntangled && seduceIncoming) || b.allies.some((a) => a.alive && a.hp / a.maxHp < 0.58))
+    if (urgentCleanseHeal) return 'skill'
     if (actor.lust >= 100) return 'ult'
-    if (b.sp >= 4) b.overdrive = true
+    if (b.sp >= 3) b.overdrive = true
     if (b.sp >= 1) {
-      const sk = actor.hero.skill
-      const hurtAlly = b.allies.some((a) => a.alive && a.hp / a.maxHp < 0.65)
-      if (sk.kind === 'heal' && hurtAlly) return 'skill'
-      if (sk.kind === 'shield' && b.allies.every((a) => a.shield < 80)) return 'skill'
+      const hurtAlly = b.allies.some((a) => a.alive && a.hp / a.maxHp < 0.72)
+      if (sk.kind === 'heal' && (hurtAlly || (anyEntangled && seduceIncoming))) return 'skill'
+      if (sk.kind === 'shield' && b.allies.every((a) => a.shield < 120)) return 'skill'
       if (sk.kind === 'aoe' && livingEnemies.length > 1) return 'skill'
       if (sk.kind !== 'heal' && sk.kind !== 'shield' && (b.sp >= 2 || b.enemy.weak.includes(actor.hero.element) || sk.kind === 'break')) {
         return 'skill'
@@ -3552,6 +3785,8 @@
         relicFn: (id) => heroRelic(st, cs, id),
         prechargeLust,
         preludeBuff,
+        hardMode: !!cs.hardMode,
+        abyssClears: cs.abyssClears || 0,
       })
       activeCutin = null
       victoryReport = null
@@ -3831,11 +4066,13 @@
       if (!battle || battle.phase !== 'win' || victoryReport) return
       const stg = battle.stage
       const isAbyss = !!stg.isAbyssTrial
+      const isHard = !!battle.hardMode
       const first = !isAbyss && !cs.cleared.includes(stg.id)
       const tickets = isAbyss ? stg.rewardTickets : first ? stg.rewardTickets : 1
-      const gainXp = isAbyss ? stg.xp : first ? stg.xp : Math.round(stg.xp * 0.45)
-      const gainBond = isAbyss ? 2 : first ? 3 : 1
-      const gainGifts = isAbyss ? 3 : stg.isBoss ? (first ? 3 : 1) : (first ? 2 : 1)
+      const baseXp = isAbyss ? stg.xp : first ? stg.xp : Math.round(stg.xp * 0.5)
+      const gainXp = Math.round(baseXp * (isHard ? 1.5 : 1.0))
+      const gainBond = (isAbyss ? 2 : first ? 3 : 1) + (isHard ? 1 : 0)
+      const gainGifts = (isAbyss ? 3 : stg.isBoss ? (first ? 3 : 1) : (first ? 2 : 1)) + (isHard ? 1 : 0)
 
       const oldCmdLv = commanderLevel(cs)
       cs.commanderXp += gainXp
@@ -3860,7 +4097,7 @@
       if (first) cs.cleared.push(stg.id)
       if (isAbyss) cs.abyssClears = (cs.abyssClears || 0) + 1
       const allAlive = battle.allies.every((a) => a.alive)
-      const fastWin = battle.round <= 6
+      const fastWin = battle.round <= 9
       const earnedStars = 1 + (allAlive ? 1 : 0) + (fastWin ? 1 : 0)
       if (!isAbyss) {
         cs.stars ||= {}
@@ -3944,15 +4181,15 @@
         finishPendingEnemyTurn(false)
         return
       }
-      const heavyFoe =
-        battle.enemies.find((e) => e.hp > 0 && !e.broken && e.intent?.key === 'heavy') ||
+      const dangerousFoe =
+        battle.enemies.find((e) => e.hp > 0 && !e.broken && (e.intent?.key === 'heavy' || e.intent?.key === 'seduce')) ||
         battle.enemies.find((e) => e.hp > 0 && !e.broken)
       const durationMs = speedMul === 2 ? 700 : 950
       parryState = {
         durationMs,
-        attackerName: heavyFoe?.name || '裂隙魔物',
-        intentLabel: heavyFoe?.intent?.label?.split('（')[0] || '猛袭',
-        isHeavy: heavyFoe?.intent?.key === 'heavy',
+        attackerName: dangerousFoe?.name || '裂隙魔物',
+        intentLabel: dangerousFoe?.intent?.key === 'seduce' ? '魅惑榨取 · 引爆催情!' : dangerousFoe?.intent?.label?.split('（')[0] || '猛袭',
+        isHeavy: dangerousFoe?.intent?.key === 'heavy' || dangerousFoe?.intent?.key === 'seduce',
       }
       playEnemyWindupCue(st, parryState.isHeavy)
       render()
@@ -4360,54 +4597,59 @@
       const pwr = squadPower()
       const nextStage = STAGES.find((s) => !cs.cleared.includes(s.id)) || STAGES[STAGES.length - 1]
       return `<div class="cr-hub">
-        <div class="cr-proto-hero">
-          <div class="cr-ph-copy">
-            <small>MAIN CAMPAIGN · 20群芳召唤 · 动态行动队列与双姝合欢奥义 · 12套闺房CG与6段视频</small>
-            <h3>团长 Lv.${cmdLv} · 率领后宫讨伐星夜裂隙</h3>
-            <p>编组 <b>3 位不同属性与职能</b>女伴迎战<b>前排护卫 + 堕落女皇 Boss</b>：战前挑逗与属性克制诊断、战中施展<b>团长免费调情秘术</b>、<b>破盾姐妹双飞追击</b>与<b>双姝合欢连携爆衣奥义</b>，解锁<b>12 套 UR/SSR 闺房蕾丝 CG</b> 与 <b>6 段实机动态侍寝视频</b>！</p>
-            <div class="cr-ph-btns">
-              <button type="button" class="ctl gold" data-cr="start-stage" data-val="${nextStage.id}">⚔ 立即讨伐 ${nextStage.code} ${nextStage.name}</button>
-              <button type="button" class="ctl" data-cr="tab" data-val="squad">♛ 调整三人编队（战力 ${pwr}）</button>
-              <button type="button" class="ctl" data-cr="tab" data-val="gacha">✦ 群芳召唤（${st.pool.tickets} 封）</button>
-              <button type="button" class="ctl" data-cr="tab" data-val="gallery">🎞️ 春宵回想馆（${cs.outfits.length}/12 CG · ${cs.videos.length}/6 视频）</button>
+        <div class="cr-campaign-bento">
+          <div class="cr-proto-hero">
+            <div class="cr-ph-copy">
+              <small>SCARLET CRUSADE · 二十群芳结契 · 部位弱点破防与双姝合欢</small>
+              <h3>团长 Lv.${cmdLv} · 率领后宫讨伐星夜裂隙</h3>
+              <p>编组 <b>3 位异色女伴</b>迎战<b>前排护卫 + 堕落女皇 Boss</b>：运用<b>部位弱点瞄准</b>、<b>绯欲燃魂增幅</b>、<b>实时魅影弹反</b>与<b>双姝合欢爆衣奥义</b>，解锁<b>12 套闺房蕾丝 CG</b> 与 <b>6 幕动态侍寝视频</b>。</p>
+              <div class="cr-ph-btns">
+                <button type="button" class="ctl gold" data-cr="start-stage" data-val="${nextStage.id}">${crSvg('swords', 14)} 讨伐 ${nextStage.code} ${nextStage.name}</button>
+                <button type="button" class="ctl ${cs.hardMode ? 'is-hard-on' : ''}" data-cr="toggle-hard-mode" aria-pressed="${!!cs.hardMode}" title="开启后全关卡同步至队伍等级+2且魔障更厚，胜利额外奖励 +50% 经验与 +1 瓶催情绯香！">${crSvg('flame', 14)} ${cs.hardMode ? '炼狱死斗：已开启' : '开启炼狱死斗'}</button>
+                <button type="button" class="ctl" data-cr="tab" data-val="squad">${crSvg('crown', 14)} 编队 (${pwr})</button>
+                <button type="button" class="ctl" data-cr="tab" data-val="gacha">${crSvg('sparkle', 14)} 召唤 (${st.pool.tickets}封)</button>
+                <button type="button" class="ctl" data-cr="tab" data-val="gallery">${crSvg('cinema', 14)} 回想馆 (${cs.outfits.length}/12)</button>
+              </div>
+            </div>
+            <div class="cr-ph-squad">
+              ${cs.squad.map((id) => {
+                const h = heroById(id)
+                const lv = heroLevel(st, cs, id)
+                return `<div class="cr-mini-pillar rank-${h.rank.toLowerCase()}" role="button" tabindex="0" data-cr="inspect-hero" data-val="${id}" aria-label="查看 ${h.full}">
+                  <img src="${artOf(id, wearsStripInField(id))}" alt="${h.name}" decoding="async">
+                  <em>${h.rank}</em>
+                  <span><i>${h.element} · ${h.role}</i><b>${h.name} Lv.${lv}</b></span>
+                </div>`
+              }).join('')}
             </div>
           </div>
-          <div class="cr-ph-squad">
-            ${cs.squad.map((id) => {
-              const h = heroById(id)
-              const lv = heroLevel(st, cs, id)
-              return `<div class="cr-mini-pillar" role="button" tabindex="0" data-cr="inspect-hero" data-val="${id}" aria-label="查看 ${h.full}">
-                <img src="${artOf(id, wearsStripInField(id))}" alt="${h.name}" decoding="async">
-                <span><i>${ELEM_META[h.element].icon} ${h.role}</i><b>${h.name} Lv.${lv}</b></span>
-              </div>`
-            }).join('')}
+
+          <div class="cr-abyss-banner">
+            <img src="${asset('enemy_20_arachne_queen.webp')}" alt="绯梦丝巢蛛皇·阿拉克涅" loading="lazy" decoding="async">
+            <div class="cr-ab-copy">
+              <small>ABYSSAL TRIAL · 高难首领反复讨伐 · 已征服 ${cs.abyssClears || 0} 次</small>
+              <strong>${ABYSS_TRIAL_STAGE.name}</strong>
+              <div class="cr-weak-row">弱点：${ABYSS_TRIAL_STAGE.weak.map((w) => `<span style="--ec:${ELEM_META[w].color}">${w}</span>`).join('')}</div>
+              <p>每次征服奖励 <b>+3 封契约信</b> 与 <b>+3 瓶催情绯香</b>！</p>
+              <button type="button" class="ctl gold" data-cr="start-abyss">${crSvg('flame', 14)} 挑战蛛皇试炼</button>
+            </div>
           </div>
         </div>
 
         <div class="cr-milestone-bar">
-          <span>✦ 12 关全奖励路线（闺房CG ${cs.outfits.length}/${ALL_BOUDOIR_ARTS.length} · 视频 ${cs.videos.length}/6）：</span>
-          <em class="${cs.outfits.includes('boudoir12.webp') ? 'done' : ''}">👗1-1 薇薇安女仆装</em>
-          <em class="${cs.outfits.includes('boudoir3.webp') ? 'done' : ''}">👗1-2 绯雪红蕾丝</em>
-          <em class="${cs.outfits.includes('boudoir16.webp') && cs.videos.includes('v1') ? 'done' : ''}">👗🎬1-3 卡琳娜CG+露台视频</em>
-          <em class="${cs.outfits.includes('boudoir13.webp') ? 'done' : ''}">👗2-1 莎乐美卸面装</em>
-          <em class="${cs.outfits.includes('boudoir2.webp') ? 'done' : ''}">👗2-2 璃歌湿纱</em>
-          <em class="${cs.outfits.includes('boudoir14.webp') ? 'done' : ''}">👗🎬2-3 雪乃私汤装+视频</em>
-          <em class="${cs.outfits.includes('boudoir15.webp') ? 'done' : ''}">👗3-1 花魁椿束衣</em>
-          <em class="${cs.outfits.includes('boudoir1.webp') ? 'done' : ''}">👗3-2 紫弦裸背</em>
-          <em class="${cs.outfits.includes('boudoir10.webp') ? 'done' : ''}">👗🎬3-3 瑟琳娜UR装+视频</em>
-          <em class="${cs.outfits.includes('boudoir4.webp') && cs.videos.includes('v6') ? 'done' : ''}">👗🎬4-1 焰姬UR龙榻+视频</em>
-          <em class="${cs.outfits.includes('boudoir11.webp') ? 'done' : ''}">👗🎬4-2 米迦勒UR婚纱+视频</em>
-          <em class="${cs.outfits.includes('boudoir9.webp') ? 'done' : ''}">👗🎬4-3 莉莉丝UR魅魔+终章视频</em>
-        </div>
-
-        <div class="cr-abyss-banner">
-          <img src="${asset('enemy_20_arachne_queen.webp')}" alt="绯梦丝巢蛛皇·阿拉克涅" loading="lazy" decoding="async">
-          <div class="cr-ab-copy">
-            <small>ABYSSAL DESIRE TRIAL · 高难魔物妖姬反复挑战 · 已征服 ${cs.abyssClears || 0} 次</small>
-            <strong>🕸️ ${ABYSS_TRIAL_STAGE.name}（弱点：🔥火 / ✦光 / 🍃风 / 🌙月）</strong>
-            <p>${ABYSS_TRIAL_STAGE.desc}</p>
-          </div>
-          <button type="button" class="ctl gold" data-cr="start-abyss">🔥 挑战蛛皇试炼</button>
+          <span>${crSvg('sparkle', 13)} 典藏解锁进度（CG ${cs.outfits.length}/${ALL_BOUDOIR_ARTS.length} · 视频 ${cs.videos.length}/6）：</span>
+          <em class="${cs.outfits.includes('boudoir12.webp') ? 'done' : ''}">1-1 薇薇安</em>
+          <em class="${cs.outfits.includes('boudoir3.webp') ? 'done' : ''}">1-2 绯雪</em>
+          <em class="${cs.outfits.includes('boudoir16.webp') && cs.videos.includes('v1') ? 'done' : ''}">1-3 卡琳娜+视频</em>
+          <em class="${cs.outfits.includes('boudoir13.webp') ? 'done' : ''}">2-1 莎乐美</em>
+          <em class="${cs.outfits.includes('boudoir2.webp') ? 'done' : ''}">2-2 璃歌</em>
+          <em class="${cs.outfits.includes('boudoir14.webp') ? 'done' : ''}">2-3 雪乃+视频</em>
+          <em class="${cs.outfits.includes('boudoir15.webp') ? 'done' : ''}">3-1 花魁椿</em>
+          <em class="${cs.outfits.includes('boudoir1.webp') ? 'done' : ''}">3-2 紫弦</em>
+          <em class="${cs.outfits.includes('boudoir10.webp') ? 'done' : ''}">3-3 瑟琳娜+视频</em>
+          <em class="${cs.outfits.includes('boudoir4.webp') && cs.videos.includes('v6') ? 'done' : ''}">4-1 焰姬+视频</em>
+          <em class="${cs.outfits.includes('boudoir11.webp') ? 'done' : ''}">4-2 米迦勒+视频</em>
+          <em class="${cs.outfits.includes('boudoir9.webp') ? 'done' : ''}">4-3 莉莉丝+终章</em>
         </div>
 
         <div class="cr-stage-grid">
@@ -4417,27 +4659,33 @@
             const bossH = s.bossHeroId ? heroById(s.bossHeroId) : null
             const previewSrc = bossH ? artOf(bossH.id, won && !!bossH.stripArt) : asset(s.enemyArt || 'form' + s.foeId + '.webp')
             const sTrait = FOE_TRAITS[s.traitKey] || (bossH ? FOE_TRAITS.queen : FOE_TRAITS.aphro)
-          const starsEarned = cs.stars?.[s.id] || (won ? 3 : 0)
-          const counterInfo = squadCounterStats(cs.squad, s)
+            const starsEarned = cs.stars?.[s.id] || (won ? 3 : 0)
+            const counterInfo = squadCounterStats(cs.squad, s)
             return `<article class="cr-stage-card ${s.isBoss ? 'is-boss' : ''} ${won ? 'is-won' : ''} ${locked ? 'is-locked' : ''}">
               <div class="cr-sc-art ${bossH ? 'is-hero-boss' : 'is-monster'}">
                 <img src="${previewSrc}" alt="${s.name}" loading="lazy" decoding="async">
-                <span class="cr-sc-code">${s.code} ${s.isBoss ? '· 首领' : s.vanguard ? '· 双敌' : ''}</span>
-                <span class="cr-sc-trait trait-${sTrait.key}" title="${sTrait.desc}">${sTrait.icon} ${sTrait.label}</span>
-                ${won ? `<em class="cr-sc-cleared">${'★'.repeat(starsEarned)}${'☆'.repeat(3 - starsEarned)} 已征服</em>` : ''}
+                <span class="cr-sc-code">${s.code}${s.isBoss ? ' · 首领' : ''}</span>
+                ${won ? `<em class="cr-sc-cleared">${'★'.repeat(starsEarned)}${'☆'.repeat(3 - starsEarned)}</em>` : ''}
               </div>
               <div class="cr-sc-body">
-                <small>${s.chapterName} · 推荐 Lv.${s.recLv} · <b class="cr-counter-inline">我方 ${counterInfo.count}/3 人克制</b></small>
+                <div class="cr-sc-meta-row">
+                  <small>${s.chapterName} · Lv.${s.recLv}</small>
+                  <span class="cr-sc-trait-inline trait-${sTrait.key}" title="${sTrait.desc}">${sTrait.label}</span>
+                </div>
                 <strong>${s.name}</strong>
-                <div class="cr-weak-row">弱点破防：${s.weak.map((w) => `<span style="--ec:${ELEM_META[w].color}">${ELEM_META[w].icon}${w}</span>`).join('')}</div>
+                <div class="cr-weak-row">
+                  <span>弱点</span>
+                  ${s.weak.map((w) => `<em style="--ec:${ELEM_META[w].color}">${w}</em>`).join('')}
+                  <b class="cr-counter-inline">${counterInfo.count}/3 克制</b>
+                </div>
                 <p>${s.desc}</p>
-                <div class="cr-unlock-pill">${s.unlockVideo && s.unlockOutfit ? '👗🎬 ' : s.unlockVideo ? '🎬 ' : '👗 '}${s.unlockNote}</div>
+                <div class="cr-unlock-pill">${crSvg(s.unlockVideo ? 'cinema' : 'heart', 12)}<span>${s.unlockNote}</span></div>
                 <div class="cr-sc-foot">
                   <div class="cr-sc-subbtns">
-                    ${s.surrender && won ? `<button type="button" class="ctl" data-cr="open-surrender" data-val="${s.id}">♥ 臣服调教</button>` : s.unlockVideo && won ? `<button type="button" class="ctl" data-cr="replay-video" data-val="${s.id}">▶ 视频</button>` : `<span>经验 +${s.xp}</span>`}
-                    ${s.prelude && won && !locked ? `<button type="button" class="ctl" data-cr="story-stage" data-val="${s.id}" title="重温战前挑逗抉择剧情">💬 剧情</button>` : ''}
+                    ${s.surrender && won ? `<button type="button" class="ctl" data-cr="open-surrender" data-val="${s.id}">臣服调教</button>` : s.unlockVideo && won ? `<button type="button" class="ctl" data-cr="replay-video" data-val="${s.id}">▶ 视频</button>` : `<span>经验 +${s.xp}</span>`}
+                    ${s.prelude && won && !locked ? `<button type="button" class="ctl" data-cr="story-stage" data-val="${s.id}" title="重温战前挑逗抉择剧情">战前剧情</button>` : ''}
                   </div>
-                  <button type="button" class="ctl gold" data-cr="start-stage" data-val="${s.id}" ${locked ? 'disabled' : ''}>${locked ? '需通关上一关' : won ? '再次讨伐' : '⚔ 出击讨伐'}</button>
+                  <button type="button" class="ctl gold" data-cr="start-stage" data-val="${s.id}" ${locked ? 'disabled' : ''}>${locked ? '未解锁' : won ? '再次讨伐' : '出击讨伐'}</button>
                 </div>
               </div>
             </article>`
@@ -4604,10 +4852,11 @@
             <div class="cr-bstage-title">
               <strong>${b.stage.code} · ${b.stage.name}</strong>
               <div class="cr-bstage-tags">
-                <span>🎯 锁定：<b>${focusedEnemy.name}</b></span>
-                ${(b.resonance?.list || []).map((r) => `<em class="cr-res-pill" title="${r.desc}">${r.icon}${r.name}</em>`).join('')}
-                ${chainPartner ? `<em class="cr-chain-hint">💞 破盾双飞：<b>${chainPartner.hero.name}</b></em>` : ''}
-                ${chargingEnemies.length ? `<em class="cr-charge-alert">🔥 ${chargingEnemies[0].name}高危蓄力!</em>` : ''}
+                <span>${crSvg('target', 11)} <b>${focusedEnemy.name}</b></span>
+                ${b.hardMode ? `<em class="cr-hard-pill" title="炼狱死斗压制生效：经验+50% · 催情绯香+1">🔥炼狱 Lv.${b.effectiveLv}</em>` : b.levelSynced ? `<em class="cr-sync-pill" title="敌军战力已随队伍等级动态同步">⚔同步 Lv.${b.effectiveLv}</em>` : ''}
+                ${(b.resonance?.list || []).map((r) => `<em class="cr-res-pill" title="${r.desc}">${r.name}</em>`).join('')}
+                ${chainPartner ? `<em class="cr-chain-hint">双飞：<b>${chainPartner.hero.name}</b></em>` : ''}
+                ${chargingEnemies.length ? `<em class="cr-charge-alert">${chargingEnemies.some((e) => e.slot === 'leader') ? '⚠ 首领蓄力!' : '⚠ 高危蓄力!'}</em>` : ''}
               </div>
             </div>
           </div>
@@ -4624,20 +4873,20 @@
               const foePic = item.bossHeroId ? artOf(item.bossHeroId, item.stripped) : item.enemyArt ? asset(item.enemyArt) : asset('form' + item.foeId + '.webp')
               return `<span class="cr-av-node is-foe ${item.broken ? 'is-stun' : ''} ${item.heavy ? 'is-heavy' : ''}" title="${item.name}${item.broken ? '（眩晕停动）' : ''}">
                 <img src="${foePic}" alt="${item.name}">
-                <i>${item.broken ? '💫眩晕' : item.heavy ? '🔥蓄力' : '敌'}</i>
+                <i>${item.broken ? '眩晕' : item.heavy ? '蓄力!' : '敌'}</i>
               </span>`
             }).join('')}
           </div>
 
           <div class="cr-btools">
-            <button type="button" class="cr-pill" onclick="window.G&&G.reviewConsole()" title="打开部门立项评审控制台">👑 评审台</button>
-            <button type="button" class="cr-pill ${autoMode ? 'on' : ''}" data-cr="toggle-auto" aria-pressed="${autoMode}">⚡ ${autoMode ? '自动中' : '自动'}</button>
-            <button type="button" class="cr-pill ${speedMul > 1 ? 'on' : ''}" data-cr="toggle-fast" title="点击切换 1× / 2× / 3× 战斗倍速">⏩ ${speedMul}× 倍速</button>
-            <button type="button" class="cr-pill is-retreat" data-cr="tab" data-val="stages">🏳 暂离战场</button>
+            <button type="button" class="cr-pill" onclick="window.G&&G.reviewConsole()" title="打开部门立项评审控制台">${crSvg('crown', 13)}<span>评审台</span></button>
+            <button type="button" class="cr-pill ${autoMode ? 'on' : ''}" data-cr="toggle-auto" aria-pressed="${autoMode}">${crSvg('bolt', 13)}<span>${autoMode ? '自动中' : '自动'}</span></button>
+            <button type="button" class="cr-pill ${speedMul > 1 ? 'on' : ''}" data-cr="toggle-fast" title="点击切换 1× / 2× / 3× 战斗倍速">${crSvg('fast', 13)}<span>${speedMul}×</span></button>
+            <button type="button" class="cr-pill is-retreat" data-cr="tab" data-val="stages">${crSvg('retreat', 13)}<span>撤退</span></button>
           </div>
         </header>
 
-        <div class="cr-combat-ticker" aria-live="polite"><span>⚔ 战况</span><p>${b.log[0] || ''}</p></div>
+        <div class="cr-combat-ticker" aria-live="polite"><span>战报</span><p>${b.log[0] || ''}</p></div>
 
         <div class="cr-stage-arena">
           <div class="cr-squad-formation" role="group" aria-label="我方出战三人小队">
@@ -4647,29 +4896,30 @@
               const hpW = Math.round((a.hp / a.maxHp) * 100)
               const prevAllyW = prevAllyHpPct[a.id] ?? hpW
               const canCaressThis = b.phase === 'play' && !activeCutin && !b.cmdUsedThisRound && (b.cmdCd.caress || 0) === 0 && a.alive
-              return `<div class="cr-ally-unit pos-${idx} ${isAct ? 'is-active' : 'is-waiting'} ${isAct && b.overdrive ? 'is-overdrive-armed' : ''} ${!a.alive ? 'is-ko' : ''} ${a.damaged ? 'is-blush' : ''} ${a.entangled > 0 ? 'is-entangled' : ''} ${a.jiggle ? 'is-jiggling' : ''} ${a.lust >= 100 ? 'is-lust-max' : ''}" style="--ec:${ELEM_META[a.hero.element].color};--stagger:${idx}">
+              return `<div class="cr-ally-unit rank-${a.hero.rank.toLowerCase()} pos-${idx} ${isAct ? 'is-active' : 'is-waiting'} ${isAct && b.overdrive ? 'is-overdrive-armed' : ''} ${!a.alive ? 'is-ko' : ''} ${a.damaged ? 'is-blush' : ''} ${a.entangled > 0 ? 'is-entangled' : ''} ${a.jiggle ? 'is-jiggling' : ''} ${a.lust >= 100 ? 'is-lust-max' : ''}" style="--ec:${ELEM_META[a.hero.element].color};--stagger:${idx}">
                 <span class="cr-ground-ring" aria-hidden="true"></span>
-                ${isAct ? `<b class="cr-acting-flare">${b.overdrive ? '🔥 燃魂蓄势' : '⚔ 出手中'}</b>` : ''}
-                <div class="cr-unit-art" data-cr="tease-ally" data-val="${idx}" title="轻触${a.hero.name}挑逗互动${canCaressThis ? '（或点右上💋宠幸直接注入+35%绯欲）' : ''}">
+                ${isAct ? `<b class="cr-acting-flare">${b.overdrive ? '燃魂蓄势' : '当前行动'}</b>` : ''}
+                <div class="cr-unit-art" data-cr="tease-ally" data-val="${idx}" title="轻触${a.hero.name}挑逗互动${a.relic ? ` · 佩戴：${a.relic.name}（${a.relic.short}）` : ''}">
                   <img src="${artOf(a.id, useStrip)}" alt="${a.hero.full}">
-                  <img class="cr-unit-frame" src="${frameOf(a.hero.rank)}" alt="" aria-hidden="true">
-                  <span class="cr-unit-elem">${ELEM_META[a.hero.element].icon} ${a.hero.role} · Lv.${a.lv}</span>
-                  ${canCaressThis ? `<button type="button" class="cr-ally-caress-btn" data-cr="caress-ally" data-val="${idx}" title="对${a.hero.name}施展团长免费秘术【💋爱抚催情】（+35%绯欲 & 攻速提升，可快速凑齐双姝合欢！）">💋 宠幸</button>` : ''}
-                  ${a.relic ? `<span class="cr-unit-relic" title="${a.relic.name}：${a.relic.short}">${a.relic.icon} ${a.relic.name}</span>` : ''}
-                  ${a.entangled > 0 && a.alive ? `<em class="cr-blush-tag is-entangle-tag">♥ 催情缠绕(${a.entangled})</em>` : (a.damaged || cs.wearStrip.includes(a.id)) && a.alive ? `<em class="cr-blush-tag">♥ ${useStrip ? '褪衣微醺' : '战损微醺'}</em>` : ''}
-                  ${a.lust >= 100 && a.alive ? '<em class="cr-ult-ready-tag">✦ 奥义就绪!</em>' : ''}
+                  <span class="cr-unit-elem"><i>${a.hero.rank}</i> ${a.hero.element}·${a.hero.role} <small>Lv.${a.lv}</small>${a.relic ? `<u title="${a.relic.name}：${a.relic.short}">✦</u>` : ''}</span>
+                  ${canCaressThis ? `<button type="button" class="cr-ally-caress-btn" data-cr="caress-ally" data-val="${idx}" title="对${a.hero.name}施展团长免费秘术【爱抚催情】（+35%绯欲 & 攻速提升）">${crSvg('heart', 11)}<span>宠幸</span></button>` : ''}
+                  ${a.entangled > 0 && a.alive ? `<em class="cr-blush-tag is-entangle-tag">催情缠绕(${a.entangled})</em>` : (a.damaged || cs.wearStrip.includes(a.id)) && a.alive ? `<em class="cr-blush-tag">${useStrip ? '褪衣微醺' : '战损微醺'}</em>` : ''}
+                  ${a.lust >= 100 && a.alive ? '<em class="cr-ult-ready-tag">✦ 奥义就绪</em>' : ''}
                   ${a.moan && a.alive ? `<div class="cr-moan-bubble">${a.moan}</div>` : ''}
                   ${a.popup ? `<b class="cr-float-num ${a.popup.heal ? 'is-heal' : 'is-hurt'}">${a.popup.text}</b>` : ''}
-                </div>
-                <div class="cr-unit-bars">
-                  <div class="cr-uname"><b>${a.hero.name}</b><span>${a.hp}/${a.maxHp}${a.shield ? ` (+${a.shield}盾)` : ''}</span></div>
-                  <div class="cr-hbar">${prevAllyW > hpW ? `<b class="cr-hp-trail" style="width:${prevAllyW}%" data-to="${hpW}"></b>` : ''}<i style="width:${hpW}%"></i>${a.shield ? `<u style="width:${Math.min(100, Math.round((a.shield / a.maxHp) * 100))}%"></u>` : ''}</div>
-                  <div class="cr-lbar"><i style="width:${a.lust}%"></i><span>♥ 绯欲 ${a.lust}%</span></div>
-                  <div class="cr-status-chips">
-                    ${a.atkBuff > 0 ? `<em class="is-buff">攻↑${a.atkBuff}</em>` : ''}
-                    ${a.spdBuff > 0 ? `<em class="is-buff">速↑${a.spdBuff}</em>` : ''}
-                    ${a.shield > 0 ? `<em class="is-shield">盾${a.shieldTurns || 1}</em>` : ''}
-                    ${a.entangled > 0 ? `<em class="is-lust-debuff" title="催情缠绕：速度-12%，每回合绯欲暴涨+25%（治疗可净化）">♥催情${a.entangled}</em>` : ''}
+                  <div class="cr-unit-bars">
+                    <div class="cr-uname">
+                      <b>${a.hero.name}</b>
+                      <div class="cr-status-chips">
+                        ${a.atkBuff > 0 ? `<em class="is-buff">攻↑${a.atkBuff}</em>` : ''}
+                        ${a.spdBuff > 0 ? `<em class="is-buff">速↑${a.spdBuff}</em>` : ''}
+                        ${a.shield > 0 ? `<em class="is-shield">盾${a.shieldTurns || 1}</em>` : ''}
+                        ${a.entangled > 0 ? `<em class="is-lust-debuff">催情${a.entangled}</em>` : ''}
+                      </div>
+                      <span>${a.hp}<i class="cr-hp-max">/${a.maxHp}</i>${a.shield ? ` +${a.shield}` : ''}</span>
+                    </div>
+                    <div class="cr-hbar">${prevAllyW > hpW ? `<b class="cr-hp-trail" style="width:${prevAllyW}%" data-to="${hpW}"></b>` : ''}<i style="width:${hpW}%"></i>${a.shield ? `<u style="width:${Math.min(100, Math.round((a.shield / a.maxHp) * 100))}%"></u>` : ''}</div>
+                    <div class="cr-lbar"><i style="width:${a.lust}%"></i><span>绯欲 ${a.lust}%${a.lust >= 100 ? ' · MAX' : ''}</span></div>
                   </div>
                 </div>
               </div>`
@@ -4677,8 +4927,8 @@
           </div>
 
           <div class="cr-clash-divider">
-            ${(b.combo || 0) >= 2 ? `<div class="cr-combo-badge ${(b.combo || 0) >= 6 ? 'is-fever' : ''}" aria-live="polite"><b>🔥 ${b.combo} COMBO</b><small>+${comboBonusPct}% 狂热</small></div>` : ''}
-            <span aria-hidden="true">⚔</span>
+            ${(b.combo || 0) >= 2 ? `<div class="cr-combo-badge ${(b.combo || 0) >= 6 ? 'is-fever' : ''}" aria-live="polite"><b>${b.combo} COMBO</b><small>+${comboBonusPct}% 狂热</small></div>` : ''}
+            <span aria-hidden="true">${crSvg('swords', 22)}</span>
             <i aria-hidden="true">VS</i>
           </div>
 
@@ -4690,36 +4940,41 @@
               const prevFoePct = prevEnemyHpPct[eIdx] ?? hpPct
               const bossStripped = foe.bossHero && (foe.stripped || foe.broken || hpPct <= 55)
               const isHeavyCharge = !dead && !foe.broken && foe.intent?.key === 'heavy'
+              const isSeduceCharge = !dead && !foe.broken && foe.intent?.key === 'seduce'
+              const isCovered = !dead && hasActiveVanguardCover(b, foe)
+              const shieldW = foe.foeShield > 0 ? Math.min(100, Math.round((foe.foeShield / foe.maxHp) * 100)) : 0
               const fTrait = foe.trait || FOE_TRAITS.aphro
               const pipsHtml = Array.from({ length: foe.maxToughness }, (_, pi) => `<i class="${!foe.broken && pi < foe.toughness ? 'on' : 'off'}">◆</i>`).join('')
-              return `<div class="cr-enemy-card ${foe.slot === 'leader' ? 'is-leader' : 'is-vanguard'} trait-card-${fTrait.key} ${isTargeted ? 'is-targeted' : ''} ${foe.broken ? 'is-broken' : ''} ${isHeavyCharge ? 'is-charging-heavy' : ''} ${foe.attacked && !dead ? 'is-foe-attacking' : ''} ${bossStripped ? 'is-boss-stripped' : ''} ${foe.popup ? 'is-hit-react' : ''} ${dead ? 'is-dead' : ''}" style="--foe-aura:${fTrait.aura};--stagger:${eIdx}" data-cr="target-enemy" data-val="${eIdx}" data-eidx="${eIdx}" role="button" tabindex="${dead ? -1 : 0}" aria-pressed="${isTargeted}" aria-label="锁定目标 ${foe.name}">
+              return `<div class="cr-enemy-card ${foe.slot === 'leader' ? 'is-leader' : 'is-vanguard'} trait-card-${fTrait.key} ${isTargeted ? 'is-targeted' : ''} ${foe.broken ? 'is-broken' : ''} ${foe.enraged && !dead ? 'is-enraged' : ''} ${isHeavyCharge ? 'is-charging-heavy' : ''} ${isSeduceCharge ? 'is-charging-seduce' : ''} ${foe.attacked && !dead ? 'is-foe-attacking' : ''} ${bossStripped ? 'is-boss-stripped' : ''} ${foe.popup ? 'is-hit-react' : ''} ${dead ? 'is-dead' : ''}" style="--foe-aura:${fTrait.aura};--stagger:${eIdx}" data-cr="target-enemy" data-val="${eIdx}" data-eidx="${eIdx}" role="button" tabindex="${dead ? -1 : 0}" aria-pressed="${isTargeted}" aria-label="锁定目标 ${foe.name}">
                 <div class="cr-boss-hud">
                   <div class="cr-bh-top">
-                    <strong><i>${isTargeted ? '🎯 锁定' : foe.roleTag}</i> ${foe.name}</strong>
-                    <span>${dead ? '已击溃' : `${hpPct}%`}</span>
+                    <strong><i class="${isTargeted ? 'is-lock' : ''}">${isTargeted ? '集火锁定' : foe.roleTag}</i> ${foe.enraged && !dead ? '<b class="cr-p2-tag">P2狂暴</b> ' : ''}${foe.name}</strong>
+                    <span>${dead ? '已讨灭' : `${hpPct}%`}</span>
                   </div>
-                  <div class="cr-boss-hp">${prevFoePct > hpPct ? `<b class="cr-hp-trail" style="width:${prevFoePct}%" data-to="${hpPct}"></b>` : ''}<i style="width:${hpPct}%"></i><em>${dead ? '0' : foe.hp} / ${foe.maxHp}</em></div>
+                  <div class="cr-boss-hp">${prevFoePct > hpPct ? `<b class="cr-hp-trail" style="width:${prevFoePct}%" data-to="${hpPct}"></b>` : ''}<i style="width:${hpPct}%"></i>${shieldW > 0 ? `<u style="width:${shieldW}%"></u>` : ''}<em>${dead ? '0' : foe.hp}${foe.foeShield > 0 ? ` +${foe.foeShield}` : ''} / ${foe.maxHp}</em></div>
                   <div class="cr-boss-sub">
                     <div class="cr-tough-chips">
-                      <span class="cr-shield-pips" title="弱点护盾 ${foe.toughness}/${foe.maxToughness}">${dead ? '击破' : foe.broken ? '💥BREAK!' : pipsHtml}</span>
-                      ${foe.weak.map((w) => `<em style="--ec:${ELEM_META[w].color}">${ELEM_META[w].icon}${w}</em>`).join('')}
-                      <b class="cr-foe-trait-chip trait-${fTrait.key}" title="${fTrait.desc}">${fTrait.icon}${fTrait.label}</b>
+                      <span class="cr-shield-pips" title="弱点护盾 ${foe.toughness}/${foe.maxToughness}（未破防减伤 ${fTrait.key === 'armor' ? '46%' : '32%'}，破防易伤 +55%~82%）">${dead ? '已破灭' : foe.broken ? '✦ BREAK!' : pipsHtml}</span>
+                      ${foe.weak.map((w) => `<em style="--ec:${ELEM_META[w].color}">${w}</em>`).join('')}
+                      <b class="cr-foe-trait-chip trait-${fTrait.key}" title="${fTrait.desc}">${fTrait.label}</b>
+                      ${isCovered ? '<b class="cr-foe-cover-chip" title="前排护卫未破防时，后排首领受到的单体伤害降低 36%！先击破前排护卫或用群攻破局！">🛡前排掩护</b>' : ''}
                       ${foe.vuln > 0 && !dead ? `<b class="cr-foe-debuff">破绽${foe.vuln}</b>` : ''}
                       ${(foe.weakened || 0) > 0 && !dead ? `<b class="cr-foe-debuff is-weaken">虚弱${foe.weakened}</b>` : ''}
                     </div>
-                    ${!dead ? `<span class="cr-intent-tag ${isHeavyCharge ? 'is-danger' : ''}">${foe.broken ? '💫 眩晕停动' : isHeavyCharge ? '🔥 狂暴蓄力!' : '⚔ ' + foe.intent.label.split('（')[0]}</span>` : ''}
+                    ${!dead ? `<span class="cr-intent-tag ${isHeavyCharge ? 'is-danger' : isSeduceCharge ? 'is-seduce' : ''}">${foe.broken ? '眩晕停动' : isHeavyCharge ? '⚠ 狂暴蓄击!' : isSeduceCharge ? '♥ 魅惑榨取!' : foe.intent.label.split('（')[0]}</span>` : ''}
                   </div>
                 </div>
                 <div class="cr-foe-stage">
                   <span class="cr-foe-rune-floor" aria-hidden="true"></span>
-                  ${isTargeted && !dead ? `<span class="cr-crosshair" aria-hidden="true"></span><button type="button" class="cr-aim-reticle-tag zone-${curAimMeta.key}" data-cr="cycle-aim" title="点击切换打击部位（当前：${curAimMeta.label} — ${curAimMeta.desc}）">${curAimMeta.icon} 瞄准${curAimMeta.name}</button>` : ''}
+                  ${isTargeted && !dead ? `<span class="cr-crosshair" aria-hidden="true"></span><button type="button" class="cr-aim-reticle-tag zone-${curAimMeta.key}" data-cr="cycle-aim" title="点击切换打击部位（当前：${curAimMeta.label} — ${curAimMeta.desc}）">${crSvg('target', 11)}<span>瞄准${curAimMeta.name}</span></button>` : ''}
                   ${foe.bossHero ? `<div class="cr-corrupt-queen ${bossStripped ? 'is-stripped' : ''}">
                     <img src="${artOf(foe.bossHero.id, bossStripped)}" alt="${foe.bossHero.full}">
-                    ${bossStripped && !dead ? '<em class="cr-boss-blush-tag">♥ 破防褪衣</em>' : ''}
+                    ${bossStripped && !dead ? '<em class="cr-boss-blush-tag">破防褪衣</em>' : ''}
                   </div>` : foe.enemyArt ? `<div class="cr-foe-battler trait-${fTrait.key}">
                     <img src="${asset(foe.enemyArt)}" alt="${foe.name}">
                     <span class="cr-foe-aura-ring" aria-hidden="true"></span>
                   </div>` : `<div class="cr-monster-sprite" style="--foe:url('${asset('foe' + foe.foeId + '.webp')}')"></div>`}
+                  ${dead ? '<div class="cr-dead-seal" aria-hidden="true"><span>✦ 已讨灭 · DEFEATED ✦</span></div>' : ''}
                   ${foe.moan && !dead ? `<div class="cr-moan-bubble is-boss-moan">${foe.moan}</div>` : ''}
                   ${foe.popup ? `<b class="cr-float-num is-enemy-hit ${foe.popup.crit ? 'is-crit' : ''}">${foe.popup.text}</b>` : ''}
                 </div>
@@ -4729,30 +4984,34 @@
         </div>
 
         <footer class="cr-command-dock">
-          <div class="cr-cmd-actor">
-            <div class="cr-actor-avatar" style="--ec:${elemMeta.color}">
-              <img src="${artOf(actor.id, (actor.damaged || cs.wearStrip.includes(actor.id)) && !!actor.hero.stripArt)}" alt="${actor.hero.name}">
-              <i>${elemMeta.icon}</i>
-            </div>
-            <div class="cr-actor-meta">
+          <div class="cr-dock-ribbon">
+            <div class="cr-cmd-actor">
+              <div class="cr-actor-avatar" style="--ec:${elemMeta.color}">
+                <img src="${artOf(actor.id, (actor.damaged || cs.wearStrip.includes(actor.id)) && !!actor.hero.stripArt)}" alt="${actor.hero.name}">
+                <i>${actor.hero.element}</i>
+              </div>
               <div class="cr-sp-row">
                 <strong>${actor.hero.full}</strong>
                 <span class="cr-sp-gems" title="普攻恢复 1 点战技点，战技消耗 1 点"><b>SP</b>${Array.from({ length: b.maxSp }, (_, i) => `<i class="${i < b.sp ? 'on' : ''}">✦</i>`).join('')}<em>${b.sp}/${b.maxSp}</em></span>
-                <button type="button" class="cr-overdrive-btn ${b.overdrive ? 'is-on' : ''}" data-cr="toggle-overdrive" ${b.phase !== 'play' || activeCutin || b.sp < 1 ? 'disabled' : ''} aria-pressed="${!!b.overdrive}" title="消耗额外 1✦ 点燃【绯欲燃魂】：下一击变为三段爆燃连击（伤害×1.58、额外破1盾并溅射全场；快捷键 R）">🔥 ${b.overdrive ? '燃魂已就绪!' : '绯欲燃魂'} [R]</button>
+                <button type="button" class="cr-overdrive-btn ${b.overdrive ? 'is-on' : ''}" data-cr="toggle-overdrive" ${b.phase !== 'play' || activeCutin || b.sp < 1 ? 'disabled' : ''} aria-pressed="${!!b.overdrive}" title="消耗额外 1✦ 点燃【绯欲燃魂】：下一击变为三段爆燃连击（伤害×1.58、额外破1盾并溅射全场；快捷键 R）">${crSvg('flame', 12)}<span>${b.overdrive ? '燃魂已就绪' : '绯欲燃魂'}</span><kbd>R</kbd></button>
               </div>
-              <div class="cr-cmd-bar" role="group" aria-label="团长免费调情秘术（每回合限1次，不占角色出手）">
-                <span class="cr-cmd-label">团长调情：</span>
-                ${COMMANDER_SKILLS.map((csItem) => {
-                  const cd = b.cmdCd[csItem.key] || 0
-                  const disabled = b.phase !== 'play' || activeCutin || b.cmdUsedThisRound || cd > 0
-                  return `<button type="button" class="cr-cmd-pill ${!disabled ? 'is-ready' : ''}" data-cr="cmd-skill" data-val="${csItem.key}" ${disabled ? 'disabled' : ''} title="${csItem.desc}（快捷键 ${csItem.hotkey}）">${csItem.icon}${csItem.name}${cd > 0 ? `(${cd})` : ` [${csItem.hotkey}]`}</button>`
-                }).join('')}
-              </div>
-              <div class="cr-aim-bar" role="group" aria-label="三部位弱点战术瞄准">
-                <span class="cr-cmd-label">部位瞄准：</span>
+            </div>
+
+            <div class="cr-cmd-bar" role="group" aria-label="团长免费调情秘术（每回合限1次，不占角色出手）">
+              <span class="cr-cmd-label">团长秘术</span>
+              ${COMMANDER_SKILLS.map((csItem) => {
+                const cd = b.cmdCd[csItem.key] || 0
+                const disabled = b.phase !== 'play' || activeCutin || b.cmdUsedThisRound || cd > 0
+                return `<button type="button" class="cr-cmd-pill ${!disabled ? 'is-ready' : ''}" data-cr="cmd-skill" data-val="${csItem.key}" ${disabled ? 'disabled' : ''} title="${csItem.desc}（快捷键 ${csItem.hotkey}）"><span>${csItem.name}</span>${cd > 0 ? `<em>${cd}T</em>` : `<kbd>${csItem.hotkey}</kbd>`}</button>`
+              }).join('')}
+            </div>
+
+            <div class="cr-aim-bar" role="group" aria-label="三部位弱点战术瞄准">
+              <span class="cr-cmd-label">弱点瞄准</span>
+              <div class="cr-aim-seg">
                 ${AIM_ZONES.map((z) => {
                   const on = (b.aimZone || 'core') === z.key
-                  return `<button type="button" class="cr-aim-pill zone-${z.key} ${on ? 'is-on' : ''}" data-cr="set-aim" data-val="${z.key}" aria-pressed="${on}" title="${z.desc}（快捷键 ${z.hotkey}）">${z.icon}${z.label} [${z.hotkey}]</button>`
+                  return `<button type="button" class="cr-aim-pill zone-${z.key} ${on ? 'is-on' : ''}" data-cr="set-aim" data-val="${z.key}" aria-pressed="${on}" title="${z.desc}（快捷键 ${z.hotkey}）"><span>${z.label}</span><kbd>${z.hotkey}</kbd></button>`
                 }).join('')}
               </div>
             </div>
@@ -4760,41 +5019,41 @@
 
           <div class="cr-skill-cards ${dualPartner ? 'has-dual' : ''}" role="group" aria-label="技能指令">
             <button type="button" class="cr-sk-btn is-basic ${odBasicReady ? 'is-overdrive-glow' : ''}" data-cr="move" data-val="basic" ${b.phase !== 'play' || activeCutin || parryState ? 'disabled' : ''} title="${actor.hero.basic.desc}">
-              <span class="cr-sk-icon"><i>${odBasicReady ? '🔥' : '⚔'}</i><kbd>1</kbd></span>
+              <span class="cr-sk-icon"><i>${crSvg(odBasicReady ? 'flame' : 'swords', 19)}</i><kbd>1</kbd></span>
               <div class="cr-sk-body">
-                <div class="cr-sk-top"><b>${odBasicReady ? '燃魂 · ' : ''}${actor.hero.basic.name}</b><em class="${odBasicReady ? 'is-sp-cost' : 'is-sp-gain'}">${odBasicReady ? '燃魂 -1✦' : '普攻 +1✦'}</em></div>
-                <small>${odBasicReady ? '🔥 三段破盾溅射 165% · 绯欲 +40%' : `绯欲 +28% · ${actor.hero.basic.desc}`}</small>
+                <div class="cr-sk-top"><b>${odBasicReady ? '燃魂 · ' : ''}${actor.hero.basic.name}</b><em class="${odBasicReady ? 'is-sp-cost' : 'is-sp-gain'}">${odBasicReady ? '燃魂 -1✦' : '+1✦'}</em></div>
+                <small>${odBasicReady ? '三段破盾溅射 165% · 绯欲 +40%' : `绯欲 +28% · ${actor.hero.basic.desc}`}</small>
               </div>
             </button>
 
             <button type="button" class="cr-sk-btn is-skill ${odSkillReady ? 'is-overdrive-glow' : ''}" data-cr="move" data-val="skill" ${b.phase !== 'play' || b.sp < 1 || activeCutin || parryState ? 'disabled' : ''} title="${actor.hero.skill.desc}">
-              <span class="cr-sk-icon"><i>${actor.hero.skill.kind === 'heal' ? '💧' : actor.hero.skill.kind === 'shield' ? '🛡' : odSkillReady ? '🔥' : '✦'}</i><kbd>2</kbd></span>
+              <span class="cr-sk-icon"><i>${crSvg(actor.hero.skill.kind === 'heal' ? 'droplet' : actor.hero.skill.kind === 'shield' ? 'shield' : odSkillReady ? 'flame' : 'sparkle', 19)}</i><kbd>2</kbd></span>
               <div class="cr-sk-body">
-                <div class="cr-sk-top"><b>${odSkillReady ? '燃魂 · ' : ''}${actor.hero.skill.name}</b><em class="is-sp-cost">${odSkillReady ? '燃魂 -2✦' : '战技 -1✦'}</em></div>
-                <small>${actor.hero.skill.kind === 'aoe' ? '🔥 横扫全体 · ' : actor.hero.skill.kind === 'heal' ? '💧 圣泉群疗净化 · ' : actor.hero.skill.kind === 'shield' ? '🛡 圣光全体护盾 · ' : '⚡ 弱点破盾 · '}${odSkillReady ? '威力×1.55 + 额外破盾溅射!' : actor.hero.skill.desc}</small>
+                <div class="cr-sk-top"><b>${odSkillReady ? '燃魂 · ' : ''}${actor.hero.skill.name}</b><em class="is-sp-cost">${odSkillReady ? '燃魂 -2✦' : '-1✦'}</em></div>
+                <small>${actor.hero.skill.kind === 'aoe' ? '横扫敌阵 · ' : actor.hero.skill.kind === 'heal' ? '圣泉群疗净化 · ' : actor.hero.skill.kind === 'shield' ? '圣光全体护盾 · ' : '弱点破盾 · '}${odSkillReady ? '威力×1.55 + 额外破盾溅射' : actor.hero.skill.desc}</small>
               </div>
             </button>
 
             <button type="button" class="cr-sk-btn is-ult ${actor.lust >= 100 ? 'is-ready' : ''}" data-cr="move" data-val="ult" ${b.phase !== 'play' || actor.lust < 100 || activeCutin ? 'disabled' : ''} title="${actor.hero.ult.desc}">
               <span class="cr-sk-icon is-ult-icon">
-                <svg class="cr-ult-ring ${actor.lust >= 100 ? 'is-full' : ''}" width="40" height="40" viewBox="0 0 42 42" aria-hidden="true">
-                  <circle cx="21" cy="21" r="18" fill="none" stroke="#ffffff26" stroke-width="3.6"/>
-                  <circle cx="21" cy="21" r="18" fill="none" stroke="${actor.lust >= 100 ? '#ffe494' : '#ff6a9e'}" stroke-width="3.8" stroke-dasharray="${ringCirc}" stroke-dashoffset="${ringOff}" transform="rotate(-90 21 21)"/>
+                <svg class="cr-ult-ring ${actor.lust >= 100 ? 'is-full' : ''}" width="42" height="42" viewBox="0 0 42 42" aria-hidden="true">
+                  <circle cx="21" cy="21" r="18" fill="none" stroke="#ffffff26" stroke-width="3.4"/>
+                  <circle cx="21" cy="21" r="18" fill="none" stroke="${actor.lust >= 100 ? '#ffe494' : '#ff6a9e'}" stroke-width="3.6" stroke-dasharray="${ringCirc}" stroke-dashoffset="${ringOff}" transform="rotate(-90 21 21)"/>
                 </svg>
-                <i>♥</i>
+                <i>${crSvg('heart', 18)}</i>
                 <kbd>3</kbd>
               </span>
               <div class="cr-sk-body">
-                <div class="cr-sk-top"><b>${actor.hero.ult.name}</b><em>${actor.lust >= 100 ? '🔥 必杀就绪!' : `绯欲 ${actor.lust}%`}</em></div>
-                <small>全屏爆衣必杀 · ${actor.hero.ult.desc}</small>
+                <div class="cr-sk-top"><b>${actor.hero.ult.name}</b><em>${actor.lust >= 100 ? '奥义就绪' : `${actor.lust}%`}</em></div>
+                <small>全屏褪衣必杀 · ${actor.hero.ult.desc}</small>
               </div>
             </button>
 
             ${dualPartner ? `<button type="button" class="cr-sk-btn is-dual-ult is-ready" data-cr="move" data-val="dualUlt" ${b.phase !== 'play' || activeCutin ? 'disabled' : ''} title="双人同时满 100% 绯欲触发同屏交叠褪衣合击，横扫全场破 4 盾并令全队回血提速！">
-              <span class="cr-sk-icon is-dual-icon"><i>💞</i><kbd>4</kbd></span>
+              <span class="cr-sk-icon is-dual-icon"><i>${crSvg('heart', 19)}</i><kbd>4</kbd></span>
               <div class="cr-sk-body">
-                <div class="cr-sk-top"><b>双姝合欢 · ${actor.hero.name}×${dualPartner.hero.name}</b><em>双人极乐!</em></div>
-                <small>同屏双立绘爆衣 · 全体毁灭破 4 盾 + 全队回春提速</small>
+                <div class="cr-sk-top"><b>双姝合欢 · ${actor.hero.name}×${dualPartner.hero.name}</b><em>合欢极乐</em></div>
+                <small>双立绘同屏爆衣 · 全场破 4 盾 + 全队回春提速</small>
               </div>
             </button>` : ''}
           </div>
@@ -4838,25 +5097,25 @@
               const rel = heroRelic(st, cs, id)
               const stObj = levelStats(h, lv, rel)
               const countersNext = nextWeakSet.has(h.element)
-              return `<div class="cr-slot-pillar">
+              return `<div class="cr-slot-pillar rank-${h.rank.toLowerCase()}">
                 <div class="cr-sp-pic">
                   <img src="${artOf(id, wearsStripInField(id))}" alt="${h.full}">
                   ${countersNext ? `<em class="cr-counter-badge">✦ 克制 ${nextStg.code}</em>` : ''}
-                  <span class="cr-sp-pos">${['一号位 · 先锋领队', '二号位 · 连携中坚', '三号位 · 压阵支援'][i]}</span>
+                  <span class="cr-sp-pos">${['先锋领队', '连携中坚', '压阵支援'][i]}</span>
                 </div>
                 <div class="cr-sp-meta">
-                  <strong>${h.rank} · ${h.full} <em>Lv.${lv}</em></strong>
-                  <span>${ELEM_META[h.element].icon}${h.element}系${h.role} · 生命 ${stObj.maxHp} · 攻击 ${stObj.atk} · 速度 ${stObj.spd}</span>
+                  <strong><i>${h.rank}</i> ${h.full} <em>Lv.${lv}</em></strong>
+                  <span>${h.element}系${h.role} · 生命 ${stObj.maxHp} · 攻击 ${stObj.atk} · 速度 ${stObj.spd}</span>
                   <div class="cr-relic-slot ${rel ? 'is-equipped' : ''}">
                     <div>
-                      <b>${rel ? `${rel.icon} ${rel.name}` : '💍 闺房秘饰槽（未佩戴）'}</b>
-                      <small>${rel ? rel.short : '点击右侧按钮佩戴情趣信物获得专属词条'}</small>
+                      <b>${rel ? `${rel.name}` : '闺房秘饰槽（未佩戴）'}</b>
+                      <small>${rel ? rel.short : '点击右侧按钮佩戴情趣信物激活词条'}</small>
                     </div>
                     <button type="button" class="cr-relic-cycle" data-cr="cycle-relic" data-val="${h.id}">${rel ? '换饰' : '佩戴'}</button>
                   </div>
                   <div class="cr-sp-btns">
                     <button type="button" class="ctl" data-cr="train-up" data-val="${h.id}" ${st.pool.tickets < 1 ? 'disabled' : ''} title="消耗 1 封契约信特训直升 1 级">特训升级 (1信)</button>
-                    <button type="button" class="ctl" data-cr="inspect-hero" data-val="${h.id}">私密喂养</button>
+                    <button type="button" class="ctl" data-cr="inspect-hero" data-val="${h.id}">闺房侍寝</button>
                   </div>
                 </div>
               </div>`
@@ -4871,7 +5130,7 @@
               return `<button type="button" class="cr-relic-chip ${isUnl ? 'is-unlocked' : 'is-locked'} ${wearer ? 'is-worn' : ''}" data-cr="pick-rack-relic" data-val="${r.id}" title="${isUnl ? r.desc : r.unlockHint}">
                 <i>${r.icon}</i>
                 <div>
-                  <b>${r.name} ${wearer ? `<em>(${wearer.name})</em>` : !isUnl ? '<em>🔒</em>' : ''}</b>
+                  <b>${r.name} ${wearer ? `<em>· ${wearer.name}佩戴中</em>` : !isUnl ? '<em>· 未解锁</em>' : ''}</b>
                   <small>${isUnl ? r.short : r.unlockHint}</small>
                 </div>
               </button>`
@@ -4880,8 +5139,8 @@
         </div>
 
         <div class="cr-filter-bar">
-          ${[['all', '全部已拥有伙伴'], ['强袭', '🔥 强袭主力输出'], ['破盾', '⚡ 极速弱点破盾'], ['守护', '🛡️ 护盾前排守护'], ['治愈', '💧 全体治疗续航']].map(([k, label]) =>
-            `<button type="button" class="${roleFilter === k ? 'on' : ''}" data-cr="filter" data-val="${k}">${label}</button>`).join('')}
+          ${[['all', 'sparkle', '全部已结契伙伴'], ['强袭', 'flame', '强袭主力输出'], ['破盾', 'bolt', '极速弱点破盾'], ['守护', 'shield', '圣盾前排守护'], ['治愈', 'droplet', '圣泉治疗续航']].map(([k, ic, label]) =>
+            `<button type="button" class="${roleFilter === k ? 'on' : ''}" data-cr="filter" data-val="${k}">${crSvg(ic, 13)}<span>${label}</span></button>`).join('')}
         </div>
 
         <div class="cr-roster-cards">
@@ -4945,7 +5204,10 @@
 
     function renderGacha() {
       const owned = allOwnedIds(st, cs)
+      const ownedSet = new Set(owned)
       const urLeft = Math.max(1, 20 - cs.noUR)
+      const pityPct = Math.min(100, Math.round(((20 - urLeft) / 20) * 100))
+      const featuredPool = ROSTER.filter((h) => h.rank !== 'UR')
       return `<div class="cr-hub">
         <div class="cr-gacha-stage">
           <div class="cr-ur-showcase">
@@ -4953,18 +5215,30 @@
               const h = heroById(id)
               return `<div class="cr-ur-pillar" role="button" tabindex="0" data-cr="inspect-hero" data-val="${id}" aria-label="鉴赏 UR ${h.full}">
                 <img src="${artOf(id, wearsStripInField(id))}" alt="${h.name}" decoding="async">
-                <span><i>UR · ${ELEM_META[h.element].icon}${h.role}</i><b>${h.full}</b><small>${h.ult.name}</small></span>
+                <em>UR</em>
+                <span><i>${h.element}系 · ${h.role}</i><b>${h.full}</b><small>${h.ult.name}</small></span>
               </div>`
             }).join('')}
           </div>
           <div class="cr-gacha-panel">
-            <small>FATE SUMMON · 五属性 × 四大战斗职能 · 二十群芳全收录</small>
-            <h3>绯月契约 · 二十人盛装召唤</h3>
-            <p>抽取不同属性（<b>月 / 水 / 风 / 火 / 光</b>）与技能职能（<b>强袭 / 破盾 / 守护 / 治愈</b>）的成年女性角色组建最强后宫小队！<b>全 12 位 UR / SSR 女主 100% 配备专属第二形态闺房蕾丝 CG</b>；十连必出 SSR 或 UR，再抽 <b>${urLeft}</b> 次必出 UR 女皇！</p>
-            <div class="cr-ticket-bar">持有契约信：<b>${st.pool.tickets}</b> 封　|　催情绯香：<b>${cs.gifts}</b> 瓶　|　已结契：<b>${owned.length} / 20</b></div>
+            <small>CRIMSON ECLIPSE ALTAR · 五属性 × 四大战斗职能 · 二十群芳全收录</small>
+            <h3>绯月星坛 · 二十群芳盛装缔约</h3>
+            <p>缔约不同属性（<b>月 / 水 / 风 / 火 / 光</b>）与职能（<b>强袭 / 破盾 / 守护 / 治愈</b>）的成年女伴组建后宫编队；<b>全 12 位 UR / SSR 女主 100% 配备第二形态闺房蕾丝 CG</b>，十连必得 SSR 或 UR 女皇。</p>
+            <div class="cr-pity-box">
+              <div class="cr-pity-top">
+                <span>${crSvg('crown', 13)} UR 女皇保底进度：再抽 <b>${urLeft}</b> 次必出 UR</span>
+                <div class="cr-rate-chips"><em>UR 6%</em><em>SSR 32%</em><em>SR 62%</em></div>
+              </div>
+              <div class="cr-pity-track"><i style="width:${Math.max(8, pityPct)}%"></i></div>
+            </div>
+            <div class="cr-ticket-bar">
+              <span>持有契约信 <b>${st.pool.tickets}</b> 封</span>
+              <span>催情绯香 <b>${cs.gifts}</b> 瓶</span>
+              <span>后宫收录 <b>${owned.length} / 20</b></span>
+            </div>
             <div class="cr-draw-btns">
-              <button type="button" class="ctl" data-cr="pull" data-val="1" ${st.pool.tickets < 1 ? 'disabled' : ''}>单次召唤 (1封)</button>
-              <button type="button" class="ctl gold" data-cr="pull" data-val="10" ${st.pool.tickets < 10 ? 'disabled' : ''}>十连契约召唤 (10封)</button>
+              <button type="button" class="ctl" data-cr="pull" data-val="1" ${st.pool.tickets < 1 ? 'disabled' : ''}>单次缔约 (1封)</button>
+              <button type="button" class="ctl gold" data-cr="pull" data-val="10" ${st.pool.tickets < 10 ? 'disabled' : ''}>${crSvg('sparkle', 14)} 十连绯月召唤 (10封)</button>
               <button type="button" class="ctl" data-cr="pull-trial">免费十连试抽</button>
             </div>
             ${pullResults ? `<div class="cr-pull-results">
@@ -4974,12 +5248,30 @@
                   <img src="${artOf(hero.id)}" alt="${hero.name}">
                   <i>${hero.rank}</i>
                   ${isNew ? '<em>NEW</em>' : '<small>经验+50</small>'}
-                  <b>${ELEM_META[hero.element].icon}${hero.name}</b>
+                  <b>${hero.element}·${hero.name}</b>
                 </button>`).join('')}
               </div>
             </div>` : ''}
           </div>
         </div>
+
+        <section class="cr-gacha-roster-preview" aria-label="卡池收录群芳一览">
+          <div class="cr-grp-head">
+            <h4>${crSvg('sparkle', 14)} 绯月卡池群芳名录 <em>8 位盛装 SSR（全员含闺房褪衣 CG）+ 8 位佳人 SR · 点击立绘直入闺房试听鉴赏</em></h4>
+            <span>重复抽取自动转化为角色等级经验 +50 与亲密好感 +1</span>
+          </div>
+          <div class="cr-grp-grid">
+            ${featuredPool.map((h) => {
+              const got = ownedSet.has(h.id)
+              return `<button type="button" class="cr-grp-card rank-${h.rank.toLowerCase()} ${got ? 'is-owned' : 'is-unowned'}" data-cr="inspect-hero" data-val="${h.id}">
+                <img src="${artOf(h.id, wearsStripInField(h.id))}" alt="${h.full}" loading="lazy" decoding="async">
+                <i>${h.rank}</i>
+                <em>${h.element}·${h.role}</em>
+                <span><b>${h.name}</b><small>${got ? '已结契' : '待邂逅'}</small></span>
+              </button>`
+            }).join('')}
+          </div>
+        </section>
       </div>`
     }
 
@@ -5001,11 +5293,11 @@
 
       return `<div class="cr-hub">
         <div class="cr-harem-detail">
-          <div class="cr-hd-art ${showStrip ? 'is-strip' : ''}">
+          <div class="cr-hd-art rank-${h.rank.toLowerCase()} ${showStrip ? 'is-strip' : ''}">
             <img src="${artOf(h.id, showStrip)}" alt="${h.full}">
-            <span class="cr-hd-rank">${h.rank} · ${ELEM_META[h.element].icon}${h.element}</span>
-            <button type="button" class="cr-zoom-boudoir" data-cr="toggle-fullscreen-boudoir" title="开启全屏烛光闺房直触侍寝模式">🔍 全屏侍寝</button>
-            <!-- 立绘三部位直接脉冲触碰热点 -->
+            <span class="cr-hd-rank"><i>${h.rank}</i> ${h.element}系 · ${h.role}</span>
+            <button type="button" class="cr-zoom-boudoir" data-cr="toggle-fullscreen-boudoir" title="开启全屏 2.5D 烛光微视差直触侍寝">${crSvg('expand', 12)}<span>全屏 2.5D 侍寝</span></button>
+            <!-- 立绘三部位轻透玫瑰金脉冲热点（悬停高亮，不遮挡胸腰原画） -->
             <button type="button" class="cr-hotspot is-chest" data-cr="touch-hero" data-val="${h.id}:chest" title="轻揉酥胸" aria-label="轻揉酥胸"><i>♥</i></button>
             <button type="button" class="cr-hotspot is-waist" data-cr="touch-hero" data-val="${h.id}:waist" title="抚弄纤腰" aria-label="抚弄纤腰"><i>♥</i></button>
             <button type="button" class="cr-hotspot is-legs" data-cr="touch-hero" data-val="${h.id}:legs" title="摩挲丝袜" aria-label="摩挲丝袜"><i>♥</i></button>
@@ -5013,55 +5305,54 @@
           </div>
           <div class="cr-hd-info">
             <div class="cr-hd-meta-top">
-              <small>${h.job} · ${h.role}职能 · 速度 ${stObj.spd} · 综合战力 ${stObj.power} · 持有催情绯香 <b>${cs.gifts}</b> 瓶</small>
+              <small>${h.job} · 速度 ${stObj.spd} · 战力 ${stObj.power} · 催情绯香 <b>${cs.gifts}</b> 瓶</small>
               <div class="cr-voice-audition" role="group" aria-label="真人声优声线试听">
-                <span class="cr-va-badge">🎙 ${(VOICE_META[h.voiceType] || VOICE_META[1]).label}</span>
-                <button type="button" class="cr-va-btn" data-cr="audition-voice" data-val="${h.id}:tease">🔊 挑逗微喘</button>
-                <button type="button" class="cr-va-btn is-hot" data-cr="audition-voice" data-val="${h.id}:climax">🔊 绝顶娇啼</button>
+                <span class="cr-va-badge">${crSvg('voice', 12)} ${(VOICE_META[h.voiceType] || VOICE_META[1]).label}</span>
+                <button type="button" class="cr-va-btn" data-cr="audition-voice" data-val="${h.id}:tease">${crSvg('voice', 11)} 挑逗微喘</button>
+                <button type="button" class="cr-va-btn is-hot" data-cr="audition-voice" data-val="${h.id}:climax">${crSvg('heart', 11)} 绝顶娇啼</button>
               </div>
             </div>
             <h3>${h.full} <em>${isOwned ? `Lv.${lv} · 生命 ${stObj.maxHp} · 攻击 ${stObj.atk} · 好感 ♥ ${bond}` : '尚未邂逅'}</em></h3>
 
             <div class="cr-intimacy-ladder" role="group" aria-label="三阶亲密解锁进度">
               <div class="cr-tier-chip ${tier1 ? 'is-on' : ''}">
-                <b>${tier1 ? '✓' : '🔒'} 一阶 · 微醺深触 (♥3)</b>
+                <b>${tier1 ? '✦' : '·'} 一阶 · 微醺深触 (♥3)</b>
                 <span>解锁露骨深触喘息台词</span>
               </div>
               <div class="cr-tier-chip ${tier2 ? 'is-on' : ''}">
-                <b>${tier2 ? '✓' : '🔒'} 二阶 · 褪衣常驻 (♥10)</b>
+                <b>${tier2 ? '✦' : '·'} 二阶 · 褪衣常驻 (♥10)</b>
                 <span>${h.stripArt ? '解锁闺房CG并可穿进战场' : '解锁战场常驻绯红微醺态'}</span>
               </div>
               <div class="cr-tier-chip ${tier3 ? 'is-on' : ''}">
-                <b>${tier3 ? '✓' : '🔒'} 三阶 · 侍寝终章 (♥20)</b>
+                <b>${tier3 ? '✦' : '·'} 三阶 · 侍寝终章 (♥20)</b>
                 <span>解锁专属动态 MP4 侍寝视频</span>
               </div>
             </div>
 
             <div class="cr-hd-skills">
-              <div><b>⚔ 普攻【${h.basic.name}】</b>${h.basic.desc}</div>
-              <div><b>✦ 战技【${h.skill.name}】</b>${h.skill.desc}</div>
-              <div><b>♥ 爆衣奥义【${h.ult.name}】</b>${h.ult.desc}</div>
+              <div><b>普攻 · ${h.basic.name}</b>${h.basic.desc}</div>
+              <div><b>战技 · ${h.skill.name}</b>${h.skill.desc}</div>
+              <div><b>爆衣奥义 · ${h.ult.name}</b>${h.ult.desc}</div>
             </div>
             <blockquote class="cr-hd-quote">
-              <span>${haremTouchQuote ? (tier1 ? '♥ 微醺深触娇喘反馈（可直接点击左侧立绘红心热点）' : '♥ 敏感部位揉捏反馈（可直接点击左侧立绘红心热点）') : '出战挑逗私语（点击立绘红心热点可直接揉捏互动）'}</span>
+              <span>${haremTouchQuote ? (tier1 ? '微醺深触娇喘反馈（可轻触左侧立绘光环热点）' : '敏感部位揉捏反馈（可轻触左侧立绘光环热点）') : '出战挑逗私语（轻触左侧立绘光环或下方按钮互动）'}</span>
               <p>${haremTouchQuote || h.whisper}</p>
             </blockquote>
             <blockquote class="cr-hd-quote is-boudoir">
-              <span>♥ 闺房侍寝夜话</span>
+              <span>闺房侍寝夜话</span>
               <p>${h.boudoirLine}</p>
             </blockquote>
             <div class="cr-hd-actions">
-              <button type="button" class="ctl gold" data-cr="touch-hero" data-val="${h.id}:chest">♥ 轻揉酥胸</button>
-              <button type="button" class="ctl gold" data-cr="touch-hero" data-val="${h.id}:waist">♥ 抚弄纤腰</button>
-              <button type="button" class="ctl gold" data-cr="touch-hero" data-val="${h.id}:legs">♥ 摩挲丝袜</button>
-              <button type="button" class="ctl" data-cr="gift-incense" data-val="${h.id}" ${!isOwned || cs.gifts < 1 ? 'disabled' : ''}>🎁 赠催情绯香 (+5♥ · 余${cs.gifts})</button>
-              <button type="button" class="ctl ${cs.completedTrysts?.includes(h.id) ? '' : 'gold'}" data-cr="open-tryst" data-val="${h.id}">🌙 ${cs.completedTrysts?.includes(h.id) ? '重温侍寝夜话 ✓' : '闺房侍寝小剧场 (+4♥)'}</button>
-              <button type="button" class="ctl ${rel ? 'gold' : ''}" data-cr="cycle-relic" data-val="${h.id}">${rel ? `${rel.icon} 秘饰：${rel.name}` : '💍 佩戴闺房秘饰'}</button>
-              <button type="button" class="ctl" data-cr="toggle-fullscreen-boudoir">🔍 全屏闺房直触</button>
-              ${h.stripArt && tier2 ? `<button type="button" class="ctl ${permanentStrip ? 'gold' : ''}" data-cr="toggle-wear-strip" data-val="${h.id}">👗 ${permanentStrip ? '已设常驻褪衣出战 ✓' : '设为常驻褪衣出战'}</button>` : ''}
-              ${bossTameStage && (cs.cleared.includes(bossTameStage.id) || tier2) ? `<button type="button" class="ctl" data-cr="open-surrender" data-val="${bossTameStage.id}">♥ 重温臣服调教</button>` : ''}
-              ${videoStage ? `<button type="button" class="ctl ${tier3 ? 'gold' : ''}" data-cr="play-hero-video" data-val="${h.id}">${tier3 ? '🎬 播放侍寝剧情视频' : '🎬 视频需♥20或通关解锁'}</button>` : ''}
-              ${h.id <= 4 ? `<button type="button" class="ctl" data-cr="jump-date" data-val="${h.id}">进入互动约会</button>` : ''}
+              <button type="button" class="ctl gold" data-cr="touch-hero" data-val="${h.id}:chest">轻揉酥胸</button>
+              <button type="button" class="ctl gold" data-cr="touch-hero" data-val="${h.id}:waist">抚弄纤腰</button>
+              <button type="button" class="ctl gold" data-cr="touch-hero" data-val="${h.id}:legs">摩挲丝袜</button>
+              <button type="button" class="ctl" data-cr="gift-incense" data-val="${h.id}" ${!isOwned || cs.gifts < 1 ? 'disabled' : ''}>赠催情绯香 (+5♥ · 余${cs.gifts})</button>
+              <button type="button" class="ctl ${cs.completedTrysts?.includes(h.id) ? '' : 'gold'}" data-cr="open-tryst" data-val="${h.id}">${cs.completedTrysts?.includes(h.id) ? '重温侍寝夜话 ✓' : '闺房侍寝小剧场 (+4♥)'}</button>
+              <button type="button" class="ctl ${rel ? 'gold' : ''}" data-cr="cycle-relic" data-val="${h.id}">${rel ? `秘饰：${rel.name}` : '佩戴闺房秘饰'}</button>
+              ${h.stripArt && tier2 ? `<button type="button" class="ctl ${permanentStrip ? 'gold' : ''}" data-cr="toggle-wear-strip" data-val="${h.id}">${permanentStrip ? '常驻褪衣出战 ✓' : '设为褪衣出战'}</button>` : ''}
+              ${bossTameStage && (cs.cleared.includes(bossTameStage.id) || tier2) ? `<button type="button" class="ctl" data-cr="open-surrender" data-val="${bossTameStage.id}">重温臣服调教</button>` : ''}
+              ${videoStage ? `<button type="button" class="ctl ${tier3 ? 'gold' : ''}" data-cr="play-hero-video" data-val="${h.id}">${tier3 ? '▶ 播放侍寝视频' : '侍寝视频 (♥20解锁)'}</button>` : ''}
+              ${h.id <= 4 ? `<button type="button" class="ctl" data-cr="jump-date" data-val="${h.id}">专属约会</button>` : ''}
             </div>
           </div>
         </div>
@@ -5069,7 +5360,7 @@
         <div class="cr-roster-rail" role="group" aria-label="二十群芳名录">
           ${ROSTER.map((item) => {
             const got = owned.has(item.id)
-            return `<button type="button" class="cr-rthumb ${item.id === h.id ? 'on' : ''} ${got ? '' : 'locked'}" data-cr="select-harem" data-val="${item.id}" aria-pressed="${item.id === h.id}">
+            return `<button type="button" class="cr-rthumb rank-${item.rank.toLowerCase()} ${item.id === h.id ? 'on' : ''} ${got ? '' : 'locked'}" data-cr="select-harem" data-val="${item.id}" aria-pressed="${item.id === h.id}">
               <img src="${artOf(item.id, wearsStripInField(item.id))}" alt="${item.name}" loading="lazy" decoding="async">
               <i>${item.rank}</i>
               <b>${item.name}</b>
@@ -5092,20 +5383,20 @@
         <div class="cr-gal-hero">
           <div class="cr-gal-copy">
             <small>BOUDOIR ARCHIVE &amp; CINEMA · 春宵回想馆 · 100% UR/SSR 私密褪衣 CG 与 6 幕实机动态视频总览</small>
-            <h3>🎞️ 春宵回想馆 · 星夜群芳私密典藏</h3>
+            <h3>${crSvg('cinema', 21)} 春宵回想馆 · 星夜群芳私密典藏</h3>
             <p>汇集随讨伐进度与好感解锁的 <b>6 幕实机 MP4 侍寝剧情视频</b>、<b>12 套 UR/SSR 第二形态闺房蕾丝 CG</b>（点击任一已解锁立绘即刻进入 <b>2.5D 烛光微视差全屏直触</b>）、<b>4 大女皇战后臣服调教</b>与<b>20 群芳侍寝夜话</b>。</p>
           </div>
           <div class="cr-gal-stats">
-            <div><b>${cs.videos.length} / 6</b><span>🎬 动态侍寝视频</span></div>
-            <div><b>${cs.outfits.length} / ${ALL_BOUDOIR_ARTS.length}</b><span>👗 闺房褪衣 CG</span></div>
-            <div><b>${cs.tamedBosses.length} / 4</b><span>👑 女皇臣服调教</span></div>
-            <div><b>${trystDone} / 20</b><span>🌙 群芳侍寝夜话</span></div>
+            <div><b>${cs.videos.length} / 6</b><span>${crSvg('cinema', 12)} 动态侍寝视频</span></div>
+            <div><b>${cs.outfits.length} / ${ALL_BOUDOIR_ARTS.length}</b><span>${crSvg('heart', 12)} 闺房褪衣 CG</span></div>
+            <div><b>${cs.tamedBosses.length} / 4</b><span>${crSvg('crown', 12)} 女皇臣服调教</span></div>
+            <div><b>${trystDone} / 20</b><span>${crSvg('moon', 12)} 群芳侍寝夜话</span></div>
           </div>
         </div>
 
         <section class="cr-gal-section" aria-label="六幕实机动态侍寝视频馆">
           <div class="cr-gal-sec-head">
-            <h4>🎬 六幕实机动态侍寝视频馆 <em>已解锁 ${cs.videos.length} / 6 幕</em></h4>
+            <h4>${crSvg('cinema', 16)} 六幕实机动态侍寝视频馆 <em>已解锁 ${cs.videos.length} / 6 幕</em></h4>
             <span>通关对应章节节点或将关联女伴好感培养至 ♥20 即可随时重温</span>
           </div>
           <div class="cr-gal-videos">
@@ -5133,7 +5424,7 @@
 
         <section class="cr-gal-section" aria-label="十二群芳私密褪衣CG画廊">
           <div class="cr-gal-sec-head">
-            <h4>👗 十二群芳私密褪衣 CG 画廊 <em>4 UR + 8 SSR 100% 全员覆盖 · 已解锁 ${cs.outfits.length} / ${ALL_BOUDOIR_ARTS.length}</em></h4>
+            <h4>${crSvg('heart', 16)} 十二群芳私密褪衣 CG 画廊 <em>4 UR + 8 SSR 100% 全员覆盖 · 已解锁 ${cs.outfits.length} / ${ALL_BOUDOIR_ARTS.length}</em></h4>
             <span>点击已解锁卡片直接开启全屏 2.5D 烛光微视差敏感带揉捏与真人娇喘试听</span>
           </div>
           <div class="cr-gal-cgs">
@@ -5163,7 +5454,7 @@
 
         <section class="cr-gal-section" aria-label="四大女皇战后臣服调教与二十群芳侍寝夜话">
           <div class="cr-gal-sec-head">
-            <h4>👑 四大女皇战后臣服调教 &amp; 二十群芳侍寝小剧场 <em>女皇 ${cs.tamedBosses.length}/4 · 群芳夜话 ${trystDone}/20</em></h4>
+            <h4>${crSvg('crown', 16)} 四大女皇战后臣服调教 &amp; 二十群芳侍寝小剧场 <em>女皇 ${cs.tamedBosses.length}/4 · 群芳夜话 ${trystDone}/20</em></h4>
             <span>所有已击败女性首领与已结契伙伴均可随时重温双分支成人向互动剧情</span>
           </div>
           <div class="cr-gal-bosses">
@@ -5196,7 +5487,7 @@
 
         <section class="cr-gal-section" aria-label="暗黑裂隙妖姬与魔物图鉴">
           <div class="cr-gal-sec-head">
-            <h4>👁 暗黑裂隙妖姬与魔物图鉴 <em>全 20 种定制暗黑奇幻敌军立绘</em></h4>
+            <h4>${crSvg('sparkle', 16)} 暗黑裂隙妖姬与魔物图鉴 <em>全 20 种定制暗黑奇幻敌军立绘</em></h4>
             <span>涵盖催情魔香妖姬、深海触手海妖、重铠审判者、黑曜魔龙与深渊丝巢蛛皇</span>
           </div>
           <div class="cr-gal-bestiary">
@@ -5227,12 +5518,12 @@
       }
       root.innerHTML = `
         <div class="cr-subnav" role="tablist" aria-label="主线讨伐导航">
-          <button type="button" role="tab" aria-selected="${tab === 'stages'}" class="${tab === 'stages' ? 'on' : ''}" data-cr="tab" data-val="stages">⚔ 主线讨伐 (${cs.cleared.length}/12)</button>
-          ${battle ? `<button type="button" role="tab" aria-selected="${tab === 'battle'}" class="${tab === 'battle' ? 'on' : ''}" data-cr="tab" data-val="battle">🔥 激战中 (${battle.stage.code})</button>` : ''}
-          <button type="button" role="tab" aria-selected="${tab === 'squad'}" class="${tab === 'squad' ? 'on' : ''}" data-cr="tab" data-val="squad">♛ 出战编队 (战力 ${squadPower()})</button>
-          <button type="button" role="tab" aria-selected="${tab === 'gacha'}" class="${tab === 'gacha' ? 'on' : ''}" data-cr="tab" data-val="gacha">✦ 二十群芳召唤 (${st.pool.tickets}封)</button>
-          <button type="button" role="tab" aria-selected="${tab === 'harem'}" class="${tab === 'harem' ? 'on' : ''}" data-cr="tab" data-val="harem">♥ 后宫图鉴与喂养 (${allOwnedIds(st, cs).length}/20 · CG ${cs.outfits.length}/${ALL_BOUDOIR_ARTS.length})</button>
-          <button type="button" role="tab" aria-selected="${tab === 'gallery'}" class="${tab === 'gallery' ? 'on' : ''}" data-cr="tab" data-val="gallery">🎞️ 春宵回想 (${cs.outfits.length}/${ALL_BOUDOIR_ARTS.length} · 🎬 ${cs.videos.length}/6)</button>
+          <button type="button" role="tab" aria-selected="${tab === 'stages'}" class="${tab === 'stages' ? 'on' : ''}" data-cr="tab" data-val="stages">${crSvg('swords', 14)}<span>主线讨伐</span><em>${cs.cleared.length}/12</em></button>
+          ${battle ? `<button type="button" role="tab" aria-selected="${tab === 'battle'}" class="${tab === 'battle' ? 'on' : ''}" data-cr="tab" data-val="battle">${crSvg('flame', 14)}<span>激战中</span><em>${battle.stage.code}</em></button>` : ''}
+          <button type="button" role="tab" aria-selected="${tab === 'squad'}" class="${tab === 'squad' ? 'on' : ''}" data-cr="tab" data-val="squad">${crSvg('crown', 14)}<span>出战编队</span><em>${squadPower()}</em></button>
+          <button type="button" role="tab" aria-selected="${tab === 'gacha'}" class="${tab === 'gacha' ? 'on' : ''}" data-cr="tab" data-val="gacha">${crSvg('sparkle', 14)}<span>契约召唤</span><em>${st.pool.tickets}封</em></button>
+          <button type="button" role="tab" aria-selected="${tab === 'harem'}" class="${tab === 'harem' ? 'on' : ''}" data-cr="tab" data-val="harem">${crSvg('heart', 14)}<span>后宫侍寝</span><em>${allOwnedIds(st, cs).length}/20</em></button>
+          <button type="button" role="tab" aria-selected="${tab === 'gallery'}" class="${tab === 'gallery' ? 'on' : ''}" data-cr="tab" data-val="gallery">${crSvg('cinema', 14)}<span>春宵回想</span><em>${cs.outfits.length}CG · ${cs.videos.length}幕</em></button>
         </div>
         <div class="cr-body">
           ${tab === 'battle' && battle ? renderBattle() : tab === 'squad' ? renderSquad() : tab === 'gacha' ? renderGacha() : tab === 'harem' ? renderHarem() : tab === 'gallery' ? renderGallery() : renderStages()}
@@ -5283,6 +5574,14 @@
       }
       if (actKey === 'start-abyss') {
         startStage(99, false, null)
+        return
+      }
+      if (actKey === 'toggle-hard-mode') {
+        cs.hardMode = !cs.hardMode
+        saveState(cs)
+        sfx?.(cs.hardMode ? 'weapon1' : 'tap')
+        toast?.(cs.hardMode ? '🔥 已开启【炼狱死斗】难度：敌军等级压制+2 & 魔障强化，胜利额外掉落 +1 催情绯香与 +50% 经验！' : '已切回标准动态讨伐难度')
+        render()
         return
       }
       if (actKey === 'story-stage') {
@@ -6060,6 +6359,7 @@
       toggleOverdrive,
       collectBattleOrb,
       resolvePendingEnemyTurn,
+      hasActiveVanguardCover,
       squadCounterStats,
       squadResonances,
       buildActionTimeline,
