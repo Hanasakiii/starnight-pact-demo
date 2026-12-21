@@ -2442,6 +2442,8 @@
     let cutinTimer = null
     let shakeTimer = null
     let gachaTimer = null
+    let introTimer = null
+    let battleIntro = null // { isBoss, code, name, chapterName, weak } 开战全屏拔刀遭遇过场动画
     let activeCutin = null
     let activeVideoModal = null
     let activePreludeStage = null // 战前挑逗战术抉择剧情层
@@ -2526,6 +2528,7 @@
     function startStage(stageId, prechargeLust = false, preludeBuff = null) {
       clearTimeout(autoTimer)
       clearTimeout(cutinTimer)
+      clearTimeout(introTimer)
       clearFxTimers()
       activePreludeStage = null
       activeSurrender = null
@@ -2543,16 +2546,74 @@
       activeCutin = null
       victoryReport = null
       tab = 'battle'
-      sfx?.('magic')
+      const introDur = speedMul === 3 ? 620 : speedMul === 2 ? 820 : 1280
+      battleIntro = {
+        isBoss: !!stage.isBoss,
+        isAbyss: !!stage.isAbyssTrial,
+        code: stage.code,
+        name: stage.name,
+        chapterName: stage.chapterName,
+        weak: stage.weak || [],
+      }
+      sfx?.('weapon1')
+      playHeartbeat(st, !!stage.isBoss)
       render()
-      scheduleAutoIfNeeded()
+      introTimer = setTimeout(() => {
+        battleIntro = null
+        const introEl = root.querySelector('.cr-battle-intro')
+        if (introEl) introEl.remove()
+        scheduleAutoIfNeeded()
+      }, introDur)
     }
 
-    function triggerBattleVisualFx(fx) {
+    // 在战场层生成跨屏元素刀光弹道 + 受击十字斩裂爆光
+    function spawnStrikeBeam(screenEl, fromRect, toRect, color = '#ff5d9e', isCrit = false) {
+      if (!screenEl || !fromRect || !toRect || !fromRect.width || !toRect.width) return
+      const sRect = screenEl.getBoundingClientRect()
+      const x1 = fromRect.left - sRect.left + fromRect.width * 0.62
+      const y1 = fromRect.top - sRect.top + fromRect.height * 0.44
+      const x2 = toRect.left - sRect.left + toRect.width * 0.48
+      const y2 = toRect.top - sRect.top + toRect.height * 0.46
+      const dx = x2 - x1
+      const dy = y2 - y1
+      const dist = Math.max(40, Math.hypot(dx, dy))
+      const angle = (Math.atan2(dy, dx) * 180) / Math.PI
+
+      const beam = document.createElement('div')
+      beam.className = 'cr-fx-beam' + (isCrit ? ' is-heavy-beam' : '')
+      beam.style.cssText = `left:${x1.toFixed(1)}px;top:${y1.toFixed(1)}px;width:${dist.toFixed(1)}px;--ang:${angle.toFixed(1)}deg;--beam-c:${color}`
+      screenEl.appendChild(beam)
+      scheduleFx(() => beam.remove(), 340)
+
+      scheduleFx(() => {
+        const slash = document.createElement('div')
+        slash.className = 'cr-fx-slash' + (isCrit ? ' is-crit-slash' : '')
+        slash.style.cssText = `left:${x2.toFixed(1)}px;top:${y2.toFixed(1)}px;--beam-c:${color}`
+        slash.innerHTML = `<svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="38" fill="none" stroke="currentColor" stroke-width="4" opacity=".75"/><path d="M16 22L104 98M100 18L20 102" stroke="#fff" stroke-width="6" stroke-linecap="round"/><path d="M16 22L104 98M100 18L20 102" stroke="currentColor" stroke-width="11" stroke-linecap="round" opacity=".55"/></svg>`
+        screenEl.appendChild(slash)
+        scheduleFx(() => slash.remove(), 420)
+      }, 90)
+    }
+
+    function flashEnemyImpact(node) {
+      if (!node) return
+      node.classList.remove('is-hit-flash')
+      void node.offsetWidth
+      node.classList.add('is-hit-flash')
+      scheduleFx(() => node.classList.remove('is-hit-flash'), 380)
+    }
+
+    function triggerBattleVisualFx(fx, enemyCountered = false) {
       if (!fx) return
+      const screenEl = root.querySelector('.cr-battle-screen')
       const allyCards = root.querySelectorAll('.cr-ally-unit')
+      let actorRect = null
+      let beamColor = '#ff5d9e'
       if (Number.isInteger(fx.actorIdx) && fx.actorIdx >= 0 && allyCards[fx.actorIdx]) {
         const actorCard = allyCards[fx.actorIdx]
+        actorRect = actorCard.getBoundingClientRect()
+        const actHero = battle?.allies?.[fx.actorIdx]?.hero
+        if (actHero && ELEM_META[actHero.element]) beamColor = ELEM_META[actHero.element].color
         actorCard.classList.remove('is-lunging')
         void actorCard.offsetWidth
         actorCard.classList.add('is-lunging')
@@ -2576,6 +2637,42 @@
             bNode.classList.add('is-break-flash')
           }
         })
+      }
+
+      // 绘制从我方出招女伴跨屏射向敌方目标的元素刀光弹道与受击闪白击退
+      if (screenEl && actorRect && fx.scope !== 'allies') {
+        if (fx.scope === 'all-enemies') {
+          const nodes = root.querySelectorAll('.cr-enemy-card:not(.is-dead)')
+          nodes.forEach((n, idx) => {
+            scheduleFx(() => {
+              spawnStrikeBeam(screenEl, actorRect, n.getBoundingClientRect(), beamColor, true)
+              flashEnemyImpact(n)
+            }, idx * 80)
+          })
+        } else {
+          const node = root.querySelector(`.cr-enemy-card[data-eidx="${fx.targetIdx}"]`) || root.querySelector('.cr-enemy-card:not(.is-dead)')
+          if (node) {
+            spawnStrikeBeam(screenEl, actorRect, node.getBoundingClientRect(), beamColor, !!fx.shake)
+            flashEnemyImpact(node)
+          }
+        }
+      }
+
+      // 敌军反击回合：从右侧敌阵向我方受击女伴发射暗红魔爪弹道并闪现红边受击警报
+      if (enemyCountered && screenEl) {
+        scheduleFx(() => {
+          const curScreen = root.querySelector('.cr-battle-screen')
+          if (!curScreen) return
+          const foeNode = curScreen.querySelector('.cr-enemy-card.is-foe-attacking') || curScreen.querySelector('.cr-enemy-card:not(.is-dead)')
+          const hurtAlly = curScreen.querySelector('.cr-ally-unit.is-jiggling') || curScreen.querySelector('.cr-ally-unit:not(.is-ko)')
+          if (foeNode && hurtAlly) {
+            spawnStrikeBeam(curScreen, foeNode.getBoundingClientRect(), hurtAlly.getBoundingClientRect(), '#ff3366', true)
+          }
+          const vig = document.createElement('div')
+          vig.className = 'cr-hurt-vignette'
+          curScreen.appendChild(vig)
+          scheduleFx(() => vig.remove(), 460)
+        }, 240)
       }
       if (ctx.weaponFx) {
         if (fx.scope === 'allies') {
@@ -2766,13 +2863,13 @@
       }
       if (battle.phase === 'win') settleVictory()
       render()
-      triggerBattleVisualFx(res.fx)
+      triggerBattleVisualFx(res.fx, !!res.enemyTurnHit)
       scheduleAutoIfNeeded()
     }
 
     function scheduleAutoIfNeeded() {
       clearTimeout(autoTimer)
-      if (!autoMode || tab !== 'battle' || !battle || battle.phase !== 'play' || activeCutin) return
+      if (!autoMode || tab !== 'battle' || !battle || battle.phase !== 'play' || activeCutin || battleIntro) return
       const stepMs = speedMul === 3 ? 230 : speedMul === 2 ? 390 : 680
       autoTimer = setTimeout(() => {
         if (!autoMode || tab !== 'battle' || !battle || battle.phase !== 'play' || activeCutin) return
@@ -3177,41 +3274,67 @@
       const dualPartner = findDualUltPartner(b)
       const ringCirc = 113.1
       const ringOff = (ringCirc * (1 - Math.min(100, Math.max(0, actor.lust)) / 100)).toFixed(1)
+      const elemMeta = ELEM_META[actor.hero.element] || ELEM_META.火
 
-      return `<div class="cr-battle-screen" style="--arena-bg:url('${asset(b.stage.bg)}')">
+      const introOverlay = battleIntro
+        ? `<div class="cr-battle-intro ${battleIntro.isBoss ? 'is-boss-intro' : ''}" data-cr="skip-intro" role="status" aria-live="assertive">
+            <div class="cr-bi-shutter is-top" aria-hidden="true"></div>
+            <div class="cr-bi-shutter is-bot" aria-hidden="true"></div>
+            <div class="cr-bi-banner">
+              <div class="cr-bi-swords" aria-hidden="true">⚔</div>
+              <small>${battleIntro.isAbyss ? '⚠️ ABYSSAL DESIRE TRIAL · 深渊强敌降临 ⚠️' : battleIntro.isBoss ? '⚠️ WARNING · 首领女皇降临 ⚠️' : '⚔ BATTLE START · 绯夜拔刀开战 ⚔'}</small>
+              <h2>${battleIntro.code} · ${battleIntro.name}</h2>
+              <p>${battleIntro.chapterName} · 击破弱点【${battleIntro.weak.map((w) => ELEM_META[w].icon + w).join(' / ')}】触发双飞连携！</p>
+            </div>
+          </div>`
+        : ''
+
+      return `<div class="cr-battle-screen ${battleIntro ? 'is-entering' : ''}" style="--arena-bg:url('${asset(b.stage.bg)}');--act-c:${elemMeta.color}">
         <div class="cr-arena-backdrop" aria-hidden="true"></div>
+        <div class="cr-arena-floor" aria-hidden="true"></div>
+        <div class="cr-battle-sparks" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
         ${b.lastCallout ? `<div class="cr-skill-callout tone-${b.lastCallout.tone || 'skill'}" aria-live="polite"><span>${b.lastCallout.actor}</span><b>${b.lastCallout.skill}</b></div>` : ''}
 
         <header class="cr-btop">
-          <div class="cr-bstage">
-            <strong>${b.stage.code} · ${b.stage.name}</strong>
-            <span>第 <b>${b.round}</b> 回合 · 锁定：【<b>${focusedEnemy.name}</b>】 · ${b.log[0] || ''}</span>
-            <div class="cr-av-rail" aria-label="动态速度行动顺序队列">
-              <small>行动序</small>
-              ${avQueue.map((item) => {
-                if (item.kind === 'ally') {
-                  return `<span class="cr-av-node is-ally ${item.isNow ? 'is-now' : ''} ${item.nextRound ? 'is-next-r' : ''}" title="${item.name}（速度 ${item.spd}）">
-                    <img src="${artOf(item.id, item.strip)}" alt="${item.name}">
-                    <i>${item.name}</i>
-                  </span>`
-                }
-                const foePic = item.bossHeroId ? artOf(item.bossHeroId, item.stripped) : item.enemyArt ? asset(item.enemyArt) : asset('form' + item.foeId + '.webp')
-                return `<span class="cr-av-node is-foe ${item.broken ? 'is-stun' : ''} ${item.heavy ? 'is-heavy' : ''}" title="${item.name}${item.broken ? '（眩晕停动）' : ''}">
-                  <img src="${foePic}" alt="${item.name}">
-                  <i>${item.broken ? '💫眩晕' : item.heavy ? '🔥蓄力' : '敌'}</i>
-                </span>`
-              }).join('')}
-              ${(b.resonance?.list || []).map((r) => `<span class="cr-res-pill" title="${r.desc}">${r.icon}${r.name}</span>`).join('')}
-              ${chainPartner ? `<span class="cr-chain-hint">💞 破盾双飞：<b>${chainPartner.hero.name}</b></span>` : ''}
-              ${chargingEnemies.length ? `<span class="cr-charge-alert">🔥 ${chargingEnemies[0].name}高危蓄力 · 破盾打断+25%绯欲!</span>` : ''}
+          <div class="cr-bstage-crest">
+            <div class="cr-round-badge"><span>ROUND</span><b>${String(b.round).padStart(2, '0')}</b></div>
+            <div class="cr-bstage-title">
+              <strong>${b.stage.code} · ${b.stage.name}</strong>
+              <div class="cr-bstage-tags">
+                <span>🎯 锁定：<b>${focusedEnemy.name}</b></span>
+                ${(b.resonance?.list || []).map((r) => `<em class="cr-res-pill" title="${r.desc}">${r.icon}${r.name}</em>`).join('')}
+                ${chainPartner ? `<em class="cr-chain-hint">💞 破盾双飞：<b>${chainPartner.hero.name}</b></em>` : ''}
+                ${chargingEnemies.length ? `<em class="cr-charge-alert">🔥 ${chargingEnemies[0].name}高危蓄力!</em>` : ''}
+              </div>
             </div>
           </div>
+
+          <div class="cr-av-rail" aria-label="动态速度行动顺序队列">
+            <small>行动序</small>
+            ${avQueue.map((item) => {
+              if (item.kind === 'ally') {
+                return `<span class="cr-av-node is-ally ${item.isNow ? 'is-now' : ''} ${item.nextRound ? 'is-next-r' : ''}" title="${item.name}（速度 ${item.spd}）">
+                  <img src="${artOf(item.id, item.strip)}" alt="${item.name}">
+                  <i>${item.isNow ? '▶ ' + item.name : item.name}</i>
+                </span>`
+              }
+              const foePic = item.bossHeroId ? artOf(item.bossHeroId, item.stripped) : item.enemyArt ? asset(item.enemyArt) : asset('form' + item.foeId + '.webp')
+              return `<span class="cr-av-node is-foe ${item.broken ? 'is-stun' : ''} ${item.heavy ? 'is-heavy' : ''}" title="${item.name}${item.broken ? '（眩晕停动）' : ''}">
+                <img src="${foePic}" alt="${item.name}">
+                <i>${item.broken ? '💫眩晕' : item.heavy ? '🔥蓄力' : '敌'}</i>
+              </span>`
+            }).join('')}
+          </div>
+
           <div class="cr-btools">
+            <button type="button" class="cr-pill" onclick="window.G&&G.reviewConsole()" title="打开部门立项评审控制台">👑 评审台</button>
             <button type="button" class="cr-pill ${autoMode ? 'on' : ''}" data-cr="toggle-auto" aria-pressed="${autoMode}">⚡ ${autoMode ? '自动中' : '自动'}</button>
             <button type="button" class="cr-pill ${speedMul > 1 ? 'on' : ''}" data-cr="toggle-fast" title="点击切换 1× / 2× / 3× 战斗倍速">⏩ ${speedMul}× 倍速</button>
-            <button type="button" class="cr-pill" data-cr="tab" data-val="stages">撤退选关</button>
+            <button type="button" class="cr-pill is-retreat" data-cr="tab" data-val="stages">🏳 暂离战场</button>
           </div>
         </header>
+
+        <div class="cr-combat-ticker" aria-live="polite"><span>⚔ 战况</span><p>${b.log[0] || ''}</p></div>
 
         <div class="cr-stage-arena">
           <div class="cr-squad-formation" role="group" aria-label="我方出战三人小队">
@@ -3220,7 +3343,9 @@
               const useStrip = (cs.wearStrip.includes(a.id) || a.damaged || a.lust >= 90) && !!a.hero.stripArt
               const hpW = Math.round((a.hp / a.maxHp) * 100)
               const canCaressThis = b.phase === 'play' && !activeCutin && !b.cmdUsedThisRound && (b.cmdCd.caress || 0) === 0 && a.alive
-              return `<div class="cr-ally-unit ${isAct ? 'is-active' : ''} ${!a.alive ? 'is-ko' : ''} ${a.damaged ? 'is-blush' : ''} ${a.entangled > 0 ? 'is-entangled' : ''} ${a.jiggle ? 'is-jiggling' : ''} ${a.lust >= 100 ? 'is-lust-max' : ''}" style="--ec:${ELEM_META[a.hero.element].color}">
+              return `<div class="cr-ally-unit pos-${idx} ${isAct ? 'is-active' : 'is-waiting'} ${!a.alive ? 'is-ko' : ''} ${a.damaged ? 'is-blush' : ''} ${a.entangled > 0 ? 'is-entangled' : ''} ${a.jiggle ? 'is-jiggling' : ''} ${a.lust >= 100 ? 'is-lust-max' : ''}" style="--ec:${ELEM_META[a.hero.element].color};--stagger:${idx}">
+                <span class="cr-ground-ring" aria-hidden="true"></span>
+                ${isAct ? '<b class="cr-acting-flare">⚔ 出手中</b>' : ''}
                 <div class="cr-unit-art" data-cr="tease-ally" data-val="${idx}" title="轻触${a.hero.name}挑逗互动${canCaressThis ? '（或点右上💋宠幸直接注入+35%绯欲）' : ''}">
                   <img src="${artOf(a.id, useStrip)}" alt="${a.hero.full}">
                   <img class="cr-unit-frame" src="${frameOf(a.hero.rank)}" alt="" aria-hidden="true">
@@ -3247,6 +3372,11 @@
             }).join('')}
           </div>
 
+          <div class="cr-clash-divider" aria-hidden="true">
+            <span>⚔</span>
+            <i>VS</i>
+          </div>
+
           <div class="cr-enemy-zone ${b.enemies.length > 1 ? 'is-multi' : 'is-single'}" role="group" aria-label="敌方目标阵线（点击切换集火目标）">
             ${b.enemies.map((foe, eIdx) => {
               const isTargeted = eIdx === b.targetIdx && foe.hp > 0
@@ -3255,24 +3385,26 @@
               const bossStripped = foe.bossHero && (foe.stripped || foe.broken || hpPct <= 55)
               const isHeavyCharge = !dead && !foe.broken && foe.intent?.key === 'heavy'
               const fTrait = foe.trait || FOE_TRAITS.aphro
-              return `<div class="cr-enemy-card ${foe.slot === 'leader' ? 'is-leader' : 'is-vanguard'} trait-card-${fTrait.key} ${isTargeted ? 'is-targeted' : ''} ${foe.broken ? 'is-broken' : ''} ${isHeavyCharge ? 'is-charging-heavy' : ''} ${foe.attacked && !dead ? 'is-foe-attacking' : ''} ${bossStripped ? 'is-boss-stripped' : ''} ${foe.popup ? 'is-hit-react' : ''} ${dead ? 'is-dead' : ''}" style="--foe-aura:${fTrait.aura}" data-cr="target-enemy" data-val="${eIdx}" data-eidx="${eIdx}" role="button" tabindex="${dead ? -1 : 0}" aria-pressed="${isTargeted}" aria-label="锁定目标 ${foe.name}">
+              const pipsHtml = Array.from({ length: foe.maxToughness }, (_, pi) => `<i class="${!foe.broken && pi < foe.toughness ? 'on' : 'off'}">◆</i>`).join('')
+              return `<div class="cr-enemy-card ${foe.slot === 'leader' ? 'is-leader' : 'is-vanguard'} trait-card-${fTrait.key} ${isTargeted ? 'is-targeted' : ''} ${foe.broken ? 'is-broken' : ''} ${isHeavyCharge ? 'is-charging-heavy' : ''} ${foe.attacked && !dead ? 'is-foe-attacking' : ''} ${bossStripped ? 'is-boss-stripped' : ''} ${foe.popup ? 'is-hit-react' : ''} ${dead ? 'is-dead' : ''}" style="--foe-aura:${fTrait.aura};--stagger:${eIdx}" data-cr="target-enemy" data-val="${eIdx}" data-eidx="${eIdx}" role="button" tabindex="${dead ? -1 : 0}" aria-pressed="${isTargeted}" aria-label="锁定目标 ${foe.name}">
                 <div class="cr-boss-hud">
                   <div class="cr-bh-top">
-                    <strong><i>${isTargeted ? '🎯 集火' : foe.roleTag}</i> ${foe.name}</strong>
-                    <span>${dead ? '已击溃' : `HP ${foe.hp}/${foe.maxHp} (${hpPct}%)`}</span>
+                    <strong><i>${isTargeted ? '🎯 锁定' : foe.roleTag}</i> ${foe.name}</strong>
+                    <span>${dead ? '已击溃' : `${hpPct}%`}</span>
                   </div>
-                  <div class="cr-boss-hp"><i style="width:${hpPct}%"></i></div>
+                  <div class="cr-boss-hp"><i style="width:${hpPct}%"></i><em>${dead ? '0' : foe.hp} / ${foe.maxHp}</em></div>
                   <div class="cr-boss-sub">
                     <div class="cr-tough-chips">
-                      <span>${dead ? '✓ 击破' : foe.broken ? '💥 破防眩晕 (受伤×1.5)' : `护盾 ${foe.toughness}/${foe.maxToughness}`}</span>
+                      <span class="cr-shield-pips" title="弱点护盾 ${foe.toughness}/${foe.maxToughness}">${dead ? '击破' : foe.broken ? '💥BREAK!' : pipsHtml}</span>
                       ${foe.weak.map((w) => `<em style="--ec:${ELEM_META[w].color}">${ELEM_META[w].icon}${w}</em>`).join('')}
                       <b class="cr-foe-trait-chip trait-${fTrait.key}" title="${fTrait.desc}">${fTrait.icon}${fTrait.label}</b>
                       ${foe.vuln > 0 && !dead ? `<b class="cr-foe-debuff">破绽${foe.vuln}</b>` : ''}
                     </div>
-                    ${!dead ? `<span class="cr-intent-tag ${isHeavyCharge ? 'is-danger' : ''}">${foe.broken ? '💫 眩晕停动' : isHeavyCharge ? '🔥 高危蓄力 (破盾打断+25%绯欲!)' : '⚠️ ' + foe.intent.label.split('（')[0]}</span>` : ''}
+                    ${!dead ? `<span class="cr-intent-tag ${isHeavyCharge ? 'is-danger' : ''}">${foe.broken ? '💫 眩晕停动' : isHeavyCharge ? '🔥 狂暴蓄力!' : '⚔ ' + foe.intent.label.split('（')[0]}</span>` : ''}
                   </div>
                 </div>
                 <div class="cr-foe-stage">
+                  <span class="cr-foe-rune-floor" aria-hidden="true"></span>
                   ${isTargeted && !dead ? '<span class="cr-crosshair" aria-hidden="true"></span>' : ''}
                   ${foe.bossHero ? `<div class="cr-corrupt-queen ${bossStripped ? 'is-stripped' : ''}">
                     <img src="${artOf(foe.bossHero.id, bossStripped)}" alt="${foe.bossHero.full}">
@@ -3291,59 +3423,69 @@
 
         <footer class="cr-command-dock">
           <div class="cr-cmd-actor">
-            <img src="${artOf(actor.id, (actor.damaged || cs.wearStrip.includes(actor.id)) && !!actor.hero.stripArt)}" alt="${actor.hero.name}">
-            <div>
+            <div class="cr-actor-avatar" style="--ec:${elemMeta.color}">
+              <img src="${artOf(actor.id, (actor.damaged || cs.wearStrip.includes(actor.id)) && !!actor.hero.stripArt)}" alt="${actor.hero.name}">
+              <i>${elemMeta.icon}</i>
+            </div>
+            <div class="cr-actor-meta">
               <div class="cr-sp-row">
-                <strong>轮到「${actor.hero.full}」</strong>
-                <span class="cr-sp-gems" title="普攻恢复 1 点战技点，战技消耗 1 点">战技点：${Array.from({ length: b.maxSp }, (_, i) => `<i class="${i < b.sp ? 'on' : ''}">✦</i>`).join('')} (${b.sp}/${b.maxSp})</span>
+                <strong>${actor.hero.full}</strong>
+                <span class="cr-sp-gems" title="普攻恢复 1 点战技点，战技消耗 1 点"><b>SP</b>${Array.from({ length: b.maxSp }, (_, i) => `<i class="${i < b.sp ? 'on' : ''}">✦</i>`).join('')}<em>${b.sp}/${b.maxSp}</em></span>
               </div>
               <div class="cr-cmd-bar" role="group" aria-label="团长免费调情秘术（每回合限1次，不占角色出手）">
-                <span class="cr-cmd-label">团长秘术：</span>
+                <span class="cr-cmd-label">团长调情：</span>
                 ${COMMANDER_SKILLS.map((csItem) => {
                   const cd = b.cmdCd[csItem.key] || 0
                   const disabled = b.phase !== 'play' || activeCutin || b.cmdUsedThisRound || cd > 0
-                  return `<button type="button" class="cr-cmd-pill ${!disabled ? 'is-ready' : ''}" data-cr="cmd-skill" data-val="${csItem.key}" ${disabled ? 'disabled' : ''} title="${csItem.desc}（快捷键 ${csItem.hotkey}）">${csItem.icon}${csItem.name}${cd > 0 ? `(${cd})` : ''}</button>`
+                  return `<button type="button" class="cr-cmd-pill ${!disabled ? 'is-ready' : ''}" data-cr="cmd-skill" data-val="${csItem.key}" ${disabled ? 'disabled' : ''} title="${csItem.desc}（快捷键 ${csItem.hotkey}）">${csItem.icon}${csItem.name}${cd > 0 ? `(${cd})` : ` [${csItem.hotkey}]`}</button>`
                 }).join('')}
               </div>
             </div>
           </div>
 
           <div class="cr-skill-cards ${dualPartner ? 'has-dual' : ''}" role="group" aria-label="技能指令">
-            <button type="button" class="cr-sk-btn is-basic" data-cr="move" data-val="basic" ${b.phase !== 'play' || activeCutin ? 'disabled' : ''}>
-              <div class="cr-sk-top"><b>⚔ ${actor.hero.basic.name}</b><em>战技点 +1</em></div>
-              <p>${actor.hero.basic.desc}</p>
-              <small>快捷键 1 · 绯欲 +28%</small>
-            </button>
-
-            <button type="button" class="cr-sk-btn is-skill" data-cr="move" data-val="skill" ${b.phase !== 'play' || b.sp < 1 || activeCutin ? 'disabled' : ''}>
-              <div class="cr-sk-top"><b>✦ ${actor.hero.skill.name}</b><em>消耗 1 ✦</em></div>
-              <p>${actor.hero.skill.desc}</p>
-              <small>快捷键 2 · ${actor.hero.skill.kind === 'aoe' ? '横扫双敌' : actor.hero.skill.kind === 'heal' ? '群疗+净化催情' : '破盾触发双飞追击'}</small>
-            </button>
-
-            <button type="button" class="cr-sk-btn is-ult ${actor.lust >= 100 ? 'is-ready' : ''}" data-cr="move" data-val="ult" ${b.phase !== 'play' || actor.lust < 100 || activeCutin ? 'disabled' : ''}>
-              <div class="cr-sk-top">
-                <b>♥ ${actor.hero.ult.name}</b>
-                <span class="cr-ult-ring-wrap">
-                  <svg class="cr-ult-ring ${actor.lust >= 100 ? 'is-full' : ''}" width="22" height="22" viewBox="0 0 42 42" aria-hidden="true">
-                    <circle cx="21" cy="21" r="18" fill="none" stroke="#ffffff24" stroke-width="4"/>
-                    <circle cx="21" cy="21" r="18" fill="none" stroke="${actor.lust >= 100 ? '#ffe494' : '#ff6a9e'}" stroke-width="4" stroke-dasharray="${ringCirc}" stroke-dashoffset="${ringOff}" transform="rotate(-90 21 21)"/>
-                  </svg>
-                  <em>${actor.lust >= 100 ? '可释放!' : `${actor.lust}%`}</em>
-                </span>
+            <button type="button" class="cr-sk-btn is-basic" data-cr="move" data-val="basic" ${b.phase !== 'play' || activeCutin ? 'disabled' : ''} title="${actor.hero.basic.desc}">
+              <span class="cr-sk-icon"><i>⚔</i><kbd>1</kbd></span>
+              <div class="cr-sk-body">
+                <div class="cr-sk-top"><b>${actor.hero.basic.name}</b><em class="is-sp-gain">普攻 +1✦</em></div>
+                <small>绯欲 +28% · ${actor.hero.basic.desc}</small>
               </div>
-              <p>${actor.hero.ult.desc}</p>
-              <small>快捷键 3 · 全屏爆衣必杀特写</small>
             </button>
 
-            ${dualPartner ? `<button type="button" class="cr-sk-btn is-dual-ult is-ready" data-cr="move" data-val="dualUlt" ${b.phase !== 'play' || activeCutin ? 'disabled' : ''}>
-              <div class="cr-sk-top"><b>💞 双姝合欢 · ${actor.hero.name}×${dualPartner.hero.name}</b><em>合击必杀!</em></div>
-              <p>双人同时满 100% 绯欲触发同屏交叠褪衣合击，横扫全场破 4 盾并令全队回血提速！</p>
-              <small>快捷键 4 · 双女主交叠高潮特写</small>
+            <button type="button" class="cr-sk-btn is-skill" data-cr="move" data-val="skill" ${b.phase !== 'play' || b.sp < 1 || activeCutin ? 'disabled' : ''} title="${actor.hero.skill.desc}">
+              <span class="cr-sk-icon"><i>✦</i><kbd>2</kbd></span>
+              <div class="cr-sk-body">
+                <div class="cr-sk-top"><b>${actor.hero.skill.name}</b><em class="is-sp-cost">战技 -1✦</em></div>
+                <small>${actor.hero.skill.kind === 'aoe' ? '🔥 横扫全体 · ' : actor.hero.skill.kind === 'heal' ? '💧 群疗净化 · ' : actor.hero.skill.kind === 'shield' ? '🛡 全体护盾 · ' : '⚡ 弱点破盾 · '}${actor.hero.skill.desc}</small>
+              </div>
+            </button>
+
+            <button type="button" class="cr-sk-btn is-ult ${actor.lust >= 100 ? 'is-ready' : ''}" data-cr="move" data-val="ult" ${b.phase !== 'play' || actor.lust < 100 || activeCutin ? 'disabled' : ''} title="${actor.hero.ult.desc}">
+              <span class="cr-sk-icon is-ult-icon">
+                <svg class="cr-ult-ring ${actor.lust >= 100 ? 'is-full' : ''}" width="40" height="40" viewBox="0 0 42 42" aria-hidden="true">
+                  <circle cx="21" cy="21" r="18" fill="none" stroke="#ffffff26" stroke-width="3.6"/>
+                  <circle cx="21" cy="21" r="18" fill="none" stroke="${actor.lust >= 100 ? '#ffe494' : '#ff6a9e'}" stroke-width="3.8" stroke-dasharray="${ringCirc}" stroke-dashoffset="${ringOff}" transform="rotate(-90 21 21)"/>
+                </svg>
+                <i>♥</i>
+                <kbd>3</kbd>
+              </span>
+              <div class="cr-sk-body">
+                <div class="cr-sk-top"><b>${actor.hero.ult.name}</b><em>${actor.lust >= 100 ? '🔥 必杀就绪!' : `绯欲 ${actor.lust}%`}</em></div>
+                <small>全屏爆衣必杀 · ${actor.hero.ult.desc}</small>
+              </div>
+            </button>
+
+            ${dualPartner ? `<button type="button" class="cr-sk-btn is-dual-ult is-ready" data-cr="move" data-val="dualUlt" ${b.phase !== 'play' || activeCutin ? 'disabled' : ''} title="双人同时满 100% 绯欲触发同屏交叠褪衣合击，横扫全场破 4 盾并令全队回血提速！">
+              <span class="cr-sk-icon is-dual-icon"><i>💞</i><kbd>4</kbd></span>
+              <div class="cr-sk-body">
+                <div class="cr-sk-top"><b>双姝合欢 · ${actor.hero.name}×${dualPartner.hero.name}</b><em>双人极乐!</em></div>
+                <small>同屏双立绘爆衣 · 全体毁灭破 4 盾 + 全队回春提速</small>
+              </div>
             </button>` : ''}
           </div>
         </footer>
 
+        ${introOverlay}
         ${cutinOverlay}
         ${climaxModal}
       </div>`
@@ -3762,6 +3904,11 @@
     }
 
     function render() {
+      const inCombatTheater = tab === 'battle' && !!battle
+      root.classList.toggle('is-in-battle', inCombatTheater)
+      if (typeof document !== 'undefined') {
+        document.body.classList.toggle('is-combat-theater', inCombatTheater)
+      }
       root.innerHTML = `
         <div class="cr-subnav" role="tablist" aria-label="主线讨伐导航">
           <button type="button" role="tab" aria-selected="${tab === 'stages'}" class="${tab === 'stages' ? 'on' : ''}" data-cr="tab" data-val="stages">⚔ 主线讨伐 (${cs.cleared.length}/12)</button>
@@ -3792,10 +3939,20 @@
         tab = val
         if (tab !== 'battle') {
           clearTimeout(autoTimer)
+          clearTimeout(introTimer)
+          battleIntro = null
           clearFxTimers()
         }
         sfx?.('tap')
         render()
+        scheduleAutoIfNeeded()
+        return
+      }
+      if (actKey === 'skip-intro') {
+        clearTimeout(introTimer)
+        battleIntro = null
+        const introEl = root.querySelector('.cr-battle-intro')
+        if (introEl) introEl.remove()
         scheduleAutoIfNeeded()
         return
       }
@@ -4447,10 +4604,14 @@
       clearTimeout(cutinTimer)
       clearTimeout(shakeTimer)
       clearTimeout(gachaTimer)
+      clearTimeout(introTimer)
       if (parallaxRaf) cancelAnimationFrame(parallaxRaf)
       clearFxTimers()
       pauseModalVideos()
       stopEroticSfx()
+      if (typeof document !== 'undefined') {
+        document.body.classList.remove('is-combat-theater')
+      }
       document.removeEventListener('keydown', onKey, true)
       root.remove()
     }
