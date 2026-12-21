@@ -377,3 +377,17 @@
   3. **【零破坏存档兼容（`cs.wardrobe3d`）】**：
      - 所有新增角色（`id=4`）与兔女郎（`bunny`）三维换装状态独立持久化于 `starnight.scarlet.crusade.v1`（`cs.wardrobe3d`），绝不写入 `st.outfits`（严守 `Archive.pack(st)` `1..3` 校验红线），并打通大厅与 `后宫侍寝` 的焰姬 `3D 试衣与留影` 入口。
 - **测试与实机验证**：`npm run typecheck`、`npm run build:room`、全量 **`147/147` 项自动化测试 100% 通过**（其中 [test-stage.mjs](file:///Users/mac/Documents/Codex/2026-12-19/rpg-web-ai-demo-1-2/outputs/starport-luxe/test-stage.mjs) 扩充至 **13 套完整三维装扮、2,039,865 三角面次、6,955 组姿势与 78 组表情全绿**），Blender Eevee 全视角渲染与实机存档重载验证通过。
+
+
+### [Milestone 16 — 3D 兔女郎专属立绘卡渲染、大厅绯雪沙发触点遮挡根治与五视口 3D/单人排版修复]
+- **优化模块**：`assets/bunny1.webp`、`assets/bunny2.webp`、`assets/bunny3.webp`、`assets/bunny4.webp`、[tryst.js](file:///Users/mac/Documents/Codex/2026-12-19/rpg-web-ai-demo-1-2/outputs/starport-luxe/tryst.js)、[lobby.js](file:///Users/mac/Documents/Codex/2026-12-19/rpg-web-ai-demo-1-2/outputs/starport-luxe/lobby.js)、[stage.css](file:///Users/mac/Documents/Codex/2026-12-19/rpg-web-ai-demo-1-2/outputs/starport-luxe/stage.css)、[luxe-home.css](file:///Users/mac/Documents/Codex/2026-12-19/rpg-web-ai-demo-1-2/outputs/starport-luxe/luxe-home.css)
+- **具体改动点**：
+  1. **【四人专属 3D 魅魔兔女郎立绘卡（`bunny1..4.webp`）渲染与大厅单人陈列】**：
+     - 通过 Blender 5.3.1 Eevee 结合角色专属星夜布景（`view1 / view2 / view3 / view9.webp`）渲染 4 张 `768×1080` 高清兔女郎全身肖像卡（完整保留兔耳、雪白狐耳与黑金龙角头顶余量）；
+     - 接入 `Wardrobe.picture3d` 与 [lobby.js](file:///Users/mac/Documents/Codex/2026-12-19/rpg-web-ai-demo-1-2/outputs/starport-luxe/lobby.js) 单人展示舞台，消除服装栏缩略图与礼服/寝衣撞图问题，同步对齐大厅 `.bliss-strip` 与换装抽屉装扮计数（紫弦 `4/4`、璃歌/绯雪/焰姬 `3/3`）。
+  2. **【大厅全景合照「绯雪」沙发触点遮挡根治】**：
+     - 定位未聚焦态 `.port-hud` 虽为 `opacity: 0; pointer-events: none`，但其子元素 `.az-bio` 与 `<button>` 显式设置了 `pointer-events: auto` 导致透明浮层拦截 `[data-spot="3"]` 点击；在 [luxe-home.css](file:///Users/mac/Documents/Codex/2026-12-19/rpg-web-ai-demo-1-2/outputs/starport-luxe/luxe-home.css) 为未聚焦抽屉整棵子树补齐 `pointer-events: none !important; visibility: hidden`，恢复四位女主全景点击推镜 100% 灵敏响应。
+  3. **【五视口（`390×844` / `844×390`）3D 试衣间与大厅单人态排版精修】**：
+     - 修复 `390×844` 竖屏与 `844×390` 矮横屏下 `.star-loading` 胶囊压盖顶栏 `3D 试衣间` 标题的冲突（`0px` 重叠）；
+     - 修复 `844×390` 矮横屏下 `.fit-people` 4 位女主按钮折行挤压（现单行清爽并排），并在大厅矮横屏单人态恢复紧凑版 `.port-job` 稀有度与职阶头衔展示。
+- **测试与实机验证**：`npm run typecheck`、`npm run build:room`、全量 **`147/147` 项自动化测试 100% 通过**；五视口实机浏览器逐项核验 `0` 报错、`0px` 重叠。

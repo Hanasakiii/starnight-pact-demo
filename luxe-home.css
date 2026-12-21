@@ -372,8 +372,16 @@ body.is-lite-fx .mode-home .port .boudoir-candle{
 .mode-home .port.is-ensemble[data-drawer="left"] .port-hud{
   left:var(--pad);right:auto;transform:translateX(-18px) scale(.98);
 }
+.mode-home .port.is-ensemble:not(.is-focused) .port-hud,
+.mode-home .port.is-ensemble:not(.is-focused) .port-hud *{
+  pointer-events:none !important;
+  visibility:hidden;
+}
 .mode-home .port.is-ensemble.is-focused .port-hud{
-  opacity:1;pointer-events:auto;transform:translateX(0) scale(1);
+  opacity:1;pointer-events:auto;visibility:visible;transform:translateX(0) scale(1);
+}
+.mode-home .port.is-ensemble.is-focused .port-hud *{
+  visibility:visible;
 }
 .mode-home .port.is-ensemble .hud-top{
   display:flex;align-items:center;justify-content:space-between;gap:8px;
@@ -599,7 +607,8 @@ body.is-lite-fx .mode-home .port .boudoir-candle{
  .mode-home .port-choices{--round:8.2vh;top:40%;gap:1.6vh}
  .mode-home .port-person .ur-tag{font-size:8.5px;padding:0 4px;bottom:-4px}
  .mode-home .port-side{--item:11.6vh;top:44%;gap:2.8vh;width:clamp(202px,28vw,290px)}
- .mode-home .port-job{display:none}
+ .mode-home .port-job{display:flex;font-size:11px;letter-spacing:.1em;gap:.38em}
+ .mode-home .port-job i{font-size:15px}
  .mode-home .az-bio{bottom:calc(var(--dock) + 3.2dvh)}
  .az-name h1{font-size:8.4dvh}
  .az-name button{font-size:11px}

@@ -338,6 +338,10 @@ const Wardrobe = (() => {
   }
   function picture3d(asset, id, look, variant = 'portrait') {
     if (plates[id + '-' + look]) return picture(asset, id, look, variant)
+    if (look === 'bunny') {
+      const pos = variant === 'thumb' ? '50% 6%' : '50% 10%'
+      return `<img class="look-art ${variant}" style="--ratio:0.711;width:100%;height:100%;object-fit:cover;object-position:${pos}" src="${asset('bunny' + id + '.webp')}" alt="">`
+    }
     if (id === 4) {
       const file = look === 'night' && typeof window !== 'undefined' && window.StarCrusade?.loadState?.()?.outfits?.includes('boudoir4.webp')
         ? 'boudoir4.webp'

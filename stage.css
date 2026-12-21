@@ -420,16 +420,18 @@
 }
 @media(max-height:500px) and (min-width:611px) {
   .fit-tips,.fit-rack small {display:none}
-  .showroom .fitting-side {top:55%;max-height:calc(100dvh - 52px)}
-  .fit-people {margin-bottom:8px}
-  .fit-people button {display:flex;font-size:14px;gap:7px}
-  .fit-people span {width:36px}
-  .fit-rack {gap:6px}
-  .fit-rack button {height:43px;font-size:15px}
-  .fit-apply {margin-top:8px;height:39px}
+  .showroom .star-stage {top:46px}
+  .showroom .fitting-side {top:54%;max-height:calc(100dvh - 50px)}
+  .fit-people {margin-bottom:6px;gap:4px;flex-wrap:nowrap}
+  .fit-people button {flex:1;min-width:0;display:flex;justify-content:center;font-size:12.5px;gap:4px;padding:2px 3px;white-space:nowrap}
+  .fit-people span {width:26px;flex:none}
+  .fit-ur-tag {font-size:7.5px;line-height:11px;padding:0 3px;right:0;bottom:-1px}
+  .fit-rack,.has-four-heroes .fit-rack {gap:5px}
+  .fit-rack button,.has-four-heroes .fit-rack button {height:38px;font-size:13.5px}
+  .fit-apply {margin-top:6px;height:36px;font-size:14px}
   .showroom .star-tools {bottom:6px}
   .showroom .star-view,.showroom .star-pins {bottom:32px}
-  .showroom .star-head {top:24px}
+  .showroom .star-head {top:8px}
 }
 
 .showroom .star-view {mask-image:linear-gradient(180deg,#000 84%,transparent 100%),linear-gradient(90deg,transparent,#000 5%,#000 95%,transparent);mask-composite:intersect}
@@ -441,15 +443,20 @@
 .fit-fallback .look-art{height:auto;max-height:100%;width:min(94%,calc(75dvh * var(--ratio)));aspect-ratio:var(--ratio);border-radius:10px;box-shadow:0 16px 48px #05020db8,0 0 0 1px #ffdcb24a}
 .showroom.is-2d-fallback .fit-tips {display:none !important}
 .showroom.is-2d-fallback .star-loading {
-  top:14px !important;bottom:auto !important;left:50%;transform:translateX(-50%);
+  top:12px;bottom:auto;left:50%;transform:translateX(-50%);
   padding:5px 14px;font-size:12px;opacity:.88;white-space:nowrap;z-index:4;
 }
 @media(max-width:610px),(max-aspect-ratio:.83){
 .showroom .uncropped .star-view,.showroom .uncropped .star-pins {bottom:56px}
 .showroom.star-solo .uncropped .star-view,.showroom.star-solo .uncropped .star-pins {bottom:0}
-.fit-fallback {inset:52px 5% 43%}
-.fit-fallback .look-art {width:min(92%,calc(49dvh * var(--ratio)));max-height:100%}
-.showroom.is-2d-fallback .star-loading {top:48px;font-size:11px;padding:3px 11px}
+.fit-fallback {inset:84px 5% 43%}
+.fit-fallback .look-art {width:min(92%,calc(46dvh * var(--ratio)));max-height:100%}
+.showroom.is-2d-fallback .star-loading {top:54px;bottom:auto;font-size:11px;padding:3px 11px}
+}
+@media(max-height:500px) and (min-width:611px) {
+.fit-fallback {inset:6px 4% 34px}
+.fit-fallback .look-art {width:min(90%,calc(64dvh * var(--ratio)));max-height:100%}
+.showroom.is-2d-fallback .star-loading {top:auto;bottom:4px;font-size:11px;padding:2px 11px}
 }
 /* Keep the entire crown and ears below the controls, with the same crop as the touch rig. */
 @media(min-width:611px) and (min-height:500px) and (min-aspect-ratio:.84) {
