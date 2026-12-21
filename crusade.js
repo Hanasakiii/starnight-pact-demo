@@ -4115,6 +4115,7 @@
         while (heroLevel(st, cs, id) < 12) addHeroProgress(st, cs, id, 100, 1)
       }
       cs.squad = [4, 3, 11]
+      cs.starterId = cs.starterId || 18
       for (let sid = 1; sid <= 8; sid++) if (!cs.cleared.includes(sid)) cs.cleared.push(sid)
       for (const rid of ['crimson_goblet', 'jade_bell', 'fallen_halo']) {
         if (!cs.relics.includes(rid)) cs.relics.push(rid)
@@ -4123,10 +4124,11 @@
       equipRelic(st, cs, 3, 'jade_bell')
       equipRelic(st, cs, 11, 'fallen_halo')
       saveState(cs)
-      return { tab: 'battle', bootAction: 'bossBurst', msg: '🔥 已满绯欲+全套闺房情趣信物直入 3-3 血月女伯爵 Boss 战！点击粉色奥义卡或团长秘术即刻体验！' }
+      return { tab: 'battle', bootAction: 'bossBurst', msg: '🔥 已直入 3-3 血月女伯爵脱衣实战！出 1 招即可打入【滑动揉捏 → 绝顶大招缓慢脱去单部位衣衫】！' }
     }
     if (actionKey === 'unlock-all') {
       cs.reviewUnlocked = true
+      cs.starterId = cs.starterId || 18
       cs.crusadeRoster = Array.from({ length: 20 }, (_, i) => i + 1)
       for (let id = 1; id <= 20; id++) {
         if (id <= 8) {
@@ -4143,11 +4145,12 @@
       cs.outfits = [...ALL_BOUDOIR_ARTS]
       cs.videos = ['v1', 'v2', 'v3', 'v4', 'v5', 'v6']
       cs.relics = CRUSADE_RELICS.map((r) => r.id)
+      cs.tamedBosses = STAGES.filter((s) => s.surrender).map((s) => s.id)
       cs.gifts = Math.max(cs.gifts || 0, 25)
       st.pool.tickets = Math.max(st.pool.tickets || 0, 30)
       autoBestSquad(st, cs)
       saveState(cs)
-      return { tab: 'harem', msg: '♥ 已一键解锁全 20 位五属性群芳、8 件闺房情趣信物、12 套褪衣 CG 与 6 段动态剧情视频！' }
+      return { tab: 'harem', msg: '♥ 已一键全满配：20 位群芳、12 套褪衣 CG、6 段侍寝视频与 25 篇臣服夜话全部解锁！' }
     }
     return null
   }
@@ -4157,42 +4160,48 @@
     const cs = loadState()
     syncUnlockedRelics(st, cs)
     const ownedCount = allOwnedIds(st, cs).length
+    const surrenderStagesList = STAGES.filter((s) => s.surrender)
+    const openSurrenders = surrenderStagesList.filter((s) => cs.cleared.includes(s.id) || cs.tamedBosses?.includes(s.id)).length
     const html = `<div class="cr-rv-console">
-      <p class="cr-rv-lead">面向部门立项集中评审的快捷沙盒：无需枯燥刷关，<b>一键注入抽卡资源体验流星召唤仪式、佩戴闺房情趣信物直达满绯欲双姝合欢女皇 Boss 战、或全解锁 20 角色侍寝夜话 + 12 套 UR/SSR 闺房 CG + 6 段 MP4 视频回想馆</b>。</p>
+      <p class="cr-rv-lead">部门立项集中评审沙盒：支持<b>一键注入 50 连抽体验祈愿池、直入女首领部位破防→滑动揉捏→单部位缓慢脱衣实战、全解锁 20 角色原神式侍寝舞台 + 12 套 CG + 6 段 MP4 视频，或随时重置体验新手 3 选 1 引导</b>。</p>
       <div class="cr-rv-metrics">
         <span>已结契群芳 <b>${ownedCount}/20</b></span>
         <span>主线讨伐 <b>${cs.cleared.length}/12</b></span>
-        <span>闺房情趣信物 <b>${cs.relics.length}/${CRUSADE_RELICS.length}</b></span>
+        <span>情趣秘饰 <b>${cs.relics.length}/${CRUSADE_RELICS.length}</b></span>
         <span>闺房褪衣 CG <b>${cs.outfits.length}/${ALL_BOUDOIR_ARTS.length}</b></span>
-        <span>侍寝小剧场 <b>${(cs.completedTrysts || []).length}/20</b></span>
-        <span>剧情视频节点 <b>${cs.videos.length}/6</b></span>
+        <span>臣服与夜话 <b>${openSurrenders + ownedCount}/${surrenderStagesList.length + 20}</b></span>
+        <span>侍寝视频 <b>${cs.videos.length}/6</b></span>
       </div>
       <div class="cr-rv-grid">
         <button type="button" class="cr-rv-btn is-gold" data-rv="gift-pulls">
           <strong>✦ 注入 50 连抽 + 20 瓶催情绯香</strong>
-          <span>立即跳转 20 人五属性卡池，体验十连星轨流星降临演出、UR 女皇缔约特写与保底养成。</span>
+          <span>跳转祈愿池，实测十连星轨流星演出、UR 女皇缔约特写与保底机制。</span>
         </button>
         <button type="button" class="cr-rv-btn is-crimson" data-rv="boss-burst">
-          <strong>🔥 满绯欲+双姝合欢直入女皇 Boss 战 (3-3)</strong>
-          <span>配齐 Lv.12 豪华小队与 3 件情趣秘饰并预充全队 100% 绯欲，实测动态行动队列、双姝合欢爆衣奥义与女皇战后臣服调教！</span>
+          <strong>🔥 直入女首领「部位揉捏单件脱衣」实战 (3-3)</strong>
+          <span>配齐 Lv.12 豪华小队直面血月女伯爵：出 1 招破防 → 按住滑动屏幕揉捏 → 释放大招缓慢脱去单部位衣衫！</span>
         </button>
         <button type="button" class="cr-rv-btn is-plum" data-rv="unlock-all">
-          <strong>♥ 一键全满配 12 套闺房 CG + 6 段视频</strong>
-          <span>解锁全 20 位角色（UR+SSR 全员 12 套褪衣 CG 100% 覆盖）+ 8 件信物 + 20 篇侍寝夜话与全部 6 段实机 MP4 视频！</span>
+          <strong>♥ 一键全满配 (20 群芳 + 12 CG + 6 视频 + 25 夜话)</strong>
+          <span>全解锁原神式角色侍寝舞台、12 套双形态褪衣 CG、6 段实机 MP4 视频与全员臣服夜话。</span>
         </button>
         <button type="button" class="cr-rv-btn" data-rv="go-gallery">
-          <strong>🎞️ 直达春宵回想馆 (12 CG + 6 MP4 总览)</strong>
-          <span>一屏检阅 6 幕实机动态侍寝视频、12 套 UR/SSR 私密蕾丝 CG（一键进入 2.5D 烛光微视差全屏直触）与 4 大女皇臣服剧情。</span>
+          <strong>🎞️ 直达春宵回想馆 (四分类总览)</strong>
+          <span>一屏检阅 6 幕实机动态侍寝视频、12 套 UR/SSR 闺房 CG、女皇臣服调教与裂隙妖姬图鉴。</span>
         </button>
         <button type="button" class="cr-rv-btn" data-rv="go-studio">
           <strong>👗 检阅 3D 实时光影试衣间</strong>
-          <span>进入 WebGL / Godot 实时渲染 3D 试衣间，检视丝绸材质光照、镜头推拉与留影交互扩展能力。</span>
+          <span>进入 WebGL 实时渲染 3D 试衣间，检视丝绸材质光照、镜头推拉与留影交互扩展能力。</span>
+        </button>
+        <button type="button" class="cr-rv-btn" data-rv="reset-ftue">
+          <strong>🌱 一键重置回「新手 3 选 1 初始宝贝」开局</strong>
+          <span>自动备份当前进度并回到第 1 秒新档，实测 SR 初始宝贝三选一与 1v1 首战部位脱衣引导。</span>
         </button>
       </div>
       <div class="cr-rv-spec">
-        <div><b>① 玩法完整度</b>：五属性×四职能召唤 → 12 关战前克制诊断 + 动态行动队列 + 魔物催情缠绕 + 双姝合欢连携奥义 → 春宵回想馆（12 套 CG + 6 段 MP4 + 20 角色夜话）完整闭环。</div>
-        <div><b>② 交互流畅度</b>：22 段真人女声优母带级娇喘/湿吻/舐音/高潮实录（主页+讨伐全贯通）、2.5D 视线追随潮红汗珠侍寝剧场、五视口自适应与全键盘快捷键支持。</div>
-        <div><b>③ 框架扩展性</b>：数据驱动 <code>ROSTER</code> / <code>STAGES</code> / <code>CRUSADE_RELICS</code> / <code>HERO_TRYSTS</code> 配置表支持 AI 内容部正式素材零代码替换，<code>Archive.pack</code> 存档兼容与 <code>build.mjs</code> 离线单文件交付。</div>
+        <div><b>① 玩法完整度</b>：3 选 1 初始宝贝 1v1 引导 → 祈愿召唤扩编 → 部位针对破防 + 滑动揉捏 + 单部位褪衣/反攻穿衣 → 原神式闺房养成与 MP4 视频闭环。</div>
+        <div><b>② 交互流畅度</b>：22 段真人女声优母带级娇喘/湿吻/舐音实录、60fps 零闪烁滑动揉捏与整图直触爱心粒子、宽屏至手机全视口零留白适配。</div>
+        <div><b>③ 框架扩展性</b>：数据驱动角色/关卡/服装/视频配置表支持 AI 内容部正式素材零代码替换，<code>Archive.pack</code> 存档兼容与离线单文件 HTML 交付。</div>
       </div>
     </div>`
     dialog('👑 部门立项评审控制台', html, 'wide cr-review-dialog')
@@ -4210,6 +4219,12 @@
       if (key === 'go-gallery') {
         sfx?.('magic')
         goCrusade?.('gallery')
+        return
+      }
+      if (key === 'reset-ftue') {
+        sfx?.('magic')
+        window.G?.reset?.()
+        toast?.('🌱 已重置并进入「星夜初契 · 3 选 1 初始侍寝宝贝」新手开局（上一份进度已自动备份）！')
         return
       }
       const res = applyReviewAction(key, st, cs)
@@ -7077,7 +7092,6 @@
           </div>
           <div class="cr-ob-quick">
             <button type="button" class="cr-pill" onclick="window.G&&G.home()">返回大厅</button>
-            <button type="button" class="cr-pill" onclick="window.G&&G.reviewConsole()" title="部门立项评审一键全开通道">${crSvg('crown', 13)}<span>评审台</span></button>
           </div>
         </div>
         <div class="cr-ob-grid">
@@ -7561,6 +7575,7 @@
                 </div>
                 <div class="cr-foe-stage ${isKneadingThis ? 'is-rubbing-stage' : ''}" data-knead-stage="${isKneadingThis ? '1' : '0'}">
                   <span class="cr-foe-rune-floor" aria-hidden="true"></span>
+                  ${hasPartStrip ? `<div class="cr-doll-echo" aria-hidden="true"><img src="${clothedSrc}" alt="" decoding="async"></div>` : ''}
                   ${hasPartStrip ? `<div class="cr-layered-strip-doll ${strippedCnt > 0 ? 'has-peeled' : ''}" style="--doll-ar:${foe.bossHero ? '540 / 1216' : '480 / 644'}">
                     <img class="cr-doll-under" src="${asset(foe.stripPoseArt)}" alt="${foe.name}褪衣态" decoding="async">
                     <img class="cr-doll-garment part-head" src="${clothedSrc}" alt="" aria-hidden="true" decoding="async">
@@ -7570,6 +7585,25 @@
                       const redressingNow = b.justRedressedPart?.enemyIdx === eIdx && b.justRedressedPart?.part === p.key
                       return `<img class="cr-doll-garment part-${p.key} ${peeled ? 'is-peeled' : ''} ${peelingNow ? 'is-peeling-now' : ''} ${redressingNow ? 'is-redressing-now' : ''}" src="${clothedSrc}" alt="" aria-hidden="true" decoding="async">`
                     }).join('')}
+                    ${!dead && !isKneadingThis ? `<div class="cr-doll-body-zones" aria-hidden="true">
+                      ${STRIP_PARTS.map((p) => {
+                        const peeled = !!foe.strippedParts?.[p.key]
+                        const gName = foe.garmentNames?.[p.key] || p.label
+                        return `<button type="button" tabindex="-1" class="cr-doll-body-zone zone-${p.key}" data-cr="select-part" data-val="${eIdx}:${p.key}" ${peeled ? 'disabled' : ''} title="${peeled ? `【${gName}】已褪去` : `点击身体部位瞄准【${gName}】`}"></button>`
+                      }).join('')}
+                    </div>
+                    <div class="cr-part-hotspots is-body-anchored" role="group" aria-label="点击选择针对攻击部位">
+                      ${STRIP_PARTS.map((p) => {
+                        const peeled = !!foe.strippedParts?.[p.key]
+                        const guarded = !peeled && foe.guardedPart === p.key
+                        const locked = !peeled && isTargeted && (foe.activePart || 'chest') === p.key
+                        const gName = foe.garmentNames?.[p.key] || p.label
+                        return `<button type="button" class="cr-part-hotspot pos-${p.key} ${peeled ? 'is-peeled' : guarded ? 'is-guarded' : locked ? 'is-locked' : ''}" data-cr="select-part" data-val="${eIdx}:${p.key}" ${peeled ? 'disabled' : ''} title="${peeled ? `【${gName}】已褪去` : guarded ? `她正护羞遮挡【${gName}】，强攻会遭羞怒反攻穿回衣服！` : `点击瞄准【${gName}】削减防备心`}">
+                          <i>${peeled ? '♥' : guarded ? '🙈' : locked ? '🎯' : '👙'}</i>
+                          <span>${peeled ? `${p.label}已褪` : guarded ? `${p.label}·护羞` : locked ? `锁定${p.label}` : `攻${p.label}`}</span>
+                        </button>`
+                      }).join('')}
+                    </div>` : ''}
                   </div>` : foe.bossHero ? `<div class="cr-corrupt-queen ${bossStripped ? 'is-stripped' : ''}">
                     <img src="${artOf(foe.bossHero.id, bossStripped)}" alt="${foe.bossHero.full}" decoding="async">
                     ${bossStripped && !dead ? '<em class="cr-boss-blush-tag">破防褪衣</em>' : ''}
@@ -7577,19 +7611,6 @@
                     <img src="${asset(foe.enemyArt)}" alt="${foe.name}" decoding="async">
                     <span class="cr-foe-aura-ring" aria-hidden="true"></span>
                   </div>` : `<div class="cr-monster-sprite" style="--foe:url('${asset('foe' + foe.foeId + '.webp')}')"></div>`}
-
-                  ${hasPartStrip && !dead && !isKneadingThis ? `<div class="cr-part-hotspots" role="group" aria-label="点击选择针对攻击部位">
-                    ${STRIP_PARTS.map((p) => {
-                      const peeled = !!foe.strippedParts?.[p.key]
-                      const guarded = !peeled && foe.guardedPart === p.key
-                      const locked = !peeled && isTargeted && (foe.activePart || 'chest') === p.key
-                      const gName = foe.garmentNames?.[p.key] || p.label
-                      return `<button type="button" class="cr-part-hotspot pos-${p.key} ${peeled ? 'is-peeled' : guarded ? 'is-guarded' : locked ? 'is-locked' : ''}" data-cr="select-part" data-val="${eIdx}:${p.key}" ${peeled ? 'disabled' : ''} title="${peeled ? `【${gName}】已褪去` : guarded ? `她正护羞遮挡【${gName}】，强攻会遭羞怒反攻穿回衣服！` : `点击瞄准【${gName}】削减防备心`}">
-                        <i>${peeled ? '♥' : guarded ? '🙈' : locked ? '🎯' : '👙'}</i>
-                        <span>${peeled ? `${p.label}已褪` : guarded ? `${p.label}·护羞` : locked ? `锁定${p.label}` : `攻${p.label}`}</span>
-                      </button>`
-                    }).join('')}
-                  </div>` : ''}
 
                   ${isKneadingThis ? `<div class="cr-knead-overlay part-${b.kneadState.part} ${b.kneadState.readyForUlt ? 'is-sweet-ready' : ''}">
                     <div class="cr-knead-ring">
@@ -8291,11 +8312,14 @@
       const videoStages = STAGES.filter((s) => s.unlockVideo)
       const cgHeroes = [...ROSTER.filter((h) => h.stripArt)].sort((a, b) => (a.rank === b.rank ? a.id - b.id : a.rank === 'UR' ? -1 : 1))
       const surrenderStages = STAGES.filter((s) => s.surrender)
-      const trystDone = (cs.completedTrysts || []).length
+      const openSurrenderCount = surrenderStages.filter((s) => {
+        const bh = heroById(s.bossHeroId)
+        return cs.cleared.includes(s.id) || (bh && heroBond(st, cs, bh.id) >= 10)
+      }).length
       const galTabs = [
         ['videos', '🎬 侍寝视频', `${cs.videos.length}/6`],
         ['cgs', '👗 闺房褪衣CG', `${cs.outfits.length}/${ALL_BOUDOIR_ARTS.length}`],
-        ['stories', '♥ 臣服与夜话', `${cs.tamedBosses.length + trystDone}/${surrenderStages.length + 20}`],
+        ['stories', '♥ 臣服与夜话', `${openSurrenderCount + owned.size}/${surrenderStages.length + 20}`],
         ['bestiary', '👾 裂隙妖姬', `${ENEMY_BESTIARY.length}`],
       ]
 
@@ -8788,7 +8812,7 @@
         if (whisperP) whisperP.textContent = haremTouchQuote || h.boudoirLine
       }
 
-      const detail = root.querySelector('.cr-genshin-harem, .cr-harem-detail')
+      const detail = root.querySelector('.is-genshin-harem, .cr-harem-detail')
       if (detail) {
         const pleasure = Math.min(100, pleasureByHero[h.id] || 0)
         const pStage = pleasure >= 80 ? 3 : pleasure >= 40 ? 2 : 1
@@ -8879,9 +8903,98 @@
         ${renderGuideOverlay()}`
     }
 
+    function triggerHaremBodyTouch(hid, zone = 'chest', clientX = NaN, clientY = NaN) {
+      const h = heroById(Number(hid))
+      if (!h) return
+      const prevT2 = isStripUnlocked(st, cs, h)
+      const vStg0 = videoStageForHero(h.id)
+      const prevT3 = heroBond(st, cs, h.id) >= 20 || !!(vStg0?.unlockVideo && cs.videos.includes(vStg0.unlockVideo.key))
+      const prevP = pleasureByHero[h.id] || 0
+      const gainP = zone === 'chest' ? 28 : zone === 'legs' ? 24 : 22
+      const nextP = prevP >= 100 ? 36 + Math.floor(gainP * 0.5) : Math.min(100, prevP + gainP)
+      pleasureByHero[h.id] = nextP
+      const hitClimax = nextP >= 95 && prevP < 95
+      if (allOwnedIds(st, cs).includes(h.id)) {
+        addHeroProgress(st, cs, h.id, hitClimax ? 15 : 0, hitClimax ? 2 : 1)
+        const nowBond = heroBond(st, cs, h.id)
+        if (nowBond >= 10 && h.stripArt && !cs.outfits.includes(h.stripArt)) {
+          cs.outfits.push(h.stripArt)
+        }
+        persistBoth()
+      }
+      const bondNow = heroBond(st, cs, h.id)
+      if (nextP >= 80) {
+        haremTouchQuote = climaxLineFor(h)
+        if (h.stripArt) haremStripped = true
+        playHeartbeat(st, true)
+        playEroticSfx(st, asset, hitClimax ? 'erotic_climax.mp3' : `erotic_ult_${h.voiceType}.mp3`, h.id, 0)
+      } else if (nextP >= 40) {
+        haremTouchQuote = touchLineFor(h, zone, Math.max(3, bondNow))
+        if (h.stripArt && zone === 'chest') haremStripped = true
+        playHeartbeat(st, zone === 'chest')
+        if (zone === 'chest') playHeroMoveEroticSfx(st, asset, h, 'skill')
+        else if (zone === 'legs') playEroticSfx(st, asset, 'erotic_lick.mp3', h.id, 0)
+        else playEroticSfx(st, asset, 'erotic_caress.mp3', h.id, 0)
+      } else {
+        haremTouchQuote = touchLineFor(h, zone, bondNow)
+        if (h.stripArt && zone === 'chest') haremStripped = true
+        playHeartbeat(st, false)
+        if (zone === 'chest') playHeroMoveEroticSfx(st, asset, h, 'basic')
+        else playEroticSfx(st, asset, 'erotic_kiss.mp3', h.id, 0)
+      }
+      sfx?.(hitClimax ? 'UR' : 'magic')
+      if (!cs.liteFx && Number.isFinite(clientX) && Number.isFinite(clientY) && clientX > 0 && ensureFxCanvas()) {
+        for (let i = 0; i < 11; i++) {
+          pushParticle({
+            shape: i % 2 === 0 ? 'heart' : 'petal',
+            x: clientX + (Math.random() - 0.5) * 26,
+            y: clientY + (Math.random() - 0.5) * 22,
+            vx: (Math.random() - 0.5) * 95,
+            vy: -(65 + Math.random() * 105),
+            gy: -18,
+            drag: 0.96,
+            sway: 24,
+            phase: Math.random() * 6.28,
+            size: i % 2 === 0 ? 11 + Math.random() * 5 : 7 + Math.random() * 4,
+            shrink: true,
+            color: i % 3 === 0 ? '#ffe498' : '#ff68ab',
+            age: 0,
+            life: 0.56 + Math.random() * 0.26,
+          })
+        }
+        kickParticleLoop()
+      }
+      toast?.(
+        hitClimax
+          ? `♥ ${h.name}达到潮红绝顶（快感 ${nextP}% · 好感 +2 → ♥${bondNow}）：${haremTouchQuote}`
+          : `${h.name}娇喘升温（快感 ${nextP}% · 好感 +1 → ♥${bondNow}）：${haremTouchQuote}`,
+      )
+      patchHaremTouchDOM(h, prevT2, prevT3)
+      const imgTarget = root.querySelector('.cr-bt-figure img') || root.querySelector('.cr-gh-portrait') || root.querySelector('.cr-hd-art img')
+      imgTarget?.animate?.(
+        [
+          { transform: 'scale(1)' },
+          { transform: 'scale(1.032) translateY(-3px)' },
+          { transform: 'scale(.994) translateY(2px)' },
+          { transform: 'scale(1)' },
+        ],
+        { duration: 440 },
+      )
+    }
+
     root.onclick = (e) => {
       const btn = e.target.closest('[data-cr]')
-      if (!btn || btn.disabled) return
+      if (!btn) {
+        const figBox = e.target.closest('.cr-gh-figure, .cr-bt-figure')
+        if (figBox) {
+          const rect = figBox.getBoundingClientRect()
+          const relY = rect.height > 0 ? (e.clientY - rect.top) / rect.height : 0.4
+          const zone = relY < 0.48 ? 'chest' : relY < 0.68 ? 'waist' : 'legs'
+          triggerHaremBodyTouch(inspectedHeroId, zone, e.clientX, e.clientY)
+        }
+        return
+      }
+      if (btn.disabled) return
       const actKey = btn.dataset.cr
       const val = btn.dataset.val
 
@@ -9584,61 +9697,7 @@
       }
       if (actKey === 'touch-hero') {
         const [rawId, zone = 'chest'] = String(val).split(':')
-        const h = heroById(Number(rawId))
-        if (!h) return
-        const prevT2 = isStripUnlocked(st, cs, h)
-        const vStg0 = videoStageForHero(h.id)
-        const prevT3 = heroBond(st, cs, h.id) >= 20 || !!(vStg0?.unlockVideo && cs.videos.includes(vStg0.unlockVideo.key))
-        const prevP = pleasureByHero[h.id] || 0
-        const gainP = zone === 'chest' ? 28 : zone === 'legs' ? 24 : 22
-        const nextP = prevP >= 100 ? 36 + Math.floor(gainP * 0.5) : Math.min(100, prevP + gainP)
-        pleasureByHero[h.id] = nextP
-        const hitClimax = nextP >= 95 && prevP < 95
-        if (allOwnedIds(st, cs).includes(h.id)) {
-          addHeroProgress(st, cs, h.id, hitClimax ? 15 : 0, hitClimax ? 2 : 1)
-          const nowBond = heroBond(st, cs, h.id)
-          if (nowBond >= 10 && h.stripArt && !cs.outfits.includes(h.stripArt)) {
-            cs.outfits.push(h.stripArt)
-          }
-          persistBoth()
-        }
-        const bondNow = heroBond(st, cs, h.id)
-        if (nextP >= 80) {
-          haremTouchQuote = climaxLineFor(h)
-          if (h.stripArt) haremStripped = true
-          playHeartbeat(st, true)
-          playEroticSfx(st, asset, hitClimax ? 'erotic_climax.mp3' : `erotic_ult_${h.voiceType}.mp3`, h.id, 0)
-        } else if (nextP >= 40) {
-          haremTouchQuote = touchLineFor(h, zone, Math.max(3, bondNow))
-          if (h.stripArt && zone === 'chest') haremStripped = true
-          playHeartbeat(st, zone === 'chest')
-          if (zone === 'chest') playHeroMoveEroticSfx(st, asset, h, 'skill')
-          else if (zone === 'legs') playEroticSfx(st, asset, 'erotic_lick.mp3', h.id, 0)
-          else playEroticSfx(st, asset, 'erotic_caress.mp3', h.id, 0)
-        } else {
-          haremTouchQuote = touchLineFor(h, zone, bondNow)
-          if (h.stripArt && zone === 'chest') haremStripped = true
-          playHeartbeat(st, false)
-          if (zone === 'chest') playHeroMoveEroticSfx(st, asset, h, 'basic')
-          else playEroticSfx(st, asset, 'erotic_kiss.mp3', h.id, 0)
-        }
-        sfx?.(hitClimax ? 'UR' : 'magic')
-        toast?.(
-          hitClimax
-            ? `♥ ${h.name}达到潮红绝顶（快感 ${nextP}% · 好感 +2 → ♥${bondNow}）：${haremTouchQuote}`
-            : `${h.name}娇喘升温（快感 ${nextP}% · 好感 +1 → ♥${bondNow}）：${haremTouchQuote}`,
-        )
-        patchHaremTouchDOM(h, prevT2, prevT3)
-        const imgTarget = root.querySelector('.cr-bt-figure img') || root.querySelector('.cr-gh-portrait') || root.querySelector('.cr-hd-art img')
-        imgTarget?.animate?.(
-          [
-            { transform: 'scale(1)' },
-            { transform: 'scale(1.032) translateY(-3px)' },
-            { transform: 'scale(.994) translateY(2px)' },
-            { transform: 'scale(1)' },
-          ],
-          { duration: 440 },
-        )
+        triggerHaremBodyTouch(Number(rawId), zone, e.clientX, e.clientY)
         return
       }
       if (actKey === 'jump-date') {
@@ -9956,6 +10015,21 @@
 
     if (bootAction === 'bossBurst') {
       startStage(9, true, null)
+      if (battle) {
+        const bossIdx = battle.enemies.findIndex((e) => e.hasPartStrip)
+        if (bossIdx >= 0) {
+          const bossFoe = battle.enemies[bossIdx]
+          selectTarget(battle, bossIdx)
+          bossFoe.activePart = bossFoe.guardedPart === 'chest' ? 'waist' : 'chest'
+          bossFoe.guard = 52
+          battle.coachCue = {
+            heroId: battle.allies[0]?.id || 4,
+            kind: 'aim',
+            text: '「已瞄准她的敏感衣扣！先出 1 招击溃防备心，即可按住滑动揉捏并接大招缓慢脱去单件衣衫♥」',
+          }
+          render()
+        }
+      }
     } else {
       if (bootAction && typeof bootAction === 'object' && bootAction.heroId) {
         inspectedHeroId = Number(bootAction.heroId) || 1

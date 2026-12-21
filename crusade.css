@@ -4564,7 +4564,33 @@ dialog#panel.cr-review-dialog .panel-content {
   z-index: 2;
 }
 
-/* 同姿像素级双层单部位褪衣/拢衣玩偶容器（绝对定高保留完整全身胸/腰/腿比例，绝不放大裁切下半身） */
+/* 敌方女首领柔焦原画氛围光延伸 + 同姿双层单部位褪衣/拢衣玩偶容器 + 贴身三部位瞄准引线 */
+.cr-doll-echo {
+  position: absolute;
+  inset: -24px;
+  z-index: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+.cr-doll-echo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 22%;
+  filter: blur(22px) saturate(1.24) brightness(.42);
+  opacity: .88;
+  transform: scale(1.08);
+}
+.cr-doll-echo::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse 56% 84% at 50% 50%, transparent 18%, rgba(16, 6, 22, .76) 100%);
+}
+.cr-root.is-lite-fx .cr-doll-echo img {
+  filter: brightness(.32);
+}
+
 .cr-layered-strip-doll {
   position: absolute;
   top: 2%;
@@ -4574,12 +4600,43 @@ dialog#panel.cr-review-dialog .panel-content {
   height: 96%;
   width: auto;
   aspect-ratio: var(--doll-ar, 540 / 1216);
-  max-width: 88%;
+  max-width: 86%;
+  border-radius: 13px;
+  box-shadow: 0 14px 36px rgba(0, 0, 0, .72), 0 0 28px rgba(255, 88, 158, .24);
   transform: translate3d(calc(-50% + var(--kdx, 0px)), var(--kdy, 0px), 0);
   transition: transform .09s ease-out;
   user-select: none;
   -webkit-user-select: none;
 }
+.cr-layered-strip-doll::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 13px;
+  border: 1px solid rgba(255, 222, 168, .42);
+  pointer-events: none;
+  z-index: 3;
+}
+.cr-doll-body-zones {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+}
+.cr-doll-body-zone {
+  position: absolute;
+  left: 0;
+  right: 0;
+  background: transparent;
+  border: none;
+  padding: 0;
+  cursor: crosshair;
+}
+.cr-doll-body-zone:disabled {
+  cursor: default;
+}
+.cr-doll-body-zone.zone-chest { top: 18%; height: 30% }
+.cr-doll-body-zone.zone-waist { top: 48%; height: 21% }
+.cr-doll-body-zone.zone-legs { top: 69%; height: 30% }
 .cr-doll-under {
   position: absolute;
   inset: 0;
@@ -4636,7 +4693,7 @@ dialog#panel.cr-review-dialog .panel-content {
   100% { opacity: 1; transform: translateY(0) scale(1); filter: brightness(1) }
 }
 
-/* 女敌右侧三部位点击瞄准胶囊（不遮挡胸腰腿主体立绘） */
+/* 女敌贴身三部位点击瞄准胶囊（紧贴首领胸/腰/腿曲线并带瞄准引线，不再飘在右边缘空地） */
 .cr-part-hotspots {
   position: absolute;
   right: 8px;
@@ -4646,6 +4703,45 @@ dialog#panel.cr-review-dialog .panel-content {
   display: flex;
   flex-direction: column;
   gap: 8px;
+}
+.cr-part-hotspots.is-body-anchored {
+  inset: 0;
+  right: 0;
+  top: 0;
+  transform: none;
+  display: block;
+  pointer-events: none;
+}
+.cr-part-hotspots.is-body-anchored .cr-part-hotspot {
+  pointer-events: auto;
+  position: absolute;
+  left: calc(100% + 10px);
+  white-space: nowrap;
+}
+.cr-part-hotspots.is-body-anchored .cr-part-hotspot::before {
+  content: "";
+  position: absolute;
+  right: 100%;
+  top: 50%;
+  width: 14px;
+  height: 1.5px;
+  background: linear-gradient(90deg, rgba(255, 226, 156, .95), rgba(255, 114, 178, .65));
+  pointer-events: none;
+}
+.cr-part-hotspots.is-body-anchored .cr-part-hotspot.pos-chest {
+  top: 34%;
+  transform: translateY(-50%);
+}
+.cr-part-hotspots.is-body-anchored .cr-part-hotspot.pos-waist {
+  top: 56%;
+  transform: translateY(-50%);
+}
+.cr-part-hotspots.is-body-anchored .cr-part-hotspot.pos-legs {
+  top: 78%;
+  transform: translateY(-50%);
+}
+.cr-part-hotspots.is-body-anchored .cr-part-hotspot:hover:not(:disabled) {
+  transform: translateY(-50%) scale(1.06);
 }
 .cr-part-hotspot {
   display: inline-flex;
@@ -4885,6 +4981,13 @@ dialog#panel.cr-review-dialog .panel-content {
   .cr-command-dock.is-onehand-dock .cr-sk-top b { font-size: 11.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100% }
   .cr-cb-copy p { font-size: 11.5px; white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical }
   .cr-part-hotspots { right: 4px; gap: 5px }
+  .cr-part-hotspots.is-body-anchored .cr-part-hotspot {
+    left: auto;
+    right: -12px;
+  }
+  .cr-part-hotspots.is-body-anchored .cr-part-hotspot::before {
+    display: none;
+  }
   .cr-part-hotspot { padding: 4px 7px; font-size: 10.5px }
 }
 @media (max-height: 520px) and (orientation: landscape) {
@@ -5813,9 +5916,20 @@ button.cr-relic-slot:hover {
   }
 }
 
-/* 开局三选一卡片去冗余后增高立绘占比 */
+/* 开局三选一卡片宽屏全高垂直居中与增高立绘占比 */
+@media (min-width: 980px) and (min-height: 660px) {
+  .cr-root.is-in-onboarding > .cr-body {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+  .cr-onboarding-stage {
+    width: min(1360px, 100%);
+    margin: auto;
+  }
+}
 .cr-onboarding-stage .cr-st-art {
-  height: clamp(270px, 41dvh, 385px);
+  height: clamp(280px, 45dvh, 435px);
 }
 
 /* =====================================================================
@@ -6346,7 +6460,10 @@ button.cr-relic-slot:hover {
   color: #ffe396;
 }
 
-/* 右栏：悬浮毛玻璃面板 */
+/* 右栏：原神原版内容自适应悬浮居中毛玻璃窗（消除高屏框内空黑区） */
+.cr-gh-figure {
+  cursor: pointer;
+}
 .cr-gh-right {
   position: relative;
   z-index: 2;
@@ -6354,18 +6471,20 @@ button.cr-relic-slot:hover {
   height: 100%;
   display: flex;
   flex-direction: column;
+  justify-content: center;
 }
 .cr-gh-panel-body {
-  flex: 1;
+  flex: 0 1 auto;
+  max-height: 100%;
   min-height: 0;
   overflow-y: auto;
   overflow-x: hidden;
   scrollbar-width: thin;
-  padding: clamp(14px, 1.9dvh, 20px);
+  padding: clamp(15px, 2dvh, 22px);
   border-radius: 18px;
   background: linear-gradient(155deg, rgba(28, 11, 34, .82), rgba(15, 7, 22, .90));
-  border: 1px solid rgba(246, 219, 167, .34);
-  box-shadow: 0 16px 38px rgba(0, 0, 0, .54), inset 0 1px 0 rgba(255, 246, 224, .14);
+  border: 1px solid rgba(246, 219, 167, .36);
+  box-shadow: 0 18px 42px rgba(0, 0, 0, .58), inset 0 1px 0 rgba(255, 246, 224, .16);
   backdrop-filter: blur(12px);
   display: flex;
   flex-direction: column;

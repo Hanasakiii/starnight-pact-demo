@@ -67,13 +67,12 @@
     [2, 'left:51%;top:14%;width:18.5%;height:53%;z-index:2', '53%', '93%', '8%', '5%', '1.26', 'left'],
     [3, 'left:69.5%;top:11%;width:23.5%;height:69%;z-index:2', '48%', '93%', '-12%', '4%', '1.24', 'left'],
   ]
-  const navItems = [
-    ['sea', '星港海图'],
+  const crusadeNavItems = [
+    ['squad', '出战编队'],
     ['cards', '契约召唤'],
-    ['team', '伙伴图鉴'],
-    ['blade', '武器试炼'],
-    ['fitting','3D 试衣间'],
-    ['book', '回忆长廊'],
+    ['team', '后宫侍寝'],
+    ['fitting', '3D 试衣间'],
+    ['sea', '春宵回想'],
   ]
   function crusadeProgress(st) {
     const cs = window.StarCrusade?.loadState?.()
@@ -94,12 +93,15 @@
       ? `<button class="port-demo is-review-btn round" onclick="G.reviewConsole()" aria-label="立项评审台" title="立项评审一键演示台（送50抽/满绯欲爆衣大招/一键全解锁视频CG）">${icon('star', 14)}<span>评审台</span></button>`
       : `<button class="port-demo round" onclick="G.showcase()" aria-label="玩法试演" title="立项核心闭环一键试演（抽卡/战斗/换装/视频）">${icon('play', 14)}<span>试演</span></button>`)
     const summonClick = window.StarCrusade ? "G.crusade('gacha')" : 'G.summon()'
+    const logBtn = window.StarCrusade
+      ? ''
+      : `<button class="port-log round" aria-label="${logTitle}" title="${logTitle}" onclick="G.logbook()">${badge}<span>手账</span>${pending ? `<i>${pending}</i>` : ''}</button>`
     return `<div class="port-head">
     ${rehearsal?'<button class="port-logo rv-logo" onclick="G.showcase()" aria-label="返回星港试演">'+crest+'<div>试演中<small>切 换 场 景</small></div></button>':
       '<div class="port-logo">'+crest+'<div>绯色后宫<small>星 夜 契 约</small></div></div>'}
     <div class="port-tools">
     ${demoBtn}
-    <button class="port-log round" aria-label="${logTitle}" title="${logTitle}" onclick="G.logbook()">${badge}<span>手账</span>${pending ? `<i>${pending}</i>` : ''}</button>
+    ${logBtn}
     <button class="port-ticket" aria-label="契约信 ${n}，前往召唤" title="契约信 · 前往二十群芳召唤" onclick="${summonClick}">${stamp ? `<img src="${stamp}" alt="">` : icon('ticket',25)}<b>${n}</b>${icon('plus', 16)}</button>
     <span id="audio">${sound}</span>${settings}</div></div>`
   }
@@ -179,13 +181,25 @@
         <div class="az-racktitle">今夜装扮 <small class="attire-count"></small><button data-port="rack" aria-label="关闭装扮">${icon('close',17)}</button></div>
         <div class="port-outfits" role="group" aria-label="选择服装"></div>
       </section>
-      <nav class="port-foot" aria-label="大厅菜单">${navItems.map(([k, title]) => {
-        const displayTitle = window.StarCrusade ? (k === 'sea' ? '春宵回想' : k === 'team' ? '后宫侍寝' : title) : title
+      <nav class="port-foot${window.StarCrusade ? ' is-crusade-nav' : ''}" aria-label="大厅菜单">${(window.StarCrusade ? crusadeNavItems : [
+        ['sea', '星港海图'],
+        ['cards', '契约召唤'],
+        ['team', '伙伴图鉴'],
+        ['blade', '武器试炼'],
+        ['fitting', '3D 试衣间'],
+        ['book', '回忆长廊'],
+      ]).map(([k, title]) => {
         const dot = (k === 'cards' && st.pool.tickets) ||
-          (k === 'blade' && st.pool.owned?.some((u) => !st.trained?.[u])) ||
-          (k === 'book' && st.campaign && ((window.Campaign?.homeward?.list?.(st) || []).some((s) => s.open && !s.read) || (window.Campaign?.keepsake?.all?.(st.campaign) || []).some((s) => s.open && !s.replies.length)))
-        const glyph = k === 'sea' && window.StarCrusade ? (harborGlyph('cinema') || harborGlyph('frontier') || crusadeGlyphFallback) : k === 'sea' ? (harborGlyph('frontier') || crusadeGlyphFallback) : harborGlyph(k)
-        return `<button data-port="${k}"><span class="port-badge">${glyph}${dot ? '<i></i>' : ''}</span>${displayTitle}</button>`
+          (!window.StarCrusade && k === 'blade' && st.pool.owned?.some((u) => !st.trained?.[u])) ||
+          (!window.StarCrusade && k === 'book' && st.campaign && ((window.Campaign?.homeward?.list?.(st) || []).some((s) => s.open && !s.read) || (window.Campaign?.keepsake?.all?.(st.campaign) || []).some((s) => s.open && !s.replies.length)))
+        const glyph = k === 'squad'
+          ? (harborGlyph('blade') || crusadeGlyphFallback)
+          : k === 'sea' && window.StarCrusade
+            ? (harborGlyph('cinema') || harborGlyph('frontier') || crusadeGlyphFallback)
+            : k === 'sea'
+              ? (harborGlyph('frontier') || crusadeGlyphFallback)
+              : harborGlyph(k)
+        return `<button data-port="${k}"><span class="port-badge">${glyph}${dot ? '<i></i>' : ''}</span>${title}</button>`
       }).join('')}
        <button data-port="frontier" class="az-expedition"><img src="${asset('isle'+ Math.min(6,1+Math.floor((st.campaign?.cleared||0)/5))+'.webp')}" alt="">
         <span class="az-star">${window.StarCrusade ? (harborGlyph('crusade') || crusadeGlyphFallback) : harborGlyph('frontier')}</span>
@@ -300,7 +314,9 @@
           : `<b>${wonBoss ? '再战熔窟' : '赤龙讨伐'}</b><small>${wonBoss ? '黑曜熔窟 · 实战升级' : '首胜升级 · 解锁卸冠与视频'}</small>`
         q('[data-port="go"]').setAttribute('aria-label', name + ' · ' + (window.StarCrusade ? '星夜讨伐' : '赤龙讨伐'))
         q('.date-start').innerHTML = `<b>闺房侍寝</b><small>私笺 ${qNotes}/4</small>`
-        q('.port-night').innerHTML = `<button class="az-route az-night" data-port="after">${emblem('moon')}<span><b>龙杖试炼</b><small>${st.trained?.[4] ? '试炼已首胜' : '首胜赠契约信'}</small></span>${arrow}</button>`
+        q('.port-night').innerHTML = window.StarCrusade
+          ? `<button class="az-route az-night" data-port="more">${emblem('moon')}<span><b>星夜寝宫</b><small>20群芳全身触碰</small></span>${arrow}</button>`
+          : `<button class="az-route az-night" data-port="after">${emblem('moon')}<span><b>龙杖试炼</b><small>${st.trained?.[4] ? '试炼已首胜' : '首胜赠契约信'}</small></span>${arrow}</button>`
         q('.bliss-strip').innerHTML = `
           <button class="bliss-pill${wonBoss ? ' is-ready' : ''}" data-port="date" title="切换赤龙寝衣 / 卸冠锁腕侍寝姿态">${icon('coat', 15)}<span>装扮 <b>${wonBoss ? '2/2' : '1/2'}</b></span></button>
           <button class="bliss-pill is-ready" data-port="queenTouch" title="打开高清原画进行六部位私密触碰">${icon('eye', 15)}<span>触碰CG <b>互动</b></span></button>
@@ -449,6 +465,7 @@
       after: () => (active.id === 4 ? G.practice(4) : G.afterhours(active.id)),
       crusade: () => (G.crusade ? G.crusade('stages') : G.frontier()),
       sea: () => (window.StarCrusade && G.crusade ? G.crusade('gallery') : G.frontier()),
+      squad: () => (window.StarCrusade && G.crusade ? G.crusade('squad') : G.gallery()),
       frontier: () => (window.StarCrusade && G.crusade ? G.crusade('stages') : G.frontier()),
       date: () => (active.id === 4 ? (G.queenDate ? G.queenDate() : G.card(4)) : G.date(active.id, now())),
       zoom: () => (ensemble && G.ensembleArt ? G.ensembleArt() : G.art(active.id)),
