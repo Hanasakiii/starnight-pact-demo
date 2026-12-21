@@ -598,14 +598,11 @@
   function crusade(initialTab = 'stages', bootAction = null) {
     if (!window.StarCrusade) return frontier()
     r = null
-    const extra =
-      `<button type="button" class="toptext" onclick="G.reviewConsole()">${icon('star', 15)}<span>评审台</span></button>` +
-      `<button type="button" class="toptext" onclick="G.summon()">${icon('cards', 15)}<span>八人仪式</span></button>` +
-      `<button type="button" class="toptext" onclick="G.gallery()">${icon('book', 15)}<span>3D兵装卡架</span></button>`
-    const el = ext('crusade', '绯夜讨伐 · 回合制主线', home, extra)
+    const extra = `<button type="button" class="toptext" onclick="G.reviewConsole()">${icon('star', 15)}<span>评审台</span></button>`
+    const el = ext('crusade', '绯夜讨伐', home, extra)
     dispose = StarCrusade.mount(el, {
       st, asset, icon, save, sfx, toast, home, initialTab, bootAction, weaponFx,
-      refreshBar() { nav('绯夜讨伐 · 回合制主线', home, extra) },
+      refreshBar() { nav('绯夜讨伐', home, extra) },
     })
   }
   function reviewConsole() {
@@ -1870,6 +1867,7 @@
       try {
         window.StarCrusade?.resetState?.()
         replaceProgress(fresh())
+        if (window.StarCrusade?.shouldBootOnboarding?.(st)) crusade('onboarding')
       } catch (error) {
         options(2)
         toast(error.message)
@@ -2012,5 +2010,6 @@
   home()
   if (unreadable !== null) options(2)
   else if (/(?:^|[?&])review=1(?:&|$)/.test(window.location?.search||'')) showcase()
+  else if (window.StarCrusade?.shouldBootOnboarding?.(st)) crusade('onboarding')
   if (saveWarning) toast(saveWarning)
 })()

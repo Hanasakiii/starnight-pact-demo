@@ -121,7 +121,18 @@ test('20 位五属性成年伙伴、12 套 UR/SSR 100%全员闺房褪衣 CG、6 
   }
   assert.equal(outfitNodes, 12, '12 处随进度解锁私密闺房装扮节点')
   assert.equal(videoNodes, 6, '6 处随进度触发实机 MP4 剧情视频节点')
-  assert.equal(surrenderNodes, 4, '4 位女性首领战后臣服调教节点')
+  assert.equal(surrenderNodes, 5, '5 位女性首领（1-3卡琳娜/2-3雪乃/3-3瑟琳娜/4-2米迦勒/4-3莉莉丝）战后臣服调教节点')
+
+  let stripPoseNodes = 0
+  for (const s of StarCrusade.STAGES) {
+    if (s.stripPoseArt) {
+      stripPoseNodes++
+      const spUrl = new URL(`assets/${s.stripPoseArt}`, here)
+      assert.ok(existsSync(spUrl), `关卡 ${s.code} 同姿单部位褪衣底图 assets/${s.stripPoseArt} 必须存在`)
+      assert.ok(statSync(spUrl).size > 20000, `关卡 ${s.code} 同姿单部位褪衣底图 assets/${s.stripPoseArt} 必须为有效高清 WebP`)
+    }
+  }
+  assert.equal(stripPoseNodes, 6, '1-1新手教学魅蛾 + 全5位章节女Boss 共 6 处同姿分部位褪衣立绘必须齐备')
 
   // 验证全 20 款新暗黑成人奇幻敌军立绘（12 关主怪 + 前排护卫 + 深渊蛛皇试炼）100% 存在且无缺失
   assert.equal(StarCrusade.ENEMY_BESTIARY.length, 20, '必须包含 20 种暗黑成人奇幻敌军图鉴立绘')
@@ -652,6 +663,8 @@ test('深渊四大欲望词缀、战中首次破衣闪帧、战后 MVP 贡献结
   assert.equal(mvpRes.rows.filter((r) => r.isMvp).length, 1, '全场应唯一选出 1 位最高贡献 MVP 女伴')
 
   const bStrip = engine.createBattle({ squadIds: [1, 3, 2], stage: StarCrusade.stageById(1), levelFn: () => 3 })
+  bStrip.enemies[0].hp = 9999
+  bStrip.enemies[0].toughness = 99
   bStrip.allies[0].hp = Math.round(bStrip.allies[0].maxHp * 0.65)
   engine.act(bStrip, 'basic')
   engine.act(bStrip, 'basic')
@@ -737,4 +750,106 @@ test('速度顺位表里一致（R1编队顺位->R2实时敏捷抢先+疾风增�
   const skAwakened = engine.act(bAwakened, 'skill')
   assert.ok(skAwakened.fx.totalDmg > skClothed.fx.totalDmg * 1.12, '爆衣羞耻觉醒态应使女伴战技爆发伤害提升约 +15%')
   assert.ok(bAwakened.allies[0].lust > bClothed.allies[0].lust + 5, '爆衣羞耻觉醒态应使女伴绯欲积攒速度提升 +22%')
+})
+
+test('星夜初契 3选1 SR 初始宝贝 1v1 开局、20 角色鲜明个性人设、部位破防滑动揉捏单部位脱衣与被反攻穿衣闭环校验', () => {
+  const { StarCrusade, Archive, cloneInCtx } = loadCrusadeEnv()
+  const { engine } = StarCrusade
+
+  // 1. 验证 20 角色皆有独立鲜明的 personaTag / personaBio / coachLines，且 3 位初始宝贝均为 SR（初期无超模 UR/SSR）
+  assert.deepEqual([...StarCrusade.STARTER_IDS], [18, 8, 19])
+  for (const sid of StarCrusade.STARTER_IDS) {
+    assert.equal(StarCrusade.heroById(sid).rank, 'SR', '初始宝贝必须严格限定为 SR，杜绝开局强度崩坏')
+  }
+  const personaTags = new Set()
+  for (const h of StarCrusade.ROSTER) {
+    assert.ok(h.personaTag && h.personaBio.length >= 16, `角色 ${h.full} 必须具备鲜明个性标签与人设简介`)
+    assert.ok(h.coachLines?.aim && h.coachLines?.knead && h.coachLines?.ult && h.coachLines?.redress, `角色 ${h.full} 必须具备完整四阶段贴身语音提示文案`)
+    personaTags.add(h.personaTag)
+  }
+  assert.equal(personaTags.size, 20, '20 位后宫女伴的个性标签必须 100% 独一无二')
+
+  // 2. 验证新档第 1 秒直入初始宝贝三选一 -> 1v1 出战 -> 初期前 3 抽抑制 UR 并自动扩编至 3 人 -> Archive.pack 100% 兼容
+  const freshMain = cloneInCtx(makeMainSave())
+  freshMain.pool.owned = [1, 2]
+  freshMain.pool.tickets = 5
+  const cs = StarCrusade.loadState()
+  assert.equal(StarCrusade.shouldBootOnboarding(freshMain), true, '全新存档开局第 1 秒应触发初始宝贝三选一引导')
+
+  const pickBad = StarCrusade.pickStarterCompanion(freshMain, cs, 9) // 试图选 UR 莉莉丝应被拒绝
+  assert.equal(pickBad.ok, false)
+
+  const pickOk = StarCrusade.pickStarterCompanion(freshMain, cs, 18) // 选择 SR 金铃猫舞娘·琥珀
+  assert.equal(pickOk.ok, true)
+  StarCrusade.saveState(cs)
+  assert.equal(StarCrusade.shouldBootOnboarding(freshMain), false, '选定初始宝贝后不再重复弹出三选一')
+  assert.deepEqual([...cs.squad], [18], '初始宝贝选定后必须为 1v1 单人轻装上阵，不一次性塞入 3 人')
+  assert.deepEqual([...StarCrusade.allOwnedIds(freshMain, cs)], [18], '新手开局讨伐花名册仅含所选初始宝贝')
+
+  // 初期前 3 次召唤（即使随机数 = 0.001 命中 <6% UR 区间）也必须抑制过早出 UR，且抽到新姐妹自动补入 2/3 号位！
+  const earlyPulls = StarCrusade.summonExpanded(freshMain, cs, 3, () => 0.001, false)
+  assert.equal(earlyPulls.length, 3)
+  assert.equal(earlyPulls.some((p) => p.hero.rank === 'UR'), false, '新手期前 3 抽必须锁定不出 UR 女皇，保证循序渐进成长感')
+  assert.ok(cs.squad.length >= 2 && cs.squad.length <= 3, '新手抽到第 2、3 位伙伴应自动编入小队空位')
+  assert.doesNotThrow(() => Archive.pack(freshMain), '新手引导与扩充卡池绝不可破坏主档 Archive.pack 校验不变量')
+
+  // 3. 验证单手核心战斗循环：点选部位 -> 削减防备心触发揉捏窗口 -> 持续揉捏进 ≤25% 顺从区间 -> 接绝顶大招仅脱去该单部位衣衫！
+  const stageBoss = StarCrusade.stageById(3) // 1-3 【首领】绯海傲娇女船长 · 卡琳娜
+  const b = engine.createBattle({
+    squadIds: [18],
+    stage: stageBoss,
+    levelFn: () => 5,
+  })
+  const bossIdx = b.enemies.length - 1
+  const boss = b.enemies[bossIdx]
+  boss.hp = 50000 // 锁定高血量专注测试三部位脱衣与反攻穿衣状态机
+  assert.equal(boss.hasPartStrip, true)
+  assert.equal(boss.guard, 100)
+  assert.deepEqual({ ...boss.strippedParts }, { chest: false, waist: false, legs: false })
+
+  // 锁定卡琳娜的【腰裙（红金海盗束腰皮裙）】并发起针对性战技破防
+  assert.equal(engine.selectBodyPart(b, 'waist', bossIdx), true)
+  assert.equal(boss.activePart, 'waist')
+  const hit1 = engine.act(b, 'skill', { interactiveStrip: true }) // 100 - (56 + 14弱点) = 30 <= 48 -> 进入偷袭揉捏状态！
+  assert.equal(hit1.ok, true)
+  assert.equal(hit1.enteredKnead, true, '防备心降至 ≤48% 时应立即暂停回合进入偷袭揉捏窗口')
+  assert.equal(b.kneadState?.active, true)
+  assert.equal(b.kneadState?.part, 'waist')
+  assert.equal(b.kneadState?.readyForUlt, false, '防备心 30% (>25%) 时需先滑动揉捏方可接绝顶褪衣大招')
+
+  // 揉捏期间误按普攻应温柔提示继续揉捏
+  assert.equal(engine.act(b, 'basic', { interactiveStrip: true }).ok, false)
+
+  // 模拟鼠标/手指滑动揉捏降低防备心至 ≤25% 顺从褪衣区间
+  const kRes = engine.kneadBossPart(b, 12) // 30 -> 18 <= 25!
+  assert.equal(kRes.ok, true)
+  assert.equal(kRes.readyForUlt, true)
+  assert.equal(kRes.justReachedSweetSpot, true)
+  assert.equal(b.allies[0].lust, 100, '揉进顺从褪衣区间应使当前女伴欲火满溢可立即接大招')
+
+  // 在揉捏顺从状态下接【3 绝顶褪衣大招】-> 仅缓慢脱去【腰裙】单部位，胸衣与腿袜保持穿着！
+  const stripUlt = engine.act(b, 'ult', { interactiveStrip: true })
+  assert.equal(stripUlt.ok, true)
+  assert.equal(stripUlt.justStrippedPart?.part, 'waist')
+  assert.equal(boss.strippedParts.waist, true, '目标单部位【腰裙】应被成功褪去')
+  assert.equal(boss.strippedParts.chest, false, '未瞄准的【胸衣】必须保持未脱状态（单部位渐进脱衣）')
+  assert.equal(boss.strippedParts.legs, false, '未瞄准的【腿袜】必须保持未脱状态（单部位渐进脱衣）')
+
+  // 4. 验证【被反攻穿上衣服，防备心增加】机制 + 守护圣盾抵挡穿衣反扑机制
+  // 4a) 守护伙伴的圣盾可替玩家挡住一次超时拢衣反扑
+  b.allies[0].shield = 300
+  const blockedRes = engine.triggerRedressCounter(b, boss, 'timeout')
+  assert.equal(blockedRes.blockedByShield, true, '我方拥有圣盾时应成功阻截首领超时穿衣反扑')
+  assert.equal(boss.strippedParts.waist, true, '圣盾挡下反扑后已脱掉的腰裙不应被穿回')
+
+  // 4b) 无护盾时强行攻击女首领正护羞遮挡的部位 (guardedPart) -> 遭到羞怒反击，防备心回升且把脱掉的腰裙重新穿回去！
+  b.allies[0].shield = 0
+  boss.guard = 40
+  assert.ok(boss.guardedPart, '女首领被脱去一件衣服后应进入单部位护羞警戒')
+  engine.selectBodyPart(b, boss.guardedPart, bossIdx)
+  const counterHit = engine.act(b, 'basic', { interactiveStrip: true })
+  assert.equal(counterHit.ok, true)
+  assert.equal(counterHit.justRedressedPart?.part, 'waist', '强攻护羞部位被反击时，女首领应重新穿回已脱去的单部位衣衫')
+  assert.equal(boss.strippedParts.waist, false, '反攻穿衣后 strippedParts.waist 应恢复为 false')
+  assert.equal(boss.guard, 85, '反攻穿衣后女首领防备心应大幅回升 (+45%)')
 })
