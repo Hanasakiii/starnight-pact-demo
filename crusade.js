@@ -1081,6 +1081,7 @@
       seenTips: [],
       relics: ['garter_lace', 'velvet_choker'],
       equippedRelics: { 1: 'garter_lace', 3: 'velvet_choker' },
+      wardrobe3d: {},
     }
   }
 
@@ -1142,6 +1143,7 @@
         seenTips: Array.isArray(p.seenTips) ? [...new Set(p.seenTips.filter((s) => typeof s === 'string'))] : [],
         relics,
         equippedRelics,
+        wardrobe3d: p.wardrobe3d && typeof p.wardrobe3d === 'object' ? { ...p.wardrobe3d } : {},
       }
     } catch {
       return base
@@ -8143,7 +8145,7 @@
 
             <div class="cr-gh-pose-dock">
               ${h.stripArt ? `<button type="button" class="cr-gh-pose-btn ${showStrip ? 'is-strip-on' : ''}" data-cr="toggle-strip">👗 ${showStrip ? '切回战斗盛装' : tier2 ? '切换闺房褪衣CG' : '试览闺房褪衣CG'}</button>` : ''}
-              ${h.id <= 3 ? `<button type="button" class="cr-gh-3d-btn" data-cr="jump-3d-room" data-val="${h.id}">✨ 3D 闺房试衣与留影</button>` : ''}
+              ${h.id <= 4 ? `<button type="button" class="cr-gh-3d-btn" data-cr="jump-3d-room" data-val="${h.id}">✨ 3D 闺房试衣与留影</button>` : ''}
               <button type="button" class="cr-gh-pure-btn" data-cr="toggle-fullscreen-boudoir">${crSvg('expand', 12)}<span>纯净全屏 2.5D 直触</span></button>
             </div>
           </aside>
@@ -8273,7 +8275,7 @@
                 ${(h.stripArt && tier2) || (bossTameStage && (cs.cleared.includes(bossTameStage.id) || tier2)) || h.id <= 8 ? `<div class="cr-hd-extra-strip">
                   ${h.stripArt && tier2 ? `<button type="button" class="cr-extra-pill ${permanentStrip ? 'on' : ''}" data-cr="toggle-wear-strip" data-val="${h.id}">👗 ${permanentStrip ? '常驻褪衣出战 ✓' : '设为常驻褪衣出战'}</button>` : ''}
                   ${bossTameStage && (cs.cleared.includes(bossTameStage.id) || tier2) ? `<button type="button" class="cr-extra-pill" data-cr="open-surrender" data-val="${bossTameStage.id}">♥ 重温女皇臣服调教</button>` : ''}
-                  ${h.id <= 3 ? `<button type="button" class="cr-extra-pill" data-cr="jump-3d-room" data-val="${h.id}">✨ 3D 试衣留影</button>` : ''}
+                  ${h.id <= 4 ? `<button type="button" class="cr-extra-pill" data-cr="jump-3d-room" data-val="${h.id}">✨ 3D 试衣留影</button>` : ''}
                   ${h.id <= 8 ? `<button type="button" class="cr-extra-pill" data-cr="open-3d-weapon" data-val="${h.id}">🗡 3D 专属兵装</button>` : ''}
                   ${h.id <= 4 ? `<button type="button" class="cr-extra-pill" data-cr="jump-date" data-val="${h.id}">💌 海港专属约会</button>` : ''}
                 </div>` : ''}
@@ -10112,6 +10114,20 @@
     surrenderStageForHero,
     climaxLineFor,
     levelStats,
+    setWardrobe3d(hid, key, storage = globalThis.localStorage) {
+      const id = Number(hid)
+      if (!Number.isInteger(id) || id < 1 || id > 4 || typeof key !== 'string') return false
+      const cs = loadState(storage)
+      cs.wardrobe3d = { ...(cs.wardrobe3d || {}), [id]: key }
+      if (id === 4) {
+        const stripSet = new Set(cs.wearStrip || [])
+        if (key === 'night' || key === 'bunny') stripSet.add(4)
+        else stripSet.delete(4)
+        cs.wearStrip = [...stripSet]
+      }
+      saveState(cs, storage)
+      return true
+    },
     loadState,
     saveState,
     resetState,

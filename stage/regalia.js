@@ -2,7 +2,7 @@ import * as T from 'three'
 import {mergeGeometries} from 'three/examples/jsm/utils/BufferGeometryUtils.js'
 const vec=(x=0,y=0,z=0)=>new T.Vector3(x,y,z)
 const {sin,cos,PI,min,max}=Math
-const colors=['','#b58aff','#21e2fb','#ff547d'],ink=['','#372052','#084760','#440e2d']
+const colors=['','#b58aff','#21e2fb','#ff547d','#ff3358'],ink=['','#372052','#084760','#440e2d','#29060e']
 const gold='#ffc76b',pale='#ffecba',ivory='#fffffa',night='#2c203f'
 const yAxis=vec(0,1,0)
 function metal(){
@@ -139,7 +139,26 @@ function crown(h){
  const {vein,stone,hoop,jewel,finish}=workshop()
  const col=colors[id],c=id===1?gold:pale
  const list=[]
- if(id!==3){
+ if(id===4){
+  const wide=look==='bunny'?.022:0
+  for(const s of [-1,1]){
+   // Sweeping multi-pronged obsidian & royal-gold dragon horns
+   const main=[[s*(.058+wide),.108,.038],[s*(.096+wide),.146,.018],[s*(.122+wide),.196,-.012],[s*(.106+wide),.248,-.036],[s*(.082+wide),.288,-.044]]
+   vein(main,.0115,'#230710')
+   vein(main.slice(1).map(([x,y,z],i)=>[x-s*.004,y+.004,z+.005*(1-i*.2)]),.0042,gold)
+   const tine=[[s*(.094+wide),.152,.015],[s*(.134+wide),.178,.012],[s*(.154+wide),.216,-.004]]
+   vein(tine,.0064,'#2b0914')
+   stone([s*(.082+wide),.292,-.045],[.007,.022,.007],gold,-s*.24)
+   stone([s*(.156+wide),.220,-.005],[.005,.016,.005],gold,-s*.48)
+   for(const [hx,hy,hz,r] of [[.068+wide,.118,.032,.013],[.104+wide,.162,.008,.0105],[.116+wide,.212,-.020,.0082]]){
+    hoop(s*hx,hy,hz,r,.0022,gold,s*.45)
+   }
+   const brow=[[0,.104,.096],[s*.034,.114,.086],[s*.064,.122,.058]]
+   vein(brow,.0016,gold)
+  }
+  jewel([0,.102,.101],.0088,col)
+  stone([0,.119,.099],[.0045,.013,.003],gold)
+ }else if(id!==3){
   for(const s of [-1,1]){
    // Swept diadem with double strands following the slope of the fringe.
    let pts=[[0,.107,.087],[s*.032,.116,.08],[s*.062,.131,.056],[s*.079,.114,.024],[s*.084,.088,-.005]]
@@ -207,7 +226,7 @@ function crown(h){
   w.stone([s*.223,-radius,.009],[.0061,.0044,.0088],col)
   list.push([joints['Lower_arm_'+arm],w.finish()])
  }
- if(id===1||look==='night'||id===2){
+ if(id===1||look==='night'||id===2||id===4){
   const n=workshop()
   for(const s of [-1,1]){
    n.vein([[s*.059,.301,-.055],[s*.054,.298,-.011],[s*.027,.279,.026],[0,.252,.043]],.00155,gold)
@@ -345,7 +364,7 @@ export function regalia(h,arm){
  const item=arm?.node || (id===1?bow():wand(id))
  const ends=(arm?.string || [[-.116,.621,0],[-.116,-.621,0]]).map(x=>vec(...x))
  const bridge=ends[0].clone().lerp(ends[1],.5)
- const focus=vec(0,id === 2 ? .6404 : .78,0)
+ const focus=vec(0,id === 2 ? .6404 : id === 4 ? .72 : .78,0)
  rack.add(item)
  const pool=[]
  function rod(color){
@@ -371,7 +390,7 @@ export function regalia(h,arm){
   rack.visible=act==='weapon'&&age>.44&&age<3.06
   if(!rack.visible)return
   inverse.copy(root.matrixWorld).invert()
-  const left=grip(joints.Hand_L,1,.078,-[0,.03165,.03345,.03590][id],0)
+  const left=grip(joints.Hand_L,1,.078,-([0,.03165,.03345,.03590,.0345][id]||.034),0)
   const right=grip(joints.Hand_R,-1,.124,-.014,.01)
   const scale=curve(.42,.74,age)*(1-curve(2.61,3.08,age))
   item.position.copy(left);item.scale.setScalar(scale)

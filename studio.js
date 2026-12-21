@@ -24,7 +24,9 @@
     })
     return ready
   }
-  function mount(app,{mains,asset,st,sfx,wear,home,musicTheme,postcard}){
+  function mount(app,{mains,queen,asset,st,sfx,wear,home,musicTheme,postcard,toast}){
+    const has3dExt=!!(window.StarCrusade&&Wardrobe.keys3d)
+    const roster=has3dExt&&queen?[...mains,queen]:mains
     const rawPlaces=window.Campaign?.keepsake?.all(st.campaign||{cleared:0})||[]
     const cs=window.StarCrusade?.loadState?.()
     const crusadeMilestones=[1,3,5,7,9,12]
@@ -33,14 +35,19 @@
       const open=!!(p.open||(cs.cleared?.length||0)>=req||cs.cleared?.includes(req))
       return {...p,open,reason:open?'':'通关星夜讨伐第 '+Math.min(4,Math.ceil(p.chapter*2/3))+' 章解锁'}
     }):rawPlaces
-    let person=mains.find(p=>p.id===(postcard?.hero||st.featured))||mains[0]
-    const outfits=Object.fromEntries(mains.map(p=>[p.id,Wardrobe.current(st,p.id)]))
+    let person=roster.find(p=>p.id===(postcard?.hero||st.featured))||roster[0]
+    const outfits=Object.fromEntries(roster.map(p=>[p.id,has3dExt?Wardrobe.current3d(st,p.id):Wardrobe.current(st,p.id)]))
+    const keysOf=id=>has3dExt?Wardrobe.keys3d(id):Wardrobe.keys(id)
+    const availOf=(id,k)=>has3dExt?Wardrobe.available3d(st,id,k):Wardrobe.available(st,id,k)
+    const infoOf=(id,k)=>has3dExt?Wardrobe.info3d(id,k):Wardrobe.catalog[id][k]
+    const picOf=(id,k,v)=>has3dExt?Wardrobe.picture3d(asset,id,k,v):Wardrobe.picture(asset,id,k,v)
+    const sceneOf=(id,k)=>has3dExt?Wardrobe.scenery3d(asset,id,k,true):Wardrobe.scenery(asset,id,k,true)
     let version=0,live,previous
-    app.innerHTML=`<section class="tryst showroom">
+    app.innerHTML=`<section class="tryst showroom${roster.length>3?' has-four-heroes':''}">
       <div class="show-bg"></div>
       <aside class="tryst-side fitting-side">
-        <div class="fit-people" role="group" aria-label="试穿角色">${mains.map(p=>
-          `<button data-select="${p.id}"><span>${Wardrobe.picture(asset,p.id,'field','thumb')}</span><b>${p.name}</b></button>`).join('')}
+        <div class="fit-people" role="group" aria-label="试穿角色">${roster.map(p=>
+          `<button data-select="${p.id}" class="${p.id===4?'is-ur':''}"><span>${picOf(p.id,'field','thumb')}${p.id===4?'<em class="fit-ur-tag">UR</em>':''}</span><b>${p.name}</b></button>`).join('')}
         </div>
         <div class="fit-heading"><h2>装扮收藏</h2><small aria-live="polite"></small></div>
         <div class="fit-rack" role="group" aria-label="试穿服装"></div>
@@ -52,24 +59,24 @@
     async function display(){
       const ticket=++version
       const {name,id}=person,key=outfits[id]
-      musicTheme?.(id)
+      musicTheme?.(id<=3?id:1)
       if(live)previous=live.checkpoint()
       live?.dispose()
       live=null
       root.classList.remove('is-2d-fallback')
       root.dataset.scene=String(id)
       root.dataset.look=key
-      q('.show-bg').innerHTML=Wardrobe.scenery(asset,id,key,true)
+      q('.show-bg').innerHTML=sceneOf(id,key)
       root.querySelectorAll('[data-select]').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.select===id)))
-      const keys=Wardrobe.keys(id)
-      const collected=keys.filter(k=>Wardrobe.available(st,id,k)).length
+      const keys=keysOf(id)
+      const collected=keys.filter(k=>availOf(id,k)).length
       const lockHint=window.StarCrusade?'讨伐 1-1 首胜解锁':'主线首胜解锁'
       const lockTitle=window.StarCrusade?'通关星夜讨伐 1-1 解锁':'紫弦主线战首胜解锁'
       q('.fit-heading small').textContent=`已解锁 ${collected} / ${keys.length}`
       q('.fit-rack').innerHTML=keys.map(k=>{
-        const unlocked=Wardrobe.available(st,id,k)
-        const info=Wardrobe.catalog[id][k]
-        return `<button data-try="${k}" aria-pressed="${k===key}" title="${unlocked?info.name:lockTitle}"><i>${Wardrobe.picture(asset,id,k,'thumb')}</i><span>${info.name}<small>${unlocked?info.location:lockHint}</small></span>${icon(unlocked ? k===key?'check':'next':'lock',17)}</button>`
+        const unlocked=availOf(id,k)
+        const info=infoOf(id,k)
+        return `<button data-try="${k}" aria-pressed="${k===key}" title="${unlocked?info.name:lockTitle}"><i>${picOf(id,k,'thumb')}</i><span>${info.name}<small>${unlocked?info.location:lockHint}</small></span>${icon(unlocked ? k===key?'check':'next':'lock',17)}</button>`
       }).join('')
       try{
         await load()
@@ -86,15 +93,29 @@
       if(!b)return
       if (b.dataset.select){
         if(person.id===+b.dataset.select)return
-        person=mains.find(p=>p.id===+b.dataset.select)
+        person=roster.find(p=>p.id===+b.dataset.select)||person
       }else if(b.dataset.try){
         const k=b.dataset.try
         if(k===outfits[person.id])return
-        if(!Wardrobe.available(st,person.id,k)){wear(person.id,k);return}
+        if(!availOf(person.id,k)){
+          if(Object.hasOwn(Wardrobe.catalog[person.id]||{},k))wear(person.id,k)
+          else toast?.('通关星夜讨伐 1-1 首胜后即可解锁该限定盛装')
+          return
+        }
         outfits[person.id]=k
+        window.StarCrusade?.setWardrobe3d?.(person.id,k)
       }else if(b.matches('.fit-apply')){
         const chosen=outfits[person.id]
-        if(wear(person.id,chosen))home({soloHero:person.id,outfitName:Wardrobe.catalog[person.id]?.[chosen]?.name||''})
+        const outfitName=infoOf(person.id,chosen)?.name||''
+        window.StarCrusade?.setWardrobe3d?.(person.id,chosen)
+        if(person.id<=3&&Object.hasOwn(Wardrobe.catalog[person.id]||{},chosen)){
+          if(wear(person.id,chosen))home({soloHero:person.id,outfitName})
+        }else if(person.id<=3){
+          wear(person.id,'night')
+          home({soloHero:person.id,outfitName})
+        }else{
+          home({soloHero:4,outfitName})
+        }
         return
       }else return
       display()
@@ -109,5 +130,5 @@
     }).catch(err=>{ if(live) console.warn('图鉴使用兵装插画',err) })
     return {dispose(){live=false;inspector?.dispose()}}
   }
-  window.Studio={mount,armory,poster:(asset,id,key)=>Wardrobe.picture(asset,id,key,'full')}
+  window.Studio={mount,armory,poster:(asset,id,key)=>Wardrobe.picture3d?Wardrobe.picture3d(asset,id,key,'full'):Wardrobe.picture(asset,id,key,'full')}
 })()

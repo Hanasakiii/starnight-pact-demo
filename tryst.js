@@ -305,5 +305,71 @@ const Wardrobe = (() => {
     if (!suit) return 0
     return suit.choices.filter((c) => st.viewed?.[c[5]]).length
   }
-  return { catalog, queen, queenCount, keys, available, current, count, slug, picture, scenery }
+  const extra3d = {
+    1: { bunny: { name: '暗夜兔女郎', location: '绯夜贵宾厅', unlock: 'crusade' } },
+    2: { bunny: { name: '珍珠兔女郎', location: '潮汐私汤厅', unlock: 'crusade' } },
+    3: { bunny: { name: '绯狐兔女郎', location: '月见秘阁', unlock: 'crusade' } },
+    4: {
+      field: { name: '黑金龙皇装', location: '黑曜王座' },
+      night: { name: '赤龙寝衣', location: '绯纱龙榻' },
+      bunny: { name: '赤金兔女郎', location: '魅夜贵宾厅', unlock: 'crusade' },
+    },
+  }
+  function keys3d(id) {
+    return [...keys(id), ...Object.keys(extra3d[id] || {})]
+  }
+  function info3d(id, look) {
+    return catalog[id]?.[look] || extra3d[id]?.[look] || null
+  }
+  function available3d(st, id, look) {
+    if (Object.hasOwn(catalog[id] || {}, look)) return available(st, id, look)
+    const item = extra3d[id]?.[look]
+    if (!item) return false
+    if (item.unlock === 'crusade') {
+      const crusadeWon = !!(typeof window !== 'undefined' && window.StarCrusade?.loadState?.()?.cleared?.length)
+      return !!(st.battles?.[1] || crusadeWon)
+    }
+    return true
+  }
+  function current3d(st, id) {
+    const saved = typeof window !== 'undefined' ? window.StarCrusade?.loadState?.()?.wardrobe3d?.[id] : null
+    if (saved && available3d(st, id, saved)) return saved
+    return id <= 3 ? current(st, id) : 'field'
+  }
+  function picture3d(asset, id, look, variant = 'portrait') {
+    if (plates[id + '-' + look]) return picture(asset, id, look, variant)
+    if (id === 4) {
+      const file = look === 'night' && typeof window !== 'undefined' && window.StarCrusade?.loadState?.()?.outfits?.includes('boudoir4.webp')
+        ? 'boudoir4.webp'
+        : look === 'night'
+          ? 'cg_hero_4.webp'
+          : 'asset4.webp'
+      const pos = variant === 'thumb' ? '50% 10%' : '50% 14%'
+      return `<img class="look-art ${variant}" style="--ratio:0.667;width:100%;height:100%;object-fit:cover;object-position:${pos}" src="${asset(file)}" alt="">`
+    }
+    return picture(asset, id, 'night', variant)
+  }
+  function scenery3d(asset, id, look, studio = false) {
+    if (plates[id + '-' + look]) return scenery(asset, id, look, studio)
+    return `<div class="stage-env">${crop(asset('moonrise.png'), [1254, 1254], [0, 628, 1254, 626], 'terrace')}</div><div class="velour-haze"></div>`
+  }
+  return {
+    catalog,
+    queen,
+    queenCount,
+    keys,
+    available,
+    current,
+    extra3d,
+    keys3d,
+    info3d,
+    available3d,
+    current3d,
+    picture3d,
+    scenery3d,
+    count,
+    slug,
+    picture,
+    scenery,
+  }
 })()

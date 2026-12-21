@@ -17,18 +17,20 @@ globalThis.fetch=async path=>new Response(read(root+path))
 T.TextureLoader.prototype.loadAsync=async path=>{assert.ok(existsSync(root+path),path);return new T.Texture()}
 const vector=()=>new T.Vector3()
 let samples=0,variants=0,triangles=0,flips=0
-for (const id of [1,2,3])for(const look of ['field','night',...(id===1?['gala']:[])]){
+for (const id of [1,2,3,4])for(const look of ['field','night','bunny',...(id===1?['gala']:[])]){
  const h=await createHero(id,look)
  const joints=h.joints
  const feet=['Foot_L','Foot_R'].map(k=>joints[k].userData.rest)
  const dict=h.face.morphTargetDictionary
  assert.equal(Object.keys(dict).length,9)
- const fitted=id===3||id===1&&look==='night'
+ const fitted=(id===3&&look!=='bunny')||((id===1||id===4)&&look==='night')
  assert.equal(!!h.folds.length,fitted)
  assert.ok(!h.folds.includes(h.face))
  const bending=new Set()
  assert.ok(h.parts.some(m=>m.name==='body')&&h.parts.some(m=>m.name==='coat'))
  if(id===3)assert.ok(joints.SK_Ears_1_L && joints.SK_Ears_1_R && h.parts.some(p=>p.name==='tail'))
+ if(look==='bunny'&&id!==3)assert.ok(joints['VB_ear_L.001'] && joints['VB_ear_R.001'] && h.parts.some(p=>p.name==='ears'))
+ if(id===4&&look==='field')assert.ok(joints.Tail_Devil)
  for(const p of h.parts){
   const g=p.geometry
   assert.ok(g.attributes.position.count>0)
@@ -42,7 +44,7 @@ for (const id of [1,2,3])for(const look of ['field','night',...(id===1?['gala']:
   assert.ok(g.attributes.position.array.every(Number.isFinite))
   assert.ok(g.index.array.every(i=>i<g.attributes.position.count))
   assert.equal(g.attributes.occlusion.count,g.attributes.position.count)
-  if(['face','body','luna','snow','sea'].includes(p.name))assert.ok(g.attributes.occlusion.array.some(v=>v!==0),p.userData.pack+" "+p.userData.label)
+  if(['face','body','luna','snow','sea','blaze'].includes(p.name))assert.ok(g.attributes.occlusion.array.some(v=>v!==0),p.userData.pack+" "+p.userData.label)
   triangles+=g.index.count/3
  }
  const posOf=k=>joints[k].getWorldPosition(vector())

@@ -3,11 +3,12 @@ import * as T from 'three'
 const swatches = {
  mantle:['flowers','mantle'],embroidery:['flowers','embroidery'],cord:['chant','cord'],lily:['lily','lily'],lilyMetal:['lily','lily'],
  velour:['sleeve','midnight'],satin:['satin','satin'],lining:[null,'lining'],lace:['lace','lace'],sheer:['sheer','sheer'],
- face1:['glance1','face'],face2:['glance2','face'],face3:['glance3','face'],
- detail1:['glance1','detail'],detail2:['glance2','detail'],detail3:['glance3','detail'],
+ face1:['glance1','face'],face2:['glance2','face'],face3:['glance3','face'],face4:['glance4','face'],
+ detail1:['glance1','detail'],detail2:['glance2','detail'],detail3:['glance3','detail'],detail4:['glance4','detail'],
  skin:['warmth','skin'],silver:['silver','hair','#fff5ff'],amethyst:['amethyst','violet'],amethyst2:['amethyst2','violet'],
- amethystJ:['amethystJ','trim'],lagoon:['lagoon','lagoon'],ivory:['ivory','fur'],
+ amethystJ:['amethystJ','trim'],lagoon:['lagoon','lagoon'],blaze:['lagoon','blaze'],ivory:['ivory','fur'],
  gold:[null,'metal','#ffd281'],garnet:[null,'metal','#dd2459'],aqua:[null,'metal','#3bcfdf'],pearl:[null,'metal','#fff8ee'],
+ obsidian:[null,'obsidian','#21070f'],bunnySuit:['bunny_suit','bunnySuit'],bunnyEar:['bunny_suit','bunnyEar'],bunnySock:['bunny_sock','bunnySock'],
  blossom:['blossom','trim'],jewel:['blossom','metal'],ribbon:['knot','trim'],
  silk:['silk','silk'],sash:['sash','sash'],soles:['soles','shoe'],stocking:['soles','sock'],
  corset:['corset','midnight'],boot:['boot','midnight'],nylon:['stocking','nylon'],sleeve:['sleeve','midnight'],
@@ -42,9 +43,14 @@ const dye = {
  embroidery:'d=d*1.27+.017;',
  cord:'d=d*1.18+vec3(.021,.003,.005);',
  lagoon:'d = mix(vec3(.052,.255,.295),vec3(.245,.79,.75),clamp((l-.16)*1.42,0.,1.)); d+=vec3(.21,.31,.29)*smoothstep(.70,.93,l);',
+ blaze:'d = mix(vec3(.21,.018,.038),vec3(.92,.145,.20),clamp((l-.13)*1.46,0.,1.)); d+=vec3(.34,.15,.08)*smoothstep(.68,.93,l);',
  violet:'d=d*vec3(1.35,1.29,1.82)+vec3(.018,.006,.045);',
  hair:'d=d*vec3(.995,.986,1.018);',
  fur:'float isEar=step(1.55,localV.y); vec3 tailFur=mix(vec3(.76,.71,.84),vec3(1.,.98,.995),smoothstep(.01,.46,sqrt(max(l,.0)))); vec3 earFur=mix(vec3(.34,.28,.40),vec3(1.,.97,.99),sqrt(clamp(l*1.58,.0,1.))); d=mix(tailFur,earFur,isEar);',
+ obsidian:'d=vec3(.042,.008,.018)+vec3(.18,.038,.062)*pow(sheen,13.)+vec3(.42,.21,.16)*pow(sheen,40.);',
+ bunnySuit:'d=d*(.52+.62*l)+vec3(.28,.19,.24)*pow(sheen,22.)+vec3(.36,.28,.32)*pow(sheen,56.);',
+ bunnyEar:'d=mix(d*(.55+.58*l),vec3(.98,.76,.82),.32*smoothstep(.45,.85,l))+vec3(.22,.16,.20)*pow(sheen,24.);',
+ bunnySock:'d=d*.34+vec3(.095,.052,.115);',
  silk:'d=mix(vec3(.009,.011,.044)+l*vec3(.33,.42,.69),d, smoothstep(.10,.36,l));',
  sash:'d=mix(vec3(.046,.034,.136)+l*vec3(.3,.4,.58),d, smoothstep(.20,.36,l));',
  shoe:'d+=vec3(.027,.018,.063);',
@@ -60,18 +66,20 @@ export async function fabric(key,id,look,used){
  const spec=swatches[key]
  if(!spec)throw new Error('未配置材质 '+key)
  const [file,kind,tint]=spec
- const face=kind==='face'||kind==='detail',skin=kind==='skin',hair=['hair','lagoon','violet','fur'].includes(kind)
+ const face=kind==='face'||kind==='detail',skin=kind==='skin',hair=['hair','lagoon','blaze','violet','fur'].includes(kind)
  const metal=kind==='metal',detail=kind==='detail'
- const alpha=['lace','mantle','cord','lily','hair','lagoon','violet','silk','foam','nylon'].includes(kind)
+ const alpha=['lace','mantle','cord','lily','hair','lagoon','blaze','violet','silk','foam','nylon','bunnySock'].includes(kind)
  if(file)used.add(file+'.webp')
  if(detail)used.add('detail.png')
  const motifName=stitchMaps[key]
  if(motifName)used.add(motifName)
  const [map,mask,motif]=await Promise.all([file?texture(file+'.webp'):null,detail?texture('detail.png'):null,motifName?texture(motifName):null])
- const satin=['','#682488','#fff3de','#a10a22'][id]
+ const satin=['','#682488','#fff3de','#a10a22','#7d0a1e'][id]||'#682488'
+ const bunnyTint=['','#461b68','#f5ebe2','#8d1129','#2a0711'][id]||'#461b68'
  const custom={
-  lace:['','#643474','#f9ecd6','#901327'][id],satin,
-  lining:satin,sheer:['','#3b1b54','#ffeada','#831128'][id]
+  lace:['','#643474','#f9ecd6','#901327','#700d20'][id]||'#643474',satin,
+  lining:satin,sheer:['','#3b1b54','#ffeada','#831128','#520918'][id]||'#3b1b54',
+  bunnySuit:bunnyTint,bunnyEar:bunnyTint
  }
  const sheer=kind==='sheer'
  const m=new T.MeshLambertMaterial({

@@ -393,7 +393,7 @@
   }
   function dressing(postcard,exit=home){
     screen('studio','3D 试衣间',()=>exit())
-    dispose=Studio.mount(app,{mains,asset,st,sfx,wear,home,musicTheme,postcard})
+    dispose=Studio.mount(app,{mains,queen:by(4),asset,st,sfx,wear,home,musicTheme,postcard,toast})
   }
   function home(opts) {
     const soloHero = opts && typeof opts === 'object' ? opts.soloHero : 0

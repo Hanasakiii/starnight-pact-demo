@@ -39,10 +39,10 @@ const toolList=[['camera','镜头'],['action','动作'],['mood','表情'],['weap
 const moves=['head','cheek','shoulder','offer','heart','waist']
 const feelings=['surprise','wink','smile','smile','shy','laugh']
 const weaponNames=['','星月长弓','潮汐法杖','长柄刃枪','赤龙炎杖']
-const cameraFrame=(type,id)=>({
- face: id===3?[1.573,.72]:[1.56,.586],
- mid: id===3?[1.344,1.25]:[1.329,1.12],
- full: [.896,2.11],
+const cameraFrame=(type,id,key)=>({
+ face: (id===3||id===4||key==='bunny')?[1.578,.74]:[1.56,.586],
+ mid: (id===3||id===4||key==='bunny')?[1.348,1.27]:[1.329,1.12],
+ full: [.896,2.13],
 }[type])
 function collect(){
  if(pending)return
@@ -65,7 +65,7 @@ function mount(root,{id,key,name,sfx,previous,asset,places,shootAt}){
  clearTimeout(retire)
  const wrap=document.createElement('div')
  wrap.className='star-stage star-room'
- const labels=window.Gestures.poses[id+'-'+key].focus
+ const labels=window.Gestures.poses[id+'-'+key]?.focus||window.Gestures.focus3d?.[id+'-'+key]||['发饰','脸颊','香肩','手腕','酥胸','腰肢']
  wrap.innerHTML=`
    <div class="star-view" tabindex="0" aria-label="${name}的三维模型，可拖动或用方向键旋转、加减号缩放" role="group">
      <div class="star-ground"></div>
@@ -119,7 +119,7 @@ function mount(root,{id,key,name,sfx,previous,asset,places,shootAt}){
    if(type==='reset'){type='mid';reset=true}
    viewType=type
    const frame=globalThis.StarportRules?.('wardrobe.camera',{id,lens:type,act})
-   ;[target.y,target.span]=frame ?? cameraFrame(type,id)
+   ;[target.y,target.span]=frame ?? cameraFrame(type,id,key)
    if(reset)target.r=0
    return !!frame
  }
@@ -330,7 +330,7 @@ function mount(root,{id,key,name,sfx,previous,asset,places,shootAt}){
    if(!picks.length)return
    const {object,face}=picks[0]
    const {x,y}=new T.Vector3().fromBufferAttribute(object.geometry.attributes.position,face.a)
-   const hair= ['snow','sea','luna'].includes(object.name)
+   const hair= ['snow','sea','luna','blaze'].includes(object.name)
    const part=globalThis.StarportRules?.('wardrobe.mesh',{mesh:object.name,x,y}) ?? (
      /ear|flower|lily/i.test(object.name)||y>1.707 || (hair&&y>1.44)?0:
      object.name==='face'||y>1.49?1:Math.abs(x)>.525?3:
@@ -360,8 +360,8 @@ function mount(root,{id,key,name,sfx,previous,asset,places,shootAt}){
      if(state.act==='weapon'){
        // Cross the release/contact key on the pose clock. Pausing or
        // changing the pose cannot leave an orphaned sound on a timer.
-       const cue=id===1?1.91:id===2?1.61:1.72
-       if(state.age<cue&&state.age+dt>=cue)sfx?.('weapon'+id)
+       const cue=id===1?1.91:(id===2||id===4)?1.61:1.72
+       if(state.age<cue&&state.age+dt>=cue)sfx?.('weapon'+(id===4?2:id))
      }
      state.age+=dt; state.voice=Math.max(0,state.voice-dt)
      if(touchHeat>0){touchHeat=Math.max(0,touchHeat-dt*.055);syncDew()}
@@ -379,7 +379,7 @@ function mount(root,{id,key,name,sfx,previous,asset,places,shootAt}){
    const span=photo?actual.span:lerp(lerp(lerp(size,Math.max(size,1.5),dancing),Math.max(2.67,2.08/camera.aspect),fighting),Math.max(1.15,1.24/camera.aspect),tending)
    wrap.classList.toggle('uncropped',span>1.92)
    const center=photo?actual.y:lerp(lerp(lerp(actual.y,1.19,dancing),1.129,fighting),1.37,tending)
-   const angle=photo?actual.r:actual.r+fighting*[0,.53,.12,-.3][id]+tending*.46
+   const angle=photo?actual.r:actual.r+fighting*([0,.53,.12,-.3,.15][id]||0)+tending*.46
    hero.root.rotation.y=angle
    camera.position.set(0,center,span/(2*Math.tan(camera.fov*Math.PI/360)))
    animate(hero,state,photo?0:dt,first||!!photo)

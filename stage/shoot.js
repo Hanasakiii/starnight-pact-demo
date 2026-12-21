@@ -9,7 +9,8 @@ const defaults=[
 const roomLights={
  1:{light:[1.01,.985,1.025],edge:[.155,.108,.195]},
  2:{light:[.985,1.015,1.03],edge:[.085,.175,.205]},
- 3:{light:[1.025,.982,.968],edge:[.195,.112,.082]}
+ 3:{light:[1.025,.982,.968],edge:[.195,.112,.082]},
+ 4:{light:[1.035,.968,.958],edge:[.235,.098,.076]}
 }
 export const roomLight=id=>roomLights[id]||null
 const tones=[
@@ -195,7 +196,7 @@ export function openShoot({wrap,view,hero,name,asset,symbol,params,sfx,state,tar
     freeze.camera=type
     const framed=chooseCamera(type,reset,freeze.act)
     if(reset){
-      if(freeze.act==='weapon')target.r=[0,.53,.12,-.3][id]
+      if(freeze.act==='weapon')target.r=[0,.53,.12,-.3,.15][id]||.12
       if(freeze.act==='familiar')target.r=.46
     }
     if(framed)return

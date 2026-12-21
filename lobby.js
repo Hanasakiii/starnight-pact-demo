@@ -324,7 +324,7 @@
         q('[data-port="go"]').setAttribute('aria-label', name + ' · ' + (window.StarCrusade ? '星夜讨伐' : '赤龙讨伐'))
         q('.date-start').innerHTML = `<b>闺房侍寝</b><small>${wonBoss && qNotes === 0 ? '2 套侍寝可赴约' : `私笺 ${qNotes}/4`}</small>`
         q('.port-night').innerHTML = window.StarCrusade
-          ? `<button class="az-route az-night" data-port="more">${emblem('moon')}<span><b>星夜寝宫</b><small>20群芳全身触碰</small></span>${arrow}</button>`
+          ? `<button class="az-route az-night" data-port="fittingHero">${emblem('moon')}<span><b>3D 试衣与留影</b><small>360° 龙角换装 · 触碰</small></span>${arrow}</button>`
           : `<button class="az-route az-night" data-port="after">${emblem('moon')}<span><b>龙杖试炼</b><small>${st.trained?.[4] ? '试炼已首胜' : '首胜赠契约信'}</small></span>${arrow}</button>`
         q('.bliss-strip').innerHTML = `
           <button class="bliss-pill${wonBoss ? ' is-ready' : ''}" data-port="date" title="切换赤龙寝衣 / 卸冠锁腕侍寝姿态">${icon('coat', 15)}<span>装扮 <b>${wonBoss ? '2/2' : '1/2'}</b></span></button>
@@ -487,7 +487,7 @@
       zoom: () => (ensemble && G.ensembleArt ? G.ensembleArt() : G.art(active.id)),
       more: () => (window.StarCrusade && G.crusade ? G.crusade('harem', { heroId: active.id }) : G.info(active.id)),
       fitting: () => G.dressing(active.id <= 3 ? { hero: active.id } : undefined),
-      fittingHero: () => G.dressing({ hero: active.id <= 3 ? active.id : 1 }),
+      fittingHero: () => G.dressing({ hero: active.id <= 4 ? active.id : 1 }),
       blade: () => G.practice(active.id),
       book: () => G.memories(active.id <= 3 ? active.id : st.featured || 1),
       cards: () => (window.StarCrusade && G.crusade ? G.crusade('gacha') : G.summon()),

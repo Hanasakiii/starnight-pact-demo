@@ -68,7 +68,8 @@ const wraps = [
  null,
  [[1.117,1.269,.700],[1.249,1.173,.669],[1.052,1.239,.700],[.804,1.199,.616]],
  [[1.077,1.191,.670],[1.197,1.103,.647],[1.034,1.159,.636],[.793,1.104,.541]],
- [[1.080,1.061,.557],[1.177,1.012,.530],[1.053,1.015,.535],[.764,.987,.444]]
+ [[1.080,1.061,.557],[1.177,1.012,.530],[1.053,1.015,.535],[.764,.987,.444]],
+ [[1.077,1.191,.670],[1.197,1.103,.647],[1.034,1.159,.636],[.793,1.104,.541]]
 ]
 const thumbCurl=[[-.286,.172,-.599],[-.363,.501,-.581],[-.18,.11,-.38]]
 function arm(h,s,k,a,alpha){
@@ -85,7 +86,7 @@ function arm(h,s,k,a,alpha){
  const seduce=allure
  const raise=waveArm+.4*giving+.35*holding+.32*(s<0?seduce:0)
  const shoulder=b['Shoulder_'+k]
- const draped=id===3||id===1&&look==='night'
+ const draped=id===3||(id===1||id===4)&&look==='night'
  shoulder.rotation.set(.0,-s*(bend*.052+.067*raise),s*(.01*sin(t*1.7)+.106*raise+.17*flinch))
  const origin=rest(upper).clone().applyQuaternion(shoulder.quaternion).add(bind(shoulder))
  const drift=.007*sin(t*1.43+s)+.014*s*turn
@@ -182,7 +183,7 @@ function arm(h,s,k,a,alpha){
  }
  if(holding){
   const leftTarget=id===1?V(.505+.093*draw,1.227+.203*aim,.201+.051*aim):
-     id===2?V(.39+.043*cast,1.143+.276*cast,.241+.103*cast):
+     (id===2||id===4)?V(.39+.043*cast,1.143+.276*cast,.241+.103*cast):
      V(.424-.017*thrust,1.13+.17*aim,.222+.308*thrust)
   wrist.lerp(leftTarget,holding)
   pole.lerp(V(.47,id===3?-1.01:-1,id===3?-.04:-.112),holding)
@@ -191,7 +192,7 @@ function arm(h,s,k,a,alpha){
   if(id!==1){
     // Convert the attack vector from the room into the animated shoulder's
     // parent space. Roll both the wrist and its elbow pole before solving IK.
-    const axis=id===2?V(.15-.34*cast,.97,.11+.19*cast):V(.23-.56*thrust,1-.72*thrust,.06+1.7*thrust)
+    const axis=(id===2||id===4)?V(.15-.34*cast,.97,.11+.19*cast):V(.23-.56*thrust,1-.72*thrust,.06+1.7*thrust)
     const local=shoulder.parent.getWorldQuaternion(Q()).invert().multiply(h.root.getWorldQuaternion(Q()))
     axis.normalize().applyQuaternion(local)
     const old=V().crossVectors(palm,fingers).normalize()
@@ -382,6 +383,8 @@ function addition(h,a){
   const twitch=ear*(.26+.16*sin(t*14+s))
   rot('SK_Ears_1_'+k,.036*float-.142*ear,.044*sin(t*1.52+s),-s*(.024*wind+twitch+.09*flinch+.047*wave))
   rot('SK_Ears_2_'+k,.055*sin(t*1.82+s)+.10*twitch,0,-s*(.083*ear+.02*float))
+  rot('VB_ear_'+k+'.001',.045*float-.16*ear+.05*dance,.05*sin(t*1.6+s),-s*(.04+.035*wind+twitch*1.1+.08*(a.allure||0)))
+  rot('VB_ear_'+k+'.002',.07*sin(t*1.95+s)+.12*twitch,0,-s*(.06*ear+.03*float+.05*dance))
   // Keep the embroidered loop sewn to the shoulder, let its last two
   // pieces hang down when the sleeve swings out during the dance.
   const cord='NiY_ArmString_'+k
@@ -408,6 +411,10 @@ function addition(h,a){
  }
  rot('SK_Tail_Root',.14+.081*float+.06*bend,.168*wind+.22*turn,-.27+.157*wind)
  for(let i=1;i<=8;i++)rot('SK_Tail.00'+i,-.027+.032*sin(t*1.92-.6*i),0,-.105+.054*sin(t*1.62-.47*i)-.042*ear)
+ rot('VB_tail.001',.06*sin(t*3.2)+.08*dance,.09*cos(t*2.7),0)
+ rot('VB_tail.002',.08*sin(t*3.2-.6),0,.07*sin(t*2.9))
+ rot('Tail_Devil',.18+.06*float,.14*wind+.18*turn,.12*sin(t*1.5))
+ for(let i=1;i<=6;i++)rot('Tail_Devil.00'+i,.06+.045*sin(t*1.85-.55*i),0,.085*sin(t*1.55-.48*i))
  rot('BackRibbon',.02*wind,0,.057*float)
  if(h.extraTails)h.extraTails(a)
 }
@@ -459,7 +466,7 @@ function expressions(h,a,dt,alpha){
  const {t,mood,age,voice,flinch,ear,wave,offer,heart,dance,combat,bend,allure=0}=a
  const f=h.face
  const beat=(t+h.id*.55)%5.47
- const blink=Math.max(phase(beat,.84,.927,.974,1.115),phase(beat,4.007,4.08,4.144,4.257),bend*.93)
+ const blink=Math.max(phase(beat,.84,.927,.974,1.115),phase(beat,4.036,4.088,4.144,4.257),bend*.93)
  const talk=voice>0?ease(0,.16,voice):0
  const m={smile:.13+.12*sin(t*.91+h.id)+.43*wave+.32*offer+.34*allure,wink:.0,laugh:dance*.38,
   shy:.63*heart+.52*allure,surprise:.44*flinch+.29*ear,focus:combat*.58}

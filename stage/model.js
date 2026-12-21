@@ -20,9 +20,10 @@ export function trimBuffers(names){
 export function wardrobe(id,look){
  const parts=globalThis.StarportRules?.('wardrobe.parts',{id,look})
  if(parts)return parts
- const hair=['','luna','sea','snow'][id]
- const set=look==='night'?'night':look==='gala'?'gala':['','hunt','ocean','spirit'][id]
- return ['frame','face'+id,hair,...(id===3?['fox']:id===2?['lily']:[]),set,...(set==='night'?[['','chiffon','mist','crimson'][id]]:[])]
+ const hair=['','luna','sea','snow','blaze'][id]
+ if(look==='bunny')return ['frame','face'+id,hair,...(id===3?['fox']:['bunny_ears']),...(id===2?['lily']:[]),'bunny']
+ const set=look==='night'?'night':look==='gala'?'gala':['','hunt','ocean','spirit','dragon'][id]
+ return ['frame','face'+id,hair,...(id===3?['fox']:id===2?['lily']:[]),set,...(set==='night'?[['','chiffon','mist','crimson','chiffon'][id]]:[])]
 }
 export async function createHero(id,look){
  const names=wardrobe(id,look)
