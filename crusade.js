@@ -1885,7 +1885,23 @@
     return Math.max(60, Math.round(a.spd * mult))
   }
 
-  // 动态头像环速度行动队列（借鉴《星契回廊》动态 AV 轨：实时反映速度增益、催情减速与破盾眩晕）
+  // 选出下一个行动女伴：第 1 回合严格遵循玩家编队战术顺位（领队挂印 -> 2号位连携），第 2 回合起按实时有效速度（allyEffSpd）抢先出手！
+  function pickNextAllyIndex(b, forNewRound = false) {
+    if (!b || !Array.isArray(b.allies)) return -1
+    const candidates = b.allies
+      .map((a, idx) => ({ a, idx, spd: allyEffSpd(a) }))
+      .filter((x) => x.a.alive && !x.a.acted)
+    if (!candidates.length) return -1
+    const roundNum = forNewRound ? b.round : b.round || 1
+    if (roundNum <= 1 && !forNewRound) {
+      const afterCur = candidates.find((x) => x.idx > b.activeIdx)
+      return afterCur ? afterCur.idx : candidates[0].idx
+    }
+    candidates.sort((x, y) => y.spd - x.spd || x.idx - y.idx)
+    return candidates[0].idx
+  }
+
+  // 动态头像环速度行动队列（与真实出手逻辑 100% 同步：首回合反映编队顺位，次轮起实时反映速度增益、金铃秘饰与催情减速）
   function buildActionTimeline(b) {
     if (!b) return []
     const queue = []
@@ -1893,11 +1909,20 @@
     if (cur && cur.alive && !cur.acted) {
       queue.push({ kind: 'ally', isNow: true, id: cur.id, name: cur.hero.name, spd: allyEffSpd(cur), strip: cur.damaged })
     }
-    const restThisRound = b.allies
-      .filter((a, idx) => a.alive && !a.acted && idx !== b.activeIdx)
-      .sort((x, y) => allyEffSpd(y) - allyEffSpd(x))
-    for (const a of restThisRound) {
-      queue.push({ kind: 'ally', isNow: false, id: a.id, name: a.hero.name, spd: allyEffSpd(a), strip: a.damaged })
+    const restCandidates = b.allies
+      .map((a, idx) => ({ a, idx, spd: allyEffSpd(a) }))
+      .filter((x) => x.a.alive && !x.a.acted && x.idx !== b.activeIdx)
+    if ((b.round || 1) <= 1) {
+      restCandidates.sort((x, y) => {
+        const xAfter = x.idx > b.activeIdx ? 0 : 1
+        const yAfter = y.idx > b.activeIdx ? 0 : 1
+        return xAfter - yAfter || x.idx - y.idx
+      })
+    } else {
+      restCandidates.sort((x, y) => y.spd - x.spd || x.idx - y.idx)
+    }
+    for (const { a, spd } of restCandidates) {
+      queue.push({ kind: 'ally', isNow: false, id: a.id, name: a.hero.name, spd, strip: a.damaged })
     }
     for (const e of b.enemies) {
       if (e.hp <= 0) continue
@@ -2670,7 +2695,14 @@
     const comboBonus = (b.combo || 0) >= 2 ? 1 + Math.min(0.4, ((b.combo || 0) - 1) * 0.05) : 1.0
     const relicWeakMult = (hitWeakElem || e.vuln > 0) && rs.weakBonus ? 1 + rs.weakBonus : 1.0
     const relicUltMult = isUlt && rs.ultBonus ? 1 + rs.ultBonus : 1.0
-    let dmg = Math.max(1, Math.round(atkVal * rawMult * weakMult * armorWall * breakMult * roleMult * rxnMult * coverMult * vulnMult * comboBonus * relicWeakMult * relicUltMult))
+    // 速度实战收益【⚡疾风破阵】（有效速度 >=122 伤害+12%，>=134 伤害+20%）+ 战损爆衣【👗羞耻觉醒】（褪衣态战技+15% / 奥义+18%）
+    const effSpd = allyEffSpd(actor)
+    const swiftMult = effSpd >= 134 ? 1.2 : effSpd >= 122 ? 1.12 : 1.0
+    const shameAwakenMult = actor.damaged && canDetonateReaction ? (isUlt ? 1.18 : 1.15) : 1.0
+    let dmg = Math.max(
+      1,
+      Math.round(atkVal * rawMult * weakMult * armorWall * breakMult * roleMult * rxnMult * coverMult * vulnMult * comboBonus * relicWeakMult * relicUltMult * swiftMult * shameAwakenMult),
+    )
 
     let brokeNow = false
     let actualShred = 0
@@ -2761,8 +2793,8 @@
       b.lastOrbDrop = { kind: brokeNow ? 'sp' : 'lust', enemyIdx: Math.max(0, eIdx) }
     }
 
-    // 狂热连击计数攀升
-    b.combo = (b.combo || 0) + (brokeNow ? 2 : hitWeakElem ? 2 : 1) + (rxn ? 1 : 0)
+    // 狂热连击计数攀升（超速状态 effSpd>=134 额外 +1 连击）
+    b.combo = (b.combo || 0) + (brokeNow ? 2 : hitWeakElem ? 2 : 1) + (rxn ? 1 : 0) + (effSpd >= 134 ? 1 : 0)
     b.maxCombo = Math.max(b.maxCombo || 0, b.combo)
 
     let drained = 0
@@ -2875,10 +2907,11 @@
             const hadEntangle = (t.entangled || 0) > 0
             const hadShieldBefore = t.shield > 0
             const isSeduceDetonate = !opts.parried && intent.key === 'seduce' && hadEntangle
-            // 陷入催情缠绕的女伴浑身酥软，承受敌军伤害 +15%；若遭【魅惑榨取】引爆则承受 1.42× 绝顶冲击并被榨取绯欲！
+            // 陷入催情缠绕承受伤害 +15%（魅惑榨取引爆 1.42×）；处于【👗褪衣羞耻觉醒】的女伴衣衫不整承受伤害 +12%（换取高绯欲与战技奥义爆发！）
             const entangleExtra = afKey === 'lust_mark' ? 0.15 : 0
             const entangleVuln = isSeduceDetonate ? 1.42 + entangleExtra : hadEntangle && !opts.parried ? 1.15 + entangleExtra : 1.0
-            let incoming = Math.max(12, Math.round(e.atk * intent.mult * splashScale * weakenScale * guardianAoeScale * entangleVuln * dmgScale))
+            const stripVuln = t.damaged && !opts.parried ? 1.12 : 1.0
+            let incoming = Math.max(12, Math.round(e.atk * intent.mult * splashScale * weakenScale * guardianAoeScale * entangleVuln * stripVuln * dmgScale))
             if (t.shield > 0) {
               const absorbed = Math.min(t.shield, incoming)
               t.shield -= absorbed
@@ -2934,13 +2967,15 @@
             t.popup = {
               text: opts.parried
                 ? `⚡弹反减伤 ${incoming > 0 ? '-' + incoming : '0'}`
-                : isSeduceDetonate
-                  ? `♥榨取! -${incoming}`
-                  : incoming > 0
-                    ? `${t.entangled === 2 && inflictsEntangle ? '♥催情 ' : ''}-${incoming}`
-                    : '格挡!',
-              hurt: incoming > 0 && !opts.parried,
-              heal: !!opts.parried,
+                : opts.guarded
+                  ? `🛡招架 ${incoming > 0 ? '-' + incoming : '0'}`
+                  : isSeduceDetonate
+                    ? `♥榨取! -${incoming}`
+                    : incoming > 0
+                      ? `${t.entangled === 2 && inflictsEntangle ? '♥催情 ' : ''}-${incoming}`
+                      : '格挡!',
+              hurt: incoming > 0 && !opts.parried && !opts.guarded,
+              heal: !!opts.parried || !!opts.guarded,
             }
             if (t.hp <= 0) {
               t.alive = false
@@ -2959,9 +2994,11 @@
           b.log.unshift(
             opts.parried
               ? `⚡ 魅影完美弹反！大幅卸除「${e.name}」的【${intent.label.split('（')[0]}】（仅受 -${totalHit}）并免疫催情侵蚀！`
-              : seduceDrainCount > 0
-                ? `♥ 催情引爆！「${e.name}」施放【魅惑榨取】引爆催情缠绕（-${totalHit} · 夺取绯欲并回血 +${seduceHealTotal}）！下次请提前净疗或弹反！`
-                : `「${e.name}」施放【${intent.label.split('（')[0]}】${targets.length > 1 ? '席卷全队' : '重击' + victim.hero.name}（-${totalHit}）！${victim.alive ? victim.hero.hitLine : ''}`,
+              : opts.guarded
+                ? `🛡 偏早勉强招架！卸除「${e.name}」26% 冲击（受 -${totalHit}）——待缩圈与金环重合时按 Space 可触发完美弹反反击！`
+                : seduceDrainCount > 0
+                  ? `♥ 催情引爆！「${e.name}」施放【魅惑榨取】引爆催情缠绕（-${totalHit} · 夺取绯欲并回血 +${seduceHealTotal}）！下次请提前净疗或弹反！`
+                  : `「${e.name}」施放【${intent.label.split('（')[0]}】${targets.length > 1 ? '席卷全队' : '重击' + victim.hero.name}（-${totalHit}）！${victim.alive ? victim.hero.hitLine : ''}`,
           )
         }
         nextEnemyIntent(e, afKey)
@@ -3001,14 +3038,16 @@
         a.entangled--
       }
     }
-    b.activeIdx = b.allies.findIndex((a) => a.alive)
+    b.activeIdx = pickNextAllyIndex(b, true)
     return allyWasHit
   }
 
-  // 结算实时交互敌军回合（支持玩家按 Space / 点击触发【⚡完美弹反】削伤 58% + 破 1 盾反击！）
+  // 结算双圈精准敌袭弹反（grade='perfect' 黄金内圈完美弹反削伤 58% + 破 1 盾反击 +1✦；grade='guard' 外圈偏早勉强招架仅减伤 26%）
   function resolvePendingEnemyTurn(b, opts = {}) {
     if (!b || b.phase !== 'play') return { ok: false }
-    const parried = !!opts.parried
+    const grade = opts.grade || (opts.parried ? 'perfect' : 'miss')
+    const parried = grade === 'perfect'
+    const guarded = grade === 'guard'
     b.enemyTurnPending = false
     clearPopups(b)
     b.lastParried = parried
@@ -3016,7 +3055,9 @@
     let counterTargetIdx = -1
     let counterDmg = 0
 
-    if (parried && defender) {
+    if (guarded && defender) {
+      b.lastCallout = { actor: defender.hero.name, skill: '🛡 偏早招架 (-26%伤)', tone: 'neutral' }
+    } else if (parried && defender) {
       b.sp = Math.min(b.maxSp, b.sp + 1)
       b.combo = (b.combo || 0) + 2
       b.maxCombo = Math.max(b.maxCombo || 0, b.combo)
@@ -3062,10 +3103,12 @@
       }
     }
 
-    const enemyTurnHit = !!runEnemyTurn(b, { dmgScale: parried ? 0.42 : 1.0, parried })
+    const enemyTurnHit = !!runEnemyTurn(b, { dmgScale: parried ? 0.42 : guarded ? 0.74 : 1.0, parried, guarded })
     return {
       ok: true,
+      grade,
       parried,
+      guarded,
       enemyTurnHit,
       defenderHero: defender?.hero || null,
       defenderIdx: defender ? b.allies.indexOf(defender) : 0,
@@ -3095,7 +3138,7 @@
     const rs = actor.relic?.stats || {}
     const healScale = 1 + (rs.healShieldBonus || 0)
     const relicBreakAdd = rs.extraBreak || 0
-    const lustMult = b.abyssAffix?.key === 'lust_mark' ? 1.6 : 1.0
+    const lustMult = (b.abyssAffix?.key === 'lust_mark' ? 1.6 : 1.0) * (actor.damaged ? 1.22 : 1.0)
     const primaryTargetIdx = b.targetIdx
     let fxScope = 'enemy'
     let fxKind = 'attack'
@@ -3437,21 +3480,16 @@
     }
 
     actor.acted = true
-    const nextIdx = b.allies.findIndex((a, idx) => idx > b.activeIdx && a.alive && !a.acted)
+    const nextIdx = pickNextAllyIndex(b, false)
     let enemyTurnHit = false
     let enemyTurnPending = false
     if (nextIdx >= 0) {
       b.activeIdx = nextIdx
+    } else if (opts.deferEnemyTurn && b.enemies.some((e) => e.hp > 0 && !e.broken)) {
+      b.enemyTurnPending = true
+      enemyTurnPending = true
     } else {
-      const anyUnacted = b.allies.findIndex((a) => a.alive && !a.acted)
-      if (anyUnacted >= 0) {
-        b.activeIdx = anyUnacted
-      } else if (opts.deferEnemyTurn && b.enemies.some((e) => e.hp > 0 && !e.broken)) {
-        b.enemyTurnPending = true
-        enemyTurnPending = true
-      } else {
-        enemyTurnHit = !!runEnemyTurn(b)
-      }
+      enemyTurnHit = !!runEnemyTurn(b)
     }
     return {
       ok: true,
@@ -6082,8 +6120,10 @@
       const dangerousFoe =
         battle.enemies.find((e) => e.hp > 0 && !e.broken && (e.intent?.key === 'heavy' || e.intent?.key === 'seduce')) ||
         battle.enemies.find((e) => e.hp > 0 && !e.broken)
-      const durationMs = speedMul === 2 ? 700 : 950
+      const durationMs = speedMul === 2 ? 720 : 960
+      const nowTs = typeof performance !== 'undefined' ? performance.now() : Date.now()
       parryState = {
+        startedAt: nowTs,
         durationMs,
         attackerName: dangerousFoe?.name || '裂隙魔物',
         intentLabel: dangerousFoe?.intent?.key === 'seduce' ? '魅惑榨取 · 引爆催情!' : dangerousFoe?.intent?.label?.split('（')[0] || '猛袭',
@@ -6095,14 +6135,25 @@
       parryTimer = setTimeout(() => finishPendingEnemyTurn(false), durationMs)
     }
 
-    function finishPendingEnemyTurn(parried = false) {
+    function finishPendingEnemyTurn(triggeredByPlayer = false) {
+      const snapParry = parryState
       clearTimeout(parryTimer)
       parryTimer = null
       parryState = null
       if (!battle || !battle.enemyTurnPending) return
+      let grade = 'miss'
+      if (triggeredByPlayer) {
+        if (snapParry?.startedAt && snapParry?.durationMs > 0) {
+          const nowTs = typeof performance !== 'undefined' ? performance.now() : Date.now()
+          const ratio = (nowTs - snapParry.startedAt) / snapParry.durationMs
+          grade = ratio >= 0.45 && ratio <= 0.96 ? 'perfect' : 'guard'
+        } else {
+          grade = 'perfect'
+        }
+      }
       captureHpSnapshot()
-      const eRes = resolvePendingEnemyTurn(battle, { parried })
-      if (parried) {
+      const eRes = resolvePendingEnemyTurn(battle, { parried: grade === 'perfect', grade })
+      if (grade === 'perfect') {
         playCombatImpactFoley(st, {
           isParry: true,
           isCrit: true,
@@ -6133,6 +6184,12 @@
           clearTimeout(shakeTimer)
           shakeTimer = setTimeout(() => screenEl.classList.remove('is-heavy-impact'), 420)
         }
+      } else if (grade === 'guard') {
+        playSupportFoley(st, 'shield')
+        toast?.('🛡 偏早勉强招架（减伤 26%）· 待外圈缩至金色虚线环重合再按 Space 即可触发【⚡完美弹反】！')
+        render()
+        animateHpTrails()
+        if (eRes.enemyTurnHit) triggerEnemyAttackVisuals()
       } else {
         if (eRes.enemyTurnHit) {
           playCombatImpactFoley(st, { isCrit: false, element: '月', delayMs: 70 })
@@ -6797,11 +6854,12 @@
             <button type="button" class="cr-parry-btn" data-cr="parry-now" style="--parry-ms:${parryState.durationMs}ms">
               <svg class="cr-parry-ring" viewBox="0 0 180 180" aria-hidden="true">
                 <circle cx="90" cy="90" r="82" fill="none" stroke="#ffffff24" stroke-width="5"/>
+                <circle class="is-sweetspot" cx="90" cy="90" r="46" fill="none" stroke="#ffe47a" stroke-width="3.2"/>
                 <circle class="is-countdown" cx="90" cy="90" r="82" fill="none" stroke="#7df6ff" stroke-width="6" stroke-linecap="round"/>
               </svg>
               <small>⚠️ ${parryState.attackerName} · ${parryState.intentLabel}</small>
               <strong>⚡ 魅影弹反!</strong>
-              <kbd>按 Space / 点击反击</kbd>
+              <kbd>缩至金环按 Space</kbd>
             </button>
           </div>`
         : ''
@@ -6863,17 +6921,19 @@
           </div>
 
           <div class="cr-btools">
-            <button type="button" class="cr-pill" data-cr="toggle-guide" title="打开一屏战术与合欢反应速查卡（快捷键 ?）"><span>? 速查</span></button>
-            <button type="button" class="cr-pill ${cs.liteFx ? 'is-lite-on' : ''}" data-cr="toggle-lite-fx" aria-pressed="${!!cs.liteFx}" title="顺滑模式：静默常驻背景呼吸动画与毛玻璃重绘，保留 60fps 技能特效"><span>${cs.liteFx ? '🍃顺滑' : '🍃特效'}</span></button>
-            <button type="button" class="cr-pill" onclick="window.G&&G.reviewConsole()" title="打开部门立项评审控制台">${crSvg('crown', 13)}<span>评审台</span></button>
+            <button type="button" class="cr-pill is-icon-only" data-cr="toggle-guide" title="打开一屏战术与合欢反应速查卡（快捷键 ?）"><span>?</span></button>
+            <button type="button" class="cr-pill is-icon-only ${cs.liteFx ? 'is-lite-on' : ''}" data-cr="toggle-lite-fx" aria-pressed="${!!cs.liteFx}" title="顺滑模式：静默常驻背景呼吸动画与毛玻璃重绘，保留 60fps 技能特效"><span>🍃</span></button>
+            <button type="button" class="cr-pill is-icon-only" onclick="window.G&&G.reviewConsole()" title="打开部门立项评审控制台">${crSvg('crown', 13)}</button>
             <button type="button" class="cr-pill ${autoMode ? 'on' : ''}" data-cr="toggle-auto" aria-pressed="${autoMode}">${crSvg('bolt', 13)}<span>${autoMode ? '自动中' : '自动'}</span></button>
             <button type="button" class="cr-pill ${speedMul > 1 ? 'on' : ''}" data-cr="toggle-fast" title="点击切换 1× / 2× / 3× 战斗倍速">${crSvg('fast', 13)}<span>${speedMul}×</span></button>
             <button type="button" class="cr-pill is-retreat" data-cr="tab" data-val="stages">${crSvg('retreat', 13)}<span>撤退</span></button>
           </div>
         </header>
 
-        <div class="cr-combat-ticker" aria-live="polite"><span>战报</span><p>${b.log[0] || ''}</p></div>
-        ${renderTacticalOnboardingTip(b)}
+        <div class="cr-battle-feed-row">
+          <div class="cr-combat-ticker" aria-live="polite"><span>战报</span><p>${b.log[0] || ''}</p></div>
+          ${renderTacticalOnboardingTip(b)}
+        </div>
 
         <div class="cr-stage-arena">
           <div class="cr-squad-formation" role="group" aria-label="我方出战三人小队">
@@ -6890,7 +6950,7 @@
                   <img src="${artOf(a.id, useStrip)}" alt="${a.hero.full}" decoding="async">
                   <span class="cr-unit-elem"><i>${a.hero.rank}</i> ${a.hero.element}·${a.hero.role} <small>Lv.${a.lv}</small>${a.relic ? `<u title="${a.relic.name}：${a.relic.short}">✦</u>` : ''}</span>
                   ${canCaressThis ? `<button type="button" class="cr-ally-caress-btn" data-cr="caress-ally" data-val="${idx}" title="对${a.hero.name}施展团长免费秘术【爱抚催情】（+35%绯欲 & 攻速提升）">${crSvg('heart', 11)}<span>宠幸</span></button>` : ''}
-                  ${a.entangled > 0 && a.alive ? `<em class="cr-blush-tag is-entangle-tag">催情缠绕(${a.entangled})</em>` : a.lust >= 100 && a.alive ? `<em class="cr-blush-tag is-lust-burn">♥ 欲火满溢</em>` : (a.damaged || cs.wearStrip.includes(a.id)) && a.alive ? `<em class="cr-blush-tag">${useStrip ? '褪衣微醺' : '战损微醺'}</em>` : ''}
+                  ${a.entangled > 0 && a.alive ? `<em class="cr-blush-tag is-entangle-tag" title="羞耻催情缠绕：每回合自动暴涨 +25% 绯欲，速度 -12%，需赶在【魅惑榨取】前净化">催情缠绕(${a.entangled})</em>` : a.lust >= 100 && a.alive ? `<em class="cr-blush-tag is-lust-burn" title="绯欲满溢 100%：可立即释放全屏爆衣必杀或双姝合欢！">♥ 欲火满溢</em>` : (a.damaged || cs.wearStrip.includes(a.id)) && a.alive ? `<em class="cr-blush-tag" title="爆衣羞耻觉醒：绯欲获取 +22% · 战技/奥义伤害 +15%~18% · 承受伤害 +12%">${a.damaged ? '👗 褪衣觉醒' : '褪衣微醺'}</em>` : ''}
                   ${a.lust >= 100 && a.alive ? '<em class="cr-ult-ready-tag">✦ 奥义就绪</em>' : ''}
                   ${a.moan && a.alive ? `<div class="cr-moan-bubble">${a.moan}</div>` : ''}
                   ${a.popup ? `<b class="cr-float-num ${a.popup.heal ? 'is-heal' : 'is-hurt'}">${a.popup.text}</b>` : ''}
@@ -6932,6 +6992,19 @@
               const shieldW = foe.foeShield > 0 ? Math.min(100, Math.round((foe.foeShield / foe.maxHp) * 100)) : 0
               const fTrait = foe.trait || FOE_TRAITS.aphro
               const pipsHtml = Array.from({ length: foe.maxToughness }, (_, pi) => `<i class="${!foe.broken && pi < foe.toughness ? 'on' : 'off'}">◆</i>`).join('')
+              const isAoeIntent = !!(foe.intent?.aoe || (foe.enraged && foe.intent?.key === 'heavy'))
+              const wScale = (foe.weakened || 0) > 0 ? (foe.intent?.aoe ? 0.6 : 0.7) : 1.0
+              const afScale = b.abyssAffix?.key === 'bare_vow' ? 1.22 : 1.0
+              const estHit = !dead && foe.intent ? Math.max(12, Math.round(foe.atk * foe.intent.mult * wScale * afScale)) : 0
+              const scopeTag = isAoeIntent ? '全体' : '单体'
+              const intentShort = foe.intent?.label?.split('（')[0] || '猛袭'
+              const intentHtml = foe.broken
+                ? '💫 眩晕停动'
+                : isHeavyCharge
+                  ? `⚠ ${scopeTag} · 狂暴蓄击 <b>~${estHit}</b>`
+                  : isSeduceCharge
+                    ? `♥ 全体 · 魅惑榨取 <b>~${estHit}</b>`
+                    : `${isAoeIntent ? '✦' : '⚔'} ${scopeTag} · ${intentShort} <b>~${estHit}</b>`
               return `<div class="cr-enemy-card ${foe.slot === 'leader' ? 'is-leader' : 'is-vanguard'} trait-card-${fTrait.key} ${isTargeted ? 'is-targeted' : ''} ${foe.broken ? 'is-broken' : ''} ${foe.enraged && !dead ? 'is-enraged' : ''} ${isHeavyCharge ? 'is-charging-heavy' : ''} ${isSeduceCharge ? 'is-charging-seduce' : ''} ${foe.attacked && !dead ? 'is-foe-attacking' : ''} ${bossStripped ? 'is-boss-stripped' : ''} ${foe.popup ? 'is-hit-react' : ''} ${dead ? 'is-dead' : ''}" style="--foe-aura:${fTrait.aura};--stagger:${eIdx}" data-cr="target-enemy" data-val="${eIdx}" data-eidx="${eIdx}" role="button" tabindex="${dead ? -1 : 0}" aria-pressed="${isTargeted}" aria-label="锁定目标 ${foe.name}">
                 <div class="cr-boss-hud">
                   <div class="cr-bh-top">
@@ -6949,12 +7022,12 @@
                       ${foe.vuln > 0 && !dead ? `<b class="cr-foe-debuff">破绽${foe.vuln}</b>` : ''}
                       ${(foe.weakened || 0) > 0 && !dead ? `<b class="cr-foe-debuff is-weaken">虚弱${foe.weakened}</b>` : ''}
                     </div>
-                    ${!dead ? `<span class="cr-intent-tag ${isHeavyCharge ? 'is-danger' : isSeduceCharge ? 'is-seduce' : ''}">${foe.broken ? '眩晕停动' : isHeavyCharge ? '⚠ 狂暴蓄击!' : isSeduceCharge ? '♥ 魅惑榨取!' : foe.intent.label.split('（')[0]}</span>` : ''}
+                    ${!dead ? `<span class="cr-intent-tag ${isHeavyCharge ? 'is-danger' : isSeduceCharge ? 'is-seduce' : ''}" title="${foe.broken ? '破防完全眩晕中' : `${foe.intent.label} · 预计伤害约 ${estHit}${isAoeIntent ? '/人' : ''}`}">${intentHtml}</span>` : ''}
                   </div>
                 </div>
                 <div class="cr-foe-stage">
                   <span class="cr-foe-rune-floor" aria-hidden="true"></span>
-                  ${isTargeted && !dead ? `<span class="cr-crosshair" aria-hidden="true"></span><button type="button" class="cr-aim-reticle-tag zone-${curAimMeta.key}" data-cr="cycle-aim" title="点击切换打击部位（当前：${curAimMeta.label} — ${curAimMeta.desc}）">${crSvg('target', 11)}<span>瞄准${curAimMeta.name}</span></button>` : ''}
+                  ${isTargeted && !dead ? `<span class="cr-crosshair zone-${curAimMeta.key}" aria-hidden="true"></span><button type="button" class="cr-aim-reticle-tag zone-${curAimMeta.key}" data-cr="cycle-aim" title="点击切换打击部位（当前：${curAimMeta.label} — ${curAimMeta.desc}）"><span>${curAimMeta.icon}${curAimMeta.name} ▸</span></button>` : ''}
                   ${foe.bossHero ? `<div class="cr-corrupt-queen ${bossStripped ? 'is-stripped' : ''}">
                     <img src="${artOf(foe.bossHero.id, bossStripped)}" alt="${foe.bossHero.full}" decoding="async">
                     ${bossStripped && !dead ? '<em class="cr-boss-blush-tag">破防褪衣</em>' : ''}
@@ -7560,12 +7633,12 @@
               <p><b>⚡破核(Z)</b>：对蓄力敌军多破 1 盾｜<b>♥攻心(X)</b>：挂破绽易伤并震落绯欲魂珠｜<b>🩸封脉(C)</b>：挂虚弱降敌攻 30%。按 <b>R【绯欲燃魂】</b>多耗 1✦ 将下一次普攻/战技强化为三段破盾群溅射！</p>
             </div>
             <div class="cr-guide-card">
-              <strong>⑤ 催情双刃剑、定向宠幸 &amp; 魅影弹反</strong>
-              <p>中<b>♥催情缠绕</b>每回合自动涨 <b>+25% 绯欲</b>，但需在敌方【♥魅惑榨取】前用治愈/甘露净化，或在敌袭收缩环按 <b>Space 完美弹反</b>（减伤 58% + 反削 1 盾 + 1✦）。点女伴卡右上<b>【宠幸】</b>可凑双人满欲放<b>【4 双姝合欢】</b>！</p>
+              <strong>⑤ 催情双刃剑、爆衣觉醒 &amp; 精准弹反</strong>
+              <p>女伴战损进入<b>👗褪衣觉醒</b>后<b>绯欲获取+22%、战技奥义伤+15%~18%</b>（受击+12%）。敌袭时待蓝圈<b>缩至金色虚线环重合按 Space 触发⚡完美弹反</b>（减伤58%+反削1盾+1✦；按太早仅触发偏早招架-26%伤）。</p>
             </div>
             <div class="cr-guide-card">
-              <strong>⑥ 四大职能专精 &amp; 键盘快捷键</strong>
-              <p><b>强袭</b>残血/破防+22%｜<b>破盾</b>魔障穿透+18%且破盾返1✦｜<b>守护</b>持盾减群伤18%+反震｜<b>治愈</b>溢出凝盾+净疗加攻。<br>快捷键：<b>1~4</b> 出招｜<b>R</b> 燃魂｜<b>Z/X/C</b> 瞄准｜<b>Q/W/E</b> 团长秘术｜<b>Tab</b> 切目标｜<b>Space</b> 弹反｜<b>A</b> 自动。</p>
+              <strong>⑥ 敏捷速度顺位 &amp; 四大职能专精</strong>
+              <p>首回合按编队顺位开局连携，<b>第 2 回合起按实时速度（速↑/金铃/催情减速）抢先出手</b>，且速度 <b>≥122 获疾风增伤 +12%~20%</b>！快捷键：<b>1~4</b> 出招｜<b>R</b> 燃魂｜<b>Z/X/C</b> 部位瞄准｜<b>Q/W/E</b> 秘术｜<b>Space</b> 弹反。</p>
             </div>
           </div>
         </div>
@@ -7594,7 +7667,7 @@
         } else {
           el.classList.toggle('is-lite-on', !!cs.liteFx)
           const sp = el.querySelector('span')
-          if (sp) sp.textContent = cs.liteFx ? '🍃顺滑' : '🍃特效'
+          if (sp) sp.textContent = el.classList.contains('is-icon-only') ? '🍃' : cs.liteFx ? '🍃顺滑' : '🍃特效'
         }
       })
     }
@@ -7631,21 +7704,21 @@
           if (isTargeted) {
             if (!ch) {
               ch = document.createElement('span')
-              ch.className = 'cr-crosshair'
               ch.setAttribute('aria-hidden', 'true')
               stageBox.prepend(ch)
             }
+            ch.className = `cr-crosshair zone-${curAimMeta.key}`
             if (!ret) {
               ret = document.createElement('button')
               ret.type = 'button'
               ret.dataset.cr = 'cycle-aim'
-              ret.innerHTML = `${crSvg('target', 11)}<span></span>`
+              ret.innerHTML = `<span></span>`
               ch.insertAdjacentElement('afterend', ret)
             }
             ret.className = `cr-aim-reticle-tag zone-${curAimMeta.key}`
             ret.title = `点击切换打击部位（当前：${curAimMeta.label} — ${curAimMeta.desc}）`
             const retSp = ret.querySelector('span')
-            if (retSp) retSp.textContent = `瞄准${curAimMeta.name}`
+            if (retSp) retSp.textContent = `${curAimMeta.icon}${curAimMeta.name} ▸`
           } else {
             ch?.remove()
             ret?.remove()
@@ -8863,6 +8936,8 @@
       computeBattleMvp,
       squadCounterStats,
       squadResonances,
+      allyEffSpd,
+      pickNextAllyIndex,
       buildActionTimeline,
       findDualUltPartner,
       commanderAct,

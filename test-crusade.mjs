@@ -658,3 +658,83 @@ test('深渊四大欲望词缀、战中首次破衣闪帧、战后 MVP 贡献结
   engine.act(bStrip, 'basic') // 敌军回合命中紫弦触发战损破衣
   assert.ok(bStrip.lastAllyStrip && bStrip.lastAllyStrip.hero.stripArt, '拥有闺房 CG 的女伴首次战损破衣应触发 lastAllyStrip 特写闪帧数据')
 })
+
+test('速度顺位表里一致（R1编队顺位->R2实时敏捷抢先+疾风增伤）、双圈精准弹反分级与爆衣羞耻觉醒风险收益校验', () => {
+  const { StarCrusade } = loadCrusadeEnv()
+  const { engine } = StarCrusade
+  const stage = StarCrusade.stageById(2)
+
+  // 1. 验证首回合编队战术顺位 -> 第 2 回合起按实时有效速度抢先出手，且与顶栏 buildActionTimeline 100% 一致
+  const bSpd = engine.createBattle({ squadIds: [2, 3, 8], stage, levelFn: () => 8 }) // 璃歌(108)、绯雪(124)、艾琳(96)
+  bSpd.enemies.forEach((e) => {
+    e.hp = 99999
+    e.toughness = 99
+  })
+  const avR1 = engine.buildActionTimeline(bSpd).filter((n) => n.kind === 'ally' && !n.nextRound).map((n) => n.id)
+  assert.deepEqual([...avR1], [2, 3, 8], '第 1 回合顶栏行动轨应与编队开局连携顺位完全一致')
+  engine.act(bSpd, 'basic') // 璃歌
+  assert.equal(bSpd.allies[bSpd.activeIdx].id, 3)
+  engine.act(bSpd, 'basic') // 绯雪
+  assert.equal(bSpd.allies[bSpd.activeIdx].id, 8)
+  engine.act(bSpd, 'basic') // 艾琳 -> 推进至第 2 回合！
+
+  assert.equal(bSpd.round, 2)
+  assert.equal(bSpd.allies[bSpd.activeIdx].id, 3, '第 2 回合应由速度最高的白狐·绯雪(124)率先抢攻')
+  const avR2 = engine.buildActionTimeline(bSpd).filter((n) => n.kind === 'ally' && !n.nextRound).map((n) => n.id)
+  assert.deepEqual([...avR2], [3, 2, 8], '第 2 回合顶栏行动轨必须与真实敏捷出手顺序 [绯雪->璃歌->艾琳] 100% 对齐')
+
+  // 赋予璃歌【速↑】并令绯雪陷入【催情减速】，验证实时超车与【疾风破阵】增伤
+  bSpd.allies[0].spdBuff = 3 // 108 * 1.18 = 127 >= 122
+  bSpd.allies[1].entangled = 3 // 124 * 0.88 = 109
+  engine.act(bSpd, 'basic') // 绯雪出手后，下一位在场未动者为璃歌(127) > 艾琳
+  assert.equal(bSpd.allies[bSpd.activeIdx].id, 2, '获得提速的璃歌应在当回合优先于低速艾琳行动')
+
+  const bNormalSpd = engine.createBattle({ squadIds: [1, 2, 8], stage, levelFn: () => 8 }) // 紫弦 spd 118 (<122)
+  const bFastSpd = engine.createBattle({ squadIds: [1, 2, 8], stage, levelFn: () => 8 })
+  bFastSpd.allies[0].spdBuff = 2 // 紫弦 118 * 1.18 = 139 (>=134 疾风超速增伤+20%)
+  const rSlowHit = engine.act(bNormalSpd, 'basic')
+  const rFastHit = engine.act(bFastSpd, 'basic')
+  assert.ok(rFastHit.fx.totalDmg > rSlowHit.fx.totalDmg * 1.15, '高敏捷状态（>=134）应实打实触发【疾风破阵】+20% 伤害与额外连击')
+
+  // 2. 验证双圈精准弹反：外圈偏早招架（guard：仅减伤 26%、无反击无破盾无回点）vs 内圈黄金完美弹反（perfect：减伤 58%+反击破盾+1✦）
+  const makeParryReady = () => {
+    const bp = engine.createBattle({ squadIds: [1, 4, 2], stage: StarCrusade.stageById(1), levelFn: () => 6 })
+    bp.enemies[0].hp = 99999
+    bp.enemies[0].toughness = 99
+    engine.act(bp, 'basic', { deferEnemyTurn: true })
+    engine.act(bp, 'basic', { deferEnemyTurn: true })
+    engine.act(bp, 'basic', { deferEnemyTurn: true })
+    bp.enemies[0].toughness = 5
+    bp.sp = 2
+    return bp
+  }
+  const bMiss = makeParryReady()
+  const bGuard = makeParryReady()
+  const bPerf = makeParryReady()
+  const resMiss = engine.resolvePendingEnemyTurn(bMiss, { grade: 'miss' })
+  const resGuard = engine.resolvePendingEnemyTurn(bGuard, { grade: 'guard' })
+  const resPerf = engine.resolvePendingEnemyTurn(bPerf, { grade: 'perfect' })
+
+  assert.equal(resGuard.guarded, true)
+  assert.equal(resGuard.parried, false)
+  assert.equal(resGuard.counterDmg, 0, '偏早勉强招架不应触发魅影反击')
+  assert.equal(bGuard.sp, 2, '偏早勉强招架不应白送 +1✦ 战技点')
+  assert.equal(bGuard.enemies[0].toughness, 5, '偏早勉强招架不应削减敌军护盾')
+
+  assert.equal(resPerf.parried, true)
+  assert.ok(resPerf.counterDmg > 0 && bPerf.sp === 3 && bPerf.enemies[0].toughness === 4, '黄金内圈完美弹反应触发反击伤害、破 1 盾并奖励 +1✦')
+
+  const lostMiss = bMiss.allies.reduce((s, a) => s + (a.maxHp - a.hp), 0)
+  const lostGuard = bGuard.allies.reduce((s, a) => s + (a.maxHp - a.hp), 0)
+  const lostPerf = bPerf.allies.reduce((s, a) => s + (a.maxHp - a.hp), 0)
+  assert.ok(lostPerf < lostGuard && lostGuard < lostMiss, `三档弹反减伤梯度必须严格递进 (perfect ${lostPerf} < guard ${lostGuard} < miss ${lostMiss})`)
+
+  // 3. 验证【👗爆衣羞耻觉醒】战术风险收益：褪衣后绯欲获取 +22%、战技/奥义伤害 +15%~18%、承受伤害 +12%
+  const bClothed = engine.createBattle({ squadIds: [1, 3, 2], stage: StarCrusade.stageById(1), levelFn: () => 6 })
+  const bAwakened = engine.createBattle({ squadIds: [1, 3, 2], stage: StarCrusade.stageById(1), levelFn: () => 6 })
+  bAwakened.allies[0].damaged = true // 紫弦进入爆衣羞耻觉醒态
+  const skClothed = engine.act(bClothed, 'skill')
+  const skAwakened = engine.act(bAwakened, 'skill')
+  assert.ok(skAwakened.fx.totalDmg > skClothed.fx.totalDmg * 1.12, '爆衣羞耻觉醒态应使女伴战技爆发伤害提升约 +15%')
+  assert.ok(bAwakened.allies[0].lust > bClothed.allies[0].lust + 5, '爆衣羞耻觉醒态应使女伴绯欲积攒速度提升 +22%')
+})
