@@ -380,87 +380,130 @@
     },
   ].map((h) => ({ ...h, full: h.title + '·' + h.name, fxId: FX_BY_ID[h.id] || 1, voiceType: VOICE_BY_ID[h.id] || 1 }))
 
+  // 敌军四大暗黑特性词条（催情魔香 / 重铠铁壁 / 狂暴魔核 / 魅咒女皇）
+  const FOE_TRAITS = {
+    aphro: { key: 'aphro', icon: '♥', label: '催情魔香', aura: '#ff4da6', desc: '攻击散发催情花粉或魅雾，极易令女伴陷入【♥催情缠绕】（每回合绯欲+25%）' },
+    armor: { key: 'armor', icon: '🛡', label: '重铠铁壁', aura: '#7dc4ff', desc: '重甲减免 10% 未破防伤害，但护盾被击碎时承受 +25% 破甲崩解重创' },
+    fury: { key: 'fury', icon: '🔥', label: '狂暴魔核', aura: '#ff6a4d', desc: '魔核高频酝酿高危蓄力，弱点破盾打断可夺取 +25% 全队绯欲与 +1✦' },
+    queen: { key: 'queen', icon: '👑', label: '魅咒女皇', aura: '#ffd37a', desc: '破盾或半血即刻触发【战损褪衣】羞耻娇喘，防御瓦解受伤大幅提升' },
+  }
+
+  // 20 种暗黑成人奇幻敌军原画图鉴（覆盖 4 章 12 关全部主怪、前排护卫与深渊蛛皇试炼）
+  const ENEMY_BESTIARY = [
+    { art: 'enemy_01_moth.webp', name: '裂隙噬香魅蛾姬', stage: '1-1', trait: 'aphro', desc: '振翅播撒催情星粉的暗夜蛾妖姬，专门诱惑防备松懈的女伴。' },
+    { art: 'enemy_02_jelly.webp', name: '潮汐噬梦水母妖', stage: '1-2 前排', trait: 'aphro', desc: '半透明珠光伞冠下垂落麻痹触须的深海妖灵。' },
+    { art: 'enemy_03_siren.webp', name: '深海触手海妖姬', stage: '1-2', trait: 'aphro', desc: '驱使湿滑巨型章鱼触手缠绕猎物双腿的深渊海妖。' },
+    { art: 'enemy_04_harpy_guard.webp', name: '翡翠疾风翼妖侍', stage: '1-3 前排', trait: 'fury', desc: '盘旋于灯塔风暴中的翠羽鹰身女妖斥候。' },
+    { art: 'enemy_05_harpy_queen.webp', name: '翡翠魅影翼魔皇', stage: '1-3 首领', trait: 'fury', desc: '统御风暴裂隙的金角翼魔女王，双翼携雷霆俯冲撕裂防线。' },
+    { art: 'enemy_06_flower_nymph.webp', name: '绯雾催情花妖姬', stage: '2-1 前排', trait: 'aphro', desc: '浸浴在粉色温泉雾气中的食人花妖，吐息甜腻催情。' },
+    { art: 'enemy_07_gazer.webp', name: '紫月窥视魔眼妖', stage: '2-1', trait: 'aphro', desc: '潜伏私汤迷雾深处的禁忌魔眼，粉紫触须会偷窥并唤醒羞耻心。' },
+    { art: 'enemy_08_knight_guard.webp', name: '断剑秘银魔甲卫', stage: '2-2 前排', trait: 'armor', desc: '被魅雾侵蚀的古代秘银重甲哨兵，持巨盾死守禁泉石阶。' },
+    { art: 'enemy_09_armor_lord.webp', name: '失控圣铠处刑者', stage: '2-2', trait: 'armor', desc: '黑金大圣堂重铠巨像，挥舞缠绕紫雾锁链的符文大剑。' },
+    { art: 'enemy_10_frost_wolf.webp', name: '寒泉护法冰晶狼', stage: '2-3 前排', trait: 'fury', desc: '守护雪巫女私汤的冰晶魔狼，吐出冰蓝与绯粉交织的寒雾。' },
+    { art: 'enemy_11_velvet_moth.webp', name: '催情毒粉夜蛾姬', stage: '3-1 前排', trait: 'aphro', desc: '身着吊带束衣的夜蛾小恶魔，挥洒心形催情孢子。' },
+    { art: 'enemy_12_butterfly_dryad.webp', name: '红绡催情蝶妖姬', stage: '3-1', trait: 'aphro', desc: '古堡前庭的荆棘红蝶妖姬，令闯入者浑身酥软求欢。' },
+    { art: 'enemy_13_rose_golem.webp', name: '蔷薇铁处女魔像', stage: '3-2 前排', trait: 'armor', desc: '镶嵌血色蔷薇与黑瓷金纹的哥特机械魔偶，双刃凌厉。' },
+    { art: 'enemy_14_inquisitor.webp', name: '暗夜血铠审判者', stage: '3-2', trait: 'armor', desc: '镇守伯爵寝殿长廊的猩红重铠死骑，长戟燃着血焰。' },
+    { art: 'enemy_15_vamp_bat.webp', name: '猩红夜蝠魅魔侍', stage: '3-3 前排', trait: 'aphro', desc: '血月女伯爵豢养的吸血夜蝠眷属，擅长吸取精力与催情。' },
+    { art: 'enemy_16_dragon_guard.webp', name: '熔岩龙鳞黑骑士', stage: '4-1 前排', trait: 'armor', desc: '身披龟裂熔岩黑龙鳞甲的王座禁卫，炽热长枪势不可挡。' },
+    { art: 'enemy_17_obsidian_dragon.webp', name: '黑曜烬火孽龙皇', stage: '4-1', trait: 'fury', desc: '盘踞绯夜王座黑阶的远古黑曜魔龙，龙息焚天裂地。' },
+    { art: 'enemy_18_fallen_valkyrie.webp', name: '失乐园堕羽女武神', stage: '4-2 前排', trait: 'fury', desc: '头顶荆棘碎环的黑翼堕落女武神，紫雷圣剑锋芒逼人。' },
+    { art: 'enemy_19_succubus_guard.webp', name: '深渊魅魔禁卫姬', stage: '4-3 前排', trait: 'aphro', desc: '莉莉丝麾下最妖艳的紫金魔甲禁卫，手中粉焰长鞭专抽敏感带。' },
+    { art: 'enemy_20_arachne_queen.webp', name: '绯梦丝巢蛛皇·阿拉克涅', stage: '深渊试炼', trait: 'aphro', desc: '盘踞欲望深渊的八足蛛皇妖姬，粉红情丝可将整支后宫缚入春梦。' },
+  ]
+
+  // 高难可选挑战：深渊欲望试炼（不计入 12 主线关计数，可反复刷取契约信与催情绯香）
+  const ABYSS_TRIAL_STAGE = {
+    id: 99, code: 'EX-深渊', chapter: 4, chapterName: '深渊欲望试炼 · 终焉丝巢', isBoss: true, isAbyssTrial: true,
+    name: '【深渊蛛皇】绯梦丝巢 · 阿拉克涅', bg: 'view9.webp', foeId: 30, enemyArt: 'enemy_20_arachne_queen.webp', traitKey: 'aphro',
+    vanguard: { name: '深渊魅魔禁卫姬', foeId: 29, enemyArt: 'enemy_19_succubus_guard.webp', traitKey: 'aphro' },
+    hp: 24500, atk: 435, toughness: 5, weak: ['火', '光', '风', '月'],
+    recLv: 15, rewardTickets: 3, xp: 560,
+    desc: '盘踞绯夜深渊的蛛皇妖姬与魅魔禁卫！每次征服均奖励 +3 封契约信与 +3 瓶催情绯香！',
+    unlockNote: '反复挑战掉落：契约信 +3 · 催情绯香 +3',
+  }
+
   // 12 关主线：关关解锁 12 套私密闺房褪衣 CG 与 6 段实机 MP4 剧情视频节点！
   const STAGES = [
     {
       id: 1, code: '1-1', chapter: 1, chapterName: '第一章 · 星港裂隙',
-      name: '裂隙噬魂魔蛾', bg: 'view1.webp', foeId: 1,
+      name: '裂隙噬香魅蛾姬', bg: 'view1.webp', foeId: 1, enemyArt: 'enemy_01_moth.webp', traitKey: 'aphro',
       hp: 1550, atk: 125, toughness: 2, weak: ['月', '水', '风'],
       recLv: 1, rewardTickets: 2, xp: 110,
-      desc: '游荡在观星台裂隙外的嗜香魔蛾，击破弱点护盾即可触发姐妹双飞连携追击！',
+      desc: '游荡在观星台裂隙外的噬香魅蛾妖姬，击破弱点护盾即可触发姐妹双飞连携追击！',
       unlockOutfit: { heroId: 12, art: 'boudoir12.webp', title: '金蔷薇·薇薇安「法式束胸白丝」女仆闺房装' },
       unlockNote: '首通解锁：薇薇安「法式束胸白丝」CG',
       prelude: {
         title: '星夜裂隙 · 催情魔雾',
-        scene: '绯红星雾漫上观星露台，噬魂魔蛾振翅散发出令人双颊发烫的甜腻花粉。身旁的领队女伴轻轻挽住你的手臂，呼吸微促。',
-        enemyLine: '「嘶嘶——甜美的星夜魔力与处子幽香……统统化作裂隙的养分吧！」',
+        scene: '绯红星雾漫上观星露台，妖艳的噬香魅蛾姬振翅散发出令人双颊发烫的甜腻花粉。身旁的领队女伴轻轻挽住你的手臂，呼吸微促。',
+        enemyLine: '「呵呵——如此甜美的星夜魔力与处子幽香……不如乖乖躺进我的催情磷粉里沉沦吧♥」',
       },
     },
     {
       id: 2, code: '1-2', chapter: 1, chapterName: '第一章 · 星港裂隙',
-      name: '深海触手晶兽', bg: 'view2.webp', foeId: 10,
-      vanguard: { name: '潮汐触手幼体', foeId: 6 },
+      name: '深海触手海妖姬', bg: 'view2.webp', foeId: 10, enemyArt: 'enemy_03_siren.webp', traitKey: 'aphro',
+      vanguard: { name: '潮汐噬梦水母妖', foeId: 6, enemyArt: 'enemy_02_jelly.webp', traitKey: 'aphro' },
       hp: 2350, atk: 148, toughness: 3, weak: ['风', '月', '火'],
       recLv: 2, rewardTickets: 2, xp: 135,
-      desc: '双目标协同战！可点击敌方切换集火前排幼体，或直接用破盾战技打断主怪蓄力！',
+      desc: '双妖姬协同战！深海触手海妖与噬梦水母妖会播撒催情缠绕，可集火前排或借催情速满必杀！',
       unlockOutfit: { heroId: 3, art: 'boudoir3.webp', title: '白狐·绯雪「红绡蕾丝金铃」私密装扮' },
       unlockNote: '解锁服装 CG：绯雪「红绡蕾丝金铃」',
       prelude: {
-        title: '潮汐暗礁 · 触手缠丝',
-        scene: '星港栈桥下暗潮涌动，半透明的深海触手晶兽伸出湿滑晶须窥伺着岸上的美人们。绯雪晃了晃腰间金铃，狐尾悄悄蹭过你的手背讨要战前亲昵。',
-        enemyLine: '「咕噜噜……白嫩的长腿与温热的体香……全都拖进潮汐巢穴里缠紧吧！」',
+        title: '潮汐暗礁 · 触手海妖',
+        scene: '星港栈桥下暗潮涌动，深海触手海妖姬驱使湿滑发光的紫蓝触须窥伺着岸上的美人们。绯雪晃了晃腰间金铃，狐尾悄悄蹭过你的手背讨要战前亲昵。',
+        enemyLine: '「咕噜噜……多么白嫩修长的双腿……全都拖进潮汐深渊里用触手一寸寸缠紧吧♥！」',
       },
     },
     {
       id: 3, code: '1-3', chapter: 1, chapterName: '第一章 · 星港裂隙', isBoss: true,
-      name: '【首领】翡翠魅影翼魔', bg: 'view3.webp', foeId: 15,
-      vanguard: { name: '翡翠护翼魔侍', foeId: 12 },
+      name: '【首领】翡翠魅影翼魔皇', bg: 'view3.webp', foeId: 15, enemyArt: 'enemy_05_harpy_queen.webp', traitKey: 'fury',
+      vanguard: { name: '翡翠疾风翼妖侍', foeId: 12, enemyArt: 'enemy_04_harpy_guard.webp', traitKey: 'fury' },
       hp: 3600, atk: 175, toughness: 3, weak: ['月', '火', '光'],
       recLv: 3, rewardTickets: 6, xp: 190,
-      desc: '第一章关底首领！善用团长【爱抚催情】助女主秒满 100% 绯欲，释放全屏爆衣必杀清场！',
+      desc: '第一章关底翼魔女王！善用团长【爱抚催情】助女伴秒满 100% 绯欲，释放全屏爆衣必杀清场！',
       unlockOutfit: { heroId: 16, art: 'boudoir16.webp', title: '怒涛·卡琳娜「微醺船长室皮束衣」私密装扮' },
       unlockVideo: { key: 'v1', file: 'story0.mp4', heroId: 1, title: '《星夜初契 · 露台解纱》实机剧情短片', caption: '首战告捷的星夜露台，紫弦卸下弓弦贴入你怀中，夜风吹开颈后暗扣……' },
       unlockNote: '解锁卡琳娜船长室CG + 视频《星夜初契》',
       prelude: {
-        title: '露台决战 · 翼魔夜袭',
-        scene: '巨大的翡翠翼魔盘旋在星港灯塔顶端，狂风吹得女伴们的裙摆猎猎作响。只要击溃这头首领，今晚的露台庆功宴便无人打扰。',
-        enemyLine: '「吼——区区人类团长，也想染指星夜契约的权柄？！」',
+        title: '露台决战 · 翼魔皇夜袭',
+        scene: '金角翠翼的翡翠魅影翼魔皇盘旋在星港灯塔雷云之上，狂风吹得女伴们的裙摆猎猎作响。只要击溃这尊翼魔女王，今晚的露台庆功宴便无人打扰。',
+        enemyLine: '「哼——区区人类团长，也敢当着本皇的面拥着美人们调情？！」',
       },
     },
     {
       id: 4, code: '2-1', chapter: 2, chapterName: '第二章 · 绯雾私汤',
-      name: '紫月窥视魔眼', bg: 'view4.webp', foeId: 20,
-      vanguard: { name: '迷雾噬梦水母', foeId: 14 },
+      name: '紫月窥视魔眼妖', bg: 'view4.webp', foeId: 20, enemyArt: 'enemy_07_gazer.webp', traitKey: 'aphro',
+      vanguard: { name: '绯雾催情花妖姬', foeId: 14, enemyArt: 'enemy_06_flower_nymph.webp', traitKey: 'aphro' },
       hp: 4300, atk: 198, toughness: 3, weak: ['风', '光', '水'],
       recLv: 4, rewardTickets: 2, xp: 200,
-      desc: '潜伏在温泉雾气中的魔眼与水母编队，获胜解锁砂海舞娘·莎乐美摘下面纱的波斯软毯闺房装！',
+      desc: '潜伏在温泉粉雾中的禁忌魔眼与催情花妖姬，获胜解锁砂海舞娘·莎乐美波斯软毯闺房装！',
       unlockOutfit: { heroId: 13, art: 'boudoir13.webp', title: '幻纱·莎乐美「金鳞红纱卸面」私密装扮' },
       unlockNote: '解锁服装 CG：莎乐美「金鳞红纱卸面」',
       prelude: {
-        title: '绯雾温泉 · 偷窥魔眼',
-        scene: '刚踏入第二章的露天温泉回廊，淡粉色的催情水雾便将女伴们的衣衫浸得半透。雾气深处浮现出贪婪眨动的紫月魔眼，令众女羞愤交加。',
-        enemyLine: '「嗡——多么曼妙的湿身曲线……在迷雾中卸下防备沉沦吧！」',
+        title: '绯雾温泉 · 偷窥魔眼与花妖',
+        scene: '刚踏入第二章的露天温泉回廊，催情花妖姬吐出的淡粉水雾便将女伴们的衣衫浸得半透。雾气深处浮现出贪婪眨动的紫月魔眼，令众女羞愤交加。',
+        enemyLine: '「嗡——多么曼妙滚烫的湿身曲线……在花粉与迷雾中彻底卸下羞耻沉沦吧♥」',
       },
     },
     {
       id: 5, code: '2-2', chapter: 2, chapterName: '第二章 · 绯雾私汤',
-      name: '失控圣铠魔卫', bg: 'view5.webp', foeId: 25,
-      vanguard: { name: '断剑魔甲哨兵', foeId: 18 },
+      name: '失控圣铠处刑者', bg: 'view5.webp', foeId: 25, enemyArt: 'enemy_09_armor_lord.webp', traitKey: 'armor',
+      vanguard: { name: '断剑秘银魔甲卫', foeId: 18, enemyArt: 'enemy_08_knight_guard.webp', traitKey: 'armor' },
       hp: 5300, atk: 220, toughness: 4, weak: ['水', '火', '月'],
       recLv: 5, rewardTickets: 3, xp: 230,
-      desc: '双盾重甲编队，用破盾角色击碎护盾触发姐妹双飞追击，或用群攻龙火同时灼烧双敌！',
+      desc: '重铠铁壁双卫编队！用弱点破盾战技轰碎重甲可造成高额破防崩解并触发姐妹双飞追击！',
       unlockOutfit: { heroId: 2, art: 'boudoir2.webp', title: '碧海·璃歌「烛光湿身微纱」私密装扮' },
       unlockNote: '解锁服装 CG：璃歌「烛光湿身微纱」',
       prelude: {
-        title: '私汤内苑 · 重铠拦路',
-        scene: '通往私汤核心泉眼的石阶被两尊失控圣铠魔卫封死。璃歌轻掩被热气熏湿的珍珠白纱，柔声请求团长先赐予贴身庇护再一举破甲。',
-        enemyLine: '「擅闯禁泉者……唯有被魔铠碾碎护盾、剥尽衣甲一途！」',
+        title: '私汤内苑 · 黑金重铠拦路',
+        scene: '通往私汤核心泉眼的石阶被高大的失控圣铠处刑者与秘银魔甲卫封死。璃歌轻掩被热气熏湿的珍珠白纱，柔声请求团长先赐予贴身庇护再一举破甲。',
+        enemyLine: '「擅闯禁泉者……唯有被黑金魔铠碾碎护盾、剥尽衣甲一途！」',
       },
     },
     {
       id: 6, code: '2-3', chapter: 2, chapterName: '第二章 · 绯雾私汤', isBoss: true,
-      name: '【首领】冰泉妖巫 · 雪乃魅影', bg: 'view6.webp', foeId: 10, bossHeroId: 14,
-      vanguard: { name: '寒泉护法晶兽', foeId: 8 },
+      name: '【首领】冰泉妖巫 · 雪乃魅影', bg: 'view6.webp', foeId: 10, bossHeroId: 14, traitKey: 'queen',
+      vanguard: { name: '寒泉护法冰晶狼', foeId: 8, enemyArt: 'enemy_10_frost_wolf.webp', traitKey: 'fury' },
       hp: 6800, atk: 245, toughness: 4, weak: ['火', '风', '月'],
       recLv: 6, rewardTickets: 5, xp: 280, giftHero: 14,
       desc: '被绯雾侵蚀心智的雪巫女首领！破盾即刻令其白羽织滑落显露冰蓝蕾丝，获胜结契 SSR 雪乃！',
@@ -484,38 +527,38 @@
     },
     {
       id: 7, code: '3-1', chapter: 3, chapterName: '第三章 · 红绡魔堡',
-      name: '绯红狂热蝶群', bg: 'view7.webp', foeId: 5,
-      vanguard: { name: '催情毒粉夜蛾', foeId: 4 },
+      name: '红绡催情蝶妖姬', bg: 'view7.webp', foeId: 5, enemyArt: 'enemy_12_butterfly_dryad.webp', traitKey: 'aphro',
+      vanguard: { name: '催情毒粉夜蛾姬', foeId: 4, enemyArt: 'enemy_11_velvet_moth.webp', traitKey: 'aphro' },
       hp: 7800, atk: 270, toughness: 3, weak: ['水', '光', '月'],
       recLv: 8, rewardTickets: 3, xp: 300,
-      desc: '散布催情花粉的魔蝶双群，获胜解锁彼岸大花魁·椿半褪和服的绯红蕾丝束衣 CG！',
+      desc: '散布催情花粉的古堡红蝶妖姬与夜蛾小恶魔，获胜解锁彼岸大花魁·椿半褪和服绯红束衣 CG！',
       unlockOutfit: { heroId: 15, art: 'boudoir15.webp', title: '冥蝶·椿「红绡半褪绯红束衣」花魁闺房装' },
       unlockNote: '解锁服装 CG：大花魁·椿「红绡半褪束衣」',
       prelude: {
-        title: '红绡门廊 · 催情蝶舞',
-        scene: '踏入红绡魔堡的前庭，成群绯红魔蝶扑扇着磷粉迎面袭来。空气里满是令人心跳失控的甜香，女伴们纷纷靠紧你滚烫的胸膛。',
-        enemyLine: '「嘻嘻……吸一口红绡花粉，连最贞洁的圣女也会浑身发软求欢哦～」',
+        title: '红绡门廊 · 蝶妖姬诱惑',
+        scene: '踏入红绡魔堡的前庭，身缠荆棘红纱的蝶妖姬与夜蛾姬扑扇着催情磷粉迎面袭来。空气里满是令人心跳失控的甜香，女伴们纷纷靠紧你滚烫的胸膛。',
+        enemyLine: '「嘻嘻……吸一口本宫的红绡花粉，连最贞洁的圣女也会浑身发软躺下来求欢哦♥～」',
       },
     },
     {
       id: 8, code: '3-2', chapter: 3, chapterName: '第三章 · 红绡魔堡',
-      name: '暗夜重装审判者', bg: 'view8.webp', foeId: 25,
-      vanguard: { name: '红绡铁卫魔像', foeId: 22 },
+      name: '暗夜血铠审判者', bg: 'view8.webp', foeId: 25, enemyArt: 'enemy_14_inquisitor.webp', traitKey: 'armor',
+      vanguard: { name: '蔷薇铁处女魔像', foeId: 22, enemyArt: 'enemy_13_rose_golem.webp', traitKey: 'armor' },
       hp: 9200, atk: 295, toughness: 4, weak: ['月', '火', '风'],
       recLv: 9, rewardTickets: 3, xp: 340,
-      desc: '镇守古堡长廊的重甲双卫，提前开启艾琳或薇薇安的全队护盾可无伤接下重劈。',
+      desc: '镇守古堡长廊的血铠死骑与蔷薇铁处女魔偶，开启护盾并击破重甲可打出爆发连携。',
       unlockOutfit: { heroId: 1, art: 'boudoir1.webp', title: '月影·紫弦「裸背蕾丝晚礼」私密装扮' },
       unlockNote: '解锁服装 CG：紫弦「裸背蕾丝晚礼」',
       prelude: {
-        title: '烛影长廊 · 寝堡门卫',
-        scene: '血月女伯爵寝殿外，暗夜重装审判者高举巨刃拦下去路。紫弦微侧过裸背晚礼的系带，示意你借战前调情先一步点燃全队绯欲。',
+        title: '烛影长廊 · 血铠与蔷薇魔偶',
+        scene: '血月女伯爵寝殿外，暗夜血铠审判者与镶满血蔷薇的铁处女魔偶横刃拦路。紫弦微侧过裸背晚礼的系带，示意你借战前调情先一步点燃全队绯欲。',
         enemyLine: '「止步！女伯爵的红丝绒寝殿，岂容尔等凡人长驱直入！」',
       },
     },
     {
       id: 9, code: '3-3', chapter: 3, chapterName: '第三章 · 红绡魔堡', isBoss: true,
-      name: '【首领】血月盛宴 · 瑟琳娜伯爵', bg: 'view9.webp', foeId: 30, bossHeroId: 10,
-      vanguard: { name: '猩红夜蝠眷属', foeId: 19 },
+      name: '【首领】血月盛宴 · 瑟琳娜伯爵', bg: 'view9.webp', foeId: 30, bossHeroId: 10, traitKey: 'queen',
+      vanguard: { name: '猩红夜蝠魅魔侍', foeId: 19, enemyArt: 'enemy_15_vamp_bat.webp', traitKey: 'aphro' },
       hp: 11800, atk: 325, toughness: 4, weak: ['光', '水', '月'],
       recLv: 11, rewardTickets: 6, xp: 420,
       desc: 'UR 血月伯爵夫人亲自迎战！击破护盾可令女伯爵现场战损褪衣显露红酒蕾丝真容！',
@@ -539,33 +582,33 @@
     },
     {
       id: 10, code: '4-1', chapter: 4, chapterName: '第四章 · 绯夜王座',
-      name: '黑曜烬火孽龙', bg: 'view8.webp', foeId: 30,
-      vanguard: { name: '熔岩龙鳞战卫', foeId: 27 },
+      name: '黑曜烬火孽龙皇', bg: 'view8.webp', foeId: 30, enemyArt: 'enemy_17_obsidian_dragon.webp', traitKey: 'fury',
+      vanguard: { name: '熔岩龙鳞黑骑士', foeId: 27, enemyArt: 'enemy_16_dragon_guard.webp', traitKey: 'armor' },
       hp: 13800, atk: 355, toughness: 4, weak: ['水', '月', '光'],
       recLv: 12, rewardTickets: 4, xp: 450,
-      desc: '盘踞王座阶梯的成年魔龙与战卫，获胜解锁赤龙女王·焰姬专属黑金蕾丝龙榻装与龙榻侍寝短片！',
+      desc: '盘踞王座黑阶的远古黑曜魔龙与龙鳞黑骑士，获胜解锁赤龙女王·焰姬黑金蕾丝龙榻装与侍寝短片！',
       unlockOutfit: { heroId: 4, art: 'boudoir4.webp', title: '赤龙·焰姬「龙榻黑金蕾丝」UR 闺房装扮' },
       unlockVideo: { key: 'v6', file: 'story2.mp4', heroId: 4, title: '《龙榻炽焰 · 女王彻夜赐宠》动态剧情视频', caption: '王座黑阶平息，赤龙女王卸下金冠斜倚龙榻，黑丝长腿勾住你的腰际宣示彻夜占有……' },
       unlockNote: '解锁焰姬 UR 闺房装 + 视频《龙榻炽焰》',
       prelude: {
-        title: '王座黑阶 · 烬火龙威',
-        scene: '迈上第四章绯夜王座的熔岩黑阶，黑曜烬火孽龙咆哮着喷吐热浪。赤龙女王·焰姬冷艳挑眉，握紧你的手掌按在自己滚烫的锁骨下宣示真龙主权。',
-        enemyLine: '「吼嗷——低等混血孽龙，绝不允许任何人踏上深渊王座半步！」',
+        title: '王座黑阶 · 黑曜魔龙咆哮',
+        scene: '迈上第四章绯夜王座的熔岩黑阶，体型遮天蔽日的黑曜烬火孽龙皇携熔岩龙鳞骑士喷吐烈焰。赤龙女王·焰姬冷艳挑眉，握紧你的手掌按在自己滚烫的锁骨下宣示真龙主权。',
+        enemyLine: '「吼嗷——低等凡人与叛逆龙姬，休想踏上深渊王座半步！」',
       },
     },
     {
       id: 11, code: '4-2', chapter: 4, chapterName: '第四章 · 绯夜王座', isBoss: true,
-      name: '【首领】失乐园折翼 · 米迦勒', bg: 'view7.webp', foeId: 25, bossHeroId: 11,
-      vanguard: { name: '失乐园堕羽卫', foeId: 24 },
+      name: '【首领】失乐园折翼 · 米迦勒', bg: 'view7.webp', foeId: 25, bossHeroId: 11, traitKey: 'queen',
+      vanguard: { name: '失乐园堕羽女武神', foeId: 24, enemyArt: 'enemy_18_fallen_valkyrie.webp', traitKey: 'fury' },
       hp: 16500, atk: 385, toughness: 5, weak: ['月', '火', '风'],
       recLv: 14, rewardTickets: 5, xp: 520,
-      desc: '圣洁与情欲交织的六翼炽天使首领，击溃护盾见证天使纯白婚纱束衣破戒沉沦！',
+      desc: '圣洁与情欲交织的六翼炽天使首领与黑翼堕羽女武神，击溃护盾见证天使纯白婚纱破戒沉沦！',
       unlockOutfit: { heroId: 11, art: 'boudoir11.webp', title: '堕天·米迦勒「纯白破戒婚纱」UR 闺房装扮' },
       unlockVideo: { key: 'v4', file: 'story1.mp4', heroId: 2, title: '《神殿圣咏 · 破戒良宵》动态剧情视频', caption: '圣殿帷幕落下，褪去庄严圣衣的少女在月光下向你敞开怀抱……' },
       unlockNote: '解锁米迦勒 UR 闺房装 + 视频《神殿圣咏》',
       prelude: {
         title: '失乐园圣殿 · 六翼炽天使的颤栗',
-        scene: '纯白圣殿弥漫着催情绯香，六翼炽天使·米迦勒头顶的金色光环微微歪斜，拼命掩住发烫的胸口，圣洁羽翼因羞耻而轻颤。',
+        scene: '纯白圣殿弥漫着催情绯香，六翼炽天使·米迦勒身旁护卫着黑翼堕羽女武神，头顶金色光环微歪，拼命掩住发烫的胸口。',
         enemyLine: '「不、不要再靠近了……再闻到团长身上的气息，米迦勒真的要背叛神明堕落了……」',
       },
       surrender: {
@@ -580,8 +623,8 @@
     },
     {
       id: 12, code: '4-3', chapter: 4, chapterName: '第四章 · 绯夜王座', isBoss: true,
-      name: '【终章首领】深渊魅魔夜皇 · 莉莉丝', bg: 'view9.webp', foeId: 30, bossHeroId: 9,
-      vanguard: { name: '深渊孽龙亲卫', foeId: 29 },
+      name: '【终章首领】深渊魅魔夜皇 · 莉莉丝', bg: 'view9.webp', foeId: 30, bossHeroId: 9, traitKey: 'queen',
+      vanguard: { name: '深渊魅魔禁卫姬', foeId: 29, enemyArt: 'enemy_19_succubus_guard.webp', traitKey: 'aphro' },
       hp: 21000, atk: 420, toughness: 5, weak: ['光', '火', '风', '水'],
       recLv: 16, rewardTickets: 10, xp: 680,
       desc: '统御深渊魅魔与孽龙的终章女皇！击破她的防线令魅魔夜皇褪衣臣服、彻夜侍寝！',
@@ -1356,6 +1399,39 @@
     return { count: matchedIds.length, matchedIds }
   }
 
+  // 后宫三人编队侍寝羁绊共鸣（根据出战女伴属性、职能与稀有度自动激活全队被动）
+  function squadResonances(squadIds) {
+    if (!Array.isArray(squadIds) || !squadIds.length) return { list: [], weakBonus: 0, atkBonus: 0, hpBonus: 0, regenPct: 0, chainDualBonus: 0 }
+    const heroes = squadIds.map((id) => heroById(id)).filter(Boolean)
+    const elemSet = new Set(heroes.map((h) => h.element))
+    const hasOffense = heroes.some((h) => h.role === '强袭' || h.role === '破盾')
+    const hasSustain = heroes.some((h) => h.role === '守护' || h.role === '治愈')
+    const urCount = heroes.filter((h) => h.rank === 'UR').length
+    const list = []
+    let weakBonus = 0
+    let atkBonus = 0
+    let hpBonus = 0
+    let regenPct = 0
+    let chainDualBonus = 0
+    if (heroes.length >= 3 && elemSet.size === heroes.length) {
+      weakBonus += 0.12
+      list.push({ key: 'tri-elem', icon: '🌸', name: '百花争艳', desc: '三色异香共鸣：全队命中弱点伤害 +12%' })
+    } else if (heroes.length >= 2 && elemSet.size < heroes.length) {
+      atkBonus += 0.12
+      list.push({ key: 'same-elem', icon: '🔥', name: '同源春潮', desc: '同系姐妹共鸣：全队攻击伤害 +12%' })
+    }
+    if (hasOffense && hasSustain) {
+      hpBonus += 0.1
+      regenPct += 0.05
+      list.push({ key: 'balanced', icon: '💞', name: '后宫礼赞', desc: '攻守兼备：最大生命 +10%，每回合末回血 5%' })
+    }
+    if (urCount >= 2) {
+      chainDualBonus += 0.2
+      list.push({ key: 'queens', icon: '👑', name: '女皇临朝', desc: '双皇同榻：双飞追击与双姝合欢伤害 +20%' })
+    }
+    return { list, weakBonus, atkBonus, hpBonus, regenPct, chainDualBonus }
+  }
+
   function allyEffSpd(a) {
     const mult = 1 + (a.spdBuff > 0 ? 0.18 : 0) - (a.entangled > 0 ? 0.12 : 0)
     return Math.max(60, Math.round(a.spd * mult))
@@ -1381,7 +1457,9 @@
         kind: 'foe',
         isNow: false,
         foeId: e.foeId,
+        enemyArt: e.enemyArt || null,
         bossHeroId: e.bossHero?.id || 0,
+        stripped: !!e.stripped,
         name: e.name,
         broken: e.broken,
         heavy: !e.broken && e.intent?.key === 'heavy',
@@ -1408,21 +1486,23 @@
   }
 
   function createBattle({ squadIds, stage, levelFn, prechargeLust = false, preludeBuff = null, relicFn = null }) {
+    const resonance = squadResonances(squadIds)
     const allies = squadIds.map((id) => {
       const h = heroById(id) || ROSTER[0]
       const relic = typeof relicFn === 'function' ? relicFn(h.id) : null
       const rs = relic?.stats || {}
       const stObj = levelStats(h, levelFn(h.id), relic)
+      const maxHp = Math.round(stObj.maxHp * (1 + resonance.hpBonus))
       const baseLust = prechargeLust ? 100 : preludeBuff === 'lust' ? 78 : 50
-      const initShield = rs.startShieldPct ? Math.round(stObj.maxHp * rs.startShieldPct) : 0
+      const initShield = rs.startShieldPct ? Math.round(maxHp * rs.startShieldPct) : 0
       return {
         id: h.id,
         hero: h,
         relic,
         lv: stObj.lv,
-        hp: stObj.maxHp,
-        maxHp: stObj.maxHp,
-        atk: stObj.atk,
+        hp: maxHp,
+        maxHp,
+        atk: Math.round(stObj.atk * (1 + resonance.atkBonus)),
         spd: stObj.spd,
         shield: initShield,
         shieldTurns: initShield > 0 ? 2 : 0,
@@ -1439,15 +1519,19 @@
       }
     })
     const bossHero = stage.bossHeroId ? heroById(stage.bossHeroId) : null
+    const leaderTrait = FOE_TRAITS[stage.traitKey] || (bossHero ? FOE_TRAITS.queen : FOE_TRAITS.aphro)
     const enemies = []
     if (stage.vanguard) {
       const vHp = Math.round(stage.hp * 0.32)
       const vTough = Math.max(2, stage.toughness - 1)
+      const vTrait = FOE_TRAITS[stage.vanguard.traitKey] || FOE_TRAITS.aphro
       enemies.push({
         slot: 'vanguard',
         roleTag: '前排护卫',
         name: stage.vanguard.name,
         foeId: stage.vanguard.foeId,
+        enemyArt: stage.vanguard.enemyArt || null,
+        trait: vTrait,
         bossHero: null,
         hp: vHp,
         maxHp: vHp,
@@ -1458,10 +1542,11 @@
         broken: false,
         stripped: false,
         vuln: preludeBuff === 'shred' ? 2 : 0,
-        intentIdx: 0,
-        intent: ENEMY_INTENTS[0],
+        intentIdx: vTrait.key === 'fury' ? 2 : 0,
+        intent: ENEMY_INTENTS[vTrait.key === 'fury' ? 2 : 0],
         popup: null,
         moan: null,
+        attacked: false,
       })
       const bHp = Math.round(stage.hp * 0.74)
       enemies.push({
@@ -1469,6 +1554,8 @@
         roleTag: stage.isBoss ? '首领核心' : '后排主怪',
         name: stage.name,
         foeId: stage.foeId,
+        enemyArt: stage.enemyArt || null,
+        trait: leaderTrait,
         bossHero,
         hp: bHp,
         maxHp: bHp,
@@ -1483,13 +1570,16 @@
         intent: ENEMY_INTENTS[1],
         popup: null,
         moan: null,
+        attacked: false,
       })
     } else {
       enemies.push({
         slot: 'leader',
-        roleTag: '裂隙魔物',
+        roleTag: '裂隙妖姬',
         name: stage.name,
         foeId: stage.foeId,
+        enemyArt: stage.enemyArt || null,
+        trait: leaderTrait,
         bossHero,
         hp: stage.hp,
         maxHp: stage.hp,
@@ -1504,6 +1594,7 @@
         intent: ENEMY_INTENTS[0],
         popup: null,
         moan: null,
+        attacked: false,
       })
     }
 
@@ -1518,6 +1609,7 @@
     const b = {
       stage,
       bossHero,
+      resonance,
       round: 1,
       sp: prechargeLust ? 5 : 3,
       maxSp: 5,
@@ -1552,6 +1644,7 @@
     for (const e of b.enemies) {
       e.popup = null
       e.moan = null
+      e.attacked = false
     }
     for (const a of b.allies) {
       a.popup = null
@@ -1572,8 +1665,8 @@
     return true
   }
 
-  // 团长专属秘术（每回合免费施放 1 次，不消耗女伴出手回合！）
-  function commanderAct(b, cmdKey) {
+  // 团长专属秘术（每回合免费施放 1 次，不消耗女伴出手回合；爱抚催情支持定向点选任意存活姐妹促成双姝合欢！）
+  function commanderAct(b, cmdKey, targetAllyIdx = null) {
     if (!b || b.phase !== 'play') return { ok: false, reason: '战斗未在进行中' }
     const meta = COMMANDER_SKILLS.find((s) => s.key === cmdKey)
     if (!meta) return { ok: false, reason: '未知团长秘术' }
@@ -1583,7 +1676,8 @@
     clearPopups(b)
     b.cmdUsedThisRound = true
     b.cmdCd[cmdKey] = meta.cd
-    const actor = b.allies[b.activeIdx] || b.allies.find((a) => a.alive)
+    const explicitAlly = Number.isInteger(targetAllyIdx) && b.allies[targetAllyIdx]?.alive ? b.allies[targetAllyIdx] : null
+    const actor = explicitAlly || b.allies[b.activeIdx] || b.allies.find((a) => a.alive)
 
     if (cmdKey === 'caress' && actor) {
       actor.lust = Math.min(100, actor.lust + 35)
@@ -1593,9 +1687,9 @@
       actor.damaged = true
       actor.moan = actor.hero.hitLine
       actor.popup = { text: '♥绯欲+35%', heal: true }
-      b.lastCallout = { actor: '团长秘术', skill: '💋 爱抚催情', tone: 'pink' }
-      b.log.unshift(`💋 团长施展【爱抚催情】轻抚${actor.hero.full}敏感腰肢，绯欲暴涨 +35% 且攻速双升！`)
-      return { ok: true, fx: { fxId: actor.hero.fxId, scope: 'allies', shake: false }, heartbeat: true }
+      b.lastCallout = { actor: '团长宠幸 · ' + actor.hero.name, skill: '💋 爱抚催情', tone: 'pink' }
+      b.log.unshift(`💋 团长施展【爱抚催情】宠幸${actor.hero.full}敏感腰肢，绯欲暴涨 +35% 且攻速双升！`)
+      return { ok: true, targetHero: actor.hero, fx: { fxId: actor.hero.fxId, scope: 'allies', shake: false }, heartbeat: true }
     }
 
     if (cmdKey === 'incense') {
@@ -1652,7 +1746,7 @@
     const sisters = b.allies.filter((a) => a.alive && a !== actor)
     if (!sisters.length) return null
     const assist = [...sisters].sort((x, y) => y.atk - x.atk)[0]
-    const chainMult = 1 + (assist.relic?.stats?.chainBonus || 0)
+    const chainMult = 1 + (assist.relic?.stats?.chainBonus || 0) + (b.resonance?.chainDualBonus || 0)
     const chainDmg = Math.max(1, Math.round(assist.atk * 0.85 * 1.5 * chainMult))
     brokenEnemy.hp = Math.max(0, brokenEnemy.hp - chainDmg)
     assist.lust = Math.min(100, assist.lust + 18)
@@ -1685,12 +1779,13 @@
     const hitWeakElem = e.weak.includes(actor.hero.element)
     const isWeak = ignoreWeak || hitWeakElem
     const atkVal = actor.atk * (1 + (actor.atkBuff > 0 ? 0.22 : 0))
-    const weakMult = hitWeakElem ? 1.32 : 1.0
-    const breakMult = e.broken ? 1.5 : 1.0
+    const weakMult = hitWeakElem ? 1.32 + (b.resonance?.weakBonus || 0) : 1.0
+    const armorWall = !e.broken && e.trait?.key === 'armor' ? 0.9 : 1.0
+    const breakMult = e.broken ? (e.trait?.key === 'armor' ? 1.75 : 1.5) : 1.0
     const vulnMult = e.vuln > 0 ? 1.25 : 1.0
     const relicWeakMult = (hitWeakElem || e.vuln > 0) && rs.weakBonus ? 1 + rs.weakBonus : 1.0
     const relicUltMult = isUlt && rs.ultBonus ? 1 + rs.ultBonus : 1.0
-    let dmg = Math.max(1, Math.round(atkVal * rawMult * weakMult * breakMult * vulnMult * relicWeakMult * relicUltMult))
+    let dmg = Math.max(1, Math.round(atkVal * rawMult * weakMult * armorWall * breakMult * vulnMult * relicWeakMult * relicUltMult))
 
     let brokeNow = false
     if (!e.broken && (isWeak || extraBreak > 0)) {
@@ -1755,6 +1850,7 @@
         e.toughness = e.maxToughness
         b.log.unshift(`「${e.name}」因护盾破碎眩晕，本回合无法行动，护盾重新凝聚！`)
       } else {
+        e.attacked = true
         const intent = e.intent
         const living = b.allies.filter((a) => a.alive)
         if (living.length) {
@@ -1774,8 +1870,8 @@
             t.hp = Math.max(0, t.hp - incoming)
             totalHit += incoming
             t.lust = Math.min(100, t.lust + 18 + (t.relic?.stats?.hitLustBonus || 0))
-            const aphrodisiacStage = [1, 2, 4, 6, 7, 9, 12].includes(b.stage?.id)
-            const inflictsEntangle = intent.key === 'aoe' || (aphrodisiacStage && e.slot === 'leader')
+            const isAphroFoe = e.trait?.key === 'aphro' || [1, 2, 4, 6, 7, 9, 12].includes(b.stage?.id)
+            const inflictsEntangle = intent.key === 'aoe' || isAphroFoe
             if (incoming > 0) {
               allyWasHit = true
               t.jiggle = true
@@ -1827,6 +1923,9 @@
         if (a.shieldTurns === 0) a.shield = 0
       } else if (a.shield <= 0) {
         a.shieldTurns = 0
+      }
+      if (a.alive && b.resonance?.regenPct > 0 && a.hp < a.maxHp) {
+        a.hp = Math.min(a.maxHp, a.hp + Math.max(1, Math.round(a.maxHp * b.resonance.regenPct)))
       }
       if (a.alive && a.entangled > 0) {
         a.lust = Math.min(100, a.lust + 25)
@@ -2017,7 +2116,7 @@
         line: `${h.cutinLine} ${pHero.cutinLine}`,
       }
       let totalDmg = 0
-      const combinedMult = (h.ult.mult + pHero.ult.mult) * 0.88
+      const combinedMult = (h.ult.mult + pHero.ult.mult) * 0.88 * (1 + (b.resonance?.chainDualBonus || 0))
       for (const foe of b.enemies) {
         if (foe.hp <= 0) continue
         const { dmg } = dealEnemyDamage(b, actor, combinedMult, 4 + relicBreakAdd, true, foe, true)
@@ -2091,7 +2190,9 @@
     if (!b.cmdUsedThisRound) {
       const hurt = b.allies.some((a) => a.alive && a.hp / a.maxHp < 0.55)
       const heavyCharging = b.enemies.some((e) => e.hp > 0 && !e.broken && e.intent?.key === 'heavy' && e.toughness <= 2)
+      const dualSetupIdx = actor.lust >= 100 ? b.allies.findIndex((a, i) => a.alive && i !== b.activeIdx && a.lust >= 65 && a.lust < 100) : -1
       if (hurt && (b.cmdCd.nectar || 0) === 0) commanderAct(b, 'nectar')
+      else if (dualSetupIdx >= 0 && (b.cmdCd.caress || 0) === 0) commanderAct(b, 'caress', dualSetupIdx)
       else if (heavyCharging && (b.cmdCd.incense || 0) === 0) commanderAct(b, 'incense')
       else if (actor.lust >= 65 && actor.lust < 100 && (b.cmdCd.caress || 0) === 0) commanderAct(b, 'caress')
       else if ((b.cmdCd.incense || 0) === 0) commanderAct(b, 'incense')
@@ -2429,7 +2530,7 @@
       activePreludeStage = null
       activeSurrender = null
       activeTryst = null
-      const stage = stageById(stageId)
+      const stage = Number(stageId) === 99 ? ABYSS_TRIAL_STAGE : stageById(stageId)
       normalizeSquad(st, cs)
       battle = createBattle({
         squadIds: cs.squad,
@@ -2525,11 +2626,12 @@
     function settleVictory() {
       if (!battle || battle.phase !== 'win' || victoryReport) return
       const stg = battle.stage
-      const first = !cs.cleared.includes(stg.id)
-      const tickets = first ? stg.rewardTickets : 1
-      const gainXp = first ? stg.xp : Math.round(stg.xp * 0.45)
-      const gainBond = first ? 3 : 1
-      const gainGifts = stg.isBoss ? (first ? 3 : 1) : (first ? 2 : 1)
+      const isAbyss = !!stg.isAbyssTrial
+      const first = !isAbyss && !cs.cleared.includes(stg.id)
+      const tickets = isAbyss ? stg.rewardTickets : first ? stg.rewardTickets : 1
+      const gainXp = isAbyss ? stg.xp : first ? stg.xp : Math.round(stg.xp * 0.45)
+      const gainBond = isAbyss ? 2 : first ? 3 : 1
+      const gainGifts = isAbyss ? 3 : stg.isBoss ? (first ? 3 : 1) : (first ? 2 : 1)
 
       const oldCmdLv = commanderLevel(cs)
       cs.commanderXp += gainXp
@@ -2552,11 +2654,14 @@
       }
 
       if (first) cs.cleared.push(stg.id)
+      if (isAbyss) cs.abyssClears = (cs.abyssClears || 0) + 1
       const allAlive = battle.allies.every((a) => a.alive)
       const fastWin = battle.round <= 6
       const earnedStars = 1 + (allAlive ? 1 : 0) + (fastWin ? 1 : 0)
-      cs.stars ||= {}
-      cs.stars[stg.id] = Math.max(cs.stars[stg.id] || 0, earnedStars)
+      if (!isAbyss) {
+        cs.stars ||= {}
+        cs.stars[stg.id] = Math.max(cs.stars[stg.id] || 0, earnedStars)
+      }
       st.pool.tickets = (st.pool.tickets || 0) + tickets
 
       let unlockedOutfit = null
@@ -2598,20 +2703,21 @@
       }
     }
 
-    function performCommanderMove(cmdKey) {
+    function performCommanderMove(cmdKey, targetAllyIdx = null) {
       if (!battle || battle.phase !== 'play' || activeCutin) return
-      const actorBefore = battle.allies[battle.activeIdx]
-      const res = commanderAct(battle, cmdKey)
+      const actorBefore = battle.allies[Number.isInteger(targetAllyIdx) ? targetAllyIdx : battle.activeIdx]
+      const res = commanderAct(battle, cmdKey, targetAllyIdx)
       if (!res.ok) {
         toast?.(res.reason)
         return
       }
+      const voiceHeroId = res.targetHero?.id || actorBefore?.id || 0
       if (res.heartbeat) playHeartbeat(st, true)
       if (cmdKey === 'caress') {
         caressAltToggle = (caressAltToggle + 1) % 2
-        playEroticSfx(st, asset, caressAltToggle ? 'erotic_caress.mp3' : 'erotic_kiss.mp3', actorBefore?.id || 0, 0)
+        playEroticSfx(st, asset, caressAltToggle ? 'erotic_caress.mp3' : 'erotic_kiss.mp3', voiceHeroId, 0)
       } else if (cmdKey === 'nectar') {
-        playEroticSfx(st, asset, 'erotic_skill_2.mp3', actorBefore?.id || 2, 0)
+        playEroticSfx(st, asset, 'erotic_skill_2.mp3', voiceHeroId || 2, 0)
       } else {
         playEroticSfx(st, asset, 'erotic_skill_3.mp3', 9, 0)
       }
@@ -2682,7 +2788,7 @@
       const leadId = cs.squad[0] || 1
       const lead = heroById(leadId) || ROSTER[0]
       const bossH = s.bossHeroId ? heroById(s.bossHeroId) : null
-      const foeImg = bossH ? artOf(bossH.id, false) : asset('form' + s.foeId + '.webp')
+      const foeImg = bossH ? artOf(bossH.id, false) : asset(s.enemyArt || 'form' + s.foeId + '.webp')
       return `<div class="cr-vn-modal" role="dialog" aria-label="${s.prelude.title}">
         <div class="cr-vn-stage" style="--vn-bg:url('${asset(s.bg)}')">
           <div class="cr-vn-top">
@@ -2922,18 +3028,30 @@
           <em class="${cs.outfits.includes('boudoir9.webp') ? 'done' : ''}">👗🎬4-3 莉莉丝UR魅魔+终章视频</em>
         </div>
 
+        <div class="cr-abyss-banner">
+          <img src="${asset('enemy_20_arachne_queen.webp')}" alt="绯梦丝巢蛛皇·阿拉克涅" loading="lazy" decoding="async">
+          <div class="cr-ab-copy">
+            <small>ABYSSAL DESIRE TRIAL · 高难魔物妖姬反复挑战 · 已征服 ${cs.abyssClears || 0} 次</small>
+            <strong>🕸️ ${ABYSS_TRIAL_STAGE.name}（弱点：🔥火 / ✦光 / 🍃风 / 🌙月）</strong>
+            <p>${ABYSS_TRIAL_STAGE.desc}</p>
+          </div>
+          <button type="button" class="ctl gold" data-cr="start-abyss">🔥 挑战蛛皇试炼</button>
+        </div>
+
         <div class="cr-stage-grid">
           ${STAGES.map((s) => {
             const won = cs.cleared.includes(s.id)
             const locked = s.id > 1 && !cs.cleared.includes(s.id - 1) && !won
             const bossH = s.bossHeroId ? heroById(s.bossHeroId) : null
-            const previewSrc = bossH ? artOf(bossH.id, won && !!bossH.stripArt) : asset('form' + s.foeId + '.webp')
+            const previewSrc = bossH ? artOf(bossH.id, won && !!bossH.stripArt) : asset(s.enemyArt || 'form' + s.foeId + '.webp')
+            const sTrait = FOE_TRAITS[s.traitKey] || (bossH ? FOE_TRAITS.queen : FOE_TRAITS.aphro)
           const starsEarned = cs.stars?.[s.id] || (won ? 3 : 0)
           const counterInfo = squadCounterStats(cs.squad, s)
             return `<article class="cr-stage-card ${s.isBoss ? 'is-boss' : ''} ${won ? 'is-won' : ''} ${locked ? 'is-locked' : ''}">
               <div class="cr-sc-art ${bossH ? 'is-hero-boss' : 'is-monster'}">
                 <img src="${previewSrc}" alt="${s.name}" loading="lazy" decoding="async">
                 <span class="cr-sc-code">${s.code} ${s.isBoss ? '· 首领' : s.vanguard ? '· 双敌' : ''}</span>
+                <span class="cr-sc-trait trait-${sTrait.key}" title="${sTrait.desc}">${sTrait.icon} ${sTrait.label}</span>
                 ${won ? `<em class="cr-sc-cleared">${'★'.repeat(starsEarned)}${'☆'.repeat(3 - starsEarned)} 已征服</em>` : ''}
               </div>
               <div class="cr-sc-body">
@@ -3007,8 +3125,8 @@
               <button type="button" class="ctl gold" data-cr="play-unlocked-video" data-val="${b.stage.id}">▶ 立即播放剧情视频</button>
             </div>` : ''}
             <div class="cr-res-btns">
-              ${b.stage.id < STAGES.length ? `<button type="button" class="ctl gold" data-cr="start-stage" data-val="${b.stage.id + 1}">⚔ 继续讨伐下一关 (${STAGES[b.stage.id].code}) →</button>` : ''}
-              <button type="button" class="ctl" data-cr="replay-stage-fast" data-val="${b.stage.id}">再次挑战练级</button>
+              ${b.stage.id < STAGES.length && !b.stage.isAbyssTrial ? `<button type="button" class="ctl gold" data-cr="start-stage" data-val="${b.stage.id + 1}">⚔ 继续讨伐下一关 (${STAGES[b.stage.id].code}) →</button>` : ''}
+              <button type="button" class="ctl ${b.stage.isAbyssTrial ? 'gold' : ''}" data-cr="replay-stage-fast" data-val="${b.stage.id}">${b.stage.isAbyssTrial ? '🔥 再次挑战刷取绯香' : '再次挑战练级'}</button>
               <button type="button" class="ctl" data-cr="tab" data-val="harem">喂养催情香 (${cs.gifts}瓶)</button>
               <button type="button" class="ctl" data-cr="tab" data-val="gacha">前往召唤 (${st.pool.tickets}封)</button>
               <button type="button" class="ctl" data-cr="tab" data-val="stages">返回章节地图</button>
@@ -3077,12 +3195,13 @@
                     <i>${item.name}</i>
                   </span>`
                 }
-                const foePic = item.bossHeroId ? artOf(item.bossHeroId, false) : asset('form' + item.foeId + '.webp')
+                const foePic = item.bossHeroId ? artOf(item.bossHeroId, item.stripped) : item.enemyArt ? asset(item.enemyArt) : asset('form' + item.foeId + '.webp')
                 return `<span class="cr-av-node is-foe ${item.broken ? 'is-stun' : ''} ${item.heavy ? 'is-heavy' : ''}" title="${item.name}${item.broken ? '（眩晕停动）' : ''}">
                   <img src="${foePic}" alt="${item.name}">
                   <i>${item.broken ? '💫眩晕' : item.heavy ? '🔥蓄力' : '敌'}</i>
                 </span>`
               }).join('')}
+              ${(b.resonance?.list || []).map((r) => `<span class="cr-res-pill" title="${r.desc}">${r.icon}${r.name}</span>`).join('')}
               ${chainPartner ? `<span class="cr-chain-hint">💞 破盾双飞：<b>${chainPartner.hero.name}</b></span>` : ''}
               ${chargingEnemies.length ? `<span class="cr-charge-alert">🔥 ${chargingEnemies[0].name}高危蓄力 · 破盾打断+25%绯欲!</span>` : ''}
             </div>
@@ -3100,11 +3219,13 @@
               const isAct = b.phase === 'play' && idx === b.activeIdx && a.alive
               const useStrip = (cs.wearStrip.includes(a.id) || a.damaged || a.lust >= 90) && !!a.hero.stripArt
               const hpW = Math.round((a.hp / a.maxHp) * 100)
+              const canCaressThis = b.phase === 'play' && !activeCutin && !b.cmdUsedThisRound && (b.cmdCd.caress || 0) === 0 && a.alive
               return `<div class="cr-ally-unit ${isAct ? 'is-active' : ''} ${!a.alive ? 'is-ko' : ''} ${a.damaged ? 'is-blush' : ''} ${a.entangled > 0 ? 'is-entangled' : ''} ${a.jiggle ? 'is-jiggling' : ''} ${a.lust >= 100 ? 'is-lust-max' : ''}" style="--ec:${ELEM_META[a.hero.element].color}">
-                <div class="cr-unit-art">
+                <div class="cr-unit-art" data-cr="tease-ally" data-val="${idx}" title="轻触${a.hero.name}挑逗互动${canCaressThis ? '（或点右上💋宠幸直接注入+35%绯欲）' : ''}">
                   <img src="${artOf(a.id, useStrip)}" alt="${a.hero.full}">
                   <img class="cr-unit-frame" src="${frameOf(a.hero.rank)}" alt="" aria-hidden="true">
                   <span class="cr-unit-elem">${ELEM_META[a.hero.element].icon} ${a.hero.role} · Lv.${a.lv}</span>
+                  ${canCaressThis ? `<button type="button" class="cr-ally-caress-btn" data-cr="caress-ally" data-val="${idx}" title="对${a.hero.name}施展团长免费秘术【💋爱抚催情】（+35%绯欲 & 攻速提升，可快速凑齐双姝合欢！）">💋 宠幸</button>` : ''}
                   ${a.relic ? `<span class="cr-unit-relic" title="${a.relic.name}：${a.relic.short}">${a.relic.icon} ${a.relic.name}</span>` : ''}
                   ${a.entangled > 0 && a.alive ? `<em class="cr-blush-tag is-entangle-tag">♥ 催情缠绕(${a.entangled})</em>` : (a.damaged || cs.wearStrip.includes(a.id)) && a.alive ? `<em class="cr-blush-tag">♥ ${useStrip ? '褪衣微醺' : '战损微醺'}</em>` : ''}
                   ${a.lust >= 100 && a.alive ? '<em class="cr-ult-ready-tag">✦ 奥义就绪!</em>' : ''}
@@ -3133,7 +3254,8 @@
               const hpPct = Math.max(0, Math.min(100, Math.round((foe.hp / foe.maxHp) * 100)))
               const bossStripped = foe.bossHero && (foe.stripped || foe.broken || hpPct <= 55)
               const isHeavyCharge = !dead && !foe.broken && foe.intent?.key === 'heavy'
-              return `<div class="cr-enemy-card ${foe.slot === 'leader' ? 'is-leader' : 'is-vanguard'} ${isTargeted ? 'is-targeted' : ''} ${foe.broken ? 'is-broken' : ''} ${isHeavyCharge ? 'is-charging-heavy' : ''} ${bossStripped ? 'is-boss-stripped' : ''} ${foe.popup ? 'is-hit-react' : ''} ${dead ? 'is-dead' : ''}" data-cr="target-enemy" data-val="${eIdx}" data-eidx="${eIdx}" role="button" tabindex="${dead ? -1 : 0}" aria-pressed="${isTargeted}" aria-label="锁定目标 ${foe.name}">
+              const fTrait = foe.trait || FOE_TRAITS.aphro
+              return `<div class="cr-enemy-card ${foe.slot === 'leader' ? 'is-leader' : 'is-vanguard'} trait-card-${fTrait.key} ${isTargeted ? 'is-targeted' : ''} ${foe.broken ? 'is-broken' : ''} ${isHeavyCharge ? 'is-charging-heavy' : ''} ${foe.attacked && !dead ? 'is-foe-attacking' : ''} ${bossStripped ? 'is-boss-stripped' : ''} ${foe.popup ? 'is-hit-react' : ''} ${dead ? 'is-dead' : ''}" style="--foe-aura:${fTrait.aura}" data-cr="target-enemy" data-val="${eIdx}" data-eidx="${eIdx}" role="button" tabindex="${dead ? -1 : 0}" aria-pressed="${isTargeted}" aria-label="锁定目标 ${foe.name}">
                 <div class="cr-boss-hud">
                   <div class="cr-bh-top">
                     <strong><i>${isTargeted ? '🎯 集火' : foe.roleTag}</i> ${foe.name}</strong>
@@ -3144,6 +3266,7 @@
                     <div class="cr-tough-chips">
                       <span>${dead ? '✓ 击破' : foe.broken ? '💥 破防眩晕 (受伤×1.5)' : `护盾 ${foe.toughness}/${foe.maxToughness}`}</span>
                       ${foe.weak.map((w) => `<em style="--ec:${ELEM_META[w].color}">${ELEM_META[w].icon}${w}</em>`).join('')}
+                      <b class="cr-foe-trait-chip trait-${fTrait.key}" title="${fTrait.desc}">${fTrait.icon}${fTrait.label}</b>
                       ${foe.vuln > 0 && !dead ? `<b class="cr-foe-debuff">破绽${foe.vuln}</b>` : ''}
                     </div>
                     ${!dead ? `<span class="cr-intent-tag ${isHeavyCharge ? 'is-danger' : ''}">${foe.broken ? '💫 眩晕停动' : isHeavyCharge ? '🔥 高危蓄力 (破盾打断+25%绯欲!)' : '⚠️ ' + foe.intent.label.split('（')[0]}</span>` : ''}
@@ -3154,6 +3277,9 @@
                   ${foe.bossHero ? `<div class="cr-corrupt-queen ${bossStripped ? 'is-stripped' : ''}">
                     <img src="${artOf(foe.bossHero.id, bossStripped)}" alt="${foe.bossHero.full}">
                     ${bossStripped && !dead ? '<em class="cr-boss-blush-tag">♥ 破防褪衣</em>' : ''}
+                  </div>` : foe.enemyArt ? `<div class="cr-foe-battler trait-${fTrait.key}">
+                    <img src="${asset(foe.enemyArt)}" alt="${foe.name}">
+                    <span class="cr-foe-aura-ring" aria-hidden="true"></span>
                   </div>` : `<div class="cr-monster-sprite" style="--foe:url('${asset('foe' + foe.foeId + '.webp')}')"></div>`}
                   ${foe.moan && !dead ? `<div class="cr-moan-bubble is-boss-moan">${foe.moan}</div>` : ''}
                   ${foe.popup ? `<b class="cr-float-num is-enemy-hit ${foe.popup.crit ? 'is-crit' : ''}">${foe.popup.text}</b>` : ''}
@@ -3230,14 +3356,16 @@
       const nextStg = STAGES.find((s) => !cs.cleared.includes(s.id)) || STAGES[STAGES.length - 1]
       const nextWeakSet = new Set(nextStg.weak || [])
       const counterDiag = squadCounterStats(cs.squad, nextStg)
+      const sqRes = squadResonances(cs.squad)
       const list = ROSTER.filter((h) => owned.has(h.id) && (roleFilter === 'all' || h.role === roleFilter))
       return `<div class="cr-hub">
         <div class="cr-squad-showcase">
           <div class="cr-sq-header">
             <div>
-              <small>SQUAD & BOUDOIR KEEPSAKES · 战前配队、克制诊断与闺房情趣信物</small>
+              <small>SQUAD & BOUDOIR KEEPSAKES · 战前配队、克制诊断、后宫羁绊共鸣与情趣信物</small>
               <h3>出战三人小队（总战力 <b>${squadPower()}</b> · 闺房秘饰 <b>${cs.relics.length}/${CRUSADE_RELICS.length}</b>）</h3>
               <p>🎯 针对目标关【<b>${nextStg.code} ${nextStg.name}</b>（弱点：${nextStg.weak.map((w) => ELEM_META[w].icon + w).join('/')}）】：<b class="cr-counter-inline">当前队伍 ${counterDiag.count}/3 人克制敌方弱点</b>！双人满绯欲更可发动<b>「💞 双姝合欢连携奥义」</b>！</p>
+              ${sqRes.list.length ? `<div class="cr-res-strip" aria-label="已激活后宫羁绊共鸣">${sqRes.list.map((r) => `<span class="cr-res-badge"><b>${r.icon} ${r.name}</b><small>${r.desc}</small></span>`).join('')}</div>` : ''}
             </div>
             <div class="cr-sq-actions">
               <button type="button" class="ctl" data-cr="auto-squad">✦ 一键最优编队+配饰</button>
@@ -3607,6 +3735,29 @@
             }).join('')}
           </div>
         </section>
+
+        <section class="cr-gal-section" aria-label="暗黑裂隙妖姬与魔物图鉴">
+          <div class="cr-gal-sec-head">
+            <h4>👁 暗黑裂隙妖姬与魔物图鉴 <em>全 20 种定制暗黑奇幻敌军立绘</em></h4>
+            <span>涵盖催情魔香妖姬、深海触手海妖、重铠审判者、黑曜魔龙与深渊丝巢蛛皇</span>
+          </div>
+          <div class="cr-gal-bestiary">
+            ${ENEMY_BESTIARY.map((m) => {
+              const tr = FOE_TRAITS[m.trait] || FOE_TRAITS.aphro
+              return `<article class="cr-gal-mcard trait-${tr.key}">
+                <div class="cr-gal-mart">
+                  <img src="${asset(m.art)}" alt="${m.name}" loading="lazy" decoding="async">
+                  <span class="cr-gal-mstage">${m.stage}</span>
+                  <em class="cr-foe-trait-chip trait-${tr.key}">${tr.icon}${tr.label}</em>
+                </div>
+                <div class="cr-gal-mbody">
+                  <strong>${m.name}</strong>
+                  <p>${m.desc}</p>
+                </div>
+              </article>`
+            }).join('')}
+          </div>
+        </section>
       </div>`
     }
 
@@ -3650,6 +3801,10 @@
       }
       if (actKey === 'start-stage') {
         launchStageWithStoryCheck(Number(val), false)
+        return
+      }
+      if (actKey === 'start-abyss') {
+        startStage(99, false, null)
         return
       }
       if (actKey === 'story-stage') {
@@ -3780,6 +3935,21 @@
       }
       if (actKey === 'cmd-skill') {
         performCommanderMove(val)
+        return
+      }
+      if (actKey === 'caress-ally') {
+        e.stopPropagation()
+        performCommanderMove('caress', Number(val))
+        return
+      }
+      if (actKey === 'tease-ally') {
+        if (!battle || battle.phase !== 'play' || activeCutin) return
+        const a = battle.allies[Number(val)]
+        if (!a || !a.alive) return
+        a.jiggle = true
+        a.moan = a.hero.whisper
+        playHeroMoveEroticSfx(st, asset, a.hero, 'basic')
+        render()
         return
       }
       if (actKey === 'move') {
@@ -4289,6 +4459,9 @@
   window.StarCrusade = {
     ROSTER,
     STAGES,
+    ABYSS_TRIAL_STAGE,
+    FOE_TRAITS,
+    ENEMY_BESTIARY,
     CRUSADE_RELICS,
     HERO_TRYSTS,
     ELEM_META,
@@ -4329,6 +4502,7 @@
       createBattle,
       selectTarget,
       squadCounterStats,
+      squadResonances,
       buildActionTimeline,
       findDualUltPartner,
       commanderAct,

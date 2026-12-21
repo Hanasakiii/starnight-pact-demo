@@ -161,8 +161,44 @@
   display: grid;
   place-items: center;
 }
-.cr-sc-art.is-monster img { width: 86%; height: 86%; object-fit: contain; filter: drop-shadow(0 6px 14px #000b) }
-.cr-sc-art.is-hero-boss img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 20% }
+.cr-sc-art.is-monster img, .cr-sc-art.is-hero-boss img {
+  width: 100%; height: 100%; object-fit: cover; object-position: 50% 18%;
+  transition: transform .32s ease;
+}
+.cr-stage-card:hover .cr-sc-art img { transform: scale(1.05) }
+.cr-sc-trait {
+  position: absolute; top: 7px; right: 7px;
+  padding: 2px 7px; border-radius: 99px;
+  background: #24091ee6; border: 1px solid #ff9ec488;
+  font: 700 10px system-ui; color: #ffe5f2;
+}
+.cr-sc-trait.trait-armor { border-color: #82ceff99; color: #dff3ff }
+.cr-sc-trait.trait-fury { border-color: #ff8e6e99; color: #ffe7df }
+.cr-sc-trait.trait-queen { border-color: #ffe08a; color: #fff4d2 }
+
+.cr-abyss-banner {
+  display: grid;
+  grid-template-columns: 88px 1fr auto;
+  gap: 14px;
+  align-items: center;
+  padding: 11px 16px;
+  border-radius: 16px;
+  background:
+    radial-gradient(circle at 12% 50%, #ff3d8838, transparent 48%),
+    linear-gradient(125deg, #431234f2, #1b0923f6);
+  border: 1.5px solid #ff8ec4aa;
+  box-shadow: 0 10px 28px #0008, inset 0 0 24px #ff3d8822;
+}
+.cr-abyss-banner img {
+  width: 88px; height: 96px; border-radius: 12px;
+  object-fit: cover; object-position: 50% 16%;
+  border: 1.5px solid #ffdba0aa;
+  box-shadow: 0 0 18px #ff478566;
+}
+.cr-ab-copy { display: grid; gap: 3px; min-width: 0 }
+.cr-ab-copy small { color: #ff9ec4; font-weight: 800; letter-spacing: .1em; font-size: 10.5px }
+.cr-ab-copy strong { font: 700 16px var(--serif); color: #fff7ec }
+.cr-ab-copy p { margin: 0; font-size: 12px; color: #edd1e1 }
 .cr-sc-code {
   position: absolute; top: 7px; left: 7px;
   padding: 2px 8px; border-radius: 99px;
@@ -576,6 +612,42 @@
 .cr-status-chips em.is-buff { background: #145e43; border: 1px solid #7effbe; color: #eafff5 }
 .cr-status-chips em.is-shield { background: #154e68; border: 1px solid #82ecff; color: #e8fbff }
 .cr-status-chips em.is-lust-debuff { background: #6e1549; border: 1px solid #ff92cc; color: #ffe5f4 }
+.cr-ally-caress-btn {
+  position: absolute; top: 8px; right: 8px; z-index: 4;
+  padding: 2px 8px; border-radius: 99px;
+  background: linear-gradient(120deg, #e0286ce8, #821444e8);
+  border: 1px solid #ffe4a4;
+  font: 700 10px system-ui; color: #fff;
+  box-shadow: 0 0 12px #ff4d88aa;
+  cursor: pointer;
+  transition: transform .15s, box-shadow .15s;
+}
+.cr-ally-caress-btn:hover { transform: scale(1.08); box-shadow: 0 0 18px #ff77aa }
+.cr-unit-art { cursor: pointer }
+.cr-res-pill {
+  padding: 2px 8px; border-radius: 99px;
+  background: #381437d9; border: 1px solid #ffdba077;
+  font: 700 10.5px system-ui; color: #ffe7b3; white-space: nowrap;
+}
+.cr-res-strip {
+  display: flex; flex-wrap: wrap; gap: 7px; margin-top: 7px;
+}
+.cr-res-badge {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 4px 10px; border-radius: 99px;
+  background: linear-gradient(120deg, #4b173de8, #240d2be8);
+  border: 1px solid #ffdba088;
+}
+.cr-res-badge b { font: 700 11.5px var(--serif); color: #ffe39e }
+.cr-res-badge small { font-size: 11px; color: #f2d4e4 }
+.cr-foe-trait-chip {
+  font-style: normal; font: 700 9.5px/1.3 system-ui;
+  padding: 1px 6px; border-radius: 99px;
+  background: #5a133de6; border: 1px solid #ff92c4aa; color: #ffe6f3;
+}
+.cr-foe-trait-chip.trait-armor { background: #173b5ce6; border-color: #82ceffaa; color: #e3f4ff }
+.cr-foe-trait-chip.trait-fury { background: #5e1d18e6; border-color: #ff9472aa; color: #ffe8e0 }
+.cr-foe-trait-chip.trait-queen { background: #5c2b18e6; border-color: #ffe08aaa; color: #fff4d4 }
 .cr-foe-debuff { background: #701930; border: 1px solid #ff92a8; color: #ffe6ec }
 .cr-crosshair {
   position: absolute; width: 76px; height: 76px; border-radius: 50%;
@@ -731,6 +803,56 @@
   55% { transform: translateX(-5px) }
   80% { transform: translateX(3px) }
   100% { transform: translateX(0) }
+}
+.cr-foe-battler {
+  position: relative;
+  width: 100%; height: 100%;
+  display: flex; align-items: center; justify-content: center;
+}
+.cr-foe-battler img {
+  height: 100%; max-width: 94%;
+  aspect-ratio: 3 / 4;
+  object-fit: cover; object-position: 50% 16%;
+  border-radius: 14px;
+  border: 1.5px solid color-mix(in srgb, var(--foe-aura, #ff5d9e) 65%, #ffdba0);
+  box-shadow:
+    0 12px 28px #000d,
+    0 0 26px color-mix(in srgb, var(--foe-aura, #ff5d9e) 42%, transparent);
+  transform-origin: 50% 88%;
+  animation: cr-foe-breathe 4.1s ease-in-out infinite alternate;
+  transition: border-color .3s, box-shadow .3s, filter .3s;
+}
+.cr-foe-aura-ring {
+  position: absolute;
+  inset: auto 14% 4px;
+  height: 16px;
+  border-radius: 50%;
+  background: radial-gradient(ellipse, color-mix(in srgb, var(--foe-aura, #ff5d9e) 55%, transparent), transparent 72%);
+  filter: blur(4px);
+  pointer-events: none;
+}
+@keyframes cr-foe-breathe {
+  from { transform: translateY(2px) scale(1) }
+  to { transform: translateY(-4px) scale(1.024) }
+}
+.cr-enemy-card.is-charging-heavy .cr-foe-battler img,
+.cr-enemy-card.is-charging-heavy .cr-corrupt-queen img {
+  border-color: #ff9a76;
+  box-shadow: 0 12px 30px #000d, 0 0 36px #ff3860bb;
+}
+.cr-enemy-card.is-foe-attacking {
+  animation: cr-foe-lunge .42s cubic-bezier(.22, 1.2, .36, 1);
+}
+@keyframes cr-foe-lunge {
+  0% { transform: translateX(0) scale(1) }
+  30% { transform: translateX(7px) scale(1.02) }
+  62% { transform: translateX(-16px) scale(1.04) }
+  100% { transform: translateX(0) scale(1) }
+}
+.cr-enemy-card.is-broken .cr-foe-battler img {
+  animation-play-state: paused;
+  filter: saturate(.72) brightness(1.1) drop-shadow(0 0 18px #7df9ff);
+  border-color: #8af7ff;
 }
 .cr-corrupt-queen {
   position: relative;
@@ -1446,8 +1568,7 @@ dialog#panel.cr-review-dialog .panel-content {
   justify-content: center;
   align-items: center;
 }
-.cr-vn-figure img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 18% }
-.cr-vn-figure.is-monster img { width: 82%; height: 82%; object-fit: contain }
+.cr-vn-figure img, .cr-vn-figure.is-monster img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 16% }
 .cr-vn-figure em {
   position: absolute; bottom: 8px; left: 10px; right: 10px;
   padding: 3px 10px; border-radius: 99px; text-align: center;
@@ -2017,6 +2138,46 @@ dialog#panel.cr-review-dialog .panel-content {
 .cr-gal-tchip b { font: 700 12px var(--serif); color: #fff6ea; white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
 .cr-gal-tchip small { font-size: 10px; color: #e6bfd3 }
 
+.cr-gal-bestiary {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 11px;
+}
+.cr-gal-mcard {
+  border-radius: 13px;
+  overflow: hidden;
+  background: #15081cf0;
+  border: 1px solid #f3bed536;
+  display: flex;
+  flex-direction: column;
+}
+.cr-gal-mart {
+  position: relative;
+  aspect-ratio: 3 / 4;
+  overflow: hidden;
+  background: #100414;
+}
+.cr-gal-mart img {
+  width: 100%; height: 100%; object-fit: cover; object-position: 50% 16%;
+  transition: transform .32s ease;
+}
+.cr-gal-mcard:hover .cr-gal-mart img { transform: scale(1.05) }
+.cr-gal-mstage {
+  position: absolute; top: 7px; left: 7px;
+  padding: 2px 7px; border-radius: 99px;
+  background: #15061ad9; border: 1px solid #ffdba077;
+  font: 700 10px system-ui; color: #ffe29e;
+}
+.cr-gal-mart .cr-foe-trait-chip {
+  position: absolute; right: 7px; bottom: 7px;
+}
+.cr-gal-mbody {
+  padding: 8px 10px 10px;
+  display: grid; gap: 3px;
+}
+.cr-gal-mbody strong { font: 700 13px var(--serif); color: #fff7ee }
+.cr-gal-mbody p { margin: 0; font-size: 11px; line-height: 1.4; color: #dec1d2 }
+
 /* 多视口自适应（超宽屏 / 标准桌面 / 方屏 820×820 / 手机竖屏 390×844 / 矮横屏 844×390） */
 @media (max-width: 1020px) {
   .cr-proto-hero, .cr-gacha-stage, .cr-harem-detail, .cr-command-dock, .cr-gal-hero { grid-template-columns: 1fr }
@@ -2025,7 +2186,9 @@ dialog#panel.cr-review-dialog .panel-content {
   .cr-sq-slots { grid-template-columns: 1fr }
   .cr-relic-rack { grid-template-columns: repeat(2, minmax(0, 1fr)) }
   .cr-gal-videos { grid-template-columns: repeat(2, minmax(0, 1fr)) }
-  .cr-gal-cgs { grid-template-columns: repeat(3, minmax(0, 1fr)) }
+  .cr-gal-cgs, .cr-gal-bestiary { grid-template-columns: repeat(3, minmax(0, 1fr)) }
+  .cr-abyss-banner { grid-template-columns: 76px 1fr }
+  .cr-abyss-banner .ctl { grid-column: 1 / -1; width: 100%; justify-content: center }
 }
 @media (max-width: 650px) {
   .mode-crusade .toolgroup h2 { max-width: 150px; overflow: hidden }
@@ -2063,7 +2226,9 @@ dialog#panel.cr-review-dialog .panel-content {
   .cr-unlock-banner div { min-width: calc(100% - 76px) }
   .cr-unlock-banner .ctl { width: 100%; justify-content: center }
   .cr-gal-videos, .cr-gal-bosses { grid-template-columns: 1fr }
-  .cr-gal-cgs { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px }
+  .cr-gal-cgs, .cr-gal-bestiary { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px }
+  .cr-abyss-banner { grid-template-columns: 64px 1fr; padding: 10px 12px; gap: 10px }
+  .cr-abyss-banner img { width: 64px; height: 76px }
   .cr-hd-detail, .cr-harem-detail { padding: 13px 14px }
   .cr-hd-art { height: 315px }
   .cr-boudoir-theater { padding: 10px 12px 14px; overflow-y: auto }

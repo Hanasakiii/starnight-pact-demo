@@ -122,6 +122,23 @@ test('20 位五属性成年伙伴、12 套 UR/SSR 100%全员闺房褪衣 CG、6 
   assert.equal(outfitNodes, 12, '12 处随进度解锁私密闺房装扮节点')
   assert.equal(videoNodes, 6, '6 处随进度触发实机 MP4 剧情视频节点')
   assert.equal(surrenderNodes, 4, '4 位女性首领战后臣服调教节点')
+
+  // 验证全 20 款新暗黑成人奇幻敌军立绘（12 关主怪 + 前排护卫 + 深渊蛛皇试炼）100% 存在且无缺失
+  assert.equal(StarCrusade.ENEMY_BESTIARY.length, 20, '必须包含 20 种暗黑成人奇幻敌军图鉴立绘')
+  for (const m of StarCrusade.ENEMY_BESTIARY) {
+    const mUrl = new URL(`assets/${m.art}`, here)
+    assert.ok(existsSync(mUrl), `新敌军立绘 assets/${m.art} 必须存在`)
+    assert.ok(statSync(mUrl).size > 15000, `新敌军立绘 assets/${m.art} 必须为有效高清 WebP`)
+  }
+  for (const s of StarCrusade.STAGES) {
+    if (!s.bossHeroId) {
+      assert.ok(s.enemyArt && existsSync(new URL(`assets/${s.enemyArt}`, here)), `关卡 ${s.code} 主怪必须挂载高清暗黑奇幻立绘`)
+    }
+    if (s.vanguard) {
+      assert.ok(s.vanguard.enemyArt && existsSync(new URL(`assets/${s.vanguard.enemyArt}`, here)), `关卡 ${s.code} 前排护卫必须挂载高清暗黑奇幻立绘`)
+    }
+  }
+  assert.ok(existsSync(new URL(`assets/${StarCrusade.ABYSS_TRIAL_STAGE.enemyArt}`, here)), '深渊蛛皇试炼立绘必须存在')
 })
 
 test('多目标战斗深度：战前抉择增益、团长免费调情秘术、破盾姐妹双飞追击、女皇战损褪衣与爆衣奥义', () => {
@@ -222,6 +239,16 @@ test('多目标战斗深度：战前抉择增益、团长免费调情秘术、�
   assert.equal(rDual.cutin.isDual, true, '双姝合欢奥义必须触发双女主同屏交叠爆衣特写')
   assert.equal(b3.allies[0].lust, 0)
   assert.ok(b3.allies[1].lust <= 18, '合欢奥义消耗搭档 100% 绯欲（若破盾触发双飞追击则回收 +18% 绯欲）')
+
+  // 7. 验证后宫侍寝羁绊共鸣 + 定向点选女伴【爱抚催情】促成双姝合欢
+  const resInfo = StarCrusade.engine.squadResonances([4, 9, 2]) // 双UR + 三异色 + 攻守兼备
+  assert.equal(resInfo.list.length, 3, '焰姬+莉莉丝+璃歌应同时激活百花争艳、后宫礼赞与女皇临朝 3 项共鸣')
+  b3.cmdUsedThisRound = false
+  b3.cmdCd.caress = 0
+  b3.allies[2].lust = 70
+  const rTargetedCaress = engine.commanderAct(b3, 'caress', 2)
+  assert.equal(rTargetedCaress.ok, true)
+  assert.equal(b3.allies[2].lust, 100, '定向宠幸 3 号位女伴应直接将其绯欲从 70% 推至 100%')
 })
 
 test('全 12 关多目标自动战斗（含团长秘术 AI 协同）与等级成长曲线验证', () => {
