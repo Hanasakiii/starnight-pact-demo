@@ -334,7 +334,7 @@
 
 /* 技能释放中央浮动横幅（借鉴《星契回廊》技能名牌） */
 .cr-skill-callout {
-  position: absolute; top: 72px; left: 50%; transform: translateX(-50%);
+  position: absolute; top: 96px; left: 50%; transform: translateX(-50%);
   z-index: 12; pointer-events: none;
   display: inline-flex; align-items: center; gap: 8px;
   padding: 5px 16px; border-radius: 99px;
