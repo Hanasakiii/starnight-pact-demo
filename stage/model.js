@@ -22,6 +22,7 @@ export function wardrobe(id,look){
  if(parts)return parts
  const hair=['','luna','sea','snow','blaze'][id]
  if(look==='bunny')return ['frame','face'+id,hair,...(id===3?['fox']:['bunny_ears']),...(id===2?['lily']:[]),'bunny']
+ if(look==='towel')return ['frame','face'+id,hair,...(id===3?['fox']:id===2?['lily']:[]),'towel']
  const set=look==='night'?'night':look==='gala'?'gala':['','hunt','ocean','spirit','dragon'][id]
  return ['frame','face'+id,hair,...(id===3?['fox']:id===2?['lily']:[]),set,...(set==='night'?[['','chiffon','mist','crimson','chiffon'][id]]:[])]
 }
@@ -91,10 +92,13 @@ export async function createHero(id,look){
   for(const sk of skins)sk.dispose()
   root.clear()
  }
- // Cache corrective morph slots once. Facial expressions have a different rig.
- const folds=parts.filter(p=>p!==face&&p.morphTargetDictionary)
+ // Cache corrective morph slots once. Facial expressions & towel-peel morphs have a different rig.
+ const peelLayer=parts.find(p=>p.morphTargetDictionary?.peelA!==undefined)
+ const veilParts=parts.filter(p=>['chiffon','mist','crimson'].includes(p.userData.pack))
+ const canPeel=!!(peelLayer||veilParts.length)
+ const folds=parts.filter(p=>p!==face&&p!==peelLayer&&p.morphTargetDictionary)
  for(const layer of folds)layer.userData.folds=Object.entries(layer.morphTargetDictionary)
- const hero={root,joints,face,folds,parts,skins,names,materials,used,id,look,dispose}
+ const hero={root,joints,face,folds,peelLayer,veilParts,canPeel,peeled:0,parts,skins,names,materials,used,id,look,dispose}
  // Keep the fitted character available even if an optional weapon is missing.
  const [arm,pet]=await Promise.all([
   armament(id).catch(err=>{console.warn('使用备用兵装',err);return null}),

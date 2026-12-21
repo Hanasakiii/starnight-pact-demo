@@ -9,6 +9,7 @@ const swatches = {
  amethystJ:['amethystJ','trim'],lagoon:['lagoon','lagoon'],blaze:['lagoon','blaze'],ivory:['ivory','fur'],
  gold:[null,'metal','#ffd281'],garnet:[null,'metal','#dd2459'],aqua:[null,'metal','#3bcfdf'],pearl:[null,'metal','#fff8ee'],
  obsidian:[null,'obsidian','#21070f'],bunnySuit:['bunny_suit','bunnySuit'],bunnyEar:['bunny_suit','bunnyEar'],bunnySock:['bunny_sock','bunnySock'],
+ towelSilk:['towel_silk','towelSilk'],
  blossom:['blossom','trim'],jewel:['blossom','metal'],ribbon:['knot','trim'],
  silk:['silk','silk'],sash:['sash','sash'],soles:['soles','shoe'],stocking:['soles','sock'],
  corset:['corset','midnight'],boot:['boot','midnight'],nylon:['stocking','nylon'],sleeve:['sleeve','midnight'],
@@ -21,7 +22,7 @@ export function texture(name){
  if(tex.has(name))return tex.get(name)
  const reading=new T.TextureLoader().loadAsync(window.media?.[name]||'assets/'+name)
  .then(map=>{
-  map.colorSpace=(name==='detail.png'||Object.values(stitchMaps).includes(name))?T.NoColorSpace:T.SRGBColorSpace
+  map.colorSpace=(name==='detail.png'||name==='dewdrops.webp'||Object.values(stitchMaps).includes(name))?T.NoColorSpace:T.SRGBColorSpace
   map.wrapS=map.wrapT=T.RepeatWrapping
   map.flipY=false
   map.anisotropy=4
@@ -51,6 +52,7 @@ const dye = {
  bunnySuit:'d=d*(.52+.62*l)+vec3(.28,.19,.24)*pow(sheen,22.)+vec3(.36,.28,.32)*pow(sheen,56.);',
  bunnyEar:'d=mix(d*(.55+.58*l),vec3(.98,.76,.82),.32*smoothstep(.45,.85,l))+vec3(.22,.16,.20)*pow(sheen,24.);',
  bunnySock:'d=d*.34+vec3(.095,.052,.115);',
+ towelSilk:'diffuseColor.a=clamp(diffuseColor.a-.04-.17*dew,.54,.96); d=d*(.84+.22*l)+vec3(.20,.15,.18)*pow(sheen,26.);',
  silk:'d=mix(vec3(.009,.011,.044)+l*vec3(.33,.42,.69),d, smoothstep(.10,.36,l));',
  sash:'d=mix(vec3(.046,.034,.136)+l*vec3(.3,.4,.58),d, smoothstep(.20,.36,l));',
  shoe:'d+=vec3(.027,.018,.063);',
@@ -71,39 +73,47 @@ export async function fabric(key,id,look,used){
  const alpha=['lace','mantle','cord','lily','hair','lagoon','blaze','violet','silk','foam','nylon','bunnySock'].includes(kind)
  if(file)used.add(file+'.webp')
  if(detail)used.add('detail.png')
+ if(skin)used.add('dewdrops.webp')
  const motifName=stitchMaps[key]
  if(motifName)used.add(motifName)
- const [map,mask,motif]=await Promise.all([file?texture(file+'.webp'):null,detail?texture('detail.png'):null,motifName?texture(motifName):null])
+ const [map,mask,motif,dewMap]=await Promise.all([file?texture(file+'.webp'):null,detail?texture('detail.png'):null,motifName?texture(motifName):null,skin?texture('dewdrops.webp'):null])
  const satin=['','#682488','#fff3de','#a10a22','#7d0a1e'][id]||'#682488'
  const bunnyTint=['','#461b68','#f5ebe2','#8d1129','#2a0711'][id]||'#461b68'
+ const towelTint=['','#f4e6ff','#eaf9ff','#ffe6ef','#ffe3e6'][id]||'#f4e6ff'
  const custom={
   lace:['','#643474','#f9ecd6','#901327','#700d20'][id]||'#643474',satin,
   lining:satin,sheer:['','#3b1b54','#ffeada','#831128','#520918'][id]||'#3b1b54',
-  bunnySuit:bunnyTint,bunnyEar:bunnyTint
+  bunnySuit:bunnyTint,bunnyEar:bunnyTint,towelSilk:towelTint
  }
- const sheer=kind==='sheer'
+ const sheer=kind==='sheer',wetTowel=kind==='towelSilk'
  const m=new T.MeshLambertMaterial({
-   color:custom[kind]||tint||0xffffff,map,alphaMap:mask,side:face||skin||sheer?T.FrontSide:T.DoubleSide,alphaTest:alpha?.33:0,opacity:detail?.64:sheer?.46:1,
-   depthWrite:!detail&&!sheer,transparent:detail||sheer
+   color:custom[kind]||tint||0xffffff,map,alphaMap:mask,side:face||skin||sheer||wetTowel?T.FrontSide:T.DoubleSide,alphaTest:alpha?.33:0,opacity:detail?.64:sheer?.46:1,
+   depthWrite:!detail&&!sheer,transparent:detail||sheer||wetTowel
  })
  m.name=key
  m.userData.emotion={value:0}
  m.userData.dew={value:.24}
+ m.userData.crest={value:['bunny','towel','night'].includes(look)?.52:0}
  m.userData.locationLight={value:new T.Vector3(1,1,1)}
  m.userData.edgeLight={value:new T.Vector3(0,0,0)}
- m.customProgramCacheKey=()=>(motifName||kind)+'-v2'
+ m.customProgramCacheKey=()=>(motifName||kind)+'-v3'
  m.onBeforeCompile=(s)=>{
   s.uniforms.rouge=m.userData.emotion
   s.uniforms.dew=m.userData.dew
+  s.uniforms.crest=m.userData.crest
   s.uniforms.locationLight=m.userData.locationLight
   s.uniforms.edgeLight=m.userData.edgeLight
   s.fragmentShader='uniform vec3 locationLight, edgeLight;\n'+s.fragmentShader
+  if(dewMap){
+    s.uniforms.dewTex={value:dewMap}
+    s.fragmentShader='uniform sampler2D dewTex;\n'+s.fragmentShader
+  }
   if(motif){
     s.uniforms.goldwork={value:motif}
     s.fragmentShader='uniform sampler2D goldwork;\n'+s.fragmentShader
   }
   s.vertexShader='attribute float occlusion; varying float aoFactor; varying vec3 localV;\n'+s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n aoFactor = occlusion; localV = position;')
-  s.fragmentShader='varying float aoFactor; varying vec3 localV; uniform float rouge, dew;\n'+s.fragmentShader.replace('#include <opaque_fragment>',`
+  s.fragmentShader='varying float aoFactor; varying vec3 localV; uniform float rouge, dew, crest;\n'+s.fragmentShader.replace('#include <opaque_fragment>',`
    vec3 v=normalize(vViewPosition);
    vec3 N=normalize(normal);
    float nL=dot(N,normalize(vec3(-.42,.71,.74)));
@@ -131,11 +141,17 @@ export async function fabric(key,id,look,used){
     ramp=mix(ramp,vec3(1.015,.954,.933),.71);
     d=mix(d,d*vec3(1.04,.7,.72),rouge*max(0.,d.r-d.b+.06)*2.);
     outgoingLight=d*ramp+vec3(1.,.89,.86)*pow(sheen,58.)*.11*dew; `:skin?`
+    vec3 dm=texture2D(dewTex,vMapUv).rgb;
+    float drop=smoothstep(.08,.62,dm.r)*smoothstep(.26,.92,dew);
+    float markMask=clamp(dm.g+dm.b,0.,1.)*crest;
+    vec3 markCol=mix(vec3(.24,.03,.11),vec3(1.,.24,.58),smoothstep(.05,.65,dm.g));
     float chestFlush=smoothstep(1.15,1.31,localV.y)*(1.-smoothstep(1.43,1.52,localV.y))*smoothstep(.01,.13,localV.z);
     d=mix(d,d*vec3(1.04,.77,.79),rouge*chestFlush*.58);
+    d=mix(d,markCol,markMask*.86);
     ramp=mix(vec3(.82,.54,.56),vec3(1.068,.986,.97),.47*shade+.53*smoothstep(-.71,.72,nL));
     float wetGlint=pow(sheen,54.)*.34+pow(max(0.,dot(N,normalize(vec3(-.28,.64,.71)))),70.)*.26;
-    outgoingLight=d*ramp+vec3(1.,.59,.47)*pow(sheen,38.)*.073+vec3(1.,.91,.88)*wetGlint*dew*(1.-clamp(aoFactor*.65,0.,.6))+rim*edge*(.075+.062*dew); `:metal?`
+    float dropSpec=(pow(sheen,24.)*.78+pow(max(0.,dot(N,normalize(vec3(-.32,.68,.66)))),32.)*.64+.22*edge)*drop;
+    outgoingLight=d*ramp+vec3(1.,.59,.47)*pow(sheen,38.)*.073+vec3(1.,.91,.88)*wetGlint*dew*(1.-clamp(aoFactor*.65,0.,.6))+vec3(1.,.96,.95)*dropSpec+vec3(.95,.18,.52)*dm.g*crest*(.22+.28*dew)+rim*edge*(.075+.062*dew); `:metal?`
     float env= .35+.40*shade+.25*max(.0,N.y);
     env+=.86*pow(max(.0,cos(9.*N.y+.65)),12.);
     outgoingLight=d*env*vec3(1.4,1.10,.96)+.72*pow(sheen,17.)+vec3(.24,.13,.03)*edge; `:hair?`

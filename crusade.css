@@ -1652,6 +1652,7 @@
 
 .cr-foe-stage {
   position: relative;
+  container-type: inline-size;
   flex: 1;
   min-height: 170px;
   margin: 0 -11px;
@@ -4743,6 +4744,17 @@ dialog#panel.cr-review-dialog .panel-content {
 .cr-part-hotspots.is-body-anchored .cr-part-hotspot:hover:not(:disabled) {
   transform: translateY(-50%) scale(1.06);
 }
+@container (max-width: 470px) {
+  .cr-part-hotspots.is-body-anchored .cr-part-hotspot {
+    left: auto;
+    right: -6px;
+    padding: 4px 8px;
+    font-size: 11px;
+  }
+  .cr-part-hotspots.is-body-anchored .cr-part-hotspot::before {
+    display: none;
+  }
+}
 .cr-part-hotspot {
   display: inline-flex;
   align-items: center;
@@ -4959,6 +4971,9 @@ dialog#panel.cr-review-dialog .panel-content {
   .cr-onehand-row { grid-template-columns: 1fr; gap: 8px }
 }
 @media (max-width: 600px) {
+  .cr-battle-feed-row { flex-direction: column; gap: 4px; margin-bottom: 2px }
+  .cr-battle-feed-row .cr-combat-ticker,
+  .cr-battle-feed-row .cr-tactic-tip-bar { width: 100%; flex: none }
   .cr-fsh-target { grid-template-columns: 1fr }
   .cr-fsh-poster { height: 185px }
   .cr-btop .cr-av-rail,
@@ -5891,7 +5906,8 @@ button.cr-relic-slot:hover {
   gap: 4px;
 }
 .is-tabbed-gallery .cr-gal-vbody p {
-  -webkit-line-clamp: 1;
+  -webkit-line-clamp: 2;
+  min-height: 2.8em;
 }
 @media (min-width: 1180px) {
   .cr-gal-cgs.is-compact-12 {

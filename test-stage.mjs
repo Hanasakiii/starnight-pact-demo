@@ -17,13 +17,13 @@ globalThis.fetch=async path=>new Response(read(root+path))
 T.TextureLoader.prototype.loadAsync=async path=>{assert.ok(existsSync(root+path),path);return new T.Texture()}
 const vector=()=>new T.Vector3()
 let samples=0,variants=0,triangles=0,flips=0
-for (const id of [1,2,3,4])for(const look of ['field','night','bunny',...(id===1?['gala']:[])]){
+for (const id of [1,2,3,4])for(const look of ['field','night','bunny','towel',...(id===1?['gala']:[])]){
  const h=await createHero(id,look)
  const joints=h.joints
  const feet=['Foot_L','Foot_R'].map(k=>joints[k].userData.rest)
  const dict=h.face.morphTargetDictionary
  assert.equal(Object.keys(dict).length,9)
- const fitted=(id===3&&look!=='bunny')||((id===1||id===4)&&look==='night')
+ const fitted=(id===3&&look!=='bunny'&&look!=='towel')||((id===1||id===4)&&look==='night')
  assert.equal(!!h.folds.length,fitted)
  assert.ok(!h.folds.includes(h.face))
  const bending=new Set()
@@ -109,6 +109,15 @@ for (const id of [1,2,3,4])for(const look of ['field','night','bunny',...(id===1
  assert.deepEqual(lights.locationLight.value.toArray(),[1,1,1])
  assert.deepEqual(lights.edgeLight.value.toArray(),[0,0,0])
  assert.ok(h.materials.skin.userData.dew.value>=0.2)
+ if(look==='night'||look==='towel'){
+  assert.equal(h.canPeel,true,'寝衣与私汤浴巾支持微褪/褪纱互动')
+  animate(h,{time:1.0,age:0,act:'idle',mood:'shy',peel:true},0.016,true)
+  assert.equal(h.peeled,1)
+  if(look==='towel')assert.equal(h.peelLayer.morphTargetInfluences[h.peelLayer.morphTargetDictionary.peelA],1)
+  if(look==='night')assert.ok(h.veilParts.every(vp=>!vp.visible))
+  animate(h,{time:1.0,age:0,act:'idle',mood:'neutral',peel:false},0.016,true)
+  if(look==='night')assert.ok(h.veilParts.every(vp=>vp.visible))
+ }else assert.equal(h.canPeel,false)
  // Verify interactive bust spring jiggle responds on live frame & zeroes on photo freeze
  animate(h,{time:1.2,age:0,act:'idle',mood:'neutral'},0.016,false)
  const restBustX=joints.Breast_L.rotation.x

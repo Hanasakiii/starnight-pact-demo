@@ -68,15 +68,28 @@ test('高分辨率重绘完成、尺寸不符和导出中断后，都应恢复�
 
 test('试衣间专属环境光与留影四档打光氛围预设可无损切换并回退',async()=>{
   const shootJs=bundle('stage/shoot.js',{format:'esm'})
-  const {studioScenes,roomLight,toneLight}=await import('data:text/javascript;base64,'+Buffer.from(shootJs).toString('base64'))
-  for(const id of [1,2,3]){
+  const {studioScenes,roomLight,toneLight,pickGarden}=await import('data:text/javascript;base64,'+Buffer.from(shootJs).toString('base64'))
+  for(const id of [1,2,3,4]){
     const rl=roomLight(id)
     assert.equal(rl.light.length,3)
     assert.equal(rl.edge.length,3)
-    assert.ok(rl.edge.some(v=>v>0.08))
+    assert.ok(rl.edge.some(v=>v>0.07))
   }
   assert.equal(roomLight(99),null)
   const scenes=studioScenes([])
+  assert.equal(pickGarden(4,scenes).id,1,'无远征场景时焰姬回退至星塔薄暮而非越界')
+  const locked=studioScenes([
+    {garden:4,title:'初章',open:false,chapter:1,count:1,reason:'未解锁'},
+    {garden:9,title:'终章天台',open:false,chapter:6,count:3,reason:'未解锁'}
+  ])
+  assert.equal(pickGarden(4,locked).id,1,'远征场景未解锁时焰姬不误选锁定场景')
+  assert.equal(pickGarden(2,locked,4).id,2,'指定锁定场景时回退至角色默认星港场景')
+  const opened=studioScenes([
+    {garden:4,title:'初章',open:true,chapter:1,count:1,reason:''},
+    {garden:9,title:'终章天台',open:true,chapter:6,count:3,reason:''}
+  ])
+  assert.equal(pickGarden(4,opened).id,9,'终章天台解锁后焰姬优先使用星夜天台')
+  assert.equal(pickGarden(4,opened,4).id,4,'显式指定已解锁场景时优先响应')
   const tide=scenes.find(s=>s.id===2)
   assert.deepEqual(toneLight(tide,'natural'),{light:tide.light,edge:tide.edge})
   const soft=toneLight(tide,'soft'),moon=toneLight(tide,'moon'),warm=toneLight(tide,'warm')

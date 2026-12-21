@@ -306,13 +306,23 @@ const Wardrobe = (() => {
     return suit.choices.filter((c) => st.viewed?.[c[5]]).length
   }
   const extra3d = {
-    1: { bunny: { name: '暗夜兔女郎', location: '绯夜贵宾厅', unlock: 'crusade' } },
-    2: { bunny: { name: '珍珠兔女郎', location: '潮汐私汤厅', unlock: 'crusade' } },
-    3: { bunny: { name: '绯狐兔女郎', location: '月见秘阁', unlock: 'crusade' } },
+    1: {
+      bunny: { name: '暗夜兔女郎', location: '绯夜贵宾厅', unlock: 'crusade' },
+      towel: { name: '星泉湿纱浴巾', location: '星夜私汤', unlock: 'crusade' },
+    },
+    2: {
+      bunny: { name: '珍珠兔女郎', location: '潮汐私汤厅', unlock: 'crusade' },
+      towel: { name: '潮汐凝露浴巾', location: '月白私汤', unlock: 'crusade' },
+    },
+    3: {
+      bunny: { name: '绯狐兔女郎', location: '月见秘阁', unlock: 'crusade' },
+      towel: { name: '绯汤花影浴巾', location: '红叶温泉', unlock: 'crusade' },
+    },
     4: {
       field: { name: '黑金龙皇装', location: '黑曜王座' },
       night: { name: '赤龙寝衣', location: '绯纱龙榻' },
       bunny: { name: '赤金兔女郎', location: '魅夜贵宾厅', unlock: 'crusade' },
+      towel: { name: '熔泉绯雾浴巾', location: '赤龙秘汤', unlock: 'crusade' },
     },
   }
   function keys3d(id) {
@@ -338,9 +348,9 @@ const Wardrobe = (() => {
   }
   function picture3d(asset, id, look, variant = 'portrait') {
     if (plates[id + '-' + look]) return picture(asset, id, look, variant)
-    if (look === 'bunny') {
+    if (look === 'bunny' || look === 'towel') {
       const pos = variant === 'thumb' ? '50% 6%' : '50% 10%'
-      return `<img class="look-art ${variant}" style="--ratio:0.711;width:100%;height:100%;object-fit:cover;object-position:${pos}" src="${asset('bunny' + id + '.webp')}" alt="">`
+      return `<img class="look-art ${variant}" style="--ratio:0.711;width:100%;height:100%;object-fit:cover;object-position:${pos}" src="${asset(look + id + '.webp')}" alt="">`
     }
     if (id === 4) {
       const file = look === 'night' && typeof window !== 'undefined' && window.StarCrusade?.loadState?.()?.outfits?.includes('boudoir4.webp')

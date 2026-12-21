@@ -357,6 +357,9 @@
 }
 .has-four-heroes .fit-rack {gap:8px}
 .has-four-heroes .fit-rack button {height:clamp(52px,8.4vh,74px);font-size:clamp(14px,1.22vw,19px)}
+.has-four-heroes .fit-rack:has(button:nth-child(5)) {gap:6px}
+.has-four-heroes .fit-rack:has(button:nth-child(5)) button {height:clamp(46px,7.1vh,64px);font-size:clamp(13.5px,1.15vw,18px)}
+.has-four-heroes .fit-tips {margin:1.8vh auto 1.4vh}
 .fit-people button[aria-pressed=true] {opacity:1;color:#ffdd9c;}
 .fit-people button[aria-pressed=true] span {border-color:#ffdaa0;box-shadow:0 0 0 2px #5c232a,0 0 0 3.4px #ffdaa0,0 0 19px #ff6e8b92;}
 .fit-rack {display:grid;gap:10px}
@@ -407,6 +410,7 @@
  .fit-people span {width:clamp(30px,4.3dvh,44px)}
  .fit-rack {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
  .fit-rack button {padding:0 6px 0 0;gap:0;font-size:13px;height:clamp(44px,6.2dvh,64px);position:relative}
+ .fit-rack:has(button:nth-child(5)) button {height:clamp(39px,5.3dvh,54px);font-size:12.5px}
  .fit-rack i {width:46%}
  .fit-rack small,.fit-rack .i,.fit-tips {display:none}
  .fit-rack:has(button:nth-child(3)) span {max-width:none;margin-left:-10%}
@@ -428,6 +432,10 @@
   .fit-ur-tag {font-size:7.5px;line-height:11px;padding:0 3px;right:0;bottom:-1px}
   .fit-rack,.has-four-heroes .fit-rack {gap:5px}
   .fit-rack button,.has-four-heroes .fit-rack button {height:38px;font-size:13.5px}
+  .has-four-heroes .fit-rack:has(button:nth-child(4)) {grid-template-columns:repeat(2,minmax(0,1fr))}
+  .has-four-heroes .fit-rack:has(button:nth-child(4)) button {height:36px;font-size:12.5px;padding-right:4%}
+  .has-four-heroes .fit-rack:has(button:nth-child(4)) i {width:40%}
+  .has-four-heroes .fit-rack:has(button:nth-child(4)) span {margin-left:-8%;white-space:nowrap}
   .fit-apply {margin-top:6px;height:36px;font-size:14px}
   .showroom .star-tools {bottom:6px}
   .showroom .star-view,.showroom .star-pins {bottom:32px}
@@ -501,16 +509,16 @@
 @media(max-width:610px),(max-aspect-ratio:.83) {
  .stage-edge {width:max(111%,calc(var(--wide) * var(--stage-height,50dvh)));height:102px}
 }
-.star-head .star-call,.star-head .star-dew{
+.star-head .star-call,.star-head .star-dew,.star-head .star-peel{
   display:none;align-items:center;gap:5px;justify-content:center;
   background:var(--glass);border:var(--rim);color:#ffe5b5;box-shadow:0 2px 11px #210e2448;
   padding:7px 14px;border-radius:24px;backdrop-filter:blur(10px);font:600 15px var(--serif)
 }
-.on-model .star-head .star-call,.on-model .star-head .star-dew{display:flex}
-.star-head .star-call[hidden]{display:none}
-.star-head .star-call:hover,.star-head .star-dew:hover{background:#561d37d4}
-.star-head .star-dew[aria-pressed="true"]{color:#4a1d2e;background:linear-gradient(180deg,#ffe9cf,#f4a6b8);border-color:#fff0d4;box-shadow:0 0 16px #ff769880}
-.star-call svg,.star-dew svg{width:18px}
+.on-model .star-head .star-call,.on-model .star-head .star-dew,.on-model .star-head .star-peel{display:flex}
+.star-head .star-call[hidden],.star-head .star-peel[hidden]{display:none}
+.star-head .star-call:hover,.star-head .star-dew:hover,.star-head .star-peel:hover{background:#561d37d4}
+.star-head .star-dew[aria-pressed="true"],.star-head .star-peel[aria-pressed="true"]{color:#4a1d2e;background:linear-gradient(180deg,#ffe9cf,#f4a6b8);border-color:#fff0d4;box-shadow:0 0 16px #ff769880}
+.star-call svg,.star-dew svg,.star-peel svg{width:18px}
 .star-heart-pop{
   position:absolute;pointer-events:none;z-index:8;
   color:#ff7a9e;text-shadow:0 0 12px #ff3c78,0 1px 2px #240615;
@@ -523,7 +531,7 @@
   100%{opacity:0;transform:translate(-50%,-185%) scale(.92)}
 }
 @media(max-width:610px),(max-aspect-ratio:.83){
-  .star-head .star-call,.star-head .star-dew{flex-direction:column;order:2;gap:0;font:600 12px system-ui;padding:7px 5px;border-radius:18px}
-  .star-head .star-call svg,.star-head .star-dew svg{width:17px;height:18px;margin-bottom:1px}
+  .star-head .star-call,.star-head .star-dew,.star-head .star-peel{flex-direction:column;order:2;gap:0;font:600 12px system-ui;padding:7px 5px;border-radius:18px}
+  .star-head .star-call svg,.star-head .star-dew svg,.star-head .star-peel svg{width:17px;height:18px;margin-bottom:1px}
 }
 

@@ -539,6 +539,16 @@ export function animate(h,state,delta,snap=false){
   const weights=layer.morphTargetInfluences
   for(const [key,index] of layer.userData.folds)weights[index]=folds[key]??0
  }
+ const targetPeel=state.peel?1:0
+ h.peeled=snap||state.photo?targetPeel:blend(h.peeled||0,targetPeel,min(1,delta*7.5))
+ if(h.peelLayer){
+  const d=h.peelLayer.morphTargetDictionary,inf=h.peelLayer.morphTargetInfluences
+  if(d.peelA!==undefined)inf[d.peelA]=h.peeled
+  if(d.peelB!==undefined)inf[d.peelB]=h.peeled
+ }
+ if(h.veilParts?.length){
+  for(const vp of h.veilParts)vp.visible=h.peeled<.45
+ }
 
  addition(h,a)
  bustPhysics(h,a,state,delta,snap)

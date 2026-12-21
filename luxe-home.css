@@ -122,6 +122,8 @@
   display:grid;gap:clamp(18px,3.5dvh,58px);position:absolute;top:48%;left:auto;right:var(--pad);
   width:clamp(258px,22.1vw,472px);bottom:auto;transform:translateY(-50%);text-shadow:none;
 }
+.mode-home #toast{top:max(12px,env(safe-area-inset-top,12px));padding:7px 18px;font-size:13.5px}
+#toast:empty{opacity:0;visibility:hidden}
 .mode-home .port-night{margin:0}
 .az-route {
   width:100%;display:flex;align-items:center;position:relative;height:var(--item);isolation:isolate;
@@ -140,12 +142,12 @@
 .az-main:before{background:linear-gradient(100deg,#e2ac73,ivory)}
 .az-main:after{background:linear-gradient(100deg,#edcfa3 1%,#fff8e5 54%,#ffe9c9);box-shadow:inset 0 0 0 3px #fff4d9,inset 0 0 0 4px #b27b4c6e}
 .oath-emblem{height:110%;width:auto;flex:none;position:relative;filter:drop-shadow(1px 3px 6px #060f2488);transition:transform .36s}
-.az-route>span{margin-left:4%;display:grid;gap:.19em;flex:1;color:#fffaec;white-space:nowrap}
-.az-route b{font:700 clamp(19px,min(1.7vw,3.2dvh),39px)/1.2 var(--serif);letter-spacing:.13em}
-.az-route small{font:400 clamp(12px,1.01vw,21px)/1.4 system-ui;color:#e3e7f4;letter-spacing:.045em}
+.az-route>span{margin-left:4%;min-width:0;overflow:hidden;display:grid;gap:.19em;flex:1;color:#fffaec;white-space:nowrap}
+.az-route b{font:700 clamp(18px,min(1.55vw,3dvh),36px)/1.2 var(--serif);letter-spacing:.1em;overflow:hidden;text-overflow:ellipsis}
+.az-route small{font:400 clamp(11.5px,.98vw,20px)/1.4 system-ui;color:#e3e7f4;letter-spacing:.035em;overflow:hidden;text-overflow:ellipsis}
 .az-main span,.az-main .az-arrow{color:#45222c}
 .az-main small{color:#7f4850}
-.az-route .az-arrow{width:9%;margin:0 5% 0 1%;transition:transform .3s}
+.az-route .az-arrow{width:clamp(16px,7.5%,28px);flex:none;margin:0 4.5% 0 2%;transition:transform .3s}
 .az-date{--stone:#662f48}
 .az-night{--stone:#25295a}
 .mode-home .port-ctrls{
@@ -646,6 +648,7 @@ body.is-lite-fx .mode-home .port .boudoir-candle{
  .mode-home .port.is-ensemble .port-side{
    grid-template-columns:repeat(3,minmax(0,1fr));--item:10.5dvh;gap:5px;
  }
+ .mode-home #toast{left:41%;top:max(8px,env(safe-area-inset-top,8px));padding:4px 12px;font-size:11.5px;max-width:min(44vw,370px)}
  .mode-home .port.is-ensemble .az-route b{font-size:clamp(11px,2.9dvh,13.5px);letter-spacing:.02em}
  .mode-home .port.is-ensemble .az-route small,.mode-home .port.is-ensemble .az-route .az-arrow{display:none}
 }

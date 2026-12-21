@@ -27,6 +27,7 @@ const glyphs = {
  weapon:'M4 15l5 5m-4 0-2 2m3-5L17 5l5-2-2 5L8 19M5 3l.7 2.4L8 6l-2.3.7L5 9l-.7-2.3L2 6l2.3-.6Z',
  familiar:'M10 3Q11 10 18 11Q11 12 10 19Q9 12 2 11Q9 10 10 3M19 2v6M16 5h6M18 16v6M15 19h6',
  dew:'M12 3C12 3 6 10.2 6 14.5a6 6 0 0 0 12 0C18 10.2 12 3 12 3Zm-2.2 12.2a2.6 2.6 0 0 0 2.4 2.3',
+ peel:'M7 5c3 0 5 2.5 5 5.5S10 16 7 16m10-11c-3 0-5 2.5-5 5.5S14 16 17 16M9 19l3-3 3 3',
  expand:'M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6',
  exit:'M9 3v6H3m18 0h-6V3m0 18v-6h6M3 15h6v6',
 }
@@ -74,7 +75,8 @@ function mount(root,{id,key,name,sfx,previous,asset,places,shootAt}){
    <div class="star-quote" role="status" hidden></div>
    <div class="star-head">
      <button class="star-shot" data-menu="photo" title="进入星港留影">${symbol('camera')}<span>留影</span></button>
-     <button class="star-dew" data-menu="dew" aria-pressed="false" title="切换微汗水光肌肤质感">${symbol('dew')}<span>水光</span></button>
+     <button class="star-dew" data-menu="dew" aria-pressed="false" title="切换微汗水珠与魅魔契约纹章光泽">${symbol('dew')}<span>水光</span></button>
+     <button class="star-peel" data-menu="peel" aria-pressed="false" title="轻解外纱或微褪浴巾" hidden>${symbol('peel')}<span>褪纱</span></button>
      <button class="star-call" data-menu="familiar" aria-label="唤灵 · ${sprites[id]?.name||'灵伴'}" title="唤灵 · ${sprites[id]?.name||'灵伴'}" hidden>${symbol('familiar')}<span>唤灵</span></button>
      <button class="star-expand" data-menu="expand" aria-label="全屏欣赏" title="全屏欣赏">${symbol('expand')}</button>
    </div>
@@ -87,13 +89,18 @@ function mount(root,{id,key,name,sfx,previous,asset,places,shootAt}){
  const q=s=>wrap.querySelector(s)
  const view=q('.star-view'), picker=q('.star-picker'), marks=q('.star-pins'), bubble=q('.star-quote')
  const loader=q('.star-loading'),panel=document.getElementById('panel')
- const state={act:'idle',age:0,time:current?.id===id?current.clock||0:0,handed:-1,voice:0,vel:0,gazeX:0,gazeY:0}
- let alive=true,hero,frame=0,w=0,h=0,now=0,first=true,menu='',pins=false,full=false,dewy=false,touchHeat=0,quoteTimer,tapTimer,viewType='mid',mood='neutral',reactMood=null
+ const state={act:'idle',age:0,time:current?.id===id?current.clock||0:0,handed:-1,voice:0,vel:0,gazeX:0,gazeY:0,peel:false}
+ let alive=true,hero,frame=0,w=0,h=0,now=0,first=true,menu='',pins=false,full=false,dewy=false,peeled=false,touchHeat=0,quoteTimer,tapTimer,viewType='mid',mood='neutral',reactMood=null
  function syncDew(){
    if(!hero)return
-   const level=dewy?0.94:Math.min(0.88,0.24+touchHeat*0.62)
-   for(const m of Object.values(hero.materials))if(m?.userData?.dew)m.userData.dew.value=level
-   hero.touchBlush=touchHeat*0.78
+   const level=dewy?0.94:Math.min(0.90,0.24+touchHeat*0.64+(peeled?0.22:0))
+   const crestBase=['bunny','towel','night'].includes(key)?0.52:0.0
+   const crestLevel=Math.min(1,crestBase+(dewy?0.48:0)+(peeled?0.36:0)+touchHeat*0.42)
+   for(const m of Object.values(hero.materials)){
+     if(m?.userData?.dew)m.userData.dew.value=level
+     if(m?.userData?.crest)m.userData.crest.value=crestLevel
+   }
+   hero.touchBlush=Math.min(0.92,touchHeat*0.78+(peeled?0.24:0))
  }
  function popHeart(px,py){
    if(px===undefined||py===undefined)return
@@ -231,7 +238,7 @@ function mount(root,{id,key,name,sfx,previous,asset,places,shootAt}){
  function closeMenu(){
    menu=''
    if(picker){picker.hidden=true;picker.replaceChildren()}
-   for(const b of buttons)b.setAttribute('aria-pressed',String((b.dataset.menu==='pins'&&pins)||(b.dataset.menu==='dew'&&dewy)))
+   for(const b of buttons)b.setAttribute('aria-pressed',String((b.dataset.menu==='pins'&&pins)||(b.dataset.menu==='dew'&&dewy)||(b.dataset.menu==='peel'&&peeled)))
  }
  function setPins(value){
    if(!marks)return
@@ -250,6 +257,33 @@ function mount(root,{id,key,name,sfx,previous,asset,places,shootAt}){
       hero?.jiggle?.(.45,1)
       return
     }
+    if(key==='peel'){
+      if(!hero?.canPeel)return
+      peeled=!peeled
+      state.peel=peeled
+      q('[data-menu="peel"]')?.setAttribute('aria-pressed',String(peeled))
+      touchHeat=Math.min(1,touchHeat+(peeled?.45:.15))
+      syncDew()
+      hero?.jiggle?.(peeled?.95:.42,1)
+      if(peeled){
+        play('heart',-1,'shy')
+        const peelLines={
+          1:key==='towel'?'浴巾要滑下来了……别盯得那么近，水珠都烫热了……':'外纱都被你解开了……只剩这套紫蕾丝，今晚不许再欺负我。',
+          2:key==='towel'?'呀……私汤浴巾松开了，胸口都被你看光了……':'潮汐薄纱褪掉了……贴身珍珠蕾丝是不是勒得有点紧？',
+          3:key==='towel'?'唔～浴巾滑到这儿可不能再往下扯啦，尾巴都羞直了！':'外褂脱掉啦～只穿酒红蕾丝吊带袜的狐狸，团长喜欢吗？',
+          4:key==='towel'?'胆子不小……连本王的私汤浴巾都敢扯松？过来抱紧。':'黑纱卸了……能看到本王贴身蕾丝的人，这世上只有你一个。'
+        }
+        const line=peelLines[id]||'……只给你一个人看。'
+        notice(name+' · '+(key==='towel'?'湿纱微褪':'轻解外纱'),line)
+        say(line)
+        const voiced=window.StarCrusade?.playLobbyVoice?.(window.G?.audioState?.(),asset,id,4)
+        if(!voiced)sfx?.('page')
+      }else{
+        notice(name+' · 整理衣襟',key==='towel'?'先把浴巾裹好……待会儿回房再随你。':'外纱先披回去一点……心跳还没平复呢。',2400)
+        sfx?.('page')
+      }
+      return
+    }
     if(key==='pins'){closeMenu();return setPins(!pins)}
     setPins(false)
     if(key==='familiar')return meet()
@@ -266,12 +300,12 @@ function mount(root,{id,key,name,sfx,previous,asset,places,shootAt}){
    clearTimeout(tapTimer);clearTimeout(quoteTimer)
    setPins(false)
    bubble.hidden=true
-   const previous={full,type:viewType,target:{...target},time:state.time}
+   const previous={full,type:viewType,target:{...target},time:state.time,peel:peeled}
    setFull(true)
    const leave=()=>{
      photo?.dispose()
      photo=null
-     Object.assign(state,{time:previous.time,voice:0,gazeX:0,gazeY:0})
+     Object.assign(state,{time:previous.time,voice:0,gazeX:0,gazeY:0,peel:previous.peel})
      play('idle')
      viewType=previous.type
      Object.assign(target,previous.target)
@@ -320,7 +354,7 @@ function mount(root,{id,key,name,sfx,previous,asset,places,shootAt}){
    const box=view.getBoundingClientRect()
    const ndc=new T.Vector2((px-box.left)/w*2-1,1-(py-box.top)/h*2)
    cast.setFromCamera(ndc,camera)
-   const picks=cast.intersectObjects(hero.parts,false)
+   const picks=cast.intersectObjects(hero.parts.filter(p=>p.visible),false)
    if(hero.friend?.rack.visible && hero.friend.pivot.scale.x>.5){
      const centre=hero.friend.pivot.getWorldPosition(V())
      const distance=cast.ray.origin.distanceTo(centre)
@@ -420,6 +454,13 @@ function mount(root,{id,key,name,sfx,previous,asset,places,shootAt}){
        ambient(hero,roomLight(id))
        syncDew()
        q('.star-call').hidden=!hero.friend
+       const peelBtn=q('.star-peel')
+       if(peelBtn){
+         peelBtn.hidden=!hero.canPeel
+         peelBtn.querySelector('span').textContent=key==='towel'?'微褪':'褪纱'
+         peelBtn.title=key==='towel'?'微滑湿纱浴巾与高叉裙角':'褪去外层薄纱露出贴身蕾丝吊袜'
+         peelBtn.setAttribute('aria-pressed',String(peeled))
+       }
        // Skinned vertices move beyond the rest-pose bounds during waves.
        // Raycasting still uses actual deformed triangles for the final hit.
        for (const part of hero.parts) part.boundingSphere=new T.Sphere(V(0,1,0),2)

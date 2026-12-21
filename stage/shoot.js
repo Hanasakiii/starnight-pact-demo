@@ -42,6 +42,10 @@ export function studioScenes(places){
     return {id,label,light,edge,chapter,count,locked:!open,reason}
   }))
 }
+export function pickGarden(id,gardens,place){
+  const open=n=>gardens.find(g=>g.id===n&&!g.locked)
+  return open(place)||open(id===4?9:id)||open(1)||gardens[0]
+}
 const instants={wave:1.46,offer:1.72,bow:1.2,dance:2.64,heart:1.71,allure:2.1,weapon:1.8,head:1.01,cheek:1.35,familiar:2.71,idle:1.04}
 export function ambient(hero,scene){
   for(const mat of Object.values(hero.materials)){
@@ -67,17 +71,19 @@ const icon=k=>`<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="c
 export function openShoot({wrap,view,hero,name,asset,symbol,params,sfx,state,target,chooseCamera,zoom,room,leave,resize,places=[],place}){
   const {id}=hero
   const gardens=studioScenes(places)
+  const gardenOf=n=>gardens.find(g=>g.id===n)||gardens[n-1]
   const chosen=gardens.find(g=>g.id===place&&!g.locked)
+  const initial=pickGarden(id,gardens,place)
   const count=Math.ceil(gardens.length/3)
   const pageOf=n=>Math.floor((n-1)/3)
-  let leaf=pageOf(chosen?.id||id)
+  let leaf=pageOf(initial.id)
   const abort=new AbortController()
   const actions=[...params.action.slice(0,-1),['weapon','招式'],...(hero.friend?[['familiar','唤灵']]:[]),['idle','待机']]
   const zone=document.createElement('div')
   const controls=document.createElement('aside')
   const bg=document.createElement('img')
   const paper=document.createElement('dialog')
-  const freeze={act:'idle',mood:'smile',garden:chosen?.id||id,tone:'natural',format:chosen?2:0,camera:'mid',tab:'garden',age:instants.idle}
+  const freeze={act:'idle',mood:'smile',garden:initial.id,tone:'natural',format:chosen?2:0,camera:'mid',tab:'garden',age:instants.idle,peel:!!state.peel}
   let playing=false,dirty=true,disposed=false,pending=false,link='',playhead=-1
   const contact={span:1.12,y:1.7,alpha:0}
   const q=s=>controls.querySelector(s)
@@ -161,11 +167,11 @@ export function openShoot({wrap,view,hero,name,asset,symbol,params,sfx,state,tar
     resize()
   }
   function applyLight(){
-    ambient(hero,toneLight(gardens[freeze.garden-1],freeze.tone))
+    ambient(hero,toneLight(gardenOf(freeze.garden),freeze.tone))
     dirty=true
   }
   function background(){
-    const garden=gardens[freeze.garden-1]
+    const garden=gardenOf(freeze.garden)
     shutter.disabled=true
     error.hidden=true
     applyLight()
@@ -232,7 +238,7 @@ export function openShoot({wrap,view,hero,name,asset,symbol,params,sfx,state,tar
       await new Promise(r=>requestAnimationFrame(r))
       if(disposed)return
       const f=formats[freeze.format]
-      const g=gardens[freeze.garden-1]
+      const g=gardenOf(freeze.garden)
       const toneNote=freeze.tone==='natural'?'':'·'+(tones.find(t=>t[0]===freeze.tone)?.[1]||'')
       const blob=await printPhoto(room,f,bg,focusPoint(f,freeze.garden),contact)
       if(disposed)return
@@ -275,7 +281,7 @@ export function openShoot({wrap,view,hero,name,asset,symbol,params,sfx,state,tar
       if(bg.complete&&bg.naturalWidth)error.hidden=true
     }
     if(shot==='garden'){
-      const garden=gardens[Number(value)-1]
+      const garden=gardenOf(Number(value))
       if(!garden)return
       if(garden.locked){
         error.textContent=garden.label+' · '+garden.reason
@@ -305,7 +311,7 @@ export function openShoot({wrap,view,hero,name,asset,symbol,params,sfx,state,tar
     }
     if(!dirty)return false
     dirty=false
-    Object.assign(state,{photo:true,act:freeze.act,age:freeze.age,mood:freeze.mood,
+    Object.assign(state,{photo:true,act:freeze.act,age:freeze.age,mood:freeze.mood,peel:freeze.peel,
       time:3.83+freeze.age,voice:0,gazeX:0,gazeY:0,vel:0,handed:-1})
     return true
   }

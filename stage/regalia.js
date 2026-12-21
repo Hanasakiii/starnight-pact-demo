@@ -208,7 +208,7 @@ function crown(h){
  }
  for(const s of [-1,1]){
   const arm=s===1?'L':'R'
-  if(id===2 || (id===1&&look==='field'))list.push([joints['Upper_arm_'+arm],cuff(h,s)])
+  if((id===2&&look!=='towel'&&look!=='bunny') || (id===1&&look==='field'))list.push([joints['Upper_arm_'+arm],cuff(h,s)])
   if(id===1&&look==='field')list.push([joints['Lower_arm_'+arm],guard(s)])
   const e=workshop()
   const origin=[s*(id===3?.081:.074),.034,.023]
@@ -226,7 +226,7 @@ function crown(h){
   w.stone([s*.223,-radius,.009],[.0061,.0044,.0088],col)
   list.push([joints['Lower_arm_'+arm],w.finish()])
  }
- if(id===1||look==='night'||id===2||id===4){
+ if(id===1||look==='night'||look==='towel'||id===2||id===4){
   const n=workshop()
   for(const s of [-1,1]){
    n.vein([[s*.059,.301,-.055],[s*.054,.298,-.011],[s*.027,.279,.026],[0,.252,.043]],.00155,gold)
