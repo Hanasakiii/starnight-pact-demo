@@ -592,3 +592,69 @@ test('招式悬停战术预演引擎（previewBattleMove）：精确推算削盾
   const snapAfter = JSON.stringify({ sp: b.sp, mark: b.enemies[1].elemMark, tough: b.enemies[1].toughness })
   assert.equal(snapAfter, snapBefore, 'previewBattleMove 必须为纯函数，绝不篡改真实战斗状态')
 })
+
+test('深渊四大欲望词缀、战中首次破衣闪帧、战后 MVP 贡献结算与顺滑模式存档兼容校验', () => {
+  const { StarCrusade, Archive, cloneInCtx } = loadCrusadeEnv()
+  const { engine } = StarCrusade
+
+  // 1. 零 shadowBlur 性能红线校验
+  const src = readFileSync(new URL('./crusade.js', import.meta.url), 'utf8')
+  assert.equal((src.match(/\.shadowBlur\s*=/g) || []).length, 0, 'crusade.js 必须保持 0 处 shadowBlur 调用以确保 60fps 顺滑渲染')
+
+  // 2. 顺滑模式 (liteFx)、深渊词缀 (abyssAffix)、战术锦囊已读 (seenTips) 持久化且绝不破坏 Archive.pack 主档不变量
+  const st = cloneInCtx(makeMainSave())
+  const cs = StarCrusade.loadState()
+  cs.liteFx = true
+  cs.abyssAffix = 'bare_vow'
+  cs.seenTips = ['tip_s1', 'tip_boss']
+  StarCrusade.saveState(cs)
+  const csReload = StarCrusade.loadState()
+  assert.equal(csReload.liteFx, true)
+  assert.equal(csReload.abyssAffix, 'bare_vow')
+  assert.deepEqual([...csReload.seenTips], ['tip_s1', 'tip_boss'])
+  assert.doesNotThrow(() => Archive.pack(st), '新状态字段绝不可破坏 Archive.pack 校验不变量')
+
+  // 3. 验证深渊四大欲望词缀（丝巢本源 / 淫纹共鸣 / 元素春潮 / 赤裸献祭）战术数值生效
+  assert.equal(StarCrusade.ABYSS_AFFIXES.length, 4)
+  const abyss = StarCrusade.ABYSS_TRIAL_STAGE
+  const bStd = engine.createBattle({ squadIds: [4, 3, 2], stage: abyss, levelFn: () => 18, abyssAffixKey: 'standard' })
+  const bLust = engine.createBattle({ squadIds: [4, 3, 2], stage: abyss, levelFn: () => 18, abyssAffixKey: 'lust_mark' })
+  const bElem = engine.createBattle({ squadIds: [4, 3, 2], stage: abyss, levelFn: () => 18, abyssAffixKey: 'elem_spring' })
+  const bBare = engine.createBattle({ squadIds: [4, 3, 2], stage: abyss, levelFn: () => 18, abyssAffixKey: 'bare_vow' })
+
+  assert.ok(bLust.allies[0].lust >= 50, '【淫纹共鸣】开局全队绯欲至少 50%')
+  const lustBefore = bLust.allies[0].lust
+  engine.act(bLust, 'basic')
+  assert.ok(bLust.allies[0].lust - lustBefore >= 44, '【淫纹共鸣】出手绯欲获取应提升至 ×1.6 (28*1.6=45)')
+
+  assert.equal(bElem.sp, 3, '【元素春潮】开局应额外获得 +1✦ 战技点 (3/5)')
+  bStd.enemies[1].elemMark = '火'
+  bElem.enemies[1].elemMark = '火'
+  bStd.activeIdx = 1
+  bElem.activeIdx = 1
+  const rStdRxn = engine.act(bStd, 'skill') // 绯雪风战技引爆火印
+  const rElemRxn = engine.act(bElem, 'skill')
+  assert.ok(rElemRxn.fx.totalDmg > rStdRxn.fx.totalDmg * 1.2, '【元素春潮】引爆五属性合欢元素反应应获得显著爆发加成')
+
+  assert.equal(bBare.allies.every((a) => a.damaged === true), true, '【赤裸献祭】开局全员应直接进入闺房褪衣微醺形态')
+  assert.ok(bBare.allies[0].atk > bStd.allies[0].atk * 1.3, '【赤裸献祭】开局全队攻击应提升 +32%')
+
+  // 4. 验证战中首次受创破衣闪帧 (lastAllyStrip) 与战后 MVP 贡献统计 (computeBattleMvp)
+  const bMvp = engine.createBattle({ squadIds: [4, 3, 2], stage: StarCrusade.stageById(3), levelFn: () => 6 })
+  engine.act(bMvp, 'basic') // 焰姬挂火印
+  engine.act(bMvp, 'skill') // 绯雪引爆烈风焚城 + 破盾
+  bMvp.allies[0].hp = Math.round(bMvp.allies[0].maxHp * 0.5)
+  engine.act(bMvp, 'skill') // 璃歌群疗回血 -> 进入敌军回合触发战损褪衣
+  assert.ok(bMvp.allies[1].stats.dmgDealt > 0 && bMvp.allies[1].stats.reactions >= 1, '应实时记录角色伤害与合欢反应次数')
+  assert.ok(bMvp.allies[2].stats.supportDone > 0, '应实时记录治愈/护盾角色疗盾贡献量')
+  const mvpRes = engine.computeBattleMvp(bMvp)
+  assert.ok(mvpRes && mvpRes.mvpHero && mvpRes.rows.length === 3, 'computeBattleMvp 应输出 MVP 女伴与 3 人贡献统计条')
+  assert.equal(mvpRes.rows.filter((r) => r.isMvp).length, 1, '全场应唯一选出 1 位最高贡献 MVP 女伴')
+
+  const bStrip = engine.createBattle({ squadIds: [1, 3, 2], stage: StarCrusade.stageById(1), levelFn: () => 3 })
+  bStrip.allies[0].hp = Math.round(bStrip.allies[0].maxHp * 0.65)
+  engine.act(bStrip, 'basic')
+  engine.act(bStrip, 'basic')
+  engine.act(bStrip, 'basic') // 敌军回合命中紫弦触发战损破衣
+  assert.ok(bStrip.lastAllyStrip && bStrip.lastAllyStrip.hero.stripArt, '拥有闺房 CG 的女伴首次战损破衣应触发 lastAllyStrip 特写闪帧数据')
+})

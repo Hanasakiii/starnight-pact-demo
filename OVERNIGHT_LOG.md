@@ -19,7 +19,9 @@
 | **高策略战斗深度与战术预演** | 在六大战术机制（未破防魔障、前排掩护、控盾打断、42% 二阶锁血觉醒、魅惑榨取、动态同步与炼狱死斗）之上，新增 **五属性【元素印记】与 6 大【合欢元素反应】（10 种双色组合全覆盖）**、**四大职能战术专精被动（绝顶处决 / 破甲追风 / 圣盾援护 / 春宵芳泽）** 以及 **招式悬停/聚焦实时破盾格闪烁与合欢反应预演（`previewBattleMove`）** |
 | **主城导航收拢与 20 角色剧情** | 主页右侧主入口直达 **`星夜讨伐`**、底栏首格升级为 **`春宵回想`**（直达 `gallery`），角色等级与好感实时双向同步；**20/20 全角色闺房侍寝小剧场**与 **12/12 关战前挑逗剧情** 100% 完备 |
 | **五视口 / A11y / 零泄漏** | 实机通过 `2000×1000`、`1440×900`、`820×820`、`390×844`、`844×390` 五视口零溢出巡检；补齐 `:focus-visible` 焦点环、快捷键（`1/2/3/4/R/Z/X/C/Q/W/E/Space/Tab/A/Esc`）与定时器/`<video>`/音频/Canvas 句柄销毁回收 |
-| **自动化回归与离线单文件包** | `npm run typecheck`、`npm run build:room`、**`144/144` 项 `test-*.mjs` 全绿通过**；已同步更新离线单文件交付包 `../绯色后宫-星夜契约-绯月版.html`（打包 **370 项本地资源，140.89 MiB**） |
+| **多图渲染丝滑化与局部 DOM 补丁** | 解耦全屏 `filter`/`mix-blend-mode` 与 `infinite` 无限动画（主页 `.ens-glow` 替换 34px 高斯模糊大图副本、战场背景与呼吸立绘剥离 `backdrop-filter` 和 `drop-shadow` 重绘），多图网格全面启用 `content-visibility: auto` + `decoding="async"` + `visibilitychange` 后台冻结 + **`🍃 顺滑模式`**；高频交互（切目标/瞄准/燃魂/立绘挑逗/2.5D 闺房抚摸）升级为 **零 `innerHTML` 局部 DOM 补丁** |
+| **破衣特写、MVP 领奖台、深渊词缀与速查** | 新增 **战中满欲潮红光晕 & 首次受创破衣惊喘特写闪帧（`.cr-strip-flash-banner`）**、**胜利结算 MVP 褪衣邀宠领奖台 + 三姝战斗贡献统计条（`.cr-mvp-showcase`）**、**`EX-深渊` 四大可选欲望词缀（丝巢本源 / 淫纹共鸣 / 元素春潮 / 赤裸献祭）** 以及 **渐进式首见战术锦囊 + `? 速查` 一屏战术宝典** |
+| **自动化回归与离线单文件包** | `npm run typecheck`、`npm run build:room`、**`145/145` 项 `test-*.mjs` 全绿通过**；已同步更新离线单文件交付包 `../绯色后宫-星夜契约-绯月版.html`（打包 **370 项本地资源，140.93 MiB**） |
 
 ### 晨间快速检阅与合并指南
 1. **实机体验**：直接浏览器打开 `http://127.0.0.1:9030/`（或双击离线包 `绯色后宫-星夜契约-绯月版.html`），点击右上角 **「评审台」** 即可一键体验满绯欲+情趣秘饰女皇 Boss 战、22 段真人女声娇喘试听、20 角色侍寝小剧场与全屏三段潮红绝顶互动。
@@ -218,3 +220,20 @@
   - `1440×900` 实机验证编队面板 `.cr-role-passive-line` 四大职能专精正常渲染；进入 `EX-深渊` 实战核验 `薇薇安` 普攻挂 `印·光` → 悬停 `绯雪`【千樱破甲枪】实时点亮 3 格闪烁护盾（`.is-shred-preview`）与 `削盾 -3◆ · ✦ 引爆【圣泉极光】 · 🛡 掩护减伤` 浮牌 → 点击释放触发双色交叠反应爆炸与 `✨极光+541` 回血赋盾连携；
   - `390×844` 手机竖屏（`scrollWidth === 390`）与 `844×390` 矮横屏（`scrollWidth === 844`）零横向溢出、技能卡预演标签无裁切；
   - 全程 **0 控制台错误 / 0 未捕获页面异常 / 0 网络请求失败**。
+
+
+### [Milestone 5 — 多图合成渲染性能优化、局部 DOM 零闪烁更新、战中破衣闪帧、MVP 褪衣领奖台、深渊四大欲望词缀与一屏战术宝典]
+- **优化模块**：[luxe-home.css](file:///Users/mac/Documents/Codex/2026-12-19/rpg-web-ai-demo-1-2/outputs/starport-luxe/luxe-home.css)、[crusade.css](file:///Users/mac/Documents/Codex/2026-12-19/rpg-web-ai-demo-1-2/outputs/starport-luxe/crusade.css)、[crusade.js](file:///Users/mac/Documents/Codex/2026-12-19/rpg-web-ai-demo-1-2/outputs/starport-luxe/crusade.js)、[test-crusade.mjs](file:///Users/mac/Documents/Codex/2026-12-19/rpg-web-ai-demo-1-2/outputs/starport-luxe/test-crusade.mjs)、`../绯色后宫-星夜契约-绯月版.html`
+- **具体改动点**：
+  1. **【P0-A · 多图合成层减负与 `🍃 顺滑模式`】**：
+     - 主页 [luxe-home.css](file:///Users/mac/Documents/Codex/2026-12-19/rpg-web-ai-demo-1-2/outputs/starport-luxe/luxe-home.css) 移除 `.ens-glow img` 全屏 `1920×1080` 大图副本 `blur(34px)` 高斯模糊（改用零纹理开销的丝绒暖金径向环境光），并将 `.boudoir-candle` 由 `mix-blend-mode: screen` + 无限缩放降级为纯 GPU 合成器 `opacity` 呼吸；
+     - 战场 [crusade.css](file:///Users/mac/Documents/Codex/2026-12-19/rpg-web-ai-demo-1-2/outputs/starport-luxe/crusade.css) 剥离 `.cr-arena-backdrop` 全屏 `filter` + 无限平移、移除叠在呼吸立绘上方的 5 处常驻 `backdrop-filter: blur()` 以及呼吸魔物立绘上的逐帧 `drop-shadow(22px)`；为 `讨伐/编队/召唤/后宫/春宵回想` 全部多图卡片开启 `content-visibility: auto` 与 `decoding="async"`；新增 `visibilitychange` 后台标签页动画冻结与顶栏一键 **`🍃 顺滑模式`（`cs.liteFx`）**。
+  2. **【P0-B · 高频交互局部 DOM 原地补丁（零 `innerHTML` 立绘销毁重解码）】**：
+     - 为切换集火敌军（`target-enemy` / `Tab`）、三部位弱点瞄准（`set-aim` / `cycle-aim` / `Z/X/C`）、绯欲燃魂开关（`toggle-overdrive` / `R`）、战场轻触挑逗（`tease-ally`）、顺滑模式开关（`toggle-lite-fx`）以及 2.5D 全屏闺房敏感带抚摸与声线试听（`touch-hero` / `audition-voice`）实现原地 DOM 补丁，既彻底消除 WebP 立绘闪烁重解码，又在连续点击抚摸时完美保持 2.5D 微视差倾斜姿态（`--mx` / `--my`）。
+  3. **【P1 · 战中满欲潮红/首次破衣特写闪帧 & 胜利 MVP 褪衣领奖台】**：
+     - 满 `100%` 绯欲女伴新增 `♥ 欲火满溢` 绯红微醺晕染；拥有私密 CG 的女伴在战中首次受创/催情进入战损褪衣时，自动播放破衣惊喘（`erotic_strip_gasp.mp3`）并弹出非阻塞特写闪帧（`.cr-strip-flash-banner`）；
+     - 全程统计每位上阵女伴的 **输出伤害 / 疗盾量 / 击破护盾格数 / 引爆合欢反应次数**（`computeBattleMvp`），胜利结算面板新增 **MVP 女伴闺房褪衣邀宠领奖台 + 三姝贡献进度条（`.cr-mvp-showcase`）**，支持一键直入闺房宠幸。
+  4. **【P2 & P3 · `EX-深渊` 四大欲望词缀 + 渐进式战术锦囊与 `? 速查` 宝典】**：
+     - `EX-深渊` 蛛皇试炼新增 **4 款可选欲望词缀（`ABYSS_AFFIXES`）**：`🕸️ 丝巢本源`（标准同步）、`♥ 淫纹共鸣`（绯欲获取 `×1.6` 但高频魅惑榨取，额外 `+1` 催情香）、`✦ 元素春潮`（开局 `+1✦` 且合欢反应 `×1.55` 但魔障加厚，额外 `+1` 催情香）、`👗 赤裸献祭`（开局全员褪衣攻 `+32%` 且破盾爆发 `+25%` 但易伤 `+22%`，额外 `+1` 契约信 & `+1` 催情香）；
+     - 新增前序关卡非阻塞可关闭 **战术锦囊提示条（`.cr-tactic-tip-bar`）** 与顶栏 **`? 速查` 一屏战术宝典（`.cr-guide-modal`，快捷键 `?` / `H` / `Esc`）**。
+- **测试与实机验证**：`test-crusade.mjs` 新增第 9 组专项测试（`9/9` 全过），`npm run typecheck`、`npm run build:room`、全量 **`145/145` 项测试 100% 通过**；`1440×900`、`390×844`、`844×390` 多视口实机核验零溢出、零遮挡、零新增图片请求与 **0 控制台/页面/网络错误**；重新执行 `node build.mjs` 更新离线单文件包（**370 项本地资源，140.93 MiB**）。

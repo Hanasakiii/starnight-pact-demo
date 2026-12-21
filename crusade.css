@@ -408,25 +408,21 @@
 }
 .cr-arena-backdrop {
   position: absolute;
-  inset: -12px;
-  z-index: 0;
+  inset: -6px;
+  z-index: -1;
+  pointer-events: none;
   background:
-    radial-gradient(ellipse 72% 58% at 50% 44%, transparent 18%, #090312d4 92%),
-    linear-gradient(180deg, #0b0414aa 0%, transparent 24%, transparent 66%, #090312eb 100%),
+    radial-gradient(ellipse 74% 60% at 50% 44%, #ff5c9e12 0%, transparent 28%, #090312d9 92%),
+    linear-gradient(180deg, #0b0414b5 0%, transparent 24%, transparent 66%, #090312f0 100%),
     var(--arena-bg) center 38% / cover no-repeat;
-  filter: saturate(1.22) contrast(1.06);
-  animation: cr-arena-pan 18s ease-in-out infinite alternate;
-}
-@keyframes cr-arena-pan {
-  from { transform: scale(1.03) translateX(-6px) }
-  to { transform: scale(1.065) translateX(6px) }
+  transform: translateZ(0) scale(1.02);
 }
 /* 3D 透视战场地面魔法阵与火星粒子 */
 .cr-arena-floor {
   position: absolute;
   left: -10%; right: -10%; bottom: 72px;
   height: 220px;
-  z-index: 0;
+  z-index: -1;
   pointer-events: none;
   background:
     radial-gradient(ellipse 42% 38% at 26% 68%, #ff4d8836, transparent 72%),
@@ -652,6 +648,8 @@
   z-index: 3;
 }
 .cr-btop {
+  position: relative;
+  z-index: 5;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -659,9 +657,8 @@
   flex-wrap: nowrap;
   padding: 6px 14px;
   border-radius: 3px 16px;
-  background: linear-gradient(90deg, #14061ef2, #230b2de8 50%, #14061ef2);
+  background: linear-gradient(90deg, #14061ef7, #240b2ef2 50%, #14061ef7);
   border: 1px solid #f6dba759;
-  backdrop-filter: blur(12px);
   box-shadow: 0 10px 28px #000b, inset 0 1px 0 #fff5de24;
 }
 .cr-bstage-crest {
@@ -692,13 +689,14 @@
 .cr-bstage-tags b { color: #ffe196 }
 
 .cr-combat-ticker {
+  position: relative;
+  z-index: 4;
   align-self: center;
   display: inline-flex; align-items: center; gap: 8px;
   max-width: min(880px, 96%);
   padding: 3px 14px; border-radius: 3px 11px;
-  background: #14061cd8;
+  background: #14061ced;
   border: 1px solid #f6dba738;
-  backdrop-filter: blur(6px);
 }
 .cr-combat-ticker span {
   font: 800 10px system-ui; color: #ffe094;
@@ -850,6 +848,8 @@
 
 /* 核心对峙战场：左我方错落梯队 VS 中央交锋走廊 VS 右敌方魔物阵线 */
 .cr-stage-arena {
+  position: relative;
+  z-index: 3;
   flex: 1;
   min-height: 0;
   display: grid;
@@ -945,7 +945,22 @@
 }
 .cr-ally-unit .cr-unit-art { border-radius: 3px 16.5px }
 .cr-ally-unit.is-lust-max {
-  box-shadow: 0 0 24px #ff548caa, inset 0 0 18px #ff548c33;
+  border-color: #ff9ec8;
+  box-shadow: 0 0 26px #ff4588b8, inset 0 0 20px #ff548c3d;
+}
+.cr-ally-unit.is-lust-max .cr-unit-art:before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse 68% 42% at 50% 26%, #ff4f9342, transparent 70%),
+    linear-gradient(0deg, #ff2e7a36 0%, transparent 40%);
+}
+.cr-blush-tag.is-lust-burn {
+  background: linear-gradient(120deg, #db1d68, #7a1044);
+  border-color: #ffe2a8;
 }
 .cr-ally-unit.is-entangled {
   border-color: #ff69b4;
@@ -1022,9 +1037,8 @@
   position: absolute; top: 8px; left: 8px; z-index: 4;
   display: inline-flex; align-items: center; gap: 4px;
   padding: 2.5px 9px 2.5px 7px; border-radius: 3px 10px;
-  background: #120518e8;
+  background: #120518f2;
   border: 1px solid color-mix(in srgb, var(--ec, #ffd89a) 66%, #f6dba7);
-  backdrop-filter: blur(6px);
   font: 700 10.5px/1.2 system-ui; color: #fff7ef;
   white-space: nowrap;
   box-shadow: 0 4px 12px #000a;
@@ -1292,10 +1306,9 @@
   border-radius: 4px 18px;
   overflow: hidden;
   background:
-    radial-gradient(ellipse 88% 64% at 50% 62%, color-mix(in srgb, var(--foe-aura, #ff4da6) 24%, #1d0824), #0c0414f2 78%);
+    radial-gradient(ellipse 88% 64% at 50% 62%, color-mix(in srgb, var(--foe-aura, #ff4da6) 26%, #1d0824), #0c0414f7 78%);
   border: 1.5px solid #f6dba73b;
   box-shadow: 0 16px 36px #03000ad4, inset 0 1px 0 #fff4dc1f;
-  backdrop-filter: blur(6px);
   min-height: 0;
   cursor: pointer;
   transition: border-color .22s, box-shadow .22s, transform .24s;
@@ -1602,10 +1615,16 @@
 }
 .cr-enemy-card.is-broken .cr-monster-sprite {
   animation-play-state: paused;
-  filter: saturate(.7) brightness(1.15) drop-shadow(0 0 18px #7df9ff);
+  filter: saturate(.72) brightness(1.12);
 }
 .cr-enemy-card.is-broken .cr-corrupt-queen img {
-  filter: brightness(1.06) drop-shadow(0 0 18px #7df9ff);
+  animation-play-state: paused;
+  filter: brightness(1.07);
+}
+.cr-enemy-card.is-broken .cr-foe-stage:after {
+  content: "";
+  position: absolute; inset: 0; z-index: 2; pointer-events: none;
+  background: radial-gradient(ellipse 75% 65% at 50% 52%, #7df9ff2b, transparent 72%);
 }
 /* 完整 12 帧（前 3 行 × 4 列）无缝待机拍翼序列，配合 steps(1, end) 零滑帧零跳帧 */
 @keyframes cr-foe-sheet {
@@ -1663,7 +1682,12 @@
 }
 .cr-enemy-card.is-charging-heavy .cr-foe-battler img,
 .cr-enemy-card.is-charging-heavy .cr-corrupt-queen img {
-  filter: saturate(1.22) drop-shadow(0 0 22px #ff3860aa);
+  filter: saturate(1.18) brightness(1.05);
+}
+.cr-enemy-card.is-charging-heavy .cr-foe-stage:after {
+  content: "";
+  position: absolute; inset: 0; z-index: 2; pointer-events: none;
+  background: radial-gradient(ellipse 76% 66% at 50% 54%, #ff2e5e36, transparent 72%);
 }
 .cr-enemy-card.is-foe-attacking {
   animation: cr-foe-lunge .42s cubic-bezier(.22, 1.2, .36, 1);
@@ -1676,7 +1700,7 @@
 }
 .cr-enemy-card.is-broken .cr-foe-battler img {
   animation-play-state: paused;
-  filter: saturate(.72) brightness(1.1) drop-shadow(0 0 18px #7df9ff);
+  filter: saturate(.74) brightness(1.08);
 }
 .cr-corrupt-queen {
   position: relative;
@@ -1986,14 +2010,15 @@
 
 /* ===== 底部双层奢华 RPG 战术指令台（顶层紧凑战术缎带 + 底层 100% 全宽无截断技能卡） ===== */
 .cr-command-dock {
+  position: relative;
+  z-index: 5;
   display: grid;
   grid-template-columns: 1fr;
   gap: 7px;
   padding: 8px 14px 10px;
   border-radius: 4px 18px;
-  background: linear-gradient(180deg, #1a0924f2, #0d0415fa);
+  background: linear-gradient(180deg, #1b0926f8, #0d0415fc);
   border: 1px solid #f6dba766;
-  backdrop-filter: blur(14px);
   box-shadow: 0 -10px 32px #000c, inset 0 1px 0 #fff5de26;
 }
 .cr-dock-ribbon {
@@ -3504,6 +3529,326 @@ dialog#panel.cr-review-dialog .panel-content {
 .cr-gal-mbody strong { font: 700 13px var(--serif); color: #fff7ee }
 .cr-gal-mbody p { margin: 0; font-size: 11px; line-height: 1.4; color: #dec1d2 }
 
+/* ===== 8. 性能优化（离屏跳过光栅化 + 顺滑模式）+ 战中破衣特写 + MVP 领奖台 + 深渊欲望词缀 + 战术速查 ===== */
+.cr-stage-card { content-visibility: auto; contain-intrinsic-size: auto 190px }
+.cr-rcard { content-visibility: auto; contain-intrinsic-size: auto 114px }
+.cr-grp-card { content-visibility: auto; contain-intrinsic-size: auto 176px }
+.cr-rthumb { content-visibility: auto; contain-intrinsic-size: auto 96px }
+.cr-gal-vcard { content-visibility: auto; contain-intrinsic-size: auto 255px }
+.cr-gal-cg-card { content-visibility: auto; contain-intrinsic-size: auto 340px }
+.cr-gal-bcard { content-visibility: auto; contain-intrinsic-size: auto 116px }
+.cr-gal-tchip { content-visibility: auto; contain-intrinsic-size: auto 48px }
+.cr-gal-mcard { content-visibility: auto; contain-intrinsic-size: auto 270px }
+
+.cr-subnav .cr-lite-toggle {
+  margin-left: auto;
+  border-color: #8effc866;
+  color: #dcfff0;
+}
+.cr-subnav .cr-lite-toggle.on,
+.cr-pill.is-lite-on {
+  background: linear-gradient(125deg, #156e4f, #0d3f35);
+  border-color: #98ffd0;
+  color: #effdf7;
+  box-shadow: 0 0 12px #2ce09855;
+}
+.cr-root.is-lite-fx .cr-battle-sparks,
+.cr-root.is-lite-fx .cr-bt-embers {
+  display: none !important;
+}
+.cr-root.is-lite-fx .cr-unit-art > img:first-child,
+.cr-root.is-lite-fx .cr-foe-battler img,
+.cr-root.is-lite-fx .cr-corrupt-queen img,
+.cr-root.is-lite-fx .cr-monster-sprite,
+.cr-root.is-lite-fx .cr-crosshair,
+.cr-root.is-lite-fx .cr-charge-alert,
+.cr-root.is-lite-fx .cr-ult-ready-tag,
+.cr-root.is-lite-fx .cr-blush-tag.is-entangle-tag,
+.cr-root.is-lite-fx .cr-sk-btn.is-ready,
+.cr-root.is-lite-fx .cr-soul-orb,
+.cr-root.is-lite-fx .cr-bt-figure img,
+.cr-root.is-lite-fx .cr-bt-blush,
+.cr-root.is-lite-fx .cr-bt-sweat {
+  animation: none !important;
+}
+.cr-root.is-lite-fx .cr-result-overlay,
+.cr-root.is-lite-fx .cr-video-modal,
+.cr-root.is-lite-fx .cr-cutin-overlay,
+.cr-root.is-lite-fx .cr-gacha-spotlight,
+.cr-root.is-lite-fx .cr-boudoir-theater,
+.cr-root.is-lite-fx .cr-guide-modal {
+  backdrop-filter: none !important;
+}
+
+/* 战中女伴首次受创/催情战损褪衣非阻塞特写闪帧 */
+.cr-strip-flash-banner {
+  position: absolute;
+  top: 76px;
+  left: 18px;
+  z-index: 26;
+  pointer-events: none;
+  display: grid;
+  grid-template-columns: 62px 1fr;
+  align-items: center;
+  gap: 11px;
+  max-width: min(370px, 88vw);
+  padding: 7px 13px 7px 7px;
+  border-radius: 4px 16px;
+  background: linear-gradient(125deg, #4f0e32f5, #21071cf7);
+  border: 1.5px solid #ffd8a0;
+  box-shadow: 0 12px 30px #000d, 0 0 24px #ff458899;
+  animation: cr-strip-flash-io 1.9s cubic-bezier(.16, 1, .3, 1) forwards;
+}
+.cr-strip-flash-banner img {
+  width: 62px;
+  height: 76px;
+  border-radius: 3px 11px;
+  object-fit: cover;
+  object-position: 50% 20%;
+  border: 1px solid #ffe4b2;
+}
+.cr-strip-flash-banner small {
+  display: block;
+  font: 800 10px/1.2 system-ui;
+  letter-spacing: .08em;
+  color: #ff9ec8;
+}
+.cr-strip-flash-banner b {
+  display: block;
+  font: 800 13.5px/1.25 var(--serif);
+  color: #fff6e8;
+  margin: 1px 0 2px;
+}
+.cr-strip-flash-banner p {
+  margin: 0;
+  font: 500 11px/1.35 var(--serif);
+  color: #f9d5e6;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+@keyframes cr-strip-flash-io {
+  0% { opacity: 0; transform: translate3d(-22px, 4px, 0) scale(.92) }
+  14%, 78% { opacity: 1; transform: translate3d(0, 0, 0) scale(1) }
+  100% { opacity: 0; transform: translate3d(-10px, -6px, 0) scale(.96) }
+}
+
+/* 胜利结算 MVP 闺房褪衣领奖台 + 三姝战斗贡献统计条 */
+.cr-mvp-showcase {
+  display: grid;
+  grid-template-columns: 245px 1fr;
+  gap: 12px;
+  padding: 11px 13px;
+  border-radius: 4px 16px;
+  background:
+    radial-gradient(circle at 18% 35%, #ff4d882e, transparent 52%),
+    linear-gradient(135deg, #270c28f0, #16071df5);
+  border: 1px solid #ffdba077;
+}
+.cr-mvp-portrait {
+  display: grid;
+  grid-template-columns: 74px 1fr;
+  gap: 10px;
+  align-items: center;
+  padding-right: 10px;
+  border-right: 1px solid #f6dba729;
+}
+.cr-mvp-portrait img {
+  width: 74px;
+  height: 98px;
+  border-radius: 3px 12px;
+  object-fit: cover;
+  object-position: 50% 18%;
+  border: 1.5px solid #ffe098;
+  box-shadow: 0 6px 18px #000a, 0 0 16px #ff4d8855;
+}
+.cr-mvp-copy { display: grid; gap: 3px; min-width: 0 }
+.cr-mvp-copy > span {
+  display: inline-flex; align-items: center; gap: 4px; justify-self: start;
+  padding: 1.5px 7px; border-radius: 3px 8px;
+  background: linear-gradient(120deg, #d92664, #7a1442);
+  border: 1px solid #ffe6a8;
+  font: 800 9.5px system-ui; color: #fff8ea;
+}
+.cr-mvp-copy strong { font: 800 14px/1.2 var(--serif); color: #fff7ec }
+.cr-mvp-copy p {
+  margin: 0; font: 500 11px/1.36 var(--serif); color: #f3cfe0;
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+}
+.cr-mvp-copy .ctl { justify-self: start; min-height: 25px; padding: 2px 9px; font-size: 10.5px; margin-top: 2px }
+.cr-mvp-stats { display: grid; gap: 7px; align-content: center }
+.cr-mvp-row { display: grid; gap: 3px }
+.cr-mvp-row-top {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  font-size: 11.5px; color: #f5dce9;
+}
+.cr-mvp-row-top b { font: 700 12.5px var(--serif); color: #fff7ec }
+.cr-mvp-row-top b em {
+  font-style: normal; font: 800 9.5px system-ui;
+  padding: 1px 5px; border-radius: 4px; margin-left: 4px;
+  background: #ffd978; color: #470c24;
+}
+.cr-mvp-metrics { display: flex; flex-wrap: wrap; gap: 5px; font-size: 10.5px; color: #e9c9da }
+.cr-mvp-metrics i {
+  font-style: normal; padding: 0.5px 6px; border-radius: 99px;
+  background: #281131; border: 1px solid #f6dba733;
+}
+.cr-mvp-bar {
+  height: 6px; border-radius: 99px; background: #26102f; overflow: hidden;
+  border: 1px solid #ffffff12;
+}
+.cr-mvp-bar i {
+  display: block; height: 100%; border-radius: inherit;
+  background: linear-gradient(90deg, var(--ec, #ff5d9e), #ffe08a);
+}
+
+/* EX-深渊 轮换/自选【深渊欲望词缀】 */
+.cr-abyss-affixes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin: 5px 0 6px;
+}
+.cr-affix-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 8px;
+  border-radius: 3px 9px;
+  background: #210c28e6;
+  border: 1px solid #f6dba73d;
+  color: #ebd0e0;
+  font: 700 10.5px/1.2 system-ui;
+  cursor: pointer;
+  transition: border-color .15s, background .15s, transform .15s;
+}
+.cr-affix-chip:hover {
+  border-color: #ffdba0aa;
+  transform: translateY(-1px);
+}
+.cr-affix-chip.on {
+  background: linear-gradient(125deg, #b81d5c, #57103c);
+  border-color: #ffe29a;
+  color: #fff8ee;
+  box-shadow: 0 0 12px #ff3d8266;
+}
+.cr-affix-desc {
+  display: block;
+  font-size: 11px;
+  line-height: 1.4;
+  color: #ffd9e8;
+  margin-bottom: 5px;
+}
+.cr-affix-pill {
+  font-style: normal;
+  padding: 2px 8px;
+  border-radius: 3px 9px;
+  background: linear-gradient(125deg, #8f165c, #490d3a);
+  border: 1px solid #ff9ed8;
+  color: #fff2fa;
+  font: 800 10px system-ui;
+  white-space: nowrap;
+}
+
+/* 渐进式首见轻量战术提示条 + 一屏【? 战术速查】宝典浮层 */
+.cr-tactic-tip-bar {
+  position: relative;
+  z-index: 4;
+  align-self: center;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  max-width: min(880px, 96%);
+  padding: 3px 10px 3px 12px;
+  border-radius: 3px 11px;
+  background: linear-gradient(90deg, #3c102ef2, #220b2cf2);
+  border: 1px solid #ffdba088;
+  box-shadow: 0 6px 16px #0009;
+  font-size: 11px;
+  color: #fff3e6;
+}
+.cr-tactic-tip-bar > b {
+  flex: none;
+  padding: 1px 7px;
+  border-radius: 3px 7px;
+  background: #ffd97e;
+  color: #4a0d26;
+  font: 800 10px system-ui;
+}
+.cr-tactic-tip-bar > span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.cr-tactic-tip-bar > button {
+  flex: none;
+  padding: 1px 7px;
+  border-radius: 4px;
+  background: #ffffff18;
+  border: 1px solid #f6dba744;
+  color: #ffe2a8;
+  font: 700 10px system-ui;
+  cursor: pointer;
+}
+.cr-guide-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 56;
+  background: #07020de8;
+  backdrop-filter: blur(8px);
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  overflow-y: auto;
+}
+.cr-guide-box {
+  width: min(900px, 96vw);
+  margin: auto;
+  padding: 18px 22px;
+  border-radius: 4px 20px;
+  background: linear-gradient(145deg, #2a102ef8, #13071cf8);
+  border: 1.5px solid #ffdba0cc;
+  box-shadow: 0 24px 70px #000e;
+  display: grid;
+  gap: 13px;
+}
+.cr-guide-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  border-bottom: 1px solid #f6dba729;
+  padding-bottom: 9px;
+}
+.cr-guide-head small { color: var(--cr-gold); font: 800 10.5px system-ui; letter-spacing: .12em }
+.cr-guide-head h3 { margin: 2px 0 0; font: 700 20px var(--serif); color: #fff8ee }
+.cr-guide-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+.cr-guide-card {
+  padding: 10px 13px;
+  border-radius: 3px 13px;
+  background: #1a0a24eb;
+  border: 1px solid #f6dba73b;
+  display: grid;
+  gap: 4px;
+}
+.cr-guide-card strong {
+  font: 700 13.5px var(--serif);
+  color: #ffe29a;
+}
+.cr-guide-card p {
+  margin: 0;
+  font-size: 11.5px;
+  line-height: 1.48;
+  color: #eed4e3;
+}
+.cr-guide-card p b { color: #fff6e6 }
+
 /* 多视口自适应（超宽屏 / 标准桌面 / 方屏 820×820 / 手机竖屏 390×844 / 矮横屏 844×390） */
 @media (max-width: 1020px) {
   .cr-btop { flex-wrap: wrap }
@@ -3527,6 +3872,8 @@ dialog#panel.cr-review-dialog .panel-content {
   .cr-gal-cgs, .cr-gal-bestiary { grid-template-columns: repeat(3, minmax(0, 1fr)) }
   .cr-abyss-banner { grid-template-columns: 88px 1fr }
   .cr-abyss-banner img { width: 88px; min-height: 120px }
+  .cr-mvp-showcase { grid-template-columns: 1fr }
+  .cr-mvp-portrait { border-right: none; border-bottom: 1px solid #f6dba729; padding-right: 0; padding-bottom: 9px }
 }
 @media (max-width: 650px) {
   .mode-crusade .toolgroup h2 { max-width: 150px; overflow: hidden }
@@ -3542,7 +3889,8 @@ dialog#panel.cr-review-dialog .panel-content {
   .cr-aim-pill, .cr-cmd-pill { font-size: 10px; padding: 2px 6px }
   .cr-overdrive-btn { font-size: 10px; padding: 2px 8px }
   .cr-parry-btn { width: 138px; height: 138px }
-  .cr-skill-cards, .cr-skill-cards.has-dual, .cr-lvup-grid, .cr-intimacy-ladder, .cr-rv-grid, .cr-enemy-zone.is-multi, .cr-vn-choices, .cr-surrender-layout, .cr-gs-card, .cr-relic-rack { grid-template-columns: 1fr }
+  .cr-skill-cards, .cr-skill-cards.has-dual, .cr-lvup-grid, .cr-intimacy-ladder, .cr-rv-grid, .cr-enemy-zone.is-multi, .cr-vn-choices, .cr-surrender-layout, .cr-gs-card, .cr-relic-rack, .cr-guide-grid { grid-template-columns: 1fr }
+  .cr-tactic-tip-bar > span { white-space: normal }
   .cr-stage-card { grid-template-columns: 102px 1fr }
   .cr-slot-pillar { grid-template-columns: 98px 1fr }
   .cr-ur-showcase { grid-template-columns: repeat(2, minmax(0, 1fr)); min-height: 250px }
@@ -3589,7 +3937,7 @@ dialog#panel.cr-review-dialog .panel-content {
   .cr-av-rail { max-width: 100% }
   .cr-battle-screen { height: auto; min-height: 100dvh; padding: 6px 10px; justify-content: flex-start }
   .cr-stage-arena { grid-template-columns: 1.15fr 24px 1fr; flex: none }
-  .cr-combat-ticker { display: none }
+  .cr-combat-ticker, .cr-tactic-tip-bar { display: none }
   .cr-unit-art { height: 198px; min-height: 198px; flex: none }
   .cr-unit-elem small, .cr-hp-max, .cr-status-chips { display: none }
   .cr-ally-unit.is-lust-max .cr-blush-tag { bottom: 86px }

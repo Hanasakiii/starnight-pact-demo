@@ -215,10 +215,11 @@
   border-top:1px solid #f2c9984a;
 }
 .mode-home .port .ens-stage,.mode-home .port .ens-glow{position:absolute;inset:0;pointer-events:none}
-.mode-home .port .ens-glow img{
-  width:100%;height:100%;object-fit:cover;object-position:50% 42%;
-  filter:blur(34px) brightness(.42) saturate(1.28);transform:scale(1.1);
+.mode-home .port .ens-glow{
+  background:
+    radial-gradient(ellipse 70% 62% at 50% 44%,#4d1834cc,#1f0a1ae6 58%,#10040e 100%);
 }
+.mode-home .port .ens-glow img{display:none}
 .mode-home .port .ens-frame{
   position:absolute;left:50%;
   top:min(0px,calc((100dvh - var(--dock) - 56.25vw) * 0.46));
@@ -234,16 +235,23 @@
 }
 .mode-home .port .ens-photo{display:block;width:100%;height:100%;object-fit:fill}
 .mode-home .port .boudoir-candle{
-  position:absolute;inset:0;pointer-events:none;mix-blend-mode:screen;opacity:.46;
+  position:absolute;inset:0;pointer-events:none;opacity:.42;
   background:
-    radial-gradient(circle at 6% 84%,#ff9d4259,transparent 24%),
-    radial-gradient(circle at 95% 84%,#ff9d4254,transparent 24%),
-    radial-gradient(ellipse 48% 42% at 46% 48%,#ffb47822,transparent 70%);
+    radial-gradient(circle at 6% 84%,#ff9d4254,transparent 25%),
+    radial-gradient(circle at 95% 84%,#ff9d424f,transparent 25%),
+    radial-gradient(ellipse 48% 42% at 46% 48%,#ffb4781f,transparent 70%);
   animation:candle-breath 4.6s ease-in-out infinite alternate;
+  will-change:opacity;
 }
 @keyframes candle-breath{
-  from{opacity:.34;transform:scale(.99)}
-  to{opacity:.58;transform:scale(1.015)}
+  from{opacity:.28}
+  to{opacity:.52}
+}
+body.is-tab-hidden *,body.is-tab-hidden *:before,body.is-tab-hidden *:after{
+  animation-play-state:paused!important;
+}
+body.is-lite-fx .mode-home .port .boudoir-candle{
+  animation:none!important;opacity:.38;
 }
 .mode-home .port.is-ensemble .velour-haze{
   transition:background .45s ease;
