@@ -4907,3 +4907,651 @@ dialog#panel.cr-review-dialog .panel-content {
   .cr-command-dock.is-onehand-dock .cr-sk-btn { padding: 3px 7px; min-height: 34px }
   .cr-command-dock.is-onehand-dock .cr-sk-body small { display: none }
 }
+
+/* ================== 战前遭遇对峙剧场 V2（立式全身零裁头 + 角色对峙气泡 + 双战术前戏卡） ================== */
+.cr-vn-stage.is-prelude-theater {
+  width: min(1050px, 95vw);
+  padding: 16px 22px 18px;
+  gap: 13px;
+  background:
+    radial-gradient(ellipse 85% 65% at 50% 35%, rgba(88, 22, 62, .48), transparent 72%),
+    linear-gradient(180deg, rgba(20, 7, 26, .9) 0%, rgba(28, 10, 32, .88) 52%, rgba(16, 5, 22, .96) 100%),
+    var(--vn-bg) center/cover no-repeat;
+}
+.cr-pt-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid rgba(255, 198, 152, .22);
+}
+.cr-pt-title-group {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+}
+.cr-pt-kicker {
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, rgba(214, 42, 118, .9), rgba(132, 24, 86, .9));
+  border: 1px solid rgba(255, 214, 170, .55);
+  font-size: 11.5px;
+  font-weight: 800;
+  color: #fff6fa;
+}
+.cr-pt-title-group h3 {
+  margin: 0;
+  font: 700 clamp(18px, 1.9vw, 23px) var(--serif);
+  color: #fff6ec;
+}
+.cr-pt-arena {
+  display: grid;
+  grid-template-columns: 224px 1fr 224px;
+  gap: 16px;
+  align-items: stretch;
+}
+.cr-pt-portrait {
+  position: relative;
+  height: 332px;
+  border-radius: 16px;
+  overflow: hidden;
+  background: radial-gradient(ellipse at 50% 28%, rgba(138, 42, 98, .55), rgba(15, 6, 20, .96) 78%);
+  border: 1.5px solid rgba(255, 188, 216, .42);
+  box-shadow: 0 14px 32px rgba(0, 0, 0, .5);
+}
+.cr-pt-portrait.is-foe {
+  background: radial-gradient(ellipse at 50% 28%, rgba(136, 28, 56, .52), rgba(15, 6, 20, .96) 78%);
+  border-color: rgba(255, 184, 140, .42);
+}
+.cr-pt-portrait img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  /* 锚定头顶 0%，在立式竖框内 100% 完整保留头饰/脸庞/双眸/酥胸/腰肢，彻底杜绝削头裁脸 */
+  object-position: 50% 0%;
+}
+.cr-pt-portrait.is-monster img {
+  object-position: 50% 6%;
+}
+.cr-pt-plate {
+  position: absolute;
+  inset: auto 0 0;
+  padding: 28px 11px 9px;
+  background: linear-gradient(180deg, transparent 0%, rgba(14, 4, 18, .88) 46%, rgba(10, 3, 14, .98) 100%);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.cr-pt-plate span {
+  font-size: 10.5px;
+  font-weight: 700;
+  color: #ffd896;
+}
+.cr-pt-plate strong {
+  font: 700 15px/1.2 var(--serif);
+  color: #fff6fa;
+}
+.cr-pt-plate small {
+  font-size: 10.5px;
+  color: #f3bed8;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.cr-pt-center {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 8px;
+  min-width: 0;
+}
+.cr-pt-narration {
+  margin: 0;
+  padding: 9px 13px;
+  border-radius: 12px;
+  background: rgba(22, 8, 26, .78);
+  border: 1px solid rgba(255, 206, 160, .2);
+  font-size: 13px;
+  line-height: 1.55;
+  color: #efd7e6;
+}
+.cr-pt-speech {
+  margin: 0;
+  padding: 9px 14px;
+  border-radius: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.cr-pt-speech header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.cr-pt-speech header b {
+  font-size: 12.5px;
+  color: #ffe29c;
+}
+.cr-pt-speech header em {
+  font-style: normal;
+  font-size: 11px;
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, .09);
+  color: #ffc8e0;
+}
+.cr-pt-speech p {
+  margin: 0;
+  font: 500 13.5px/1.5 var(--serif);
+  color: #fff6fa;
+}
+.cr-pt-speech.is-foe {
+  background: linear-gradient(270deg, rgba(84, 18, 44, .88), rgba(24, 8, 26, .82));
+  border-right: 3.5px solid #ff6b8b;
+  border-left: 1px solid rgba(255, 160, 190, .18);
+}
+.cr-pt-speech.is-ally {
+  background: linear-gradient(90deg, rgba(94, 20, 64, .9), rgba(24, 8, 26, .82));
+  border-left: 3.5px solid #ffd88a;
+  border-right: 1px solid rgba(255, 196, 150, .18);
+}
+.cr-pt-vs-divider {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.cr-pt-vs-divider i {
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(255, 182, 214, .45), transparent);
+}
+.cr-pt-vs-divider span {
+  font-size: 11.5px;
+  font-weight: 800;
+  letter-spacing: .08em;
+  color: #ff9ec8;
+  text-shadow: 0 0 12px rgba(255, 68, 136, .6);
+}
+.cr-pt-choices {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+.cr-pt-choices .cr-vn-choice {
+  flex-direction: row;
+  align-items: center;
+  gap: 13px;
+  padding: 12px 15px;
+  border-radius: 15px;
+}
+.cr-pt-cicon {
+  width: 44px;
+  height: 44px;
+  border-radius: 13px;
+  background: rgba(255, 255, 255, .1);
+  border: 1px solid rgba(255, 216, 176, .42);
+  display: grid;
+  place-items: center;
+  font-size: 22px;
+  flex-shrink: 0;
+}
+.cr-pt-cbody {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+.cr-pt-ctags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+.cr-pt-ctags em {
+  font-style: normal;
+  padding: 1.5px 8px;
+  border-radius: 999px;
+  background: rgba(16, 5, 18, .62);
+  border: 1px solid rgba(255, 218, 152, .42);
+  font-size: 11px;
+  font-weight: 700;
+  color: #ffe49c;
+}
+
+/* ================== 后宫侍寝 V2（一屏呼吸感闺房布局 + 零截断 20 群芳名录条） ================== */
+.cr-hub.is-harem-hub {
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+}
+.cr-harem-detail.is-boudoir-v2 {
+  grid-template-columns: minmax(270px, 336px) 1fr;
+  gap: 18px;
+  padding: 14px 18px;
+  align-items: stretch;
+}
+.cr-harem-detail.is-boudoir-v2 .cr-hd-art {
+  height: clamp(330px, 45dvh, 412px);
+}
+.cr-harem-detail.is-boudoir-v2 .cr-hd-art.is-strip img {
+  object-fit: cover;
+  object-position: 50% 3%;
+}
+.cr-hd-pleasure-pill {
+  position: absolute;
+  left: 10px;
+  bottom: 10px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgba(20, 6, 22, .88);
+  border: 1px solid rgba(255, 154, 200, .5);
+  color: #ffd6e9;
+  font-size: 11.5px;
+  font-weight: 700;
+}
+.cr-hd-pleasure-pill b { color: #ffe494 }
+.cr-harem-detail.is-boudoir-v2 .cr-hd-info {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 9px;
+}
+.cr-hd-header-v2 {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid rgba(255, 186, 216, .18);
+}
+.cr-hd-title-block {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+.cr-hd-title-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.cr-hd-title-line h3 {
+  margin: 0;
+  font: 700 clamp(21px, 2vw, 27px) var(--serif);
+  color: #fff8f0;
+}
+.cr-hd-bond-pill {
+  padding: 2px 10px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, rgba(214, 40, 114, .88), rgba(132, 22, 86, .88));
+  border: 1px solid rgba(255, 206, 226, .55);
+  color: #fff5fa;
+  font-size: 12px;
+  font-weight: 700;
+}
+.cr-hd-bond-pill b { color: #ffe699 }
+.cr-hd-lv-pill {
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, .08);
+  border: 1px solid rgba(255, 216, 162, .32);
+  color: #ffe2a4;
+  font-size: 11.5px;
+  font-weight: 700;
+}
+.cr-hd-bio-line {
+  margin: 0;
+  font-size: 12.5px;
+  color: #e8cde0;
+  line-height: 1.42;
+}
+.cr-hd-head-right {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 6px;
+  flex-shrink: 0;
+}
+.cr-va-label {
+  font-size: 11.5px;
+  color: #e4bfd4;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding-right: 2px;
+}
+.cr-hd-mode-tabs {
+  display: inline-flex;
+  padding: 3px;
+  border-radius: 10px;
+  background: rgba(16, 6, 20, .82);
+  border: 1px solid rgba(255, 174, 210, .28);
+  gap: 3px;
+}
+.cr-hd-mode-tabs button {
+  padding: 4px 11px;
+  border-radius: 8px;
+  border: none;
+  background: transparent;
+  color: #dec2d3;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.cr-hd-mode-tabs button.on {
+  background: linear-gradient(125deg, #c9265c, #6e1542);
+  color: #fff;
+  box-shadow: 0 2px 10px rgba(201, 38, 92, .45);
+}
+
+/* 三阶好感合并进度卡 */
+.cr-intimacy-bar-card {
+  padding: 10px 13px;
+  border-radius: 13px;
+  background: rgba(20, 7, 24, .78);
+  border: 1px solid rgba(255, 174, 210, .26);
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+.cr-ibc-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.cr-ibc-steps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.cr-im-step {
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, .06);
+  border: 1px solid rgba(255, 180, 212, .2);
+  font-size: 11.5px;
+  color: #c8adbc;
+}
+.cr-im-step b { color: #e2c5d6; margin-right: 2px }
+.cr-im-step.is-on {
+  background: linear-gradient(90deg, rgba(124, 26, 78, .88), rgba(62, 14, 48, .88));
+  border-color: rgba(255, 218, 152, .62);
+  color: #fff3f9;
+}
+.cr-im-step.is-on b { color: #ffe39a }
+.cr-feed-incense-btn {
+  min-height: 31px !important;
+  padding: 4px 13px !important;
+  font-size: 12px !important;
+}
+.cr-ibc-track-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.cr-im-track {
+  flex: 1;
+  height: 7px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, .1);
+  overflow: hidden;
+}
+.cr-im-track i {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #ff549a, #ffb86c);
+  transition: width .24s ease;
+}
+.cr-hd-bond-goal {
+  font-size: 11px;
+  color: #f4c6dc !important;
+  white-space: nowrap;
+}
+
+/* 闺房互动台词与内嵌三部位轻抚舞台 */
+.cr-boudoir-whisper-card {
+  flex: 1;
+  padding: 11px 15px;
+  border-radius: 14px;
+  background: linear-gradient(95deg, rgba(78, 20, 54, .78), rgba(28, 9, 30, .84));
+  border: 1px solid rgba(255, 166, 206, .34);
+  border-left: 3.5px solid #ff7eb6;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 7px;
+}
+.cr-bw-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.cr-bw-label {
+  font-size: 11.5px;
+  font-weight: 700;
+  color: #ffd898;
+}
+.cr-bw-touches {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.cr-bw-touches button {
+  padding: 4px 11px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 178, 214, .48);
+  background: rgba(214, 42, 116, .25);
+  color: #fff2f8;
+  font-size: 11.5px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background .16s ease, transform .16s ease, border-color .16s ease;
+}
+.cr-bw-touches button:hover {
+  background: rgba(226, 48, 124, .88);
+  border-color: #ffe49c;
+  transform: translateY(-1px);
+}
+.cr-bw-quote {
+  margin: 0;
+  font: 500 clamp(13.5px, 1.3vw, 15.5px)/1.55 var(--serif);
+  color: #fff7fb;
+}
+
+/* 三大核心闺房玩法整齐三列卡（取代9按钮堆叠） */
+.cr-boudoir-exp-grid,
+.cr-hd-loadout-row {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+.cr-bexp-card {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 12px;
+  border-radius: 13px;
+  background: rgba(26, 10, 30, .86);
+  border: 1px solid rgba(255, 178, 212, .28);
+  color: #fff5fa;
+  text-align: left;
+  cursor: pointer;
+  transition: transform .16s ease, border-color .16s ease, background .16s ease;
+}
+.cr-bexp-card:hover:not(:disabled) {
+  transform: translateY(-2px);
+  border-color: #ffe098;
+  background: rgba(68, 18, 52, .9);
+}
+.cr-bexp-card.is-unlocked {
+  background: linear-gradient(135deg, rgba(116, 26, 74, .88), rgba(44, 12, 38, .9));
+  border-color: rgba(255, 214, 148, .58);
+}
+.cr-bexp-card > i {
+  font-style: normal;
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, .09);
+  display: grid;
+  place-items: center;
+  font-size: 17px;
+  flex-shrink: 0;
+}
+.cr-bexp-card div {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+}
+.cr-bexp-card strong {
+  font-size: 13px;
+  color: #fff6ec;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.cr-bexp-card small {
+  font-size: 10.5px !important;
+  color: #e4bfd4 !important;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.cr-hd-extra-strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+.cr-extra-pill {
+  padding: 4px 11px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 196, 156, .34);
+  background: rgba(24, 9, 28, .8);
+  color: #f4d6e6;
+  font-size: 11.5px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.cr-extra-pill.on,
+.cr-extra-pill:hover {
+  background: rgba(196, 38, 104, .85);
+  border-color: #ffe29a;
+  color: #fff;
+}
+
+/* 战技与秘饰子面板 */
+.cr-hd-combat-pane {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 9px;
+}
+.cr-hd-stat-strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  padding: 8px 13px;
+  border-radius: 11px;
+  background: rgba(20, 7, 24, .76);
+  border: 1px solid rgba(255, 184, 214, .22);
+  font-size: 12.5px;
+  color: #e8cce0;
+}
+.cr-hd-stat-strip b { color: #ffe39c }
+
+/* 底部 20 群芳双排紧凑头像卡条（10列×2行，总高 ~122px，1440×900 100% 一屏完整呈现零截断） */
+.cr-roster-rail.is-compact-20 {
+  display: grid;
+  grid-template-columns: repeat(10, minmax(0, 1fr));
+  gap: 7px;
+}
+.cr-rthumb-v2 {
+  display: grid;
+  grid-template-columns: 42px 1fr;
+  align-items: center;
+  gap: 6px;
+  height: 56px;
+  padding: 4px 6px 4px 4px;
+  border-radius: 10px;
+  background: rgba(24, 9, 26, .88);
+  border: 1px solid rgba(255, 188, 152, .24);
+  text-align: left;
+  cursor: pointer;
+  overflow: hidden;
+  transition: transform .15s ease, border-color .15s ease, background .15s ease;
+}
+.cr-rthumb-v2.rank-ur { border-color: rgba(255, 216, 132, .52) }
+.cr-rthumb-v2.rank-ssr { border-color: rgba(244, 155, 192, .42) }
+.cr-rthumb-v2:hover {
+  transform: translateY(-2px);
+  border-color: #ffe29e;
+}
+.cr-rthumb-v2.on {
+  background: linear-gradient(125deg, rgba(168, 30, 96, .92), rgba(64, 14, 48, .94));
+  border: 1.5px solid #ffe4a0;
+  box-shadow: 0 0 14px rgba(243, 120, 176, .55);
+}
+.cr-rthumb-v2.locked { opacity: .62 }
+.cr-rthumb-v2.locked img { filter: saturate(.38) brightness(.72) }
+.cr-rthumb-v2 img {
+  width: 42px;
+  height: 48px;
+  border-radius: 7px;
+  object-fit: cover;
+  object-position: 50% 8%;
+}
+.cr-rt-meta {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  line-height: 1.18;
+}
+.cr-rt-meta span {
+  font-size: 9.5px;
+  color: #f3c8dc;
+}
+.cr-rt-meta span i {
+  font-style: italic;
+  font-weight: 800;
+  color: #ffe090;
+}
+.cr-rt-meta b {
+  font-size: 11.5px;
+  color: #fff6f0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.cr-rt-meta small {
+  font-size: 10px;
+  color: #ff9ec8;
+}
+.cr-rthumb-v2.locked .cr-rt-meta small { color: #b99eae }
+
+@media (max-width: 1100px) {
+  .cr-roster-rail.is-compact-20 { grid-template-columns: repeat(5, minmax(0, 1fr)) }
+  .cr-pt-arena { grid-template-columns: 180px 1fr 180px }
+  .cr-pt-portrait { height: 280px }
+}
+@media (max-width: 760px) {
+  .cr-harem-detail.is-boudoir-v2 { grid-template-columns: 1fr }
+  .cr-hd-header-v2 { flex-direction: column; align-items: stretch }
+  .cr-hd-head-right { align-items: flex-start }
+  .cr-boudoir-exp-grid,
+  .cr-hd-loadout-row,
+  .cr-pt-choices { grid-template-columns: 1fr }
+  .cr-pt-arena { grid-template-columns: 1fr 1fr; gap: 10px }
+  .cr-pt-center { grid-column: 1 / -1; order: 3 }
+  .cr-pt-portrait { height: 225px }
+  .cr-roster-rail.is-compact-20 { grid-template-columns: repeat(2, minmax(0, 1fr)) }
+}
