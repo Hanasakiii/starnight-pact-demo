@@ -196,3 +196,14 @@
      - **治愈【春宵芳泽】**：治疗溢出量的 `35%` 自动凝结为 2 回合珍珠护盾，净化催情缠绕时赋予目标 2 回合攻击增幅。
   3. **女伴卡底部状态栏防挤占重构**：将 `.cr-status-chips` 独立提至角色姓名行上方（空状态自动隐藏），彻底消除三字角色带满增益与护盾数字时的徽章裁切。
 - **测试验证**：`test-crusade.mjs` 新增第 7 组五属性合欢反应与四大职能专精测试，`7/7` 全部通过。
+
+
+### [Milestone 3 — 招式悬停/聚焦破盾与元素反应实时战术预演] 零状态污染预演引擎、护盾格碎裂闪烁与目标反应铭牌
+- **优化模块**：[crusade.js](file:///Users/mac/Documents/Codex/2026-12-19/rpg-web-ai-demo-1-2/outputs/starport-luxe/crusade.js)、[crusade.css](file:///Users/mac/Documents/Codex/2026-12-19/rpg-web-ai-demo-1-2/outputs/starport-luxe/crusade.css)、[test-crusade.mjs](file:///Users/mac/Documents/Codex/2026-12-19/rpg-web-ai-demo-1-2/outputs/starport-luxe/test-crusade.mjs)
+- **具体改动点**：
+  1. **纯函数招式战术预演引擎（`previewBattleMove(b, actionKey)`）**：
+     - 零状态突变精确推算普攻、战技、爆衣奥义、双姝合欢及三大团长秘术的受影响目标、精确削盾格数（融合属性弱点、破盾战技、绯欲燃魂、`⚡破核`瞄准蓄力与元素反应额外破盾）、是否一击破防（`willBreak`）、是否打断高危蓄力（`willInterrupt`）、是否引爆五属性合欢反应（`reaction`）以及是否受前排护卫掩护减伤（`guardedByCover`）。
+  2. **技能卡内嵌智能战术微标（`.cr-sk-forecasts`，零纵向增高）+ 战场零重绘悬停/聚焦实时高亮**：
+     - 技能卡标题行内嵌高优先级战机提示（`⚡打断蓄力!`、`💥一击破防!`、`✦烈风焚城`、`挂印·火`、`✨净化+加攻`、`🫧溢出凝盾`），不增加底部指令席 1px 高度，完美适配矮横屏与竖屏；
+     - 鼠标悬停或键盘 `Tab` 聚焦任意技能/秘术按钮时，采用零 `render()` 轻量 DOM 类名切换：点亮受影响敌军/友军卡框（`.is-preview-target` / `.is-preview-break` / `.is-preview-ally`）、令敌军护盾条右侧即将被击碎的 `◆` 菱形格脉冲闪烁（`.is-shred-preview`），并在敌军头顶浮现战术预演宝石铭牌（`.cr-foe-preview-pill`）；同时微调 `.cr-ally-unit.is-active` 抬升幅度避免 `当前行动` 徽章触碰顶栏战报。
+- **测试验证**：`test-crusade.mjs` 新增第 8 组招式预演纯函数校验，`8/8` 全部通过。

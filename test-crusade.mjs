@@ -565,3 +565,30 @@ test('五属性元素印记与合欢元素反应（10种异色组合全覆盖）
   assert.equal(bRoles.allies[1].spdBuff, 2, '破盾专精【破甲追风】破盾后应获得 2 回合速度提升')
   assert.equal(bRoles.sp, 1, '破盾专精【破甲追风】击破非蓄力敌盾应返还 +1✦ 战技点 (1 - 1 + 1 = 1)')
 })
+
+test('招式悬停战术预演引擎（previewBattleMove）：精确推算削盾格数、一击破防、蓄力打断、合欢反应与前排掩护且零状态污染', () => {
+  const { StarCrusade } = loadCrusadeEnv()
+  const { engine } = StarCrusade
+  const stage = StarCrusade.stageById(9) // 3-3 双敌首领关
+
+  const b = engine.createBattle({ squadIds: [3, 4, 2], stage, levelFn: () => 12 }) // 绯雪(风·破盾)、焰姬(火·强袭)、璃歌(水·治愈)
+  b.enemies[1].elemMark = '火'
+  b.enemies[1].intent = StarCrusade.ENEMY_INTENTS[2] // heavy 狂暴蓄击
+  b.enemies[1].toughness = 3
+  const snapBefore = JSON.stringify({ sp: b.sp, mark: b.enemies[1].elemMark, tough: b.enemies[1].toughness })
+
+  // 绯雪瞄准【破核】悬停战技【千樱破甲枪】：破盾战技2 + 破核蓄力1 = 3 层削盾 -> 精确预示一击破防+打断蓄力+引爆【烈风焚城】！
+  const pvSkill = engine.previewBattleMove(b, 'skill')
+  assert.equal(pvSkill.ok, true)
+  const mainT = pvSkill.targets.find((t) => t.isMain)
+  assert.ok(mainT, '应输出当前集火目标的战术预演详情')
+  assert.equal(mainT.shred, 3, '千樱破甲枪(2) + 破核瞄准蓄力(1) 应精确推算削减 3 层护盾')
+  assert.equal(mainT.willBreak, true, '削盾 3 >= 剩余护盾 3 应预示本击破防')
+  assert.equal(mainT.willInterrupt, true, '破防高危蓄力首领应预示打断蓄力')
+  assert.equal(mainT.reaction?.key, 'firestorm', '火印+风系战技应预示引爆【烈风焚城】')
+  assert.equal(mainT.guardedByCover, true, '前排护卫存活未破防时应同步提示首领受前排掩护')
+
+  // 悬停预演绝不可污染任何真实战斗状态
+  const snapAfter = JSON.stringify({ sp: b.sp, mark: b.enemies[1].elemMark, tough: b.enemies[1].toughness })
+  assert.equal(snapAfter, snapBefore, 'previewBattleMove 必须为纯函数，绝不篡改真实战斗状态')
+})

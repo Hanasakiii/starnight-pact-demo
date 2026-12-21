@@ -912,7 +912,7 @@
   filter: brightness(.88) saturate(.95);
 }
 .cr-ally-unit.is-active {
-  transform: translate3d(6px, -11px, 0) scale(1.032) !important;
+  transform: translate3d(4px, -7px, 0) scale(1.024) !important;
   filter: brightness(1.05);
   border-color: #ffe6a3;
   box-shadow: 0 20px 42px #d92b667a, 0 0 0 1.5px #ffe49cbb, 0 0 28px var(--ec, #ff5d9e);
@@ -933,7 +933,7 @@
   filter: blur(3px);
 }
 .cr-acting-flare {
-  position: absolute; top: -13px; left: 50%; transform: translateX(-50%);
+  position: absolute; top: -9px; left: 50%; transform: translateX(-50%);
   z-index: 7;
   padding: 2px 12px; border-radius: 3px 10px;
   background: linear-gradient(125deg, #d62464, #70123d);
@@ -1467,6 +1467,87 @@
 .cr-shield-pips i.on {
   color: #7df6ff;
   text-shadow: 0 0 8px #38e4ff;
+}
+.cr-shield-pips i.on.is-shred-preview {
+  color: #ffe580;
+  text-shadow: 0 0 12px #ff3b6e, 0 0 6px #ffffff;
+  animation: cr-pip-shred-blink .36s ease-in-out infinite alternate;
+}
+@keyframes cr-pip-shred-blink {
+  from { transform: scale(.92); opacity: .55 }
+  to { transform: scale(1.26); opacity: 1 }
+}
+.cr-enemy-card.is-preview-target {
+  border-color: #ffe498 !important;
+  box-shadow: 0 16px 36px #000c, 0 0 0 1.5px #ffe498cc, 0 0 26px #ff5c9877 !important;
+}
+.cr-enemy-card.is-preview-break {
+  border-color: #8af8ff !important;
+  box-shadow: 0 16px 38px #000c, 0 0 0 2px #9ffbff, 0 0 32px #45e6ffaa !important;
+}
+.cr-ally-unit.is-preview-ally {
+  border-color: #8ef5c8 !important;
+  box-shadow: 0 16px 36px #000c, 0 0 0 1.5px #9effd8, 0 0 26px #4effb877 !important;
+}
+.cr-foe-preview-pill {
+  position: absolute;
+  left: 50%; top: 10px;
+  transform: translateX(-50%);
+  z-index: 9;
+  pointer-events: none;
+  padding: 3.5px 11px;
+  border-radius: 3px 11px;
+  background: linear-gradient(125deg, #1a0622f5, #3d0f33f5);
+  border: 1px solid #ffe094cc;
+  color: #fff8ea;
+  font: 800 10.5px/1.25 system-ui;
+  white-space: nowrap;
+  box-shadow: 0 6px 18px #000d, 0 0 16px #ff4d8866;
+}
+.cr-foe-preview-pill.is-break {
+  background: linear-gradient(125deg, #0b2436f5, #184a5ef5);
+  border-color: #9ffbff;
+  color: #f0ffff;
+  box-shadow: 0 6px 18px #000d, 0 0 18px #4ce8ff99;
+}
+.cr-foe-preview-pill.is-rxn {
+  background: linear-gradient(125deg, #320a2af5, #69154af5);
+  border-color: #ffe28c;
+  box-shadow: 0 6px 18px #000d, 0 0 20px #ff5ca899;
+}
+.cr-sk-forecasts {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-left: 4px;
+  flex-wrap: nowrap;
+}
+.cr-sk-forecasts i {
+  font-style: normal;
+  font: 800 9.5px/1.2 system-ui;
+  padding: 1.5px 6px;
+  border-radius: 2px 7px;
+  white-space: nowrap;
+  border: 1px solid #ffdca066;
+  background: #2f1135cc;
+  color: #ffe7b8;
+}
+.cr-sk-forecasts i.tone-break {
+  background: linear-gradient(120deg, #0e4a5e, #156e78);
+  border-color: #96f8ff;
+  color: #f2ffff;
+  box-shadow: 0 0 10px #4ce8ff66;
+}
+.cr-sk-forecasts i.tone-rxn {
+  background: linear-gradient(120deg, #7d154e, #4a1248);
+  border-color: #ffb8e2;
+  color: #fff2fa;
+  box-shadow: 0 0 10px #ff5ca866;
+}
+.cr-sk-forecasts i.tone-warn {
+  background: #3d1c24cc;
+  border-color: #ff9c8877;
+  color: #ffd5cc;
 }
 .cr-shield-pips i.off {
   color: #544366;

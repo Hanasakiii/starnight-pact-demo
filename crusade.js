@@ -1900,6 +1900,171 @@
     治愈: { key: 'nectar', name: '春宵芳泽', desc: '治疗溢出量的 35% 凝结为 2 回合珍珠护盾；净化催情缠绕时赋予 2 回合攻击增幅' },
   }
 
+  // 实时招式战术预演引擎（零状态突变：精确推算受影响目标、削盾格数、是否破防/打断蓄力、元素合欢反应与前排掩护）
+  function previewBattleMove(b, actionKey = 'basic') {
+    if (!b || b.phase !== 'play') return { ok: false, scope: 'none', targets: [], targetAllyIndices: [], tags: [] }
+    const livingAllies = b.allies.map((a, i) => ({ a, i })).filter((x) => x.a.alive)
+    const livingEnemies = b.enemies.map((e, i) => ({ e, i })).filter((x) => x.e.hp > 0)
+
+    if (actionKey === 'cmd:caress') {
+      const idx = b.allies[b.activeIdx]?.alive ? b.activeIdx : livingAllies[0]?.i ?? 0
+      return { ok: true, actionKey, scope: 'allies', targets: [], targetAllyIndices: [idx], tags: ['♥绯欲+35% · 攻速↑'] }
+    }
+    if (actionKey === 'cmd:nectar') {
+      const anyEnt = livingAllies.some((x) => (x.a.entangled || 0) > 0)
+      return {
+        ok: true,
+        actionKey,
+        scope: 'allies',
+        targets: [],
+        targetAllyIndices: livingAllies.map((x) => x.i),
+        tags: [anyEnt ? '✨群疗+净化 · +1✦' : '💞群疗22% · +1✦'],
+      }
+    }
+    if (actionKey === 'cmd:incense') {
+      const targets = livingEnemies.map(({ e, i }) => {
+        const shred = !e.broken && e.toughness > 0 ? 1 : 0
+        const willBreak = shred > 0 && shred >= e.toughness
+        const willInterrupt = willBreak && (e.intent?.key === 'heavy' || e.intent?.key === 'seduce')
+        return {
+          enemyIdx: i,
+          shred,
+          willBreak,
+          willInterrupt,
+          hitWeak: true,
+          reaction: null,
+          guardedByCover: false,
+          primeElem: e.elemMark ? null : '月',
+        }
+      })
+      const tags = []
+      if (targets.some((t) => t.willInterrupt)) tags.push('⚡打断蓄力!')
+      else if (targets.some((t) => t.willBreak)) tags.push('💥群体破防!')
+      else tags.push('🍷全敌-1◆ · 挂月印')
+      return { ok: true, actionKey, scope: 'all-enemies', targets, targetAllyIndices: [], tags }
+    }
+
+    const actor = b.allies[b.activeIdx]
+    if (!actor || !actor.alive) return { ok: false, scope: 'none', targets: [], targetAllyIndices: [], tags: [] }
+    const h = actor.hero
+    const rs = actor.relic?.stats || {}
+    const relicBreakAdd = rs.extraBreak || 0
+    const aim = b.aimZone || 'core'
+
+    if (actionKey === 'skill' && (h.skill.kind === 'heal' || h.skill.kind === 'shield')) {
+      const tags = []
+      if (h.skill.kind === 'heal') {
+        const anyEnt = livingAllies.some((x) => (x.a.entangled || 0) > 0)
+        const anyHighHp = livingAllies.some((x) => x.a.hp / x.a.maxHp >= 0.85)
+        if (anyEnt) tags.push(h.role === '治愈' ? '✨净化+加攻' : '✨净化催情')
+        if (h.role === '治愈' && anyHighHp) tags.push('🫧溢出凝盾')
+      } else {
+        tags.push('🛡圣盾援护')
+      }
+      return {
+        ok: true,
+        actionKey,
+        scope: 'allies',
+        targets: [],
+        targetAllyIndices: livingAllies.map((x) => x.i),
+        tags,
+      }
+    }
+
+    const usedOverdrive =
+      actionKey === 'basic' ? !!(b.overdrive && b.sp >= 1) : actionKey === 'skill' ? !!(b.overdrive && b.sp >= 2) : false
+    const canDetonate = usedOverdrive || actionKey !== 'basic'
+    const hitAll =
+      actionKey === 'ult' ||
+      actionKey === 'dualUlt' ||
+      (usedOverdrive && livingEnemies.length > 1) ||
+      (actionKey === 'skill' && h.skill.kind === 'aoe')
+
+    syncTarget(b)
+    const primaryRef = b.enemy
+    const candidateEnemies = hitAll ? livingEnemies : livingEnemies.filter((x) => x.e === primaryRef)
+
+    const targets = candidateEnemies.map(({ e, i }) => {
+      const isMain = e === primaryRef
+      const reaction = canDetonate && e.elemMark && e.elemMark !== h.element ? resolveElemReaction(e.elemMark, h.element) : null
+      const rxnExtraShred = reaction?.extraShred || 0
+      const hitWeak = e.weak.includes(h.element)
+      const isChargingHeavy = !e.broken && e.intent?.key === 'heavy'
+      const coreChargeShred = aim === 'core' && isChargingHeavy ? 1 : 0
+
+      let extraBreak = 0
+      let ignoreWeak = false
+      if (actionKey === 'basic') {
+        if (usedOverdrive && isMain) {
+          extraBreak = 1 + relicBreakAdd
+          ignoreWeak = true
+        }
+      } else if (actionKey === 'skill') {
+        if (h.skill.kind === 'aoe') {
+          extraBreak = (hitWeak ? 1 : 0) + relicBreakAdd + (usedOverdrive ? 1 : 0)
+          ignoreWeak = usedOverdrive || relicBreakAdd > 0
+        } else if (isMain) {
+          extraBreak = (h.skill.kind === 'break' ? 2 : hitWeak ? 1 : 0) + relicBreakAdd + (usedOverdrive ? 1 : 0)
+          ignoreWeak = h.skill.kind === 'break' || relicBreakAdd > 0 || usedOverdrive
+        } else if (usedOverdrive) {
+          extraBreak = 1
+        }
+      } else if (actionKey === 'ult') {
+        const mainBrk = h.ult.kind === 'healAttack' || h.ult.kind === 'shieldAttack' ? 2 : h.rank === 'UR' ? 3 : 2
+        extraBreak = (isMain || h.ult.kind === 'aoe' ? mainBrk : 1) + relicBreakAdd
+        ignoreWeak = true
+      } else if (actionKey === 'dualUlt') {
+        extraBreak = 4 + relicBreakAdd
+        ignoreWeak = true
+      }
+
+      const isWeak = ignoreWeak || hitWeak || coreChargeShred > 0 || rxnExtraShred > 0
+      const rawShred =
+        !e.broken && (isWeak || extraBreak > 0 || rxnExtraShred > 0)
+          ? (hitWeak ? 1 : 0) + extraBreak + coreChargeShred + rxnExtraShred
+          : 0
+      const shred = !e.broken ? Math.min(e.toughness, rawShred) : 0
+      const willBreak = !e.broken && e.toughness > 0 && rawShred >= e.toughness
+      const willInterrupt = willBreak && (e.intent?.key === 'heavy' || e.intent?.key === 'seduce')
+      const guardedByCover = hasActiveVanguardCover(b, e) && !(reaction && reaction.ignoreCover)
+      return {
+        enemyIdx: i,
+        isMain,
+        shred,
+        willBreak,
+        willInterrupt,
+        hitWeak,
+        reaction,
+        guardedByCover,
+        primeElem: !reaction ? h.element : null,
+      }
+    })
+
+    const tags = []
+    const mainT = targets.find((t) => t.isMain) || targets[0]
+    const rxnT = targets.find((t) => t.reaction)
+    if (targets.some((t) => t.willInterrupt)) tags.push({ text: '⚡打断蓄力!', tone: 'break' })
+    else if (targets.some((t) => t.willBreak)) tags.push({ text: '💥一击破防!', tone: 'break' })
+    if (rxnT?.reaction) tags.push({ text: `✦${rxnT.reaction.name}`, tone: 'rxn' })
+    if (tags.length < 2 && mainT) {
+      if (mainT.shred > 0 && !mainT.willBreak) tags.push({ text: `削盾-${mainT.shred}◆`, tone: 'shred' })
+      else if (actionKey === 'basic' && !usedOverdrive && mainT.primeElem) {
+        const curMark = primaryRef?.elemMark
+        if (curMark !== mainT.primeElem) tags.push({ text: `挂印·${mainT.primeElem}`, tone: 'prime' })
+      }
+      if (tags.length < 2 && mainT.guardedByCover && !hitAll && !mainT.willBreak) {
+        tags.push({ text: '🛡掩护-36%', tone: 'warn' })
+      }
+    }
+    return {
+      ok: true,
+      actionKey,
+      scope: hitAll ? 'all-enemies' : 'enemy',
+      targets,
+      targetAllyIndices: [],
+      tags: tags.slice(0, 2),
+    }
+  }
   // 五属性元素印记与异色战技/燃魂/奥义引爆【合欢元素反应】（覆盖全部 10 种双属性异色组合）
   function resolveElemReaction(markElem, hitElem) {
     if (!markElem || !hitElem || markElem === hitElem) return null
@@ -6438,6 +6603,16 @@
       const comboBonusPct = (b.combo || 0) >= 2 ? Math.min(40, ((b.combo || 0) - 1) * 5) : 0
       const odBasicReady = !!(b.overdrive && b.sp >= 1)
       const odSkillReady = !!(b.overdrive && b.sp >= 2)
+      const renderPreviewBadges = (pv) =>
+        pv?.tags?.length
+          ? `<span class="cr-sk-forecasts">${pv.tags
+              .map((tg) => (typeof tg === 'string' ? `<i class="tone-rxn">${tg}</i>` : `<i class="tone-${tg.tone || 'shred'}">${tg.text}</i>`))
+              .join('')}</span>`
+          : ''
+      const pvBasic = previewBattleMove(b, 'basic')
+      const pvSkill = previewBattleMove(b, 'skill')
+      const pvUlt = previewBattleMove(b, 'ult')
+      const pvDual = dualPartner ? previewBattleMove(b, 'dualUlt') : null
 
       const parryOverlay = parryState
         ? `<div class="cr-parry-overlay" role="dialog" aria-label="敌袭魅影弹反时机">
@@ -6644,7 +6819,7 @@
             <button type="button" class="cr-sk-btn is-basic ${odBasicReady ? 'is-overdrive-glow' : ''}" data-cr="move" data-val="basic" ${b.phase !== 'play' || activeCutin || parryState ? 'disabled' : ''} title="${actor.hero.basic.desc}">
               <span class="cr-sk-icon"><i>${crSvg(odBasicReady ? 'flame' : 'swords', 19)}</i><kbd>1</kbd></span>
               <div class="cr-sk-body">
-                <div class="cr-sk-top"><b>${odBasicReady ? '燃魂 · ' : ''}${actor.hero.basic.name}</b><em class="${odBasicReady ? 'is-sp-cost' : 'is-sp-gain'}">${odBasicReady ? '燃魂 -1✦' : '+1✦'}</em></div>
+                <div class="cr-sk-top"><b>${odBasicReady ? '燃魂 · ' : ''}${actor.hero.basic.name}</b>${renderPreviewBadges(pvBasic)}<em class="${odBasicReady ? 'is-sp-cost' : 'is-sp-gain'}">${odBasicReady ? '燃魂 -1✦' : '+1✦'}</em></div>
                 <small>${odBasicReady ? '三段破盾溅射 165% · 绯欲 +40%' : `绯欲 +28% · ${actor.hero.basic.desc}`}</small>
               </div>
             </button>
@@ -6652,7 +6827,7 @@
             <button type="button" class="cr-sk-btn is-skill ${odSkillReady ? 'is-overdrive-glow' : ''}" data-cr="move" data-val="skill" ${b.phase !== 'play' || b.sp < 1 || activeCutin || parryState ? 'disabled' : ''} title="${actor.hero.skill.desc}">
               <span class="cr-sk-icon"><i>${crSvg(actor.hero.skill.kind === 'heal' ? 'droplet' : actor.hero.skill.kind === 'shield' ? 'shield' : odSkillReady ? 'flame' : 'sparkle', 19)}</i><kbd>2</kbd></span>
               <div class="cr-sk-body">
-                <div class="cr-sk-top"><b>${odSkillReady ? '燃魂 · ' : ''}${actor.hero.skill.name}</b><em class="is-sp-cost">${odSkillReady ? '燃魂 -2✦' : '-1✦'}</em></div>
+                <div class="cr-sk-top"><b>${odSkillReady ? '燃魂 · ' : ''}${actor.hero.skill.name}</b>${renderPreviewBadges(pvSkill)}<em class="is-sp-cost">${odSkillReady ? '燃魂 -2✦' : '-1✦'}</em></div>
                 <small>${actor.hero.skill.kind === 'aoe' ? '横扫敌阵 · ' : actor.hero.skill.kind === 'heal' ? '圣泉群疗净化 · ' : actor.hero.skill.kind === 'shield' ? '圣光全体护盾 · ' : '弱点破盾 · '}${odSkillReady ? '威力×1.55 + 额外破盾溅射' : actor.hero.skill.desc}</small>
               </div>
             </button>
@@ -6667,7 +6842,7 @@
                 <kbd>3</kbd>
               </span>
               <div class="cr-sk-body">
-                <div class="cr-sk-top"><b>${actor.hero.ult.name}</b><em>${actor.lust >= 100 ? '奥义就绪' : `${actor.lust}%`}</em></div>
+                <div class="cr-sk-top"><b>${actor.hero.ult.name}</b>${renderPreviewBadges(pvUlt)}<em>${actor.lust >= 100 ? '奥义就绪' : `${actor.lust}%`}</em></div>
                 <small>全屏褪衣必杀 · ${actor.hero.ult.desc}</small>
               </div>
             </button>
@@ -6675,7 +6850,7 @@
             ${dualPartner ? `<button type="button" class="cr-sk-btn is-dual-ult is-ready" data-cr="move" data-val="dualUlt" ${b.phase !== 'play' || activeCutin ? 'disabled' : ''} title="双人同时满 100% 绯欲触发同屏交叠褪衣合击，横扫全场破 4 盾并令全队回血提速！">
               <span class="cr-sk-icon is-dual-icon"><i>${crSvg('heart', 19)}</i><kbd>4</kbd></span>
               <div class="cr-sk-body">
-                <div class="cr-sk-top"><b>双姝合欢 · ${actor.hero.name}×${dualPartner.hero.name}</b><em>合欢极乐</em></div>
+                <div class="cr-sk-top"><b>双姝合欢 · ${actor.hero.name}×${dualPartner.hero.name}</b>${renderPreviewBadges(pvDual)}<em>合欢极乐</em></div>
                 <small>双立绘同屏爆衣 · 全场破 4 盾 + 全队回春提速</small>
               </div>
             </button>` : ''}
@@ -7134,7 +7309,9 @@
       </div>`
     }
 
+    let activePreviewKey = null
     function render() {
+      activePreviewKey = null
       const inCombatTheater = tab === 'battle' && !!battle
       root.classList.toggle('is-in-battle', inCombatTheater)
       if (typeof document !== 'undefined') {
@@ -7784,6 +7961,89 @@
       }
     }
 
+    // 悬停 / 键盘聚焦技能与秘术按钮时：零重绘实时点亮目标框、闪烁即将碎裂的护盾格（◆）并悬浮元素反应/破防预演铭牌
+    function clearLiveMovePreview() {
+      if (!activePreviewKey) return
+      activePreviewKey = null
+      root.querySelectorAll('.is-preview-target, .is-preview-break, .is-preview-ally, .is-shred-preview').forEach((el) => {
+        el.classList.remove('is-preview-target', 'is-preview-break', 'is-preview-ally', 'is-shred-preview')
+      })
+      root.querySelectorAll('.cr-foe-preview-pill').forEach((el) => el.remove())
+    }
+
+    function applyLiveMovePreview(actionKey) {
+      if (!battle || tab !== 'battle' || battle.phase !== 'play' || activeCutin || parryState) return
+      if (activePreviewKey === actionKey) return
+      clearLiveMovePreview()
+      const pv = previewBattleMove(battle, actionKey)
+      if (!pv.ok) return
+      activePreviewKey = actionKey
+
+      if (pv.scope === 'allies') {
+        const allyNodes = root.querySelectorAll('.cr-ally-unit')
+        pv.targetAllyIndices.forEach((ai) => allyNodes[ai]?.classList.add('is-preview-ally'))
+        return
+      }
+
+      pv.targets.forEach((t) => {
+        const foeCard = root.querySelector(`.cr-enemy-card[data-eidx="${t.enemyIdx}"]`)
+        if (!foeCard || foeCard.classList.contains('is-dead')) return
+        foeCard.classList.add('is-preview-target')
+        if (t.willBreak) foeCard.classList.add('is-preview-break')
+
+        if (t.shred > 0) {
+          const activePips = [...foeCard.querySelectorAll('.cr-shield-pips i.on')]
+          for (let k = 0; k < t.shred && k < activePips.length; k++) {
+            activePips[activePips.length - 1 - k].classList.add('is-shred-preview')
+          }
+        }
+
+        const parts = []
+        if (t.willInterrupt) parts.push('⚡ 破盾打断蓄力!')
+        else if (t.willBreak) parts.push('💥 本击破防 BREAK!')
+        else if (t.shred > 0) parts.push(`削盾 -${t.shred}◆`)
+        if (t.reaction) parts.push(`✦ 引爆【${t.reaction.name}】`)
+        else if (t.primeElem && battle.enemies[t.enemyIdx]?.elemMark !== t.primeElem) parts.push(`烙印·${t.primeElem}`)
+        if (t.guardedByCover && !t.willBreak) parts.push('🛡 掩护减伤')
+
+        if (parts.length) {
+          const stageBox = foeCard.querySelector('.cr-foe-stage') || foeCard
+          const pill = document.createElement('div')
+          pill.className = `cr-foe-preview-pill ${t.willBreak ? 'is-break' : t.reaction ? 'is-rxn' : ''}`
+          pill.textContent = parts.join(' · ')
+          stageBox.appendChild(pill)
+        }
+      })
+    }
+
+    function resolvePreviewActionFromNode(target) {
+      if (!target?.closest) return null
+      const moveBtn = target.closest('[data-cr="move"]:not(:disabled)')
+      if (moveBtn) return moveBtn.dataset.val || null
+      const cmdBtn = target.closest('[data-cr="cmd-skill"]:not(:disabled)')
+      if (cmdBtn && cmdBtn.dataset.val) return `cmd:${cmdBtn.dataset.val}`
+      return null
+    }
+
+    root.addEventListener('pointerover', (e) => {
+      const key = resolvePreviewActionFromNode(e.target)
+      if (key) applyLiveMovePreview(key)
+    })
+    root.addEventListener('pointerout', (e) => {
+      if (!activePreviewKey) return
+      const nextKey = resolvePreviewActionFromNode(e.relatedTarget)
+      if (!nextKey) clearLiveMovePreview()
+    })
+    root.addEventListener('focusin', (e) => {
+      const key = resolvePreviewActionFromNode(e.target)
+      if (key) applyLiveMovePreview(key)
+    })
+    root.addEventListener('focusout', (e) => {
+      if (!activePreviewKey) return
+      const nextKey = resolvePreviewActionFromNode(e.relatedTarget)
+      if (!nextKey) clearLiveMovePreview()
+    })
+
     root.onkeydown = (e) => {
       if (e.key === 'Enter' || e.key === ' ') {
         const roleBtn = e.target.closest('[role="button"][data-cr]')
@@ -7986,6 +8246,7 @@
       resolvePendingEnemyTurn,
       hasActiveVanguardCover,
       resolveElemReaction,
+      previewBattleMove,
       squadCounterStats,
       squadResonances,
       buildActionTimeline,
