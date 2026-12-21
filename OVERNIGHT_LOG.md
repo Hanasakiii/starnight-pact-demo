@@ -406,3 +406,14 @@
      - 修复 [stage/shoot.js](file:///Users/mac/Documents/Codex/2026-12-19/rpg-web-ai-demo-1-2/outputs/starport-luxe/stage/shoot.js) 新增 `pickGarden()`，杜绝 `id=4` 在无远征进度或新档未解锁时误选锁定/越界布景（终章天台解锁后自动优选星夜天台，否则安全回退 `星塔薄暮`），并在 [test-photograph.mjs](file:///Users/mac/Documents/Codex/2026-12-19/rpg-web-ai-demo-1-2/outputs/starport-luxe/test-photograph.mjs) 补齐回归断言；
      - 通过 `@container (max-width: 470px)` 容器自适应查询修复 `1440×900` 双敌首领战右侧 `锁定胸衣 / 攻腰裙 / 攻腿袜` 胶囊右边缘裁切（现距右框留空 `62px`，`0px` 裁切），修复 `390×844` 战术提示条压盖友方职阶角标、`844×390` 换装 Toast 擦碰票券胶囊/遮脸、大厅路由标题与右箭头贴边及 `春宵回想` 视频简介单行截断。
 - **测试与实机验证**：`npm run typecheck`、`npm run build:room`、全量 **`147/147` 项自动化测试 100% 通过**（[test-stage.mjs](file:///Users/mac/Documents/Codex/2026-12-19/rpg-web-ai-demo-1-2/outputs/starport-luxe/test-stage.mjs) 扩充至 **17 套真实三维装扮、2,468,622 三角面次、9,095 组姿势、102 组表情及 `peel` 脱衣状态回归全绿**）；五视口（`2000×1000`、`1440×900`、`820×820`、`390×844`、`844×390`）浏览器实机逐项测量 `0px` 重叠、`0px` 裁切、`0` 报错。
+
+
+### [Milestone 18 — UR 焰姬专属 3D 伴生灵宠「绯焰幼龙」唤灵实装与长手套/兔女郎手套抬手零穿模烘焙精修]
+- **优化模块**：[stage/dragonling.js](file:///Users/mac/Documents/Codex/2026-12-19/rpg-web-ai-demo-1-2/outputs/starport-luxe/stage/dragonling.js)、[stage/partner.js](file:///Users/mac/Documents/Codex/2026-12-19/rpg-web-ai-demo-1-2/outputs/starport-luxe/stage/partner.js)、`assets/dragon.bin`、`assets/bunny.bin`、`character.js`、[test-stage.mjs](file:///Users/mac/Documents/Codex/2026-12-19/rpg-web-ai-demo-1-2/outputs/starport-luxe/test-stage.mjs)、`../绯色后宫-星夜契约-绯月版.html`
+- **具体改动点**：
+  1. **【补齐第 4 位三维女主 `UR 赤龙·焰姬` 专属伴生 3D 灵宠：`绯焰幼龙`（`唤灵` 完整闭环）】**：
+     - 新增程序化精雕关节灵宠 [stage/dragonling.js](file:///Users/mac/Documents/Codex/2026-12-19/rpg-web-ai-demo-1-2/outputs/starport-luxe/stage/dragonling.js)（黑曜鎏金胸甲、熔红宝石核心、双弯金角与琥珀龙瞳、半透赤金渐变拍动龙翼及四节摆动红宝尾锤），接入 [stage/partner.js](file:///Users/mac/Documents/Codex/2026-12-19/rpg-web-ai-demo-1-2/outputs/starport-luxe/stage/partner.js) `sprites[4]` 与熔金火星粒子环绕；
+     - 解锁 `UR 焰姬` 在 `3D 试衣间` 顶栏的 **`唤灵`** 按钮、三维指尖点触灵宠逗弄回应与 `留影` 摄影棚的 `唤灵` 定格动作，实现四位三维女主（`星弦蝶 / 潮光小鱼 / 灯花纸狐 / 绯焰幼龙`）100% 功能对齐。
+  2. **【`dragon.bin` 歌剧长手套与 `bunny.bin` 手套屈肘抬手零穿模精修】**：
+     - 渲染排查捕获 `UR 焰姬` 在大幅抬手动作（`familiar / offer`）下右大臂皮肤轻微擦出长手套表面；随即在 `dragon.bin` 与 `bunny.bin` 中启用配对 `Shrink_Upper_arm / Shrink_Elbow / Shrink_Low_arm / Shrink_Wrist / Shrink_Hand` 形变并剔除不透明长手套内部冗余前臂/手掌网格（精简 `41,782` 三角面），重新通过 `./occlude` 光追烘焙平滑 AO，Blender Eevee 实机渲染确认全动作屈肘抬手 100% 丝滑零穿模。
+- **测试与实机验证**：`npm run typecheck`、`npm run build:room`、全量 **`147/147` 项自动化测试 100% 通过**（含四女主伴生灵宠断言与留影帧级 `<1e-6` 定格确定性校验）；重新运行 `node build.mjs` 更新离线单文件包并同步推送部署至 GitHub Pages。

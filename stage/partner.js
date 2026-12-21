@@ -2,8 +2,9 @@ import * as T from 'three'
 import { starwing } from './starwing.js'
 import { tideFish } from './fish.js'
 import { paperFox } from './paperfox.js'
+import { flameDragon } from './dragonling.js'
 
-const kinds = [null, starwing, tideFish, paperFox]
+const kinds = [null, starwing, tideFish, paperFox, flameDragon]
 export const sprites = [
   null,
   { name: '星弦蝶', color: 0xdbc1ff, greet: [
@@ -19,6 +20,10 @@ export const sprites = [
     '折这只狐狸，只用了半张签。另半张在你衣袋里。',
     '一碰就会露馅的。你猜，说的是谁？',
   ], answer: ['看见它摇尾巴了吗？不许回头看我。','嘘，别让它学去。那句话是说给你一个人听的。'] },
+  { name: '绯焰幼龙', color: 0xff6e54, greet: [
+    '这小家伙只认本王的龙火……奇怪，怎么主动蹭你的掌心了？',
+    '它衔着本王寝宫的暗扣呢……敢伸手拿，今晚就别想下榻。',
+  ], answer: ['别挠它角根……跟本王心脉相连，连本王腰都跟着麻了！','翅膀扇得这么欢……今晚让它守门外，屋里只留我们两个。'] },
 ]
 const {sin,cos,PI} = Math
 const {smoothstep:fade} = T.MathUtils
@@ -75,10 +80,14 @@ export async function visitor(id) {
       rest.z+=.021*sin(2.56*t)
       guest.swim(elapsed)
       pivot.rotation.set(.18*sin(1.1*t),-.25+.26*cos(2.51*t)-(call?2*PI*fade(x,1.19,4.78):0),.08*cos(3.3*t)+.19*hold)
-    }else{
+    }else if(id===3){
       rest.set(-.244+.018*sin(1.78*t),1.50+.016*sin(2.57*t),.175)
       guest.frolic(elapsed,pulse)
       pivot.rotation.set(-.065*cos(1.7*t),.31+.21*sin(t*1.72)+drift*.78,.069*sin(3.7*t))
+    }else{
+      rest.set(-.248+.026*sin(1.64*t),1.52+.028*cos(2.15*t),.182+.024*sin(1.22*t))
+      guest.soar(elapsed,pulse)
+      pivot.rotation.set(.09*sin(1.9*t),-1.18+.24*sin(t*1.58)+drift*1.12,.11*cos(2.8*t))
     }
     pos.copy(rest).lerp(palm,hold)
     if(call) {

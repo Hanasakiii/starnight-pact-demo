@@ -28,6 +28,7 @@ for (const id of [1,2,3,4])for(const look of ['field','night','bunny','towel',..
  assert.ok(!h.folds.includes(h.face))
  const bending=new Set()
  assert.ok(h.parts.some(m=>m.name==='body')&&h.parts.some(m=>m.name==='coat'))
+ assert.ok(h.friend,'四位三维角色均具备伴生灵宠唤灵互动')
  if(id===3)assert.ok(joints.SK_Ears_1_L && joints.SK_Ears_1_R && h.parts.some(p=>p.name==='tail'))
  if(look==='bunny'&&id!==3)assert.ok(joints['VB_ear_L.001'] && joints['VB_ear_R.001'] && h.parts.some(p=>p.name==='ears'))
  if(id===4&&look==='field')assert.ok(joints.Tail_Devil)
