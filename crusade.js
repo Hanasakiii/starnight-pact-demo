@@ -1892,6 +1892,89 @@
     return b.enemies.some((v) => v.slot === 'vanguard' && v.hp > 0 && !v.broken)
   }
 
+  // 四大职能战术专精被动（全角色上阵自动生效，编队界面与战斗实时联动）
+  const ROLE_PASSIVES = {
+    强袭: { key: 'exec', name: '绝顶处决', desc: '对破防眩晕或生命 ≤50% 的敌军造成处决伤害 +22%' },
+    破盾: { key: 'pierce', name: '破甲追风', desc: '对未破防魔障穿透增伤 +18%；击破敌盾时自身提速 2 回合并返还 +1✦（每回合1次）' },
+    守护: { key: 'aegis', name: '圣盾援护', desc: '在场且友军持盾时全队受群攻伤害 -18%；自身持盾受击触发荆棘反震' },
+    治愈: { key: 'nectar', name: '春宵芳泽', desc: '治疗溢出量的 35% 凝结为 2 回合珍珠护盾；净化催情缠绕时赋予 2 回合攻击增幅' },
+  }
+
+  // 五属性元素印记与异色战技/燃魂/奥义引爆【合欢元素反应】（覆盖全部 10 种双属性异色组合）
+  function resolveElemReaction(markElem, hitElem) {
+    if (!markElem || !hitElem || markElem === hitElem) return null
+    const pair = [markElem, hitElem].sort().join('+')
+    if (pair === '火+风') {
+      return {
+        key: 'firestorm',
+        name: '烈风焚城',
+        color: '#ff6838',
+        sub: '#6dffb8',
+        mult: 1.24,
+        splashMult: 0.45,
+        desc: '伤害 +24%，掀起火龙卷对其他敌军溅射 45% 攻击伤害',
+      }
+    }
+    if (pair === '水+火') {
+      return {
+        key: 'vaporize',
+        name: '绯雾蒸腾',
+        color: '#4ce8ff',
+        sub: '#ff5e8e',
+        mult: 1.35,
+        addVuln: 2,
+        dropOrb: 'lust',
+        desc: '蒸发爆发伤害 +35%，附加 2 回合【破绽】并震落绯欲魂珠',
+      }
+    }
+    if (pair === '光+火') {
+      return {
+        key: 'radiance',
+        name: '炽阳圣裁',
+        color: '#ffe074',
+        sub: '#ff5e3a',
+        mult: 1.28,
+        extraShred: 1,
+        desc: '圣焰贯顶伤害 +28%，无视弱点额外击碎 1 层护盾',
+      }
+    }
+    if (pair === '光+水' || pair === '光+风') {
+      return {
+        key: 'aurora',
+        name: '圣泉极光',
+        color: '#5effc8',
+        sub: '#ffe074',
+        mult: 1.2,
+        healAllyPct: 0.14,
+        shieldAllyPct: 0.1,
+        desc: '伤害 +20%，折射极光为最低血量女伴恢复 14% 生命与 10% 圣盾',
+      }
+    }
+    if (pair === '光+月') {
+      return {
+        key: 'eclipse',
+        name: '破戒极昼',
+        color: '#d48cff',
+        sub: '#ffe074',
+        mult: 1.26,
+        ignoreCover: true,
+        extraShred: 1,
+        desc: '无视前排掩护伤害 +26%，并额外击碎 1 层弱点护盾',
+      }
+    }
+    return {
+      key: 'corrosion',
+      name: '魅影蚀心',
+      color: '#ff5ca8',
+      sub: '#c68cff',
+      mult: 1.22,
+      addVuln: 2,
+      addWeaken: 2,
+      dropOrb: 'lust',
+      desc: '蚀心爆发伤害 +22%，同时附加 2 回合【破绽】与【虚弱】',
+    }
+  }
+
   function createBattle({ squadIds, stage, levelFn, prechargeLust = false, preludeBuff = null, relicFn = null, hardMode = false, abyssClears = 0 }) {
     const resonance = squadResonances(squadIds)
     const allies = squadIds.map((id) => {
@@ -1970,6 +2053,7 @@
         broken: false,
         stripped: false,
         enraged: false,
+        elemMark: null,
         vuln: preludeBuff === 'shred' ? 2 : 0,
         weakened: 0,
         seqPos: 0,
@@ -1999,6 +2083,7 @@
         broken: false,
         stripped: false,
         enraged: false,
+        elemMark: null,
         vuln: preludeBuff === 'shred' ? 2 : 0,
         weakened: 0,
         seqPos: 0,
@@ -2027,6 +2112,7 @@
         broken: false,
         stripped: false,
         enraged: false,
+        elemMark: null,
         vuln: preludeBuff === 'shred' ? 2 : 0,
         weakened: 0,
         seqPos: 0,
@@ -2065,6 +2151,8 @@
       enemyTurnPending: false,
       lastParried: false,
       lastOrbDrop: null,
+      lastReactions: [],
+      _breakerRefundedThisRound: false,
       phase: 'play',
       shake: false,
       cmdUsedThisRound: false,
@@ -2091,6 +2179,7 @@
     b.lastInterrupt = false
     b.lastCallout = null
     b.lastBrokeIndices = []
+    b.lastReactions = []
     b.lastOrbDrop = null
     b.lastParried = false
     b.lastPhaseAwaken = null
@@ -2162,6 +2251,7 @@
         const e = b.enemies[ei]
         if (e.hp <= 0) continue
         e.vuln = Math.max(e.vuln, 2)
+        if (!e.elemMark) e.elemMark = '月'
         let interrupted = false
         if (!e.broken && e.toughness > 0) {
           e.toughness = Math.max(0, e.toughness - 1)
@@ -2307,33 +2397,45 @@
     return chain
   }
 
-  function dealEnemyDamage(b, actor, rawMult, extraBreak = 0, ignoreWeak = false, explicitEnemy = null, isUlt = false, isAoe = false) {
+  function dealEnemyDamage(b, actor, rawMult, extraBreak = 0, ignoreWeak = false, explicitEnemy = null, isUlt = false, isAoe = false, canDetonateReaction = false) {
     syncTarget(b)
     const e = explicitEnemy || b.enemy
-    if (!e || e.hp <= 0) return { dmg: 0, brokeNow: false, crit: false, chain: null, drained: 0 }
+    if (!e || e.hp <= 0) return { dmg: 0, brokeNow: false, crit: false, chain: null, drained: 0, reaction: null }
     const rs = actor.relic?.stats || {}
     const aim = b.aimZone || 'core'
+    const priorMark = e.elemMark || null
+    const rxn = canDetonateReaction && priorMark && priorMark !== actor.hero.element ? resolveElemReaction(priorMark, actor.hero.element) : null
+    if (rxn) e.elemMark = null
+    const rxnMult = rxn ? rxn.mult : 1.0
+    const rxnExtraShred = rxn?.extraShred || 0
     const isChargingHeavy = !e.broken && e.intent?.key === 'heavy'
     const hitWeakElem = e.weak.includes(actor.hero.element)
     const coreChargeShred = aim === 'core' && isChargingHeavy ? 1 : 0
-    const isWeak = ignoreWeak || hitWeakElem || coreChargeShred > 0
+    const isWeak = ignoreWeak || hitWeakElem || coreChargeShred > 0 || rxnExtraShred > 0
     const atkVal = actor.atk * (1 + (actor.atkBuff > 0 ? 0.22 : 0))
     const weakMult = hitWeakElem ? 1.35 + (b.resonance?.weakBonus || 0) : 1.0
     // 未破防魔障减伤（普通敌军减伤 32%，重铠铁壁减伤 46%），破盾后瓦解为 1.55×~1.82× 崩解高易伤！
     const armorWall = !e.broken && e.toughness > 0 ? (e.trait?.key === 'armor' ? 0.54 : 0.68) : 1.0
     const breakMult = e.broken ? (e.trait?.key === 'armor' ? 1.82 : e.stripped ? 1.65 : 1.55) : 1.0
-    // 前排未破防护卫替后排首领分担掩护（单体减伤 36%，群攻减伤 15%）
-    const guardedByVanguard = hasActiveVanguardCover(b, e)
+    // 四大职能专精：强袭【绝顶处决】（破防/残血+22%），破盾【破甲追风】（对未破防魔障穿透+18%）
+    const roleMult =
+      actor.hero.role === '强袭' && (e.broken || e.hp / e.maxHp <= 0.5)
+        ? 1.22
+        : actor.hero.role === '破盾' && !e.broken && e.toughness > 0
+          ? 1.18
+          : 1.0
+    // 前排未破防护卫替后排首领分担掩护（单体减伤 36%，群攻减伤 15%，【破戒极昼】反应可无视掩护）
+    const guardedByVanguard = hasActiveVanguardCover(b, e) && !(rxn && rxn.ignoreCover)
     const coverMult = guardedByVanguard ? (isAoe ? 0.85 : 0.64) : 1.0
     const vulnMult = e.vuln > 0 ? 1.25 : 1.0
     const comboBonus = (b.combo || 0) >= 2 ? 1 + Math.min(0.4, ((b.combo || 0) - 1) * 0.05) : 1.0
     const relicWeakMult = (hitWeakElem || e.vuln > 0) && rs.weakBonus ? 1 + rs.weakBonus : 1.0
     const relicUltMult = isUlt && rs.ultBonus ? 1 + rs.ultBonus : 1.0
-    let dmg = Math.max(1, Math.round(atkVal * rawMult * weakMult * armorWall * breakMult * coverMult * vulnMult * comboBonus * relicWeakMult * relicUltMult))
+    let dmg = Math.max(1, Math.round(atkVal * rawMult * weakMult * armorWall * breakMult * roleMult * rxnMult * coverMult * vulnMult * comboBonus * relicWeakMult * relicUltMult))
 
     let brokeNow = false
-    if (!e.broken && (isWeak || extraBreak > 0)) {
-      const shred = (hitWeakElem ? 1 : 0) + extraBreak + coreChargeShred
+    if (!e.broken && (isWeak || extraBreak > 0 || rxnExtraShred > 0)) {
+      const shred = (hitWeakElem ? 1 : 0) + extraBreak + coreChargeShred + rxnExtraShred
       if (shred > 0) {
         e.toughness = Math.max(0, e.toughness - shred)
         if (e.toughness === 0) {
@@ -2351,8 +2453,45 @@
       e.broken = false
     }
 
-    // 部位战术瞄准附加效果：♥攻心（碎衣易伤+震落绯欲珠）/ 🩸封脉（断翼虚弱降攻）
     const eIdx = b.enemies.indexOf(e)
+    if (!rxn && e.hp > 0) {
+      e.elemMark = actor.hero.element
+    } else if (rxn) {
+      if (rxn.addVuln) e.vuln = Math.max(e.vuln || 0, rxn.addVuln)
+      if (rxn.addWeaken) e.weakened = Math.max(e.weakened || 0, rxn.addWeaken)
+      if (rxn.dropOrb && !b.lastOrbDrop) {
+        b.lastOrbDrop = { kind: rxn.dropOrb, enemyIdx: Math.max(0, eIdx) }
+      }
+      if (rxn.splashMult) {
+        const spRaw = Math.max(1, Math.round(atkVal * rxn.splashMult))
+        for (const otherFoe of b.enemies) {
+          if (otherFoe === e || otherFoe.hp <= 0) continue
+          const spLoss = applyEnemyHpLoss(b, otherFoe, spRaw)
+          otherFoe.popup = { text: `🔥焚城 -${spLoss.dealt}`, crit: true }
+        }
+      }
+      let healedAllyIdx = -1
+      if (rxn.healAllyPct) {
+        const livingAllies = b.allies.filter((a) => a.alive)
+        if (livingAllies.length) {
+          const neediest = [...livingAllies].sort((x, y) => x.hp / x.maxHp - y.hp / y.maxHp)[0]
+          healedAllyIdx = b.allies.indexOf(neediest)
+          const rHeal = Math.max(1, Math.round(neediest.maxHp * rxn.healAllyPct))
+          const rShield = rxn.shieldAllyPct ? Math.round(neediest.maxHp * rxn.shieldAllyPct) : 0
+          neediest.hp = Math.min(neediest.maxHp, neediest.hp + rHeal)
+          if (rShield > 0) {
+            neediest.shield += rShield
+            neediest.shieldTurns = Math.max(neediest.shieldTurns || 0, 2)
+          }
+          neediest.popup = { text: `✨极光+${rHeal}`, heal: true }
+        }
+      }
+      if (!Array.isArray(b.lastReactions)) b.lastReactions = []
+      b.lastReactions.push({ enemyIdx: Math.max(0, eIdx), markElem: priorMark, hitElem: actor.hero.element, healedAllyIdx, ...rxn })
+      b.log.unshift(`✦ 元素合欢反应【${rxn.name}】（${priorMark}×${actor.hero.element}）！${rxn.desc}！`)
+    }
+
+    // 部位战术瞄准附加效果：♥攻心（碎衣易伤+震落绯欲珠）/ 🩸封脉（断翼虚弱降攻）
     let aimTag = ''
     if (aim === 'chest') {
       e.vuln = Math.max(e.vuln || 0, 2)
@@ -2374,7 +2513,7 @@
     }
 
     // 狂热连击计数攀升
-    b.combo = (b.combo || 0) + (brokeNow ? 2 : hitWeakElem ? 2 : 1)
+    b.combo = (b.combo || 0) + (brokeNow ? 2 : hitWeakElem ? 2 : 1) + (rxn ? 1 : 0)
     b.maxCombo = Math.max(b.maxCombo || 0, b.combo)
 
     let drained = 0
@@ -2389,10 +2528,18 @@
       b.shake = true
       b.log.unshift(`💥 弱点击破 BREAK！「${e.name}」魔障崩解受伤大幅提升！`)
       interrupted = rewardChargeInterrupt(b, e)
+      if (actor.hero.role === '破盾') {
+        actor.spdBuff = Math.max(actor.spdBuff || 0, 2)
+        if (!interrupted && !b._breakerRefundedThisRound) {
+          b._breakerRefundedThisRound = true
+          b.sp = Math.min(b.maxSp, b.sp + 1)
+          b.log.unshift(`⚡ 【破甲追风】触发！${actor.hero.full}击破敌盾提速 2 回合并返还 +1 点战技点！`)
+        }
+      }
     }
-    const crit = brokeNow || rawMult >= 1.55 || hitWeakElem || lossRes.awakened
+    const crit = brokeNow || !!rxn || rawMult >= 1.55 || hitWeakElem || lossRes.awakened
     e.popup = {
-      text: `${lossRes.awakened ? '⚠️二阶觉醒! ' : interrupted ? '⚡蓄力打断! ' : brokeNow ? '💥破防! ' : aimTag || (hitWeakElem ? '弱点! ' : '')}-${dmg}`,
+      text: `${lossRes.awakened ? '⚠️二阶觉醒! ' : interrupted ? '⚡蓄力打断! ' : brokeNow ? '💥破防! ' : rxn ? `✦${rxn.name}! ` : aimTag || (hitWeakElem ? '弱点! ' : '')}-${dmg}`,
       crit,
     }
     if (e.bossHero && (brokeNow || (e.hp > 0 && e.hp / e.maxHp <= 0.55))) {
@@ -2410,7 +2557,7 @@
       chain = triggerSisterChain(b, actor, e)
     }
     syncTarget(b)
-    return { dmg, brokeNow, crit, chain, drained }
+    return { dmg, brokeNow, crit, chain, drained, reaction: rxn }
   }
 
   function runEnemyTurn(b, opts = {}) {
@@ -2462,23 +2609,34 @@
         const living = b.allies.filter((a) => a.alive)
         if (living.length) {
           const isEnragedHeavy = e.enraged && intent.key === 'heavy'
+          const hasGuardian = living.some((a) => a.hero.role === '守护')
+          const anyShieldedAlly = living.some((a) => a.shield > 0)
           const primaryTarget = [...living].sort((x, y) => (y.hero.role === '守护' ? 1 : 0) - (x.hero.role === '守护' ? 1 : 0) || y.hp - x.hp)[0]
           const targets = intent.aoe || isEnragedHeavy ? living : [primaryTarget]
           const weakenScale = (e.weakened || 0) > 0 ? (intent.aoe ? 0.6 : 0.7) : 1.0
+          const guardianAoeScale = targets.length > 1 && hasGuardian && anyShieldedAlly ? 0.82 : 1.0
           let totalHit = 0
           let seduceDrainCount = 0
           let seduceHealTotal = 0
           for (const t of targets) {
             const splashScale = isEnragedHeavy && t !== primaryTarget ? 0.55 : 1.0
             const hadEntangle = (t.entangled || 0) > 0
+            const hadShieldBefore = t.shield > 0
             const isSeduceDetonate = !opts.parried && intent.key === 'seduce' && hadEntangle
             // 陷入催情缠绕的女伴浑身酥软，承受敌军伤害 +15%；若遭【魅惑榨取】引爆则承受 1.42× 绝顶冲击并被榨取绯欲！
             const entangleVuln = isSeduceDetonate ? 1.42 : hadEntangle && !opts.parried ? 1.15 : 1.0
-            let incoming = Math.max(12, Math.round(e.atk * intent.mult * splashScale * weakenScale * entangleVuln * dmgScale))
+            let incoming = Math.max(12, Math.round(e.atk * intent.mult * splashScale * weakenScale * guardianAoeScale * entangleVuln * dmgScale))
             if (t.shield > 0) {
               const absorbed = Math.min(t.shield, incoming)
               t.shield -= absorbed
               incoming -= absorbed
+            }
+            if (t.hero.role === '守护' && hadShieldBefore && !opts.parried && e.hp > 1) {
+              const thornDmg = Math.min(e.hp - 1, Math.max(8, Math.round(t.atk * 0.35)))
+              if (thornDmg > 0) {
+                e.hp -= thornDmg
+                e.popup = { text: `🛡荆棘反震 -${thornDmg}`, crit: false }
+              }
             }
             t.hp = Math.max(0, t.hp - incoming)
             totalHit += incoming
@@ -2561,6 +2719,7 @@
     }
     b.round++
     b.cmdUsedThisRound = false
+    b._breakerRefundedThisRound = false
     for (const k of Object.keys(b.cmdCd)) {
       if (b.cmdCd[k] > 0) b.cmdCd[k]--
     }
@@ -2692,12 +2851,12 @@
         b.sp = Math.max(0, b.sp - 1)
         actor.lust = Math.min(100, actor.lust + 40 + (rs.gainLustBonus || 0))
         const targetRef = b.enemy
-        const mainHit = dealEnemyDamage(b, actor, 1.65, 1 + relicBreakAdd, true, targetRef)
+        const mainHit = dealEnemyDamage(b, actor, 1.65, 1 + relicBreakAdd, true, targetRef, false, false, true)
         totalDealtDmg += mainHit.dmg
         anyCrit = true
         for (const foe of b.enemies) {
           if (foe === targetRef || foe.hp <= 0) continue
-          const spHit = dealEnemyDamage(b, actor, 0.75, 0, false, foe)
+          const spHit = dealEnemyDamage(b, actor, 0.75, 0, false, foe, false, true, true)
           totalDealtDmg += spHit.dmg
           fxScope = 'all-enemies'
         }
@@ -2736,10 +2895,21 @@
         fxScope = 'allies'
         fxKind = 'heal'
         const healAmt = Math.round((actor.atk * sk.mult * 0.72 + actor.maxHp * 0.11) * healScale * odScale)
+        let pearlShieldCount = 0
         for (const a of b.allies) {
           if (!a.alive) continue
+          const missing = Math.max(0, a.maxHp - a.hp)
+          const overheal = Math.max(0, healAmt - missing)
           a.hp = Math.min(a.maxHp, a.hp + healAmt)
-          if (a.entangled > 0) a.entangled = 0
+          if (h.role === '治愈' && overheal > 0) {
+            a.shield += Math.round(overheal * 0.35)
+            a.shieldTurns = Math.max(a.shieldTurns || 0, 2)
+            pearlShieldCount++
+          }
+          if (a.entangled > 0) {
+            a.entangled = 0
+            if (h.role === '治愈') a.atkBuff = Math.max(a.atkBuff || 0, 2)
+          }
           if (sk.buffAtk || usedOverdrive) {
             a.atkBuff = 2
             a.spdBuff = 2
@@ -2747,7 +2917,7 @@
           }
           a.popup = { text: `+${healAmt}${usedOverdrive ? ' 燃魂!' : ''}`, heal: true }
         }
-        b.log.unshift(`${h.full}吟唱${usedOverdrive ? '燃魂圣咏' : ''}【${sk.name}】，全队恢复 ${healAmt} 点生命并抚平催情躁动！`)
+        b.log.unshift(`${h.full}吟唱${usedOverdrive ? '燃魂圣咏' : ''}【${sk.name}】，全队恢复 ${healAmt} 点生命并抚平催情躁动${pearlShieldCount ? '（【春宵芳泽】溢出凝盾）' : ''}！`)
       } else if (sk.kind === 'shield') {
         fxScope = 'allies'
         fxKind = 'shield'
@@ -2766,14 +2936,14 @@
         hitCount = 3
         const targetRef = b.enemy
         const hitW = targetRef ? targetRef.weak.includes(h.element) : false
-        const { dmg } = dealEnemyDamage(b, actor, sk.mult * odScale, (hitW ? 1 : 0) + relicBreakAdd + odBreak, usedOverdrive || relicBreakAdd > 0, targetRef)
+        const { dmg } = dealEnemyDamage(b, actor, sk.mult * odScale, (hitW ? 1 : 0) + relicBreakAdd + odBreak, usedOverdrive || relicBreakAdd > 0, targetRef, false, false, true)
         totalDealtDmg += dmg
         anyCrit = true
         if (sk.vuln && targetRef) targetRef.vuln = Math.max(targetRef.vuln, sk.vuln)
         if (usedOverdrive) {
           for (const foe of b.enemies) {
             if (foe === targetRef || foe.hp <= 0) continue
-            totalDealtDmg += dealEnemyDamage(b, actor, sk.mult * 0.65, 1, false, foe, false, true).dmg
+            totalDealtDmg += dealEnemyDamage(b, actor, sk.mult * 0.65, 1, false, foe, false, true, true).dmg
             fxScope = 'all-enemies'
           }
         }
@@ -2794,7 +2964,7 @@
         for (const foe of b.enemies) {
           if (foe.hp <= 0) continue
           const hitW = foe.weak.includes(h.element)
-          const { dmg } = dealEnemyDamage(b, actor, sk.mult * odScale, (hitW ? 1 : 0) + relicBreakAdd + odBreak, usedOverdrive || relicBreakAdd > 0, foe, false, true)
+          const { dmg } = dealEnemyDamage(b, actor, sk.mult * odScale, (hitW ? 1 : 0) + relicBreakAdd + odBreak, usedOverdrive || relicBreakAdd > 0, foe, false, true, true)
           if (sk.vuln) foe.vuln = Math.max(foe.vuln, sk.vuln)
           totalDmg += dmg
         }
@@ -2809,14 +2979,14 @@
         const hitW = targetRef ? targetRef.weak.includes(h.element) : false
         const extraBrk = (sk.kind === 'break' ? 2 : hitW ? 1 : 0) + relicBreakAdd + odBreak
         if (sk.buffAtk) for (const a of b.allies) if (a.alive) a.atkBuff = 2
-        const { dmg } = dealEnemyDamage(b, actor, sk.mult * odScale, extraBrk, sk.kind === 'break' || relicBreakAdd > 0 || usedOverdrive, targetRef)
+        const { dmg } = dealEnemyDamage(b, actor, sk.mult * odScale, extraBrk, sk.kind === 'break' || relicBreakAdd > 0 || usedOverdrive, targetRef, false, false, true)
         totalDealtDmg = dmg
         anyCrit = true
         if (sk.vuln && targetRef) targetRef.vuln = Math.max(targetRef.vuln, sk.vuln)
         if (usedOverdrive) {
           for (const foe of b.enemies) {
             if (foe === targetRef || foe.hp <= 0) continue
-            totalDealtDmg += dealEnemyDamage(b, actor, sk.mult * 0.65, 1, false, foe, false, true).dmg
+            totalDealtDmg += dealEnemyDamage(b, actor, sk.mult * 0.65, 1, false, foe, false, true, true).dmg
             fxScope = 'all-enemies'
           }
         }
@@ -2854,6 +3024,8 @@
             true,
             foe,
             true,
+            true,
+            true,
           )
           sum += dmg
         }
@@ -2866,9 +3038,14 @@
         const healAmt = Math.round((actor.atk * 1.45 + actor.maxHp * 0.22) * healScale)
         for (const a of b.allies) {
           if (!a.alive) continue
+          const missing = Math.max(0, a.maxHp - a.hp)
+          const overheal = Math.max(0, healAmt - missing)
           a.hp = Math.min(a.maxHp, a.hp + healAmt)
-          if (a.entangled > 0) a.entangled = 0
-          a.shield += Math.round(healAmt * 0.4)
+          if (a.entangled > 0) {
+            a.entangled = 0
+            if (h.role === '治愈') a.atkBuff = Math.max(a.atkBuff || 0, 2)
+          }
+          a.shield += Math.round(healAmt * 0.4 + (h.role === '治愈' ? overheal * 0.25 : 0))
           a.shieldTurns = 2
           a.spdBuff = 2
           a.popup = { text: `+${healAmt}`, heal: true }
@@ -2923,7 +3100,7 @@
       const combinedMult = (h.ult.mult + pHero.ult.mult) * 0.88 * (1 + (b.resonance?.chainDualBonus || 0))
       for (const foe of b.enemies) {
         if (foe.hp <= 0) continue
-        const { dmg } = dealEnemyDamage(b, actor, combinedMult, 4 + relicBreakAdd, true, foe, true)
+        const { dmg } = dealEnemyDamage(b, actor, combinedMult, 4 + relicBreakAdd, true, foe, true, true, true)
         foe.vuln = Math.max(foe.vuln, 2)
         totalDmg += dmg
       }
@@ -2962,6 +3139,7 @@
       combo: b.combo,
       orbDrop: b.lastOrbDrop,
       chain: b.lastChain,
+      reactions: [...(b.lastReactions || [])],
       phaseAwakened: !!b.lastPhaseAwaken,
     }
 
@@ -3063,8 +3241,11 @@
       if (sk.kind === 'heal' && (hurtAlly || (anyEntangled && seduceIncoming))) return 'skill'
       if (sk.kind === 'shield' && b.allies.every((a) => a.shield < 120)) return 'skill'
       if (sk.kind === 'aoe' && livingEnemies.length > 1) return 'skill'
-      if (sk.kind !== 'heal' && sk.kind !== 'shield' && (b.sp >= 2 || b.enemy.weak.includes(actor.hero.element) || sk.kind === 'break')) {
-        return 'skill'
+      if (sk.kind !== 'heal' && sk.kind !== 'shield') {
+        const canReact = foeNow?.elemMark && foeNow.elemMark !== actor.hero.element
+        if (canReact || b.sp >= 2 || b.enemy.weak.includes(actor.hero.element) || sk.kind === 'break') {
+          return 'skill'
+        }
       }
     }
     return 'basic'
@@ -5298,6 +5479,110 @@
         }
       }
 
+      // 五属性异色【合欢元素反应】专属双色交叠大曼陀罗爆发与浮空宝石反应徽章！
+      if (Array.isArray(fx.reactions) && fx.reactions.length && ensureFxCanvas()) {
+        fx.reactions.forEach((rxn, ri) => {
+          scheduleFx(() => {
+            const rNode = root.querySelector(`.cr-enemy-card[data-eidx="${rxn.enemyIdx}"]`) || root.querySelector('.cr-enemy-card:not(.is-dead)')
+            if (rNode) {
+              const rr = rNode.getBoundingClientRect()
+              if (rr.width) {
+                const rx = rr.left + rr.width * 0.5
+                const ry = rr.top + rr.height * 0.44
+                cinematics.push(
+                  {
+                    kind: 'magicCircle',
+                    x: rx,
+                    y: ry,
+                    r0: 54,
+                    r1: 168,
+                    squash: 0.88,
+                    lw: 4.4,
+                    color: rxn.color,
+                    sub: rxn.sub,
+                    style: rxn.key === 'aurora' || rxn.key === 'vaporize' ? 'lotus' : 'star',
+                    spin: 4.8,
+                    age: 0,
+                    life: 0.72,
+                  },
+                  {
+                    kind: 'starFlare',
+                    x: rx,
+                    y: ry,
+                    radius: 175,
+                    rays: 8,
+                    rot: Math.PI / 8,
+                    color: rxn.color,
+                    sub: rxn.sub,
+                    age: 0,
+                    life: 0.58,
+                  },
+                )
+                shockwaves.push({
+                  x: rx,
+                  y: ry,
+                  r0: 20,
+                  r1: 215,
+                  lw: 7,
+                  color: rxn.sub,
+                  alpha: 0.95,
+                  age: 0,
+                  life: 0.55,
+                })
+                for (let p = 0; p < 34; p++) {
+                  const ang = (p / 34) * Math.PI * 2 + Math.random() * 0.18
+                  const spd = 160 + Math.random() * 340
+                  const shape =
+                    rxn.key === 'firestorm'
+                      ? p % 2 === 0
+                        ? 'flame'
+                        : 'petal'
+                      : rxn.key === 'vaporize'
+                        ? p % 2 === 0
+                          ? 'bubble'
+                          : 'flame'
+                        : rxn.key === 'aurora'
+                          ? p % 2 === 0
+                            ? 'cross'
+                            : 'feather'
+                          : p % 2 === 0
+                            ? 'heart'
+                            : 'shard'
+                  pushParticle({
+                    shape,
+                    x: rx,
+                    y: ry,
+                    vx: Math.cos(ang) * spd,
+                    vy: Math.sin(ang) * spd - 60,
+                    gy: shape === 'flame' || shape === 'bubble' ? -60 : 280,
+                    drag: 0.94,
+                    size: 9 + Math.random() * 6,
+                    rot: Math.random() * 6.28,
+                    vrot: 8,
+                    shrink: true,
+                    color: p % 2 === 0 ? rxn.color : rxn.sub,
+                    age: 0,
+                    life: 0.62 + Math.random() * 0.28,
+                  })
+                }
+                kickParticleLoop()
+
+                const stageBox = rNode.querySelector('.cr-foe-stage') || rNode
+                const badge = document.createElement('div')
+                badge.className = 'cr-reaction-toast'
+                badge.style.cssText = `--rc:${rxn.color};--rs:${rxn.sub}`
+                badge.innerHTML = `<small>${rxn.markElem} × ${rxn.hitElem}</small><b>✦ ${rxn.name} ✦</b>`
+                stageBox.appendChild(badge)
+                scheduleFx(() => badge.remove(), 1150)
+              }
+            }
+            if (rxn.healedAllyIdx >= 0) {
+              emitSupportAuraOnAllies('heal', rxn.healedAllyIdx, '光')
+            }
+          }, 125 + ri * 70)
+        })
+      }
+
       // 首领二阶狂暴觉醒震波特效：自首领脚下与胸口轰然炸开深渊血雷与黄金赤红魔潮光环！
       if (fx.phaseAwakened && ensureFxCanvas()) {
         const bossNode = root.querySelector('.cr-enemy-card:last-child') || root.querySelector('.cr-enemy-card:not(.is-dead)')
@@ -6245,14 +6530,14 @@
                   ${a.moan && a.alive ? `<div class="cr-moan-bubble">${a.moan}</div>` : ''}
                   ${a.popup ? `<b class="cr-float-num ${a.popup.heal ? 'is-heal' : 'is-hurt'}">${a.popup.text}</b>` : ''}
                   <div class="cr-unit-bars">
+                    <div class="cr-status-chips">
+                      ${a.atkBuff > 0 ? `<em class="is-buff">攻↑${a.atkBuff}</em>` : ''}
+                      ${a.spdBuff > 0 ? `<em class="is-buff">速↑${a.spdBuff}</em>` : ''}
+                      ${a.shield > 0 ? `<em class="is-shield">盾${a.shieldTurns || 1}</em>` : ''}
+                      ${a.entangled > 0 ? `<em class="is-lust-debuff">催情${a.entangled}</em>` : ''}
+                    </div>
                     <div class="cr-uname">
                       <b>${a.hero.name}</b>
-                      <div class="cr-status-chips">
-                        ${a.atkBuff > 0 ? `<em class="is-buff">攻↑${a.atkBuff}</em>` : ''}
-                        ${a.spdBuff > 0 ? `<em class="is-buff">速↑${a.spdBuff}</em>` : ''}
-                        ${a.shield > 0 ? `<em class="is-shield">盾${a.shieldTurns || 1}</em>` : ''}
-                        ${a.entangled > 0 ? `<em class="is-lust-debuff">催情${a.entangled}</em>` : ''}
-                      </div>
                       <span>${a.hp}<i class="cr-hp-max">/${a.maxHp}</i>${a.shield ? ` +${a.shield}` : ''}</span>
                     </div>
                     <div class="cr-hbar">${prevAllyW > hpW ? `<b class="cr-hp-trail" style="width:${prevAllyW}%" data-to="${hpW}"></b>` : ''}<i style="width:${hpW}%"></i>${a.shield ? `<u style="width:${Math.min(100, Math.round((a.shield / a.maxHp) * 100))}%"></u>` : ''}</div>
@@ -6295,6 +6580,7 @@
                       ${foe.weak.map((w) => `<em style="--ec:${ELEM_META[w].color}">${w}</em>`).join('')}
                       <b class="cr-foe-trait-chip trait-${fTrait.key}" title="${fTrait.desc}">${fTrait.label}</b>
                       ${isCovered ? '<b class="cr-foe-cover-chip" title="前排护卫未破防时，后排首领受到的单体伤害降低 36%！先击破前排护卫或用群攻破局！">🛡前排掩护</b>' : ''}
+                      ${foe.elemMark && !dead ? `<b class="cr-elem-mark" style="--mc:${(ELEM_META[foe.elemMark] || ELEM_META.火).color}" title="已附着【${foe.elemMark}】元素印记：使用异属性战技/燃魂/奥义命中即可引爆【元素合欢反应】！">印·${foe.elemMark}</b>` : ''}
                       ${foe.vuln > 0 && !dead ? `<b class="cr-foe-debuff">破绽${foe.vuln}</b>` : ''}
                       ${(foe.weakened || 0) > 0 && !dead ? `<b class="cr-foe-debuff is-weaken">虚弱${foe.weakened}</b>` : ''}
                     </div>
@@ -6443,6 +6729,7 @@
                 <div class="cr-sp-meta">
                   <strong><i>${h.rank}</i> ${h.full} <em>Lv.${lv}</em></strong>
                   <span>${h.element}系${h.role} · 生命 ${stObj.maxHp} · 攻击 ${stObj.atk} · 速度 ${stObj.spd}</span>
+                  ${ROLE_PASSIVES[h.role] ? `<small class="cr-role-passive-line" title="${ROLE_PASSIVES[h.role].desc}">✦ 专精【${ROLE_PASSIVES[h.role].name}】：${ROLE_PASSIVES[h.role].desc}</small>` : ''}
                   <div class="cr-relic-slot ${rel ? 'is-equipped' : ''}">
                     <div>
                       <b>${rel ? `${rel.name}` : '闺房秘饰槽（未佩戴）'}</b>
@@ -7659,6 +7946,7 @@
     EROTIC_SFX_FILES,
     COMMANDER_SKILLS,
     AIM_ZONES,
+    ROLE_PASSIVES,
     heroById,
     stageById,
     relicById,
@@ -7697,6 +7985,7 @@
       collectBattleOrb,
       resolvePendingEnemyTurn,
       hasActiveVanguardCover,
+      resolveElemReaction,
       squadCounterStats,
       squadResonances,
       buildActionTimeline,

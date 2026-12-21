@@ -1151,7 +1151,60 @@
   text-shadow: 0 1px 3px #000;
 }
 .cr-status-chips {
-  display: flex; align-items: center; gap: 3px; min-width: 0; overflow: hidden;
+  display: flex; align-items: center; flex-wrap: wrap; gap: 4px; min-width: 0;
+}
+.cr-status-chips:empty { display: none }
+.cr-elem-mark {
+  display: inline-flex; align-items: center;
+  padding: 1px 6px; border-radius: 2px 8px;
+  font: 800 10px/1.25 system-ui;
+  color: #fff;
+  background: linear-gradient(120deg, color-mix(in srgb, var(--mc, #ff5d9e) 68%, #1d0622), #2a0a2e);
+  border: 1px solid var(--mc, #ff5d9e);
+  box-shadow: 0 0 10px color-mix(in srgb, var(--mc, #ff5d9e) 65%, transparent);
+}
+.cr-reaction-toast {
+  position: absolute;
+  left: 50%; top: 24%;
+  transform: translate(-50%, -50%);
+  z-index: 16;
+  pointer-events: none;
+  display: grid;
+  justify-items: center;
+  gap: 1px;
+  padding: 5px 15px 6px;
+  border-radius: 3px 15px;
+  background: linear-gradient(135deg, #1b0520f2, #461038f5);
+  border: 1.5px solid var(--rs, #ffe074);
+  box-shadow: 0 10px 26px #000c, 0 0 26px var(--rc, #ff5ca8);
+  animation: cr-rxn-pop 1.12s cubic-bezier(.16, 1.28, .3, 1) forwards;
+}
+.cr-reaction-toast small {
+  font: 800 9.5px/1.1 system-ui;
+  letter-spacing: .12em;
+  color: var(--rs, #ffe49e);
+}
+.cr-reaction-toast b {
+  font: 900 16px/1.2 var(--serif);
+  color: #fff9ee;
+  text-shadow: 0 0 14px var(--rc, #ff5ca8), 0 2px 4px #000;
+  white-space: nowrap;
+}
+@keyframes cr-rxn-pop {
+  0% { opacity: 0; transform: translate(-50%, -26%) scale(.55) }
+  20% { opacity: 1; transform: translate(-50%, -54%) scale(1.08) }
+  74% { opacity: 1; transform: translate(-50%, -62%) scale(1) }
+  100% { opacity: 0; transform: translate(-50%, -78%) scale(.94) }
+}
+.cr-role-passive-line {
+  display: block;
+  margin-top: 2px;
+  padding: 3px 7px;
+  border-radius: 3px 9px;
+  background: #2b1033a6;
+  border: 1px solid #ffdca03d;
+  color: #f7d3e6;
+  font: 600 11px/1.35 system-ui;
 }
 .cr-status-chips em, .cr-foe-debuff {
   font-style: normal; font: 700 9px/1.25 system-ui;

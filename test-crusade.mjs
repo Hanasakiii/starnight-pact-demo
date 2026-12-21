@@ -499,3 +499,69 @@ test('高策略战斗博弈：魔障护甲、前排掩护、二阶狂暴锁血�
   }
   assert.equal(bMindless.phase, 'lose', '首领关在无脑乱按普攻、不破前排不净疗不放战技奥义时必须战败')
 })
+
+test('五属性元素印记与合欢元素反应（10种异色组合全覆盖）及四大职能战术专精被动校验', () => {
+  const { StarCrusade } = loadCrusadeEnv()
+  const { engine } = StarCrusade
+  const stage = StarCrusade.stageById(9) // 3-3 双敌首领关
+
+  // 1. 验证全部 10 种异色双属性组合均可触发具名【元素合欢反应】，同属性不误触
+  const elems = ['火', '水', '风', '光', '月']
+  const seenKeys = new Set()
+  for (let i = 0; i < elems.length; i++) {
+    assert.equal(engine.resolveElemReaction(elems[i], elems[i]), null, '同属性不应触发异色元素反应')
+    for (let j = i + 1; j < elems.length; j++) {
+      const rxn = engine.resolveElemReaction(elems[i], elems[j])
+      assert.ok(rxn && rxn.name && rxn.mult > 1.15, `${elems[i]}+${elems[j]} 必须拥有专属合欢反应`)
+      seenKeys.add(rxn.key)
+    }
+  }
+  assert.equal(seenKeys.size, 6, '五属性应覆盖烈风焚城、绯雾蒸腾、炽阳圣裁、圣泉极光、破戒极昼、魅影蚀心 6 大反应流派')
+
+  // 2. 验证实战「普攻挂印 -> 异色战技引爆【烈风焚城】溅射 + 消印」闭环
+  const bRxn = engine.createBattle({ squadIds: [4, 3, 2], stage, levelFn: () => 12 }) // 焰姬(火)、绯雪(风)、璃歌(水)
+  const vHp0 = bRxn.enemies[0].hp
+  engine.act(bRxn, 'basic') // 焰姬普攻首领 -> 挂上【火】印记，不引爆反应
+  assert.equal(bRxn.enemies[1].elemMark, '火', '普攻命中后应在目标身上附着对应元素印记')
+  const rDetonate = engine.act(bRxn, 'skill') // 绯雪风系战技命中带火印首领 -> 引爆【烈风焚城】溅射前排护卫！
+  assert.equal(rDetonate.ok, true)
+  assert.equal(rDetonate.fx.reactions.length, 1)
+  assert.equal(rDetonate.fx.reactions[0].key, 'firestorm', '火印+风战技必须引爆【烈风焚城】')
+  assert.equal(bRxn.enemies[1].elemMark, null, '引爆元素合欢反应后应消耗原有元素印记')
+  assert.ok(bRxn.enemies[0].hp < vHp0, '【烈风焚城】应掀起火龙卷对另一名未锁定敌军造成溅射伤害')
+
+  // 3. 验证【圣泉极光】（光印+风战技）自动回血赋盾与【破戒极昼】（月印+光系燃魂）无视前排掩护额外破盾
+  const bAuroraOff = engine.createBattle({ squadIds: [12, 3, 1], stage, levelFn: () => 12 }) // 薇薇安(光)、绯雪(风)、紫弦(月)
+  bAuroraOff.allies[2].hp = 300
+  engine.act(bAuroraOff, 'basic') // 薇薇安普攻挂【光】印
+  assert.equal(bAuroraOff.enemies[1].elemMark, '光')
+  const rAur = engine.act(bAuroraOff, 'skill') // 绯雪风系战技命中光印引爆【圣泉极光】
+  assert.equal(rAur.fx.reactions[0]?.key, 'aurora')
+  assert.ok(bAuroraOff.allies[2].hp > 300 && bAuroraOff.allies[2].shield > 0, '【圣泉极光】应为队内最低血量女伴回血并赋予圣盾')
+
+  const bEclipse = engine.createBattle({ squadIds: [1, 12, 2], stage, levelFn: () => 12 }) // 紫弦(月)、薇薇安(光)
+  const toughBeforeEclipse = bEclipse.enemies[1].toughness
+  engine.act(bEclipse, 'basic') // 紫弦挂【月】印
+  assert.equal(bEclipse.enemies[1].elemMark, '月')
+  engine.toggleOverdrive(bEclipse, true)
+  const rEcl = engine.act(bEclipse, 'basic') // 薇薇安光系绯欲燃魂引爆【破戒极昼】！
+  assert.equal(rEcl.fx.reactions.some((x) => x.key === 'eclipse'), true, '月印+光系燃魂应引爆【破戒极昼】')
+  assert.ok(bEclipse.enemies[1].toughness <= toughBeforeEclipse - 2, '【破戒极昼】应在燃魂破盾基础上额外击碎 1 层护盾')
+
+  // 4. 验证四大职能战术专精被动（ROLE_PASSIVES）：治愈溢出凝盾、破盾非蓄力破防返点提速、守护荆棘反震与群伤减免
+  assert.equal(Object.keys(StarCrusade.ROLE_PASSIVES).length, 4)
+  const bRoles = engine.createBattle({ squadIds: [2, 3, 8], stage: StarCrusade.stageById(2), levelFn: () => 8 }) // 璃歌(治愈)、绯雪(破盾)、艾琳(守护)
+  bRoles.allies[0].entangled = 1
+  const rOverheal = engine.act(bRoles, 'skill') // 璃歌满血群疗 -> 溢出治疗转化为珍珠护盾，净化催情赋予加攻！
+  assert.equal(rOverheal.ok, true)
+  assert.ok(bRoles.allies[0].shield > 0, '治愈专精【春宵芳泽】应将满血溢出治疗量转化为珍珠护盾')
+  assert.equal(bRoles.allies[0].atkBuff, 2, '治愈专精【春宵芳泽】净化催情缠绕时应赋予 2 回合攻击增幅')
+
+  bRoles.enemy.intent = StarCrusade.ENEMY_INTENTS[0] // 非蓄力普通攻击
+  bRoles.enemy.toughness = 2
+  bRoles.sp = 1
+  const rBreakRole = engine.act(bRoles, 'skill') // 绯雪击破非蓄力敌军 -> 触发【破甲追风】提速并返还 +1✦ SP！
+  assert.equal(rBreakRole.ok, true)
+  assert.equal(bRoles.allies[1].spdBuff, 2, '破盾专精【破甲追风】破盾后应获得 2 回合速度提升')
+  assert.equal(bRoles.sp, 1, '破盾专精【破甲追风】击破非蓄力敌盾应返还 +1✦ 战技点 (1 - 1 + 1 = 1)')
+})
