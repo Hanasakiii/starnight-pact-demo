@@ -16,7 +16,7 @@ function graphics(){
 
 const params = {
  camera:[['face','近景'],['mid','半身'],['full','全身'],['reset','复位']],
- action:[['wave','招手'],['offer','邀舞'],['bow','行礼'],['dance','轻舞'],['heart','抚心'],['idle','待机']],
+ action:[['wave','招手'],['offer','邀舞'],['bow','行礼'],['dance','轻舞'],['heart','抚心'],['allure','媚姿'],['idle','待机']],
  mood:[['smile','浅笑'],['laugh','欢笑'],['wink','眨眼'],['shy','害羞'],['surprise','惊讶'],['focus','认真'],['neutral','自然']]
 }
 const glyphs = {
@@ -26,6 +26,7 @@ const glyphs = {
  pins:'M12 21S2 15 2 8.7C2 3 8 2 12 7c4-5 10-4 10 1.7C22 15 12 21 12 21ZM7.5 11.5h2l1.5-2 2 5 1.6-3h2',
  weapon:'M4 15l5 5m-4 0-2 2m3-5L17 5l5-2-2 5L8 19M5 3l.7 2.4L8 6l-2.3.7L5 9l-.7-2.3L2 6l2.3-.6Z',
  familiar:'M10 3Q11 10 18 11Q11 12 10 19Q9 12 2 11Q9 10 10 3M19 2v6M16 5h6M18 16v6M15 19h6',
+ dew:'M12 3C12 3 6 10.2 6 14.5a6 6 0 0 0 12 0C18 10.2 12 3 12 3Zm-2.2 12.2a2.6 2.6 0 0 0 2.4 2.3',
  expand:'M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6',
  exit:'M9 3v6H3m18 0h-6V3m0 18v-6h6M3 15h6v6',
 }
@@ -37,7 +38,7 @@ const V=(x,y,z)=>new T.Vector3(x,y,z)
 const toolList=[['camera','镜头'],['action','动作'],['mood','表情'],['weapon','招式'],['pins','互动']]
 const moves=['head','cheek','shoulder','offer','heart','waist']
 const feelings=['surprise','wink','smile','smile','shy','laugh']
-const weaponNames=['','星月长弓','潮汐法杖','长柄刃枪']
+const weaponNames=['','星月长弓','潮汐法杖','长柄刃枪','赤龙炎杖']
 const cameraFrame=(type,id)=>({
  face: id===3?[1.573,.72]:[1.56,.586],
  mid: id===3?[1.344,1.25]:[1.329,1.12],
@@ -73,7 +74,8 @@ function mount(root,{id,key,name,sfx,previous,asset,places,shootAt}){
    <div class="star-quote" role="status" hidden></div>
    <div class="star-head">
      <button class="star-shot" data-menu="photo" title="进入星港留影">${symbol('camera')}<span>留影</span></button>
-     <button class="star-call" data-menu="familiar" aria-label="唤灵 · ${sprites[id].name}" title="唤灵 · ${sprites[id].name}" hidden>${symbol('familiar')}<span>唤灵</span></button>
+     <button class="star-dew" data-menu="dew" aria-pressed="false" title="切换微汗水光肌肤质感">${symbol('dew')}<span>水光</span></button>
+     <button class="star-call" data-menu="familiar" aria-label="唤灵 · ${sprites[id]?.name||'灵伴'}" title="唤灵 · ${sprites[id]?.name||'灵伴'}" hidden>${symbol('familiar')}<span>唤灵</span></button>
      <button class="star-expand" data-menu="expand" aria-label="全屏欣赏" title="全屏欣赏">${symbol('expand')}</button>
    </div>
    <div class="star-pins" hidden>${labels.map((l,i)=>`<button class="star-pin" data-hit="${i}" aria-label="触碰${l}"><span></span><b>${l}</b></button>`).join('')}</div>
@@ -86,7 +88,24 @@ function mount(root,{id,key,name,sfx,previous,asset,places,shootAt}){
  const view=q('.star-view'), picker=q('.star-picker'), marks=q('.star-pins'), bubble=q('.star-quote')
  const loader=q('.star-loading'),panel=document.getElementById('panel')
  const state={act:'idle',age:0,time:current?.id===id?current.clock||0:0,handed:-1,voice:0,vel:0,gazeX:0,gazeY:0}
- let alive=true,hero,frame=0,w=0,h=0,now=0,first=true,menu='',pins=false,full=false,quoteTimer,tapTimer,viewType='mid',mood='neutral',reactMood=null
+ let alive=true,hero,frame=0,w=0,h=0,now=0,first=true,menu='',pins=false,full=false,dewy=false,touchHeat=0,quoteTimer,tapTimer,viewType='mid',mood='neutral',reactMood=null
+ function syncDew(){
+   if(!hero)return
+   const level=dewy?0.94:Math.min(0.88,0.24+touchHeat*0.62)
+   for(const m of Object.values(hero.materials))if(m?.userData?.dew)m.userData.dew.value=level
+   hero.touchBlush=touchHeat*0.78
+ }
+ function popHeart(px,py){
+   if(px===undefined||py===undefined)return
+   const box=wrap.getBoundingClientRect()
+   const el=document.createElement('span')
+   el.className='star-heart-pop'
+   el.textContent='♥'
+   el.style.left=(px-box.left)+'px'
+   el.style.top=(py-box.top)+'px'
+   wrap.appendChild(el)
+   setTimeout(()=>el.remove(),920)
+ }
  const scene=new T.Scene(), camera=new T.PerspectiveCamera(19,1,.02,26)
  let photo=null
  const target={r:0,y:0,span:1},actual={...target}
@@ -167,7 +186,7 @@ function mount(root,{id,key,name,sfx,previous,asset,places,shootAt}){
     reactMood=emotion
     if(act==='weapon')sfx?.('magic')
  }
- function respond(index,handed=-1){
+ function respond(index,handed=-1,px,py){
     const line=window.Gestures.reply(id,key,index)
     const token=id+'-'+key+'-'+index
     const turn=next.get(token)||0
@@ -176,9 +195,14 @@ function mount(root,{id,key,name,sfx,previous,asset,places,shootAt}){
     next.set(token,n%2)
     const act=plan?.act ?? (index===3&&key==='field'?'weapon':moves[index])
     play(act,handed,plan?.mood ?? (act==='weapon'?'focus':feelings[index]))
+    hero?.jiggle?.(index===4?1.05:index===2||index===5?.62:.34,handed)
+    touchHeat=Math.min(1,touchHeat+(index===4?.34:.22))
+    syncDew()
+    popHeart(px,py)
     notice(name+' · '+line[0],line[n])
     say(line[n])
-    sfx?.('page')
+    const voiced=window.StarCrusade?.playLobbyVoice?.(window.G?.audioState?.(),asset,id,index)
+    if(!voiced)sfx?.('page')
  }
  function meet(){
     if(!hero?.friend)return
@@ -207,7 +231,7 @@ function mount(root,{id,key,name,sfx,previous,asset,places,shootAt}){
  function closeMenu(){
    menu=''
    if(picker){picker.hidden=true;picker.replaceChildren()}
-   for(const b of buttons)b.setAttribute('aria-pressed',String(b.dataset.menu==='pins'&&pins))
+   for(const b of buttons)b.setAttribute('aria-pressed',String((b.dataset.menu==='pins'&&pins)||(b.dataset.menu==='dew'&&dewy)))
  }
  function setPins(value){
    if(!marks)return
@@ -219,6 +243,13 @@ function mount(root,{id,key,name,sfx,previous,asset,places,shootAt}){
  function menuTap(key){
     if(key==='photo')return shoot()
     if(key==='expand')return setFull(!full)
+    if(key==='dew'){
+      dewy=!dewy
+      q('[data-menu="dew"]')?.setAttribute('aria-pressed',String(dewy))
+      syncDew()
+      hero?.jiggle?.(.45,1)
+      return
+    }
     if(key==='pins'){closeMenu();return setPins(!pins)}
     setPins(false)
     if(key==='familiar')return meet()
@@ -304,7 +335,7 @@ function mount(root,{id,key,name,sfx,previous,asset,places,shootAt}){
      /ear|flower|lily/i.test(object.name)||y>1.707 || (hair&&y>1.44)?0:
      object.name==='face'||y>1.49?1:Math.abs(x)>.525?3:
      Math.abs(x)>.116&&y>1.305?2:y>1.166?4:5)
-   respond(part,x>0?1:-1)
+   respond(part,x>0?1:-1,px,py)
  }
  function draw(stamp){
    try{drawFrame(stamp)}catch(error){if(alive)fail(error)}
@@ -333,6 +364,7 @@ function mount(root,{id,key,name,sfx,previous,asset,places,shootAt}){
        if(state.age<cue&&state.age+dt>=cue)sfx?.('weapon'+id)
      }
      state.age+=dt; state.voice=Math.max(0,state.voice-dt)
+     if(touchHeat>0){touchHeat=Math.max(0,touchHeat-dt*.055);syncDew()}
      if(state.age>duration[state.act])play('idle')
      state.gazeX=lerp(state.gazeX,cursor.x,amount)
      state.gazeY=lerp(state.gazeY,cursor.y,amount)
@@ -386,6 +418,7 @@ function mount(root,{id,key,name,sfx,previous,asset,places,shootAt}){
        if(!same){forget();current=next}
        hero=next
        ambient(hero,roomLight(id))
+       syncDew()
        q('.star-call').hidden=!hero.friend
        // Skinned vertices move beyond the rest-pose bounds during waves.
        // Raycasting still uses actual deformed triangles for the final hit.
@@ -468,7 +501,10 @@ function mount(root,{id,key,name,sfx,previous,asset,places,shootAt}){
    if(d.shot)photo?.tap(d)
    else if(d.menu)menuTap(d.menu)
    else if(d.pick)pick(d.pick)
-   else if(d.hit!==undefined)respond(Number(d.hit),d.hit==='3'?1:-1)
+   else if(d.hit!==undefined){
+     const r=b.getBoundingClientRect()
+     respond(Number(d.hit),d.hit==='3'?1:-1,r.left+r.width/2,r.top+r.height/2)
+   }
  })
  on(view,'keydown',e=>{
    if(!hero||panel?.open||e.altKey||e.ctrlKey||e.metaKey)return

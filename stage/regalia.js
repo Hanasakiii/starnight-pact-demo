@@ -297,14 +297,15 @@ function foxTails(h){
   h.root.add(tail);h.skins.push(sk)
   tails.push({s,j,mount,tail,map})
  }
- h.extraTails=({t,aim,grip,ear})=>{
+ h.extraTails=({t,aim,grip,ear,dance=0,allure=0})=>{
+  const bloom=max(grip,allure*.92,dance*.76)
   for(const {s,j,mount,tail,map} of tails){
-   const scale= j===0?.78+.19*aim:.96*grip
+   const scale= j===0?.82+.17*max(aim,bloom):.95*bloom
    tail.visible=scale>.08
    if(!tail.visible)continue
-   const open=.68+aim*.27+.082*ear
+   const open=.72+max(aim,bloom)*.26+.082*ear
    mount.scale.setScalar(scale)
-   mount.rotation.set(.12+sin(t*1.25+j)*.057,-s*(.13+j*.06),s*((.43+j*.39)*open+.09*sin(t*1.29+s+j)))
+   mount.rotation.set(.12+sin(t*1.25+j)*.057,-s*(.13+j*.06),s*((.45+j*.38)*open+.09*sin(t*1.29+s+j)))
    for(let i=1;i<=8;i++){
     const b=map['SK_Tail.00'+i]
     if(b)b.rotation.set(.081+.037*cos(t*1.7-i*.57),.016*s,s*(.074+.04*cos(t*1.72-i*.64+j)))

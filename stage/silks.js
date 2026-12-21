@@ -41,10 +41,10 @@ const dye = {
  mantle:'d=vec3(.022,.007,.014)+d*vec3(1.21,.95,1.01);',
  embroidery:'d=d*1.27+.017;',
  cord:'d=d*1.18+vec3(.021,.003,.005);',
- lagoon:'d = mix(vec3(.008,.044,.062),vec3(.058,.472,.446),clamp((l-.28)*1.67,0.,1.)); d+=.235*smoothstep(.775,.94,l);',
+ lagoon:'d = mix(vec3(.052,.255,.295),vec3(.245,.79,.75),clamp((l-.16)*1.42,0.,1.)); d+=vec3(.21,.31,.29)*smoothstep(.70,.93,l);',
  violet:'d=d*vec3(1.35,1.29,1.82)+vec3(.018,.006,.045);',
  hair:'d=d*vec3(.995,.986,1.018);',
- fur:'d=mix(vec3(.23,.17,.26),vec3(1.,.94,1.),sqrt(clamp(l*1.38,.0,1.)));',
+ fur:'float isEar=step(1.55,localV.y); vec3 tailFur=mix(vec3(.76,.71,.84),vec3(1.,.98,.995),smoothstep(.01,.46,sqrt(max(l,.0)))); vec3 earFur=mix(vec3(.34,.28,.40),vec3(1.,.97,.99),sqrt(clamp(l*1.58,.0,1.))); d=mix(tailFur,earFur,isEar);',
  silk:'d=mix(vec3(.009,.011,.044)+l*vec3(.33,.42,.69),d, smoothstep(.10,.36,l));',
  sash:'d=mix(vec3(.046,.034,.136)+l*vec3(.3,.4,.58),d, smoothstep(.20,.36,l));',
  shoe:'d+=vec3(.027,.018,.063);',
@@ -80,11 +80,13 @@ export async function fabric(key,id,look,used){
  })
  m.name=key
  m.userData.emotion={value:0}
+ m.userData.dew={value:.24}
  m.userData.locationLight={value:new T.Vector3(1,1,1)}
  m.userData.edgeLight={value:new T.Vector3(0,0,0)}
- m.customProgramCacheKey=()=>motifName||kind
+ m.customProgramCacheKey=()=>(motifName||kind)+'-v2'
  m.onBeforeCompile=(s)=>{
   s.uniforms.rouge=m.userData.emotion
+  s.uniforms.dew=m.userData.dew
   s.uniforms.locationLight=m.userData.locationLight
   s.uniforms.edgeLight=m.userData.edgeLight
   s.fragmentShader='uniform vec3 locationLight, edgeLight;\n'+s.fragmentShader
@@ -93,7 +95,7 @@ export async function fabric(key,id,look,used){
     s.fragmentShader='uniform sampler2D goldwork;\n'+s.fragmentShader
   }
   s.vertexShader='attribute float occlusion; varying float aoFactor; varying vec3 localV;\n'+s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n aoFactor = occlusion; localV = position;')
-  s.fragmentShader='varying float aoFactor; varying vec3 localV; uniform float rouge;\n'+s.fragmentShader.replace('#include <opaque_fragment>',`
+  s.fragmentShader='varying float aoFactor; varying vec3 localV; uniform float rouge, dew;\n'+s.fragmentShader.replace('#include <opaque_fragment>',`
    vec3 v=normalize(vViewPosition);
    vec3 N=normalize(normal);
    float nL=dot(N,normalize(vec3(-.42,.71,.74)));
@@ -120,9 +122,12 @@ export async function fabric(key,id,look,used){
    ${face?`
     ramp=mix(ramp,vec3(1.015,.954,.933),.71);
     d=mix(d,d*vec3(1.04,.7,.72),rouge*max(0.,d.r-d.b+.06)*2.);
-    outgoingLight=d*ramp; `:skin?`
+    outgoingLight=d*ramp+vec3(1.,.89,.86)*pow(sheen,58.)*.11*dew; `:skin?`
+    float chestFlush=smoothstep(1.15,1.31,localV.y)*(1.-smoothstep(1.43,1.52,localV.y))*smoothstep(.01,.13,localV.z);
+    d=mix(d,d*vec3(1.04,.77,.79),rouge*chestFlush*.58);
     ramp=mix(vec3(.82,.54,.56),vec3(1.068,.986,.97),.47*shade+.53*smoothstep(-.71,.72,nL));
-    outgoingLight=d*ramp+vec3(1.,.59,.47)*pow(sheen,38.)*.073+rim*edge*.075; `:metal?`
+    float wetGlint=pow(sheen,54.)*.34+pow(max(0.,dot(N,normalize(vec3(-.28,.64,.71)))),70.)*.26;
+    outgoingLight=d*ramp+vec3(1.,.59,.47)*pow(sheen,38.)*.073+vec3(1.,.91,.88)*wetGlint*dew*(1.-clamp(aoFactor*.65,0.,.6))+rim*edge*(.075+.062*dew); `:metal?`
     float env= .35+.40*shade+.25*max(.0,N.y);
     env+=.86*pow(max(.0,cos(9.*N.y+.65)),12.);
     outgoingLight=d*env*vec3(1.4,1.10,.96)+.72*pow(sheen,17.)+vec3(.24,.13,.03)*edge; `:hair?`

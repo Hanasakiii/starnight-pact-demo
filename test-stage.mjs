@@ -106,6 +106,15 @@ for (const id of [1,2,3])for(const look of ['field','night',...(id===1?['gala']:
  ambient(h)
  assert.deepEqual(lights.locationLight.value.toArray(),[1,1,1])
  assert.deepEqual(lights.edgeLight.value.toArray(),[0,0,0])
+ assert.ok(h.materials.skin.userData.dew.value>=0.2)
+ // Verify interactive bust spring jiggle responds on live frame & zeroes on photo freeze
+ animate(h,{time:1.2,age:0,act:'idle',mood:'neutral'},0.016,false)
+ const restBustX=joints.Breast_L.rotation.x
+ h.jiggle(1.0,1)
+ animate(h,{time:1.216,age:0.016,act:'idle',mood:'neutral'},0.016,false)
+ assert.ok(Math.abs(joints.Breast_L.rotation.x-restBustX)>0.01,'胸部弹性物理响应')
+ const frozenAfterJiggle=take()
+ for(let i=0;i<frozenAfterJiggle.length;i++)frozenAfterJiggle[i]?.forEach((v,j)=>assert.ok(Math.abs(v-frozen[i][j])<1e-6))
  variants++; h.dispose()
 }
 console.log('真实蒙皮回归通过，'+variants+' 套装扮，'+triangles+' 三角面次，'+samples+' 个姿势，'+flips+' 组表情。已检查贴图、蒙皮权重、耳根、抬手弧线和脚底。')

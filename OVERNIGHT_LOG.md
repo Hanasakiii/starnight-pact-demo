@@ -347,3 +347,19 @@
   4. **【3D 试衣间无 WebGL 降级态与移动端卡片对比度精修】**：
      - 降级态自动隐藏无效的 `拖动旋转…` 提示条、将状态胶囊精巧置于顶部（`top: 14px`）并令高清立绘居中陈列；加深手机端未选中服装卡底纹渐变与文字阴影。
 - **测试与实机验证**：`npm run typecheck`、`npm run build:room`、全量 **`147/147` 项自动化测试 100% 通过**；在 `1440×900`、`2000×976`、`390×844` 实机核验紫弦 `已解锁 3/3`、`应用至主页` 单人礼服直展、焰姬单人边缘羽化、推镜抽屉 `0px` 重叠及 **0 网络/JS 错误**。
+
+
+### [Milestone 14 — 3D 骨骼穿模与九尾白狐色差根治、胸部弹性乳摇物理、微汗水光肌肤着色器、新动作「媚姿」与真人喘息触碰实装]
+- **优化模块**：`assets/sea.bin`、[stage/silks.js](file:///Users/mac/Documents/Codex/2026-12-19/rpg-web-ai-demo-1-2/outputs/starport-luxe/stage/silks.js)、[stage/rig.js](file:///Users/mac/Documents/Codex/2026-12-19/rpg-web-ai-demo-1-2/outputs/starport-luxe/stage/rig.js)、[stage/regalia.js](file:///Users/mac/Documents/Codex/2026-12-19/rpg-web-ai-demo-1-2/outputs/starport-luxe/stage/regalia.js)、[stage/shoot.js](file:///Users/mac/Documents/Codex/2026-12-19/rpg-web-ai-demo-1-2/outputs/starport-luxe/stage/shoot.js)、[stage/index.js](file:///Users/mac/Documents/Codex/2026-12-19/rpg-web-ai-demo-1-2/outputs/starport-luxe/stage/index.js)、`character.js`、[stage.css](file:///Users/mac/Documents/Codex/2026-12-19/rpg-web-ai-demo-1-2/outputs/starport-luxe/stage.css)、[test-stage.mjs](file:///Users/mac/Documents/Codex/2026-12-19/rpg-web-ai-demo-1-2/outputs/starport-luxe/test-stage.mjs)
+- **具体改动点**：
+  1. **【白狐·绯雪（`id=3`）三维穿模与九尾毛色全面修正】**：
+     - **后背飘带僵直八字张开修复**：定位 `spirit.bin` 中 `SK_SodeTail_1..9_L/R` 保留了 T-pose 21° 外张角导致两条织锦飘带如木板斜撑；在 [stage/rig.js](file:///Users/mac/Documents/Codex/2026-12-19/rpg-web-ai-demo-1-2/outputs/starport-luxe/stage/rig.js) 中加入重力垂落收敛与 9 节多段微风柔波（连同前腰 `SK_ObiRibbon1.005/006_1_2..9`），使后背飘带自然顺滑垂于裙摆后方；
+     - **振袖穿裆与背后交叉碰撞根治**：将 `crimson.bin` 的 `NiY_SodeRootLow_` / `NiY_SodeRootUP_` 重力阻尼提升至 `0.93–0.98` 并增加外展避让角，彻底消除待机态双袖在膝后交叉碰撞及 `抚心（heart）` 动作时右袖斜切穿入大腿根部的问题；
+     - **雪白九尾着色重构**：升级 [stage/silks.js](file:///Users/mac/Documents/Codex/2026-12-19/rpg-web-ai-demo-1-2/outputs/starport-luxe/stage/silks.js) `dye.fur`，按绑定空间高度分离狐耳与狐尾（`step(1.55, localV.y)`），将原本 65% 呈深褐灰色的狐尾重映射为带淡紫粉绒毛暗部的雪白九尾，并在 `轻舞` / `媚姿` / `招式` 时绽放完整九尾。
+  2. **【碧海·璃歌（`id=2`）胸前双麻花辫穿模消除 & 碧海发色提亮】**：
+     - 对 `assets/sea.bin` 中 `1. Side_D` 胸前双辫施加平滑前托包络（`+26mm`）并将胸前段 `Chest` 骨骼权重锁定提升至 `97%`，彻底消除头部与胸腔反向偏航时双辫切入胸衣罩杯的现象；提亮 `dye.lagoon` 为通透海沫碧青色。
+  3. **【三维胸部弹性物理（`Breast_L / Breast_R`）、微汗水光着色器（`dew`）与新动作「媚姿（`allure`）」】**：
+     - 在 [stage/rig.js](file:///Users/mac/Documents/Codex/2026-12-19/rpg-web-ai-demo-1-2/outputs/starport-luxe/stage/rig.js) 新增 `bustPhysics()` 二阶欠阻尼弹簧振子（`ω=21.5`），随呼吸、转身、动作起手与指尖触碰产生自然乳摇弹性（留影定格态 `state.photo` 自动归零确保 `<1e-6` 帧级确定性）；
+     - 在 [stage/silks.js](file:///Users/mac/Documents/Codex/2026-12-19/rpg-web-ai-demo-1-2/outputs/starport-luxe/stage/silks.js) 新增 `dew` 微汗水光高光与胸口羞红潮晕（`chestFlush`），顶栏加入 `水光` 一键开关；新增 S 型曲线撩发诱惑动作 **`媚姿（allure）`**（同步接入留影棚）；
+     - 触碰三维身体部位时联动触发**真人娇喘/吐息语音**（`StarCrusade.playLobbyVoice`）、胸部弹性震颤、渐进微汗潮红升温与指尖爱心粒子。
+- **测试与三维渲染验证**：`npm run build:room` 与全量 **`147/147` 项自动化测试（含 `test-stage.mjs` 3,745 组蒙皮姿势与乳摇物理定格回归）100% 通过**；通过 Blender 5.3.1 Eevee 实机渲染 `front / face / back / heart / allure` 全部视角逐帧核验 0 穿模、雪白九尾与自然飘带垂坠。

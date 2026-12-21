@@ -41,7 +41,7 @@ export function studioScenes(places){
     return {id,label,light,edge,chapter,count,locked:!open,reason}
   }))
 }
-const instants={wave:1.46,offer:1.72,bow:1.2,dance:2.64,heart:1.71,weapon:1.8,head:1.01,cheek:1.35,familiar:2.71,idle:1.04}
+const instants={wave:1.46,offer:1.72,bow:1.2,dance:2.64,heart:1.71,allure:2.1,weapon:1.8,head:1.01,cheek:1.35,familiar:2.71,idle:1.04}
 export function ambient(hero,scene){
   for(const mat of Object.values(hero.materials)){
     mat?.userData?.locationLight?.value.fromArray(scene?.light||[1,1,1])
@@ -202,6 +202,7 @@ export function openShoot({wrap,view,hero,name,asset,symbol,params,sfx,state,tar
     if(type==='mid'){
       if(freeze.act==='familiar'){target.y=1.365;target.span=1.4}
       if(freeze.act==='dance'){target.y=1.19;target.span=1.5}
+      if(freeze.act==='allure'){target.y=1.25;target.span=1.26}
       if(freeze.act==='bow'){target.y=1.24;target.span=1.18}
       if(freeze.act==='weapon'){target.y=1.22;target.span=1.65}
     }else if(type==='full'&&freeze.act==='weapon'){
