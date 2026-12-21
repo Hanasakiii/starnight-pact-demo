@@ -81,7 +81,7 @@
     const done = cs.cleared?.length || 0
     if (done >= 12) return '全 12 关制霸'
     const next = window.StarCrusade.STAGES?.[done] || { code: '1-1' }
-    return '主线 ' + next.code + ' · 打怪升级'
+    return '下一关 ' + next.code
   }
   function bondStage(n) {
     return n >= 15 ? '缠绵' : n >= 6 ? '侍寝' : n >= 2 ? '微醺' : '初识'
@@ -109,7 +109,7 @@
   function nightLink(st, id, album = false) {
     const entry = window.Afterhours?.progress(st, id)
     if (!entry) return ''
-    if (!album) return `<button class="az-route az-night" data-port="after">${emblem('moon')}<span><b>${entry.running?'继续夜游':'深夜幽会'}</b><small>${entry.title} · ${entry.seen}/${entry.total} · 含动态视频</small></span>${arrow}</button>`
+    if (!album) return `<button class="az-route az-night" data-port="after">${emblem('moon')}<span><b>${entry.running?'继续夜游':'深夜幽会'}</b><small>${entry.seen}/${entry.total} · 动态视频</small></span>${arrow}</button>`
     const { seen, total, title, running } = entry
     return `<button class="night-link" ${album ? 'onclick="G.afterhours(' + id + ')"' : 'data-port="after"'}>
       ${icon('moon', 17)}<b>${running ? '继续夜游' : '夜游邀约'}</b><span>${title}</span>
@@ -151,8 +151,8 @@
       <div class="port-stage"></div>
       <button class="port-character" data-port="talk" title="交谈"></button>
       <div class="boudoir-invite">
-        <span class="boudoir-lead"><i></i>绯夜侍寝 · 轻触画中女郎推镜私语</span>
-        <div class="boudoir-gems" role="group" aria-label="点选寝宫女主">${gems}<button class="boudoir-gem is-crusade" data-port="crusade" title="进入三人小队回合制打怪升级与服装视频解锁主线"><i>⚔</i><b>主线讨伐 · 20群芳</b></button></div>
+        <span class="boudoir-lead"><i></i>轻触推镜私语</span>
+        <div class="boudoir-gems" role="group" aria-label="点选寝宫女主">${gems}</div>
         <button class="boudoir-art" data-port="zoom" aria-label="全屏鉴赏寝宫原画" title="全屏鉴赏寝宫原画">${icon('full', 16)}</button>
       </div>
       <div class="port-hud">
@@ -180,7 +180,7 @@
         <div class="port-outfits" role="group" aria-label="选择服装"></div>
       </section>
       <nav class="port-foot" aria-label="大厅菜单">${navItems.map(([k, title]) => {
-        const displayTitle = k === 'sea' && window.StarCrusade ? '春宵回想' : title
+        const displayTitle = window.StarCrusade ? (k === 'sea' ? '春宵回想' : k === 'team' ? '后宫侍寝' : title) : title
         const dot = (k === 'cards' && st.pool.tickets) ||
           (k === 'blade' && st.pool.owned?.some((u) => !st.trained?.[u])) ||
           (k === 'book' && st.campaign && ((window.Campaign?.homeward?.list?.(st) || []).some((s) => s.open && !s.read) || (window.Campaign?.keepsake?.all?.(st.campaign) || []).some((s) => s.open && !s.replies.length)))
@@ -285,8 +285,7 @@
         }
       }
       q('.port-character').setAttribute('aria-label', '与' + name + '交谈')
-      const skillTag = heroSkill ? ` · ${heroSkill}` : ''
-      q('.port-copy').innerHTML = `<div class="port-job"><i class="${isUr ? 'is-ur' : ''}">${isUr ? 'UR' : 'SSR'}</i><b></b>${isUr ? fireSvg : icon(elements[id], 19)}${job}${skillTag}<em class="bond-tier">${bondStage(bond)}</em></div>
+      q('.port-copy').innerHTML = `<div class="port-job"><i class="${isUr ? 'is-ur' : ''}">${isUr ? 'UR' : 'SSR'}</i><b></b>${isUr ? fireSvg : icon(elements[id], 19)}${job}<em class="bond-tier">${bondStage(bond)}</em></div>
         <div class="az-name"><h1>${name}</h1>
         <button data-port="more" title="角色属性与闺房养成" aria-label="查看${name}的资料，好感度${bond}">Lv.${dispLv} <i></i> ${icon('heart', 15)} ${bond} ${icon('next', 13)}</button>
         ${isUr
@@ -297,11 +296,11 @@
         const wonBoss = !!(st.viewed?.[55] || csNow?.outfits?.includes('boudoir4.webp'))
         const qNotes = (Wardrobe.queenCount?.(st, 'royal') || 0) + (Wardrobe.queenCount?.(st, 'unveiled') || 0)
         q('.port-start').innerHTML = window.StarCrusade
-          ? `<b>率领女王讨伐</b><small>${crusadeProgress(st)} · 解锁龙榻CG与视频</small>`
+          ? `<b>率领女王讨伐</b><small>${crusadeProgress(st)}</small>`
           : `<b>${wonBoss ? '再战熔窟' : '赤龙讨伐'}</b><small>${wonBoss ? '黑曜熔窟 · 实战升级' : '首胜升级 · 解锁卸冠与视频'}</small>`
         q('[data-port="go"]').setAttribute('aria-label', name + ' · ' + (window.StarCrusade ? '星夜讨伐' : '赤龙讨伐'))
-        q('.date-start').innerHTML = `<b>闺房侍寝</b><small>${look?.location || '绯纱龙榻'} · 私笺 ${qNotes}/4</small>`
-        q('.port-night').innerHTML = `<button class="az-route az-night" data-port="after">${emblem('moon')}<span><b>龙杖试炼</b><small>赤龙天陨 · ${st.trained?.[4] ? '试炼已首胜' : '首胜赠契约信+经验'}</small></span>${arrow}</button>`
+        q('.date-start').innerHTML = `<b>闺房侍寝</b><small>私笺 ${qNotes}/4</small>`
+        q('.port-night').innerHTML = `<button class="az-route az-night" data-port="after">${emblem('moon')}<span><b>龙杖试炼</b><small>${st.trained?.[4] ? '试炼已首胜' : '首胜赠契约信'}</small></span>${arrow}</button>`
         q('.bliss-strip').innerHTML = `
           <button class="bliss-pill${wonBoss ? ' is-ready' : ''}" data-port="date" title="切换赤龙寝衣 / 卸冠锁腕侍寝姿态">${icon('coat', 15)}<span>装扮 <b>${wonBoss ? '2/2' : '1/2'}</b></span></button>
           <button class="bliss-pill is-ready" data-port="queenTouch" title="打开高清原画进行六部位私密触碰">${icon('eye', 15)}<span>触碰CG <b>互动</b></span></button>
@@ -335,9 +334,9 @@
           })
           .join('')
         q('.date-start').innerHTML =
-          `<b>私密侍寝</b><small>${look.location} · 私笺 ${Wardrobe.count(st, id, key)}/2</small>`
+          `<b>私密侍寝</b><small>私笺 ${Wardrobe.count(st, id, key)}/2</small>`
         q('.port-start').innerHTML = window.StarCrusade
-          ? `<b>星夜讨伐</b><small>${crusadeProgress(st)} · 解锁褪衣CG与视频</small>`
+          ? `<b>星夜讨伐</b><small>${crusadeProgress(st)}</small>`
           : `<b>${verb(id)}</b><small>${chapter}${!st.battles?.[id] ? ' · 首胜解锁视频' : ''}</small>`
         q('[data-port="go"]').setAttribute('aria-label', name + ' · ' + (window.StarCrusade ? '星夜讨伐' : verb(id) + ' · ' + chapter))
       }

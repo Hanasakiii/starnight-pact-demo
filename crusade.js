@@ -4263,6 +4263,8 @@
     let haremStripped = false
     let haremFullscreen = false
     let haremSubTab = 'intimate'
+    let galleryTab = 'videos'
+    let showPoolPreview = false
     let haremTouchQuote = ''
     let roleFilter = 'all'
     const pleasureByHero = {}
@@ -6865,7 +6867,7 @@
               </blockquote>
 
               <div class="cr-pt-vs-divider" aria-hidden="true">
-                <i></i><span>⚔ VS · 选择战前调情秘策 ⚔</span><i></i>
+                <i></i><span>⚔ VS ⚔</span><i></i>
               </div>
 
               <blockquote class="cr-pt-speech is-ally">
@@ -6891,17 +6893,15 @@
             <button type="button" class="cr-vn-choice is-pink" data-cr="prelude-go" data-val="${s.id}:lust">
               <div class="cr-pt-cicon" aria-hidden="true">💋</div>
               <div class="cr-pt-cbody">
-                <strong>贴身爱抚「${lead.name}」催动绯欲出击</strong>
-                <div class="cr-pt-ctags"><em>♥ 开局直达 78% 绯欲</em><em>⚔ 2 回合攻击 +22%</em></div>
-                <span>耳鬓厮磨点燃春情，入场即可快速蓄满绝顶褪衣大招！</span>
+                <strong>贴身爱抚「${lead.name}」出击</strong>
+                <div class="cr-pt-ctags"><em>♥ 开局 78% 绯欲</em><em>⚔ 2 回合攻击 +22%</em></div>
               </div>
             </button>
             <button type="button" class="cr-vn-choice is-gold" data-cr="prelude-go" data-val="${s.id}:shred">
               <div class="cr-pt-cicon" aria-hidden="true">🍷</div>
               <div class="cr-pt-cbody">
-                <strong>倾洒催情秘香瓦解敌方防备</strong>
-                <div class="cr-pt-ctags">${s.stripPoseArt ? '<em>👙 首领防备心 -28%</em>' : ''}<em>💥 全体护盾 -1 层</em><em>🩸 2 回合易伤 +25%</em></div>
-                <span>迷香浸润衣甲，开局削弱护盾${s.stripPoseArt ? '与防备心，更快进入偷袭揉捏脱衣' : '并打出高额破防爆发'}！</span>
+                <strong>倾洒催情秘香削弱敌防</strong>
+                <div class="cr-pt-ctags">${s.stripPoseArt ? '<em>👙 防备心 -28%</em>' : ''}<em>💥 护盾 -1 层</em><em>🩸 2 回合易伤 +25%</em></div>
               </div>
             </button>
           </div>
@@ -6919,30 +6919,30 @@
       return `<div class="cr-vn-modal is-surrender" role="dialog" aria-label="${s.surrender.title}">
         <div class="cr-vn-stage is-boudoir-vn" style="--vn-bg:url('${asset(s.bg)}')">
           <div class="cr-vn-top">
-            <span>♥ 女皇战后臣服调教 · ${bossH.full}</span>
-            <button type="button" class="cr-pill" data-cr="close-surrender">返回结算 ×</button>
+            <span>♥ 战后臣服调教 · ${bossH.full}</span>
+            <button type="button" class="cr-pill" data-cr="close-surrender">返回 ×</button>
           </div>
           <div class="cr-surrender-layout">
             <div class="cr-surrender-art">
               <img src="${artOf(bossH.id, true)}" alt="${bossH.full}">
-              <span class="cr-boss-blush-tag">♥ 战损褪衣臣服态</span>
+              <span class="cr-boss-blush-tag">♥ 战损褪衣态</span>
             </div>
             <div class="cr-surrender-copy">
-              <small>BOSS TAMED · ${s.code} ${s.surrender.title}</small>
+              <small>${s.code} · ${s.surrender.title}</small>
               <h3>${bossH.rank} · ${bossH.full}</h3>
               <p class="cr-vn-narration">${s.surrender.scene}</p>
-              <blockquote class="is-panting"><b>${bossH.name}（娇喘微醺）：</b>${picked ? picked[1] : s.surrender.bossQuote}</blockquote>
+              <blockquote class="is-panting"><b>${bossH.name}：</b>${picked ? picked[1] : s.surrender.bossQuote}</blockquote>
               ${picked ? `<div class="cr-surrender-after">
-                <p>✦ ${bossH.full}已在你怀中彻底臣服（首次调教好感 <b>+4</b>，闺房褪衣 CG 已收录）！</p>
+                <p>✦ 已彻底臣服（好感 <b>+4</b> · 褪衣 CG 已收录）</p>
                 <div class="cr-ph-btns">
-                  ${s.unlockVideo ? `<button type="button" class="ctl gold" data-cr="surrender-to-video" data-val="${s.id}">🎬 继续进入侍寝动态视频 →</button>` : ''}
-                  <button type="button" class="ctl" data-cr="surrender-pick" data-val="${1 - pickedIdx}">换一种调教方式</button>
-                  <button type="button" class="ctl" data-cr="close-surrender">完成调教</button>
+                  ${s.unlockVideo ? `<button type="button" class="ctl gold" data-cr="surrender-to-video" data-val="${s.id}">🎬 播放侍寝视频 →</button>` : ''}
+                  <button type="button" class="ctl" data-cr="surrender-pick" data-val="${1 - pickedIdx}">换一种方式</button>
+                  <button type="button" class="ctl" data-cr="close-surrender">完成</button>
                 </div>
               </div>` : `<div class="cr-vn-choices">
                 ${s.surrender.choices.map(([choiceLabel], idx) => `<button type="button" class="cr-vn-choice ${idx === 0 ? 'is-pink' : 'is-gold'}" data-cr="surrender-pick" data-val="${idx}">
                   <strong>♥ 0${idx + 1} · ${choiceLabel}</strong>
-                  <span>轻触欣赏「${bossH.name}」的羞耻臣服回应（好感 +4）</span>
+                  <span>好感 +4</span>
                 </button>`).join('')}
               </div>`}
             </div>
@@ -6989,21 +6989,21 @@
               <span class="cr-boss-blush-tag">♥ ${useStrip ? '私密褪衣侍寝态' : '烛光微醺侍寝态'}</span>
             </div>
             <div class="cr-surrender-copy">
-              <small>BOUDOIR TRYST · ${h.job} · 好感 ♥ ${heroBond(st, cs, h.id)}</small>
+              <small>${h.personaTag} · 好感 ♥ ${heroBond(st, cs, h.id)}</small>
               <h3>${h.rank} · ${h.full} · 《${tryst.title}》</h3>
               <p class="cr-vn-narration">${tryst.scene}</p>
-              <blockquote class="is-panting"><b>${h.name}（贴耳娇喘）：</b>${picked ? picked[1] : tryst.leadQuote}</blockquote>
+              <blockquote class="is-panting"><b>${h.name}：</b>${picked ? picked[1] : tryst.leadQuote}</blockquote>
               ${picked ? `<div class="cr-surrender-after">
-                <p>✦ ${activeTryst.firstClear ? `首次完成「${h.full}」侍寝夜话，获得好感 <b>+4</b> 与经验 <b>+60</b>！` : `与「${h.full}」重温闺房春宵，夜色愈发滚烫迷人♥`}</p>
+                <p>✦ ${activeTryst.firstClear ? `首次夜话完成（好感 <b>+4</b> · 经验 <b>+60</b>）` : `重温闺房夜话 ♥`}</p>
                 <div class="cr-ph-btns">
-                  <button type="button" class="ctl gold" data-cr="tryst-to-boudoir" data-val="${h.id}">🔍 进入全屏敏感带直触 →</button>
-                  <button type="button" class="ctl" data-cr="tryst-pick" data-val="${1 - pickedIdx}">换一种疼爱方式</button>
-                  <button type="button" class="ctl" data-cr="close-tryst">完成侍寝</button>
+                  <button type="button" class="ctl gold" data-cr="tryst-to-boudoir" data-val="${h.id}">🔍 全屏直触 →</button>
+                  <button type="button" class="ctl" data-cr="tryst-pick" data-val="${1 - pickedIdx}">换一种方式</button>
+                  <button type="button" class="ctl" data-cr="close-tryst">完成</button>
                 </div>
               </div>` : `<div class="cr-vn-choices">
                 ${tryst.choices.map(([choiceLabel], idx) => `<button type="button" class="cr-vn-choice ${idx === 0 ? 'is-pink' : 'is-gold'}" data-cr="tryst-pick" data-val="${idx}">
                   <strong>♥ 0${idx + 1} · ${choiceLabel}</strong>
-                  <span>触发「${h.name}」的羞耻娇喘回应${cs.completedTrysts?.includes(h.id) ? '（可自由重温）' : '（首次好感 +4 · 经验 +60）'}</span>
+                  <span>${cs.completedTrysts?.includes(h.id) ? '重温回应' : '首次 +4♥ · +60经验'}</span>
                 </button>`).join('')}
               </div>`}
             </div>
@@ -7028,17 +7028,14 @@
         <div class="cr-bt-embers" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
         <div class="cr-bt-top">
           <div>
-            <span>♥ 2.5D 烛光微视差闺房侍寝 · 🎙 ${vMeta.label} · 移动视线轻抚敏感带推至 100% 潮红绝顶</span>
+            <span>♥ 2.5D 烛光直触 · 🎙 ${vMeta.label}</span>
             <h3>${h.rank} · ${h.full} <em>好感 ♥ ${bond}</em></h3>
           </div>
           <div class="cr-bt-ctrls">
-            <button type="button" class="ctl" data-cr="audition-voice" data-val="${h.id}:tease" title="试听真人挑逗微喘与湿吻声线">🔊 试听微喘</button>
-            <button type="button" class="ctl" data-cr="audition-voice" data-val="${h.id}:climax" title="试听真人绝顶高潮娇啼">🔊 试听高潮</button>
-            <button type="button" class="ctl" data-cr="open-tryst" data-val="${h.id}">🌙 侍寝小剧场</button>
-            ${h.stripArt ? `<button type="button" class="ctl ${showStrip ? 'gold' : ''}" data-cr="toggle-strip">👗 ${showStrip ? '当前：闺房褪衣CG' : '切换闺房褪衣CG'}</button>` : ''}
-            <button type="button" class="ctl" data-cr="gift-incense" data-val="${h.id}" ${cs.gifts < 1 ? 'disabled' : ''}>🎁 喂催情香 (余${cs.gifts})</button>
-            <button type="button" class="ctl" data-cr="play-hero-video" data-val="${h.id}">🎬 侍寝视频</button>
-            <button type="button" class="ctl gold" data-cr="toggle-fullscreen-boudoir">退出全屏 ×</button>
+            <button type="button" class="ctl" data-cr="audition-voice" data-val="${h.id}:tease" title="试听真人挑逗微喘声线">🔊 微喘</button>
+            <button type="button" class="ctl" data-cr="audition-voice" data-val="${h.id}:climax" title="试听真人绝顶娇啼">♥ 绝顶</button>
+            ${h.stripArt ? `<button type="button" class="ctl ${showStrip ? 'gold' : ''}" data-cr="toggle-strip">👗 ${showStrip ? '切回盛装' : '褪衣CG'}</button>` : ''}
+            <button type="button" class="ctl gold" data-cr="toggle-fullscreen-boudoir">退出 ×</button>
           </div>
         </div>
         <div class="cr-bt-stage">
@@ -7055,8 +7052,8 @@
         <div class="cr-bt-bottom">
           <div class="cr-bt-pleasure" role="progressbar" aria-valuenow="${pleasure}" aria-valuemin="0" aria-valuemax="100" aria-label="侍寝快感敏锐度">
             <div class="cr-btp-head">
-              <b>♥ 快感敏锐度：${pleasure}%</b>
-              <span>${pLabel}${pStage === 3 ? '（肌肤潮红微汗 · 满溢绝顶奖励好感 +2！）' : '（继续触碰敏感部位升温潮红）'}</span>
+              <b>♥ 快感 ${pleasure}%</b>
+              <span>${pLabel}${pStage === 3 ? ' · 绝顶好感 +2' : ''}</span>
             </div>
             <div class="cr-btp-track"><i style="width:${pleasure}%"></i></div>
           </div>
@@ -7072,13 +7069,13 @@
       return `<div class="cr-onboarding-stage" role="region" aria-label="选择你的初始侍寝宝贝">
         <div class="cr-ob-top">
           <div class="cr-ob-head">
-            <small>✦ STARNIGHT FIRST PACT · 星夜初契 · 1v1 贴身入门引导 ✦</small>
-            <h2>选择带你入局的初始侍寝宝贝（3 选 1）</h2>
-            <p>初期只带 <b>1 位贴身宝贝</b>轻松上手：<b>点选女敌部位攻击削减防备心</b> → <b>按住/滑动屏幕偷袭揉捏</b> → <b>接绝顶大招缓慢褪去单部位衣衫</b>！通关首战即送召唤信迎娶新姐妹。</p>
+            <small>✦ 星夜初契 · 1v1 贴身入门 ✦</small>
+            <h2>选择你的初始侍寝宝贝</h2>
+            <p>点选部位降防备 → <b>滑动揉捏</b> → <b>接大招脱去单件衣衫</b>（首胜送召唤信）</p>
           </div>
           <div class="cr-ob-quick">
-            <button type="button" class="cr-pill" onclick="window.G&&G.home()">先回大厅</button>
-            <button type="button" class="cr-pill" onclick="window.G&&G.reviewConsole()" title="部门立项评审一键全开通道">${crSvg('crown', 13)}<span>评审跳过</span></button>
+            <button type="button" class="cr-pill" onclick="window.G&&G.home()">返回大厅</button>
+            <button type="button" class="cr-pill" onclick="window.G&&G.reviewConsole()" title="部门立项评审一键全开通道">${crSvg('crown', 13)}<span>评审台</span></button>
           </div>
         </div>
         <div class="cr-ob-grid">
@@ -7090,16 +7087,15 @@
                 <img src="${artOf(h.id)}" alt="${h.full}" decoding="async">
                 <span class="cr-st-elem"><i>${h.rank}</i> ${em.icon}${h.element} · ${h.role}</span>
                 <em class="cr-st-persona">${h.personaTag}</em>
-                <button type="button" class="cr-st-voice" data-cr="preview-starter" data-val="${h.id}" title="试听${h.name}的真人贴耳声线">🔊 试听 · ${vm.label}</button>
+                <button type="button" class="cr-st-voice" data-cr="preview-starter" data-val="${h.id}" title="试听${h.name}的真人贴耳声线">🔊 ${vm.label}</button>
               </div>
               <div class="cr-st-body">
                 <div class="cr-st-title">
                   <h3>${h.full}</h3>
                   <small>${h.job}</small>
                 </div>
-                <p class="cr-st-bio">${h.personaBio}</p>
                 <blockquote class="cr-st-pitch">${h.starterPitch}</blockquote>
-                <button type="button" class="ctl gold cr-st-pick" data-cr="pick-starter" data-val="${h.id}">♥ 选「${h.name}」带我开启 1v1 首战 →</button>
+                <button type="button" class="ctl gold cr-st-pick" data-cr="pick-starter" data-val="${h.id}">♥ 选「${h.name}」开启首战 →</button>
               </div>
             </article>`
           }).join('')}
@@ -7148,11 +7144,11 @@
                 <button type="button" class="ctl" data-cr="tab" data-val="gacha">${crSvg('sparkle', 14)} 召唤 (${st.pool.tickets}封)</button>
               </div>
               ${needSummonNudge ? `<div class="cr-ftue-summon-nudge">
-                <span>${st.pool.tickets >= 1 ? `♥ 首战大捷！当前仅 ${cs.squad.length}/3 位宝贝上阵，快用契约信召唤第 ${cs.squad.length + 1} 位姐妹入队！` : ownedTotal > cs.squad.length ? `♥ 已有新姐妹待命，快去编队补齐 3 人后宫小队！` : `♥ 继续通关即可获取契约信迎娶第 ${cs.squad.length + 1} 位姐妹！`}</span>
+                <span>${st.pool.tickets >= 1 ? `♥ 首战告捷！快召唤第 ${cs.squad.length + 1} 位姐妹入队` : ownedTotal > cs.squad.length ? `♥ 已有新姐妹待命，快去补齐 3 人编队` : `♥ 通关获取契约信迎娶新姐妹`}</span>
                 ${st.pool.tickets >= 1
-                  ? `<button type="button" class="ctl gold" data-cr="tab" data-val="gacha">✦ 召唤新姐妹 (${st.pool.tickets}封) →</button>`
+                  ? `<button type="button" class="ctl gold" data-cr="tab" data-val="gacha">✦ 去召唤 (${st.pool.tickets}封) →</button>`
                   : ownedTotal > cs.squad.length
-                    ? `<button type="button" class="ctl gold" data-cr="tab" data-val="squad">前往编队上阵 →</button>`
+                    ? `<button type="button" class="ctl gold" data-cr="tab" data-val="squad">去编队 →</button>`
                     : ''}
               </div>` : ''}
             </div>
@@ -7263,95 +7259,79 @@
       let climaxModal = ''
       if (b.phase === 'win' && victoryReport) {
         const vr = victoryReport
+        const mvpId = vr.mvpSummary?.mvpHero?.id || vr.levelUps[0]?.hero?.id
+        const needSummonNext = cs.squad.length < 3 && st.pool.tickets >= 1
+        const hasNextStage = b.stage.id < STAGES.length && !b.stage.isAbyssTrial
+        const hasUnlocks = !!(b.stage.surrender || vr.unlockedVideo || vr.unlockedOutfit || vr.giftedHero || vr.unlockedRelic)
         climaxModal = `<div class="cr-result-overlay is-win">
-          <div class="cr-res-card">
+          <div class="cr-res-card is-compact-win">
             <div class="cr-res-head">
-              <small>VICTORY · 讨伐凯旋 & 三星评价</small>
-              <div class="cr-res-stars" aria-label="三星通关评价">${[1, 2, 3].map((n) => `<i class="${n <= (vr.stars || 3) ? 'on' : ''}">★</i>`).join('')}<span>${vr.roundsUsed || b.round} 回合凯旋${vr.allAlive ? ' · 全员无伤折' : ''}</span></div>
-              <h3>✦ 成功征服「${b.stage.name}」</h3>
-              <p>团长 <b>Lv.${vr.oldCmdLv} → Lv.${vr.newCmdLv}</b>　|　契约信 <b>+${vr.tickets} 封</b>　|　催情绯香 <b>+${vr.gainGifts} 瓶</b>　|　全队经验 <b>+${vr.gainXp}</b></p>
+              <div class="cr-res-stars" aria-label="三星通关评价">${[1, 2, 3].map((n) => `<i class="${n <= (vr.stars || 3) ? 'on' : ''}">★</i>`).join('')}<span>${vr.roundsUsed || b.round} 回合凯旋</span></div>
+              <h3>✦ 征服「${b.stage.name}」</h3>
+              <div class="cr-res-pills">
+                <span>团长 <b>Lv.${vr.newCmdLv}</b></span>
+                <span>💌 契约信 <b>+${vr.tickets}</b></span>
+                <span>🎁 绯香 <b>+${vr.gainGifts}</b></span>
+                <span>✦ 经验 <b>+${vr.gainXp}</b></span>
+              </div>
             </div>
             <div class="cr-lvup-grid">
-              ${vr.levelUps.map((u) => `<div class="cr-lv-card ${u.leveled ? 'is-up' : ''}">
-                <img src="${artOf(u.hero.id, wearsStripInField(u.hero.id))}" alt="${u.hero.name}" decoding="async">
-                <div>
-                  <b>${u.hero.full} ${u.leveled ? '<em>Lv.UP!</em>' : ''}</b>
-                  <span>Lv.${u.beforeLv} → <b>Lv.${u.afterLv}</b></span>
-                  <small>生命 ${u.hp} · 攻击 ${u.atk}</small>
-                </div>
-              </div>`).join('')}
-            </div>
-            ${vr.mvpSummary ? `<div class="cr-mvp-showcase" aria-label="本场MVP女伴与贡献统计">
-              <div class="cr-mvp-portrait">
-                <img src="${artOf(vr.mvpSummary.mvpHero.id, !!vr.mvpSummary.mvpHero.stripArt)}" alt="${vr.mvpSummary.mvpHero.full}" decoding="async">
-                <div class="cr-mvp-copy">
-                  <span>👑 本场 MVP · 闺房邀宠</span>
-                  <strong>${vr.mvpSummary.mvpHero.full}</strong>
-                  <p>${vr.mvpSummary.mvpHero.boudoirLine}</p>
-                  <button type="button" class="ctl gold" data-cr="inspect-stripped" data-val="${vr.mvpSummary.mvpHero.id}">♥ 立即宠幸鉴赏</button>
-                </div>
-              </div>
-              <div class="cr-mvp-stats">
-                ${vr.mvpSummary.rows.map((r) => `<div class="cr-mvp-row">
-                  <div class="cr-mvp-row-top">
-                    <b>${r.hero.name}${r.isMvp ? '<em>MVP</em>' : ''}</b>
-                    <span class="cr-mvp-metrics">
-                      <i>输出 ${r.dmgDealt}</i>
-                      ${r.supportDone > 0 ? `<i>疗盾 ${r.supportDone}</i>` : ''}
-                      ${r.shieldsBroken > 0 ? `<i>破盾 ${r.shieldsBroken}◆</i>` : ''}
-                      ${r.reactions > 0 ? `<i>合欢 ${r.reactions}次</i>` : ''}
-                    </span>
+              ${vr.levelUps.map((u) => {
+                const isMvp = u.hero.id === mvpId
+                return `<div class="cr-lv-card ${u.leveled ? 'is-up' : ''} ${isMvp ? 'is-mvp' : ''}">
+                  <img src="${artOf(u.hero.id, wearsStripInField(u.hero.id) || (isMvp && !!u.hero.stripArt))}" alt="${u.hero.name}" decoding="async">
+                  <div>
+                    <b>${isMvp ? '👑 ' : ''}${u.hero.name} ${u.leveled ? '<em>UP!</em>' : isMvp ? '<em>MVP</em>' : ''}</b>
+                    <span>Lv.${u.beforeLv} → <b>Lv.${u.afterLv}</b></span>
+                    ${isMvp ? `<button type="button" class="cr-mvp-link" data-cr="inspect-stripped" data-val="${u.hero.id}">♥ 闺房宠幸 →</button>` : `<small>战力精进</small>`}
                   </div>
-                  <div class="cr-mvp-bar" style="--ec:${(ELEM_META[r.hero.element] || ELEM_META.火).color}"><i style="width:${r.barPct}%"></i></div>
-                </div>`).join('')}
-              </div>
-            </div>` : ''}
-            ${b.stage.surrender ? `<div class="cr-unlock-banner is-tame">
-              <img src="${artOf(b.stage.bossHeroId, true)}" alt="">
-              <div><b>♥ 女皇破防臣服 · 专属战后调教剧情已就绪！</b><p>「${heroById(b.stage.bossHeroId)?.full}」已褪去护甲跌落榻间，立即进入私密臣服调教互动！</p></div>
-              <button type="button" class="ctl gold" data-cr="open-surrender" data-val="${b.stage.id}">♥ 进入臣服调教剧情</button>
-            </div>` : ''}
-            ${vr.giftedHero ? `<div class="cr-unlock-banner is-gift">
-              <img src="${artOf(vr.giftedHero.id, true)}" alt="">
-              <div><b>✦ 解除魅咒 · 新伙伴加入后宫！</b><p>已成功结契「${vr.giftedHero.rank} · ${vr.giftedHero.full}（${vr.giftedHero.element}系${vr.giftedHero.role}）」！</p></div>
-            </div>` : ''}
-            ${vr.unlockedOutfit ? `<div class="cr-unlock-banner is-outfit">
-              <img src="${asset(vr.unlockedOutfit.art)}" alt="">
-              <div><b>👗 随进度解锁全新私密闺房 CG！</b><p>已解锁【${vr.unlockedOutfit.title}】，可设为常驻褪衣出战或进入全屏闺房直触！</p></div>
-              <button type="button" class="ctl gold" data-cr="inspect-stripped" data-val="${vr.unlockedOutfit.heroId}">♥ 立即触碰鉴赏</button>
-            </div>` : ''}
-            ${vr.unlockedRelic ? `<div class="cr-unlock-banner is-relic">
-              <div class="cr-relic-medal" aria-hidden="true">${vr.unlockedRelic.icon}</div>
-              <div><b>💍 随进度解锁闺房情趣信物！【${vr.unlockedRelic.name}】</b><p>${vr.unlockedRelic.desc}</p></div>
-              <button type="button" class="ctl gold" data-cr="tab" data-val="squad">前往编队佩戴</button>
-            </div>` : ''}
-            ${vr.unlockedVideo ? `<div class="cr-unlock-banner is-video">
-              <img src="${artOf(vr.unlockedVideo.heroId, true)}" alt="">
-              <div><b>🎬 触发关键剧情动态视频节点！</b><p>${vr.unlockedVideo.title} —— ${vr.unlockedVideo.caption}</p></div>
-              <button type="button" class="ctl gold" data-cr="play-unlocked-video" data-val="${b.stage.id}">▶ 立即播放剧情视频</button>
+                </div>`
+              }).join('')}
+            </div>
+            ${hasUnlocks ? `<div class="cr-unlock-compact-list">
+              ${b.stage.surrender ? `<div class="cr-unlock-banner is-tame">
+                <img src="${artOf(b.stage.bossHeroId, true)}" alt="">
+                <div><b>♥ 女皇臣服 · ${heroById(b.stage.bossHeroId)?.full}</b><p>战后专属双选调教已开启</p></div>
+                <button type="button" class="ctl gold" data-cr="open-surrender" data-val="${b.stage.id}">♥ 调教</button>
+              </div>` : ''}
+              ${vr.unlockedVideo ? `<div class="cr-unlock-banner is-video">
+                <img src="${artOf(vr.unlockedVideo.heroId, true)}" alt="">
+                <div><b>🎬 新侍寝视频 · ${vr.unlockedVideo.title}</b><p>实机动态剧情已收录</p></div>
+                <button type="button" class="ctl gold" data-cr="play-unlocked-video" data-val="${b.stage.id}">▶ 播放</button>
+              </div>` : ''}
+              ${vr.unlockedOutfit ? `<div class="cr-unlock-banner is-outfit">
+                <img src="${asset(vr.unlockedOutfit.art)}" alt="">
+                <div><b>👗 新褪衣 CG · ${vr.unlockedOutfit.title}</b><p>可常驻出战或全屏直触</p></div>
+                <button type="button" class="ctl gold" data-cr="inspect-stripped" data-val="${vr.unlockedOutfit.heroId}">♥ 鉴赏</button>
+              </div>` : ''}
+              ${vr.giftedHero ? `<div class="cr-unlock-banner is-gift">
+                <img src="${artOf(vr.giftedHero.id, true)}" alt="">
+                <div><b>✦ 新伙伴入宫 · ${vr.giftedHero.rank} ${vr.giftedHero.full}</b><p>${vr.giftedHero.element}系${vr.giftedHero.role} · ${vr.giftedHero.personaTag}</p></div>
+              </div>` : ''}
+              ${vr.unlockedRelic ? `<div class="cr-unlock-banner is-relic">
+                <div class="cr-relic-medal" aria-hidden="true">${vr.unlockedRelic.icon}</div>
+                <div><b>💍 新秘饰 · ${vr.unlockedRelic.name}</b><p>${vr.unlockedRelic.short}</p></div>
+              </div>` : ''}
             </div>` : ''}
             <div class="cr-res-btns">
-              ${cs.squad.length < 3 && st.pool.tickets >= 1 ? `<button type="button" class="ctl gold" data-cr="tab" data-val="gacha">✦ 用契约信召唤第 ${cs.squad.length + 1} 位宝贝 (${st.pool.tickets}封) →</button>` : ''}
-              ${b.stage.id < STAGES.length && !b.stage.isAbyssTrial ? `<button type="button" class="ctl ${cs.squad.length < 3 && st.pool.tickets >= 1 ? '' : 'gold'}" data-cr="start-stage" data-val="${b.stage.id + 1}">⚔ 继续讨伐下一关 (${STAGES[b.stage.id].code}) →</button>` : ''}
-              <button type="button" class="ctl ${b.stage.isAbyssTrial ? 'gold' : ''}" data-cr="replay-stage-fast" data-val="${b.stage.id}">${b.stage.isAbyssTrial ? '🔥 再次挑战刷取绯香' : '再次挑战练级'}</button>
-              <button type="button" class="ctl" data-cr="tab" data-val="harem">喂养催情香 (${cs.gifts}瓶)</button>
-              <button type="button" class="ctl" data-cr="tab" data-val="gacha">前往召唤 (${st.pool.tickets}封)</button>
-              <button type="button" class="ctl" data-cr="tab" data-val="stages">返回章节地图</button>
+              <button type="button" class="ctl" data-cr="tab" data-val="stages">返回选关</button>
+              ${needSummonNext ? `<button type="button" class="ctl gold" data-cr="tab" data-val="gacha">✦ 召唤新宝贝 (${st.pool.tickets}封) →</button>` : b.stage.isAbyssTrial ? `<button type="button" class="ctl gold" data-cr="replay-stage-fast" data-val="${b.stage.id}">🔥 再次挑战</button>` : ''}
+              ${hasNextStage ? `<button type="button" class="ctl ${needSummonNext ? '' : 'gold'}" data-cr="start-stage" data-val="${b.stage.id + 1}">⚔ 下一关 (${STAGES[b.stage.id].code}) →</button>` : ''}
             </div>
           </div>
         </div>`
       } else if (b.phase === 'lose') {
         climaxModal = `<div class="cr-result-overlay is-lose">
-          <div class="cr-res-card">
+          <div class="cr-res-card is-compact-win">
             <div class="cr-res-head">
-              <small>DEFEAT · 战损撤退</small>
-              <h3>小队暂时撤回寝宫休整</h3>
-              <p>建议前往「出战编队」编入治愈/守护伙伴，或善用左下角「团长调情秘术」回血破盾后再战！</p>
+              <small>战损休整</small>
+              <h3>小队暂时撤回寝宫</h3>
+              <p>可前往「召唤 / 编队」补齐克制与治疗宝贝，避开敌方护羞部位后再战。</p>
             </div>
             <div class="cr-res-btns">
-              <button type="button" class="ctl gold" data-cr="replay-stage-fast" data-val="${b.stage.id}">重新挑战本关</button>
-              <button type="button" class="ctl" data-cr="tab" data-val="squad">调整出战编队</button>
-              <button type="button" class="ctl" data-cr="tab" data-val="stages">返回章节地图</button>
+              <button type="button" class="ctl" data-cr="tab" data-val="stages">返回选关</button>
+              <button type="button" class="ctl" data-cr="tab" data-val="squad">调整编队</button>
+              <button type="button" class="ctl gold" data-cr="replay-stage-fast" data-val="${b.stage.id}">重新挑战</button>
             </div>
           </div>
         </div>`
@@ -7392,9 +7372,9 @@
             <div class="cr-bi-shutter is-bot" aria-hidden="true"></div>
             <div class="cr-bi-banner">
               <div class="cr-bi-swords" aria-hidden="true">⚔</div>
-              <small>${battleIntro.isAbyss ? '⚠️ ABYSSAL DESIRE TRIAL · 深渊强敌降临 ⚠️' : battleIntro.isBoss ? '⚠️ WARNING · 首领女皇降临 ⚠️' : '⚔ BATTLE START · 绯夜拔刀开战 ⚔'}</small>
+              <small>${battleIntro.isAbyss ? '⚠️ 深渊强敌降临' : battleIntro.isBoss ? '⚠️ 首领女皇降临' : '⚔ 拔刀开战'}</small>
               <h2>${battleIntro.code} · ${battleIntro.name}</h2>
-              <p>${battleIntro.chapterName} · 瞄准弱点【${battleIntro.weak.map((w) => ELEM_META[w].icon + w).join(' / ')}】击破防备、偷袭揉捏褪衣！</p>
+              <p>弱点 ${battleIntro.weak.map((w) => ELEM_META[w].icon + w).join(' ')} · 击溃防备揉捏脱衣</p>
             </div>
           </div>`
         : ''
@@ -7543,12 +7523,12 @@
               const isKneadingThis = !!(inKnead && b.kneadState.enemyIdx === eIdx && !dead)
               const guardVal = Math.max(0, Math.min(100, Math.round(foe.guard ?? 100)))
               const guardStatus = strippedCnt >= 3
-                ? '♥ 三件衣衫全褪 · 彻底羞软'
+                ? '♥ 衣衫全褪'
                 : isKneadingThis
                   ? b.kneadState.readyForUlt
-                    ? `♥ 已揉进顺从区！快点【3 绝顶大招】脱去${b.kneadState.garment}`
-                    : `🖐 来回滑动揉进 ≤25% 脱去${b.kneadState.garment}`
-                  : `⏳ ${foe.guardTurnsLeft}回合未破防反攻穿衣 · 已脱 ${strippedCnt}/3`
+                    ? `♥ 快点【3 大招】脱下${b.kneadState.garment}`
+                    : `🖐 滑动揉进 ≤25% 脱衣`
+                  : `⏳ ${foe.guardTurnsLeft}回合防反穿衣 · 已脱 ${strippedCnt}/3`
 
               return `<div class="cr-enemy-card ${foe.slot === 'leader' ? 'is-leader' : 'is-vanguard'} ${hasPartStrip ? 'has-part-strip' : ''} trait-card-${fTrait.key} ${isTargeted ? 'is-targeted' : ''} ${foe.broken ? 'is-broken' : ''} ${foe.enraged && !dead ? 'is-enraged' : ''} ${isHeavyCharge ? 'is-charging-heavy' : ''} ${isSeduceCharge ? 'is-charging-seduce' : ''} ${foe.attacked && !dead ? 'is-foe-attacking' : ''} ${bossStripped ? 'is-boss-stripped' : ''} ${foe.popup ? 'is-hit-react' : ''} ${dead ? 'is-dead' : ''}" style="--foe-aura:${fTrait.aura};--stagger:${eIdx}" data-cr="target-enemy" data-val="${eIdx}" data-eidx="${eIdx}" role="button" tabindex="${dead ? -1 : 0}" aria-pressed="${isTargeted}" aria-label="锁定目标 ${foe.name}">
                 <div class="cr-boss-hud">
@@ -7658,7 +7638,7 @@
                 <span class="cr-sk-icon"><i>${crSvg('swords', 19)}</i><kbd>1</kbd></span>
                 <div class="cr-sk-body">
                   <div class="cr-sk-top"><b>${actor.hero.basic.name}</b>${renderPreviewBadges(pvBasic)}<em class="is-sp-gain">+1✦</em></div>
-                  <small>轻挑削减防备心 · 绯欲 +28%</small>
+                  <small>削减防备 · 绯欲 +28%</small>
                 </div>
               </button>
 
@@ -7666,7 +7646,7 @@
                 <span class="cr-sk-icon"><i>${crSvg(actor.hero.skill.kind === 'heal' ? 'droplet' : actor.hero.skill.kind === 'shield' ? 'shield' : 'sparkle', 19)}</i><kbd>2</kbd></span>
                 <div class="cr-sk-body">
                   <div class="cr-sk-top"><b>${actor.hero.skill.name}</b>${renderPreviewBadges(pvSkill)}<em class="is-sp-cost">-1✦</em></div>
-                  <small>${actor.hero.skill.kind === 'heal' ? '圣泉群疗回血' : actor.hero.skill.kind === 'shield' ? '圣盾抵挡反扑穿衣' : '大幅击溃防备心'} · ${actor.hero.skill.desc}</small>
+                  <small>${actor.hero.skill.kind === 'heal' ? '全队回血 · 净化增益' : actor.hero.skill.kind === 'shield' ? '全队护盾 · 防反击穿衣' : actor.hero.skill.ignoreWeak ? '无视弱点 · 强破 2 盾' : actor.hero.skill.aoe ? '横扫敌阵 · 击溃防备' : actor.hero.skill.drain ? '汲取生命 · 击溃防备' : '重创弱点 · 大幅降防备'}</small>
                 </div>
               </button>
 
@@ -7681,7 +7661,7 @@
                 </span>
                 <div class="cr-sk-body">
                   <div class="cr-sk-top"><b>${kneadUltReady ? `👗 脱下${b.kneadState.garment} · ${actor.hero.ult.name}` : actor.hero.ult.name}</b>${renderPreviewBadges(pvUlt)}<em>${kneadUltReady ? '立即脱衣!' : ultReadyNow ? '奥义就绪' : `${actor.lust}%`}</em></div>
-                  <small>${kneadUltReady ? `揉捏顺从达成 · 缓慢剥落【${b.kneadState.garment}】！` : `绝顶褪衣大招 · ${actor.hero.ult.desc}`}</small>
+                  <small>${kneadUltReady ? `缓慢剥落【${b.kneadState.garment}】！` : actor.hero.ult.kind === 'ult-hybrid' ? '全屏奥义 · 爆发+回血护盾' : actor.hero.ult.aoe ? '全屏褪衣奥义 · 席卷全体' : '全屏褪衣奥义 · 毁灭爆发'}</small>
                 </div>
               </button>
 
@@ -7689,7 +7669,7 @@
                 <span class="cr-sk-icon is-dual-icon"><i>${crSvg('heart', 19)}</i><kbd>4</kbd></span>
                 <div class="cr-sk-body">
                   <div class="cr-sk-top"><b>双姝合欢 · ${actor.hero.name}×${dualPartner.hero.name}</b>${renderPreviewBadges(pvDual)}<em>合欢极乐</em></div>
-                  <small>双立绘同屏爆衣 · 全场破 4 盾 + 全队回春</small>
+                  <small>双人爆衣 · 破 4 盾 + 全队回血</small>
                 </div>
               </button>` : ''}
             </div>
@@ -7711,18 +7691,17 @@
       const counterDiag = squadCounterStats(cs.squad, nextStg)
       const sqRes = squadResonances(cs.squad)
       const list = ROSTER.filter((h) => owned.has(h.id) && (roleFilter === 'all' || h.role === roleFilter))
-      return `<div class="cr-hub">
+      return `<div class="cr-hub is-clean-squad">
         <div class="cr-squad-showcase">
           <div class="cr-sq-header">
-            <div>
-              <small>SQUAD & BOUDOIR KEEPSAKES · 战前配队、克制诊断、后宫羁绊共鸣与情趣信物</small>
-              <h3>出战三人小队（总战力 <b>${squadPower()}</b> · 闺房秘饰 <b>${cs.relics.length}/${CRUSADE_RELICS.length}</b>）</h3>
-              <p>🎯 针对目标关【<b>${nextStg.code} ${nextStg.name}</b>（弱点：${nextStg.weak.map((w) => ELEM_META[w].icon + w).join('/')}）】：<b class="cr-counter-inline">当前队伍 ${counterDiag.count}/3 人克制敌方弱点</b>！双人满绯欲更可发动<b>「💞 双姝合欢连携奥义」</b>！</p>
-              ${sqRes.list.length ? `<div class="cr-res-strip" aria-label="已激活后宫羁绊共鸣">${sqRes.list.map((r) => `<span class="cr-res-badge"><b>${r.icon} ${r.name}</b><small>${r.desc}</small></span>`).join('')}</div>` : ''}
+            <div class="cr-sq-title-row">
+              <h3>出战编队 <b>战力 ${squadPower()}</b></h3>
+              <span class="cr-sq-target-pill">🎯 目标 ${nextStg.code} 弱点：${nextStg.weak.map((w) => ELEM_META[w].icon + w).join(' ')}（克制 <b>${counterDiag.count}/${cs.squad.length}</b>）</span>
+              ${sqRes.list.map((r) => `<span class="cr-res-badge" title="${r.desc}"><b>${r.icon} ${r.name}</b></span>`).join('')}
             </div>
             <div class="cr-sq-actions">
-              <button type="button" class="ctl" data-cr="auto-squad">✦ 一键最优编队+配饰</button>
-              <button type="button" class="ctl gold" data-cr="tab" data-val="stages">保存并前往讨伐 →</button>
+              <button type="button" class="ctl" data-cr="auto-squad">✦ 一键最优配队</button>
+              <button type="button" class="ctl gold" data-cr="tab" data-val="stages">前往讨伐 →</button>
             </div>
           </div>
 
@@ -7736,52 +7715,36 @@
               return `<div class="cr-slot-pillar rank-${h.rank.toLowerCase()}">
                 <div class="cr-sp-pic">
                   <img src="${artOf(id, wearsStripInField(id))}" alt="${h.full}" decoding="async">
-                  ${countersNext ? `<em class="cr-counter-badge">✦ 克制 ${nextStg.code}</em>` : ''}
+                  ${countersNext ? `<em class="cr-counter-badge">✦ 克制</em>` : ''}
                   <span class="cr-sp-pos">${['先锋领队', '连携中坚', '压阵支援'][i]}</span>
                 </div>
                 <div class="cr-sp-meta">
                   <strong><i>${h.rank}</i> ${h.full} <em>Lv.${lv}</em></strong>
                   <span class="cr-persona-chip">${h.personaTag}</span>
-                  <span>${h.element}系${h.role} · 生命 ${stObj.maxHp} · 攻击 ${stObj.atk} · 速度 ${stObj.spd}</span>
-                  ${ROLE_PASSIVES[h.role] ? `<small class="cr-role-passive-line" title="${ROLE_PASSIVES[h.role].desc}">✦ 专精【${ROLE_PASSIVES[h.role].name}】：${ROLE_PASSIVES[h.role].desc}</small>` : ''}
-                  <div class="cr-relic-slot ${rel ? 'is-equipped' : ''}">
+                  <span>${ELEM_META[h.element].icon}${h.element}·${h.role} · 攻 ${stObj.atk} · 血 ${stObj.maxHp}</span>
+                  <button type="button" class="cr-relic-slot ${rel ? 'is-equipped' : ''}" data-cr="cycle-relic" data-val="${h.id}" title="${rel ? rel.desc : '点击切换已解锁闺房秘饰'}">
                     <div>
-                      <b>${rel ? `${rel.name}` : '闺房秘饰槽（未佩戴）'}</b>
-                      <small>${rel ? rel.short : '点击右侧按钮佩戴情趣信物激活词条'}</small>
+                      <b>${rel ? `${rel.icon} ${rel.name}` : `💍 佩戴秘饰 (${cs.relics.length}/${CRUSADE_RELICS.length})`}</b>
+                      <small>${rel ? rel.short : '点击装备情趣信物'}</small>
                     </div>
-                    <button type="button" class="cr-relic-cycle" data-cr="cycle-relic" data-val="${h.id}">${rel ? '换饰' : '佩戴'}</button>
-                  </div>
+                    <span class="cr-relic-cycle">${rel ? '切换' : '佩戴'}</span>
+                  </button>
                   <div class="cr-sp-btns">
-                    <button type="button" class="ctl" data-cr="train-up" data-val="${h.id}" ${st.pool.tickets < 1 ? 'disabled' : ''} title="消耗 1 封契约信特训直升 1 级">特训升级 (1信)</button>
-                    <button type="button" class="ctl" data-cr="inspect-hero" data-val="${h.id}">闺房侍寝</button>
+                    <button type="button" class="ctl" data-cr="train-up" data-val="${h.id}" ${st.pool.tickets < 1 ? 'disabled' : ''} title="消耗 1 封契约信特训直升 1 级">⚡ 升级 (1信)</button>
+                    <button type="button" class="ctl" data-cr="inspect-hero" data-val="${h.id}">♥ 侍寝</button>
                   </div>
                 </div>
               </div>`
             }).join('')}
           </div>
-
-          <div class="cr-relic-rack" role="group" aria-label="情趣信物与闺房秘饰藏品柜">
-            ${CRUSADE_RELICS.map((r) => {
-              const isUnl = cs.relics.includes(r.id)
-              const wearerEntry = Object.entries(cs.equippedRelics || {}).find(([, rk]) => rk === r.id)
-              const wearer = wearerEntry ? heroById(Number(wearerEntry[0])) : null
-              return `<button type="button" class="cr-relic-chip ${isUnl ? 'is-unlocked' : 'is-locked'} ${wearer ? 'is-worn' : ''}" data-cr="pick-rack-relic" data-val="${r.id}" title="${isUnl ? r.desc : r.unlockHint}">
-                <i>${r.icon}</i>
-                <div>
-                  <b>${r.name} ${wearer ? `<em>· ${wearer.name}佩戴中</em>` : !isUnl ? '<em>· 未解锁</em>' : ''}</b>
-                  <small>${isUnl ? r.short : r.unlockHint}</small>
-                </div>
-              </button>`
-            }).join('')}
-          </div>
         </div>
 
         <div class="cr-filter-bar">
-          ${[['all', 'sparkle', '全部已结契伙伴'], ['强袭', 'flame', '强袭主力输出'], ['破盾', 'bolt', '极速弱点破盾'], ['守护', 'shield', '圣盾前排守护'], ['治愈', 'droplet', '圣泉治疗续航']].map(([k, ic, label]) =>
+          ${[['all', 'sparkle', `全部 (${owned.size})`], ['强袭', 'flame', '强袭'], ['破盾', 'bolt', '破盾'], ['守护', 'shield', '守护'], ['治愈', 'droplet', '治愈']].map(([k, ic, label]) =>
             `<button type="button" class="${roleFilter === k ? 'on' : ''}" data-cr="filter" data-val="${k}">${crSvg(ic, 13)}<span>${label}</span></button>`).join('')}
         </div>
 
-        <div class="cr-roster-cards">
+        <div class="cr-roster-cards is-compact-roster">
           ${list.map((h) => {
             const on = inSquad.has(h.id)
             const lv = heroLevel(st, cs, h.id)
@@ -7790,11 +7753,11 @@
             return `<button type="button" class="cr-rcard ${on ? 'in-squad' : ''}" data-cr="toggle-squad" data-val="${h.id}">
               <img src="${artOf(h.id, wearsStripInField(h.id))}" alt="${h.name}" loading="lazy" decoding="async">
               <div class="cr-rc-info">
-                <strong>${h.rank} · ${h.full} <small>Lv.${lv}</small> ${countersNext ? '<em class="cr-counter-chip">克制</em>' : ''}</strong>
-                <span>${h.personaTag} · ${ELEM_META[h.element].icon}${h.element} · ${h.role} · 战力 ${stObj.power}</span>
-                <p>${h.personaBio}</p>
+                <strong>${h.rank}·${h.name} <small>Lv.${lv}</small></strong>
+                <span>${ELEM_META[h.element].icon}${h.element}·${h.role} ${countersNext ? '<em class="cr-counter-chip">克制</em>' : `· ${stObj.power}`}</span>
+                <small class="cr-rc-persona">${h.personaTag}</small>
               </div>
-              <i class="cr-rc-tag">${on ? '出战中 ✓' : '点击上阵'}</i>
+              <i class="cr-rc-tag">${on ? '✓' : '上阵'}</i>
             </button>`
           }).join('')}
         </div>
@@ -7829,10 +7792,9 @@
               <h2>${h.full} <small>${h.job}</small></h2>
               <p class="cr-gs-persona-bio">${h.personaBio}</p>
               <blockquote>${useStrip ? h.boudoirLine : h.whisper}</blockquote>
-              <p><b>招牌爆衣奥义【${h.ult.name}】</b>：${h.ult.desc}</p>
               <div class="cr-ph-btns">
-                <button type="button" class="ctl gold" data-cr="close-ceremony">♥ 缔结契约 · 查看全部召唤结果</button>
-                <button type="button" class="ctl" data-cr="inspect-hero" data-val="${h.id}">直入闺房揉捏互动 →</button>
+                <button type="button" class="ctl gold" data-cr="close-ceremony">♥ 查看召唤结果</button>
+                <button type="button" class="ctl" data-cr="inspect-hero" data-val="${h.id}">直入闺房互动 →</button>
               </div>
             </div>
           </div>
@@ -7847,7 +7809,7 @@
       const urLeft = Math.max(1, 20 - cs.noUR)
       const pityPct = Math.min(100, Math.round(((20 - urLeft) / 20) * 100))
       const featuredPool = ROSTER.filter((h) => h.rank !== 'UR')
-      return `<div class="cr-hub">
+      return `<div class="cr-hub is-clean-gacha">
         <div class="cr-gacha-stage">
           <div class="cr-ur-showcase">
             ${[4, 9, 10, 11].map((id) => {
@@ -7855,33 +7817,35 @@
               return `<div class="cr-ur-pillar" role="button" tabindex="0" data-cr="inspect-hero" data-val="${id}" aria-label="鉴赏 UR ${h.full}">
                 <img src="${artOf(id, wearsStripInField(id))}" alt="${h.name}" decoding="async">
                 <em>UR</em>
-                <span><i>${h.element}系 · ${h.role}</i><b>${h.full}</b><small>${h.ult.name}</small></span>
+                <span><i>${ELEM_META[h.element].icon}${h.element} · ${h.role}</i><b>${h.full}</b><small>${h.personaTag}</small></span>
               </div>`
             }).join('')}
           </div>
           <div class="cr-gacha-panel">
-            <small>CRIMSON ECLIPSE ALTAR · 五属性 × 四大战斗职能 · 二十群芳全收录</small>
-            <h3>绯月星坛 · 二十群芳盛装缔约</h3>
-            <p>缔约不同属性（<b>月 / 水 / 风 / 火 / 光</b>）与职能（<b>强袭 / 破盾 / 守护 / 治愈</b>）的成年女伴组建后宫编队；<b>全 12 位 UR / SSR 女主 100% 配备第二形态闺房蕾丝 CG</b>，十连必得 SSR 或 UR 女皇。</p>
+            <div class="cr-gp-top">
+              <h3>绯月星坛 · 群芳缔约</h3>
+              <button type="button" class="cr-pill" data-cr="toggle-pool-preview" aria-expanded="${showPoolPreview}">📖 卡池一览 ${showPoolPreview ? '▴' : '▾'}</button>
+            </div>
+            <p>十连必得 <b>SSR / UR</b> · 全 UR/SSR 均解锁<b>双形态闺房褪衣 CG</b></p>
             <div class="cr-pity-box">
               <div class="cr-pity-top">
-                <span>${crSvg('crown', 13)} UR 女皇保底进度：再抽 <b>${urLeft}</b> 次必出 UR</span>
+                <span>${crSvg('crown', 13)} 再抽 <b>${urLeft}</b> 次必出 UR</span>
                 <div class="cr-rate-chips"><em>UR 6%</em><em>SSR 32%</em><em>SR 62%</em></div>
               </div>
               <div class="cr-pity-track"><i style="width:${Math.max(8, pityPct)}%"></i></div>
             </div>
             <div class="cr-ticket-bar">
-              <span>持有契约信 <b>${st.pool.tickets}</b> 封</span>
-              <span>催情绯香 <b>${cs.gifts}</b> 瓶</span>
-              <span>后宫收录 <b>${owned.length} / 20</b></span>
+              <span>💌 契约信 <b>${st.pool.tickets}</b> 封</span>
+              <span>🎁 绯香 <b>${cs.gifts}</b> 瓶</span>
+              <span>♥ 收录 <b>${owned.length}/20</b></span>
             </div>
             <div class="cr-draw-btns">
-              <button type="button" class="ctl" data-cr="pull" data-val="1" ${st.pool.tickets < 1 ? 'disabled' : ''}>单次缔约 (1封)</button>
-              <button type="button" class="ctl gold" data-cr="pull" data-val="10" ${st.pool.tickets < 10 ? 'disabled' : ''}>${crSvg('sparkle', 14)} 十连绯月召唤 (10封)</button>
+              <button type="button" class="ctl" data-cr="pull" data-val="1" ${st.pool.tickets < 1 ? 'disabled' : ''}>单抽 (1封)</button>
+              <button type="button" class="ctl gold" data-cr="pull" data-val="10" ${st.pool.tickets < 10 ? 'disabled' : ''}>${crSvg('sparkle', 14)} 十连召唤 (10封)</button>
               <button type="button" class="ctl" data-cr="pull-trial">免费十连试抽</button>
             </div>
             ${pullResults ? `<div class="cr-pull-results">
-              <h4>${pullResults.trial ? '试抽预览（不消耗契约信 · 点击卡牌可鉴赏角色）' : '✦ 召唤缔结结果（点击卡牌直达闺房互动）'}</h4>
+              <h4>${pullResults.trial ? '试抽预览（不耗信 · 点击卡牌鉴赏）' : '✦ 缔约结果（点击卡牌直入闺房）'}</h4>
               <div class="cr-pull-grid">
                 ${pullResults.list.map(({ hero, isNew }, idx) => `<button type="button" class="cr-pcard rank-${hero.rank.toLowerCase()}" style="--i:${idx}" data-cr="inspect-hero" data-val="${hero.id}">
                   <img src="${artOf(hero.id)}" alt="${hero.name}" decoding="async">
@@ -7894,10 +7858,10 @@
           </div>
         </div>
 
-        <section class="cr-gacha-roster-preview" aria-label="卡池收录群芳一览">
+        ${showPoolPreview ? `<section class="cr-gacha-roster-preview" aria-label="卡池收录群芳一览">
           <div class="cr-grp-head">
-            <h4>${crSvg('sparkle', 14)} 绯月卡池群芳名录 <em>8 位盛装 SSR（全员含闺房褪衣 CG）+ 8 位佳人 SR · 点击立绘直入闺房试听鉴赏</em></h4>
-            <span>重复抽取自动转化为角色等级经验 +50 与亲密好感 +1</span>
+            <h4>${crSvg('sparkle', 14)} 绯月卡池名录 <em>8 SSR（含褪衣 CG）+ 8 SR</em></h4>
+            <span>重复抽取转化经验 +50 · 好感 +1</span>
           </div>
           <div class="cr-grp-grid">
             ${featuredPool.map((h) => {
@@ -7910,7 +7874,7 @@
               </button>`
             }).join('')}
           </div>
-        </section>
+        </section>` : ''}
       </div>`
     }
 
@@ -8032,7 +7996,7 @@
 
               <div class="cr-boudoir-whisper-card">
                 <div class="cr-bw-head">
-                  <span class="cr-bw-label">${haremTouchQuote ? (tier1 ? '♥ 微醺深触娇喘反馈' : '♥ 敏感带揉捏反馈') : '🌙 闺房侍寝私语（轻触左侧立绘热点或右侧部位互动）'}</span>
+                  <span class="cr-bw-label">${haremTouchQuote ? (tier1 ? '♥ 微醺深触反馈' : '♥ 敏感带反馈') : '🌙 闺房私语'}</span>
                   <div class="cr-bw-touches" role="group" aria-label="敏感部位抚摸">
                     <button type="button" data-cr="touch-hero" data-val="${h.id}:chest">👙 轻揉酥胸</button>
                     <button type="button" data-cr="touch-hero" data-val="${h.id}:waist">🎀 抚弄纤腰</button>
@@ -8092,7 +8056,7 @@
       </div>`
     }
 
-    // 🎞️ 春宵回想馆：一屏总览 6 段实机动态侍寝视频 + 12 套 UR/SSR 私密蕾丝 CG + 4 大女皇臣服调教 + 20 角色闺房夜话
+    // 🎞️ 春宵回想馆：四分类按需一屏切换（侍寝视频 / 闺房褪衣CG / 臣服与夜话 / 裂隙妖姬）
     function renderGallery() {
       const owned = new Set(allOwnedIds(st, cs))
       const videoHeroMap = { 3: 1, 6: 14, 9: 10, 10: 4, 11: 11, 12: 9 }
@@ -8100,56 +8064,23 @@
       const cgHeroes = [...ROSTER.filter((h) => h.stripArt)].sort((a, b) => (a.rank === b.rank ? a.id - b.id : a.rank === 'UR' ? -1 : 1))
       const surrenderStages = STAGES.filter((s) => s.surrender)
       const trystDone = (cs.completedTrysts || []).length
+      const galTabs = [
+        ['videos', '🎬 侍寝视频', `${cs.videos.length}/6`],
+        ['cgs', '👗 闺房褪衣CG', `${cs.outfits.length}/${ALL_BOUDOIR_ARTS.length}`],
+        ['stories', '♥ 臣服与夜话', `${cs.tamedBosses.length + trystDone}/${surrenderStages.length + 20}`],
+        ['bestiary', '👾 裂隙妖姬', `${ENEMY_BESTIARY.length}`],
+      ]
 
-      return `<div class="cr-gallery-wrap">
-        <div class="cr-gal-hero">
-          <div class="cr-gal-copy">
-            <small>BOUDOIR ARCHIVE &amp; CINEMA · 春宵回想馆 · 100% UR/SSR 私密褪衣 CG 与 6 幕实机动态视频总览</small>
-            <h3>${crSvg('cinema', 21)} 春宵回想馆 · 星夜群芳私密典藏</h3>
-            <p>汇集随讨伐进度与好感解锁的 <b>6 幕实机 MP4 侍寝剧情视频</b>、<b>12 套 UR/SSR 第二形态闺房蕾丝 CG</b>（点击任一已解锁立绘即刻进入 <b>2.5D 烛光微视差全屏直触</b>）、<b>4 大女皇战后臣服调教</b>与<b>20 群芳侍寝夜话</b>。</p>
-          </div>
-          <div class="cr-gal-stats">
-            <div><b>${cs.videos.length} / 6</b><span>${crSvg('cinema', 12)} 动态侍寝视频</span></div>
-            <div><b>${cs.outfits.length} / ${ALL_BOUDOIR_ARTS.length}</b><span>${crSvg('heart', 12)} 闺房褪衣 CG</span></div>
-            <div><b>${cs.tamedBosses.length} / ${surrenderStages.length}</b><span>${crSvg('crown', 12)} 女皇臣服调教</span></div>
-            <div><b>${trystDone} / 20</b><span>${crSvg('moon', 12)} 群芳侍寝夜话</span></div>
+      return `<div class="cr-gallery-wrap is-tabbed-gallery">
+        <div class="cr-gal-topbar">
+          <h3>${crSvg('cinema', 19)} 春宵回想</h3>
+          <div class="cr-gal-tabs" role="tablist" aria-label="回想馆分类">
+            ${galTabs.map(([k, label, badge]) => `<button type="button" role="tab" aria-selected="${galleryTab === k}" class="cr-gal-tab ${galleryTab === k ? 'on' : ''}" data-cr="gallery-tab" data-val="${k}"><b>${label}</b><em>${badge}</em></button>`).join('')}
           </div>
         </div>
 
-        <section class="cr-gal-section" aria-label="六幕实机动态侍寝视频馆">
-          <div class="cr-gal-sec-head">
-            <h4>${crSvg('cinema', 16)} 六幕实机动态侍寝视频馆 <em>已解锁 ${cs.videos.length} / 6 幕</em></h4>
-            <span>通关对应章节节点或将关联女伴好感培养至 ♥20 即可随时重温</span>
-          </div>
-          <div class="cr-gal-videos">
-            ${videoStages.map((s) => {
-              const hid = videoHeroMap[s.id] || s.bossHeroId || 1
-              const h = heroById(hid) || ROSTER[0]
-              const unlocked = cs.videos.includes(s.unlockVideo.key) || heroBond(st, cs, h.id) >= 20
-              return `<article class="cr-gal-vcard ${unlocked ? 'is-open' : 'is-locked'}">
-                <div class="cr-gal-vposter" role="button" tabindex="0" data-cr="${unlocked ? 'play-unlocked-video' : 'start-stage'}" data-val="${s.id}" aria-label="${s.unlockVideo.title}">
-                  <img src="${artOf(h.id, unlocked && !!h.stripArt)}" alt="${s.unlockVideo.title}" loading="lazy" decoding="async">
-                  <span class="cr-gal-vtag">${s.code} · ${h.rank} ${h.name}</span>
-                  <i class="cr-gal-vplay">${unlocked ? '▶ MP4 实机播放' : '🔒 待解锁'}</i>
-                </div>
-                <div class="cr-gal-vbody">
-                  <strong>${s.unlockVideo.title}</strong>
-                  <p>${s.unlockVideo.caption}</p>
-                  ${unlocked
-                    ? `<button type="button" class="ctl gold" data-cr="play-unlocked-video" data-val="${s.id}">▶ 立即播放动态侍寝视频</button>`
-                    : `<button type="button" class="ctl" data-cr="start-stage" data-val="${s.id}">⚔ 讨伐 ${s.code} 或培养 ${h.name} ♥20 解锁</button>`}
-                </div>
-              </article>`
-            }).join('')}
-          </div>
-        </section>
-
-        <section class="cr-gal-section" aria-label="十二群芳私密褪衣CG画廊">
-          <div class="cr-gal-sec-head">
-            <h4>${crSvg('heart', 16)} 十二群芳私密褪衣 CG 画廊 <em>4 UR + 8 SSR 100% 全员覆盖 · 已解锁 ${cs.outfits.length} / ${ALL_BOUDOIR_ARTS.length}</em></h4>
-            <span>点击已解锁卡片直接开启全屏 2.5D 烛光微视差敏感带揉捏与真人娇喘试听</span>
-          </div>
-          <div class="cr-gal-cgs">
+        ${galleryTab === 'cgs' ? `<section class="cr-gal-section" aria-label="十二群芳私密褪衣CG画廊">
+          <div class="cr-gal-cgs is-compact-12">
             ${cgHeroes.map((h) => {
               const unlocked = isStripUnlocked(st, cs, h.id)
               const uStage = STAGES.find((s) => s.unlockOutfit?.art === h.stripArt)
@@ -8158,27 +8089,21 @@
                 <div class="cr-gal-cg-art" role="button" tabindex="0" data-cr="${unlocked ? 'gallery-boudoir' : 'inspect-hero'}" data-val="${h.id}" aria-label="${h.full}私密褪衣CG">
                   <img src="${artOf(h.id, unlocked)}" alt="${h.full}" loading="lazy" decoding="async">
                   <span class="cr-gal-rank">${h.rank} · ${ELEM_META[h.element].icon}</span>
-                  <em class="cr-gal-state">${unlocked ? '♥ 闺房褪衣已解锁' : `🔒 ${uStage ? uStage.code : '好感'} / ♥10`}</em>
+                  <em class="cr-gal-state">${unlocked ? '♥ 已解锁' : `🔒 ${uStage ? uStage.code : '♥10'}`}</em>
                 </div>
                 <div class="cr-gal-cg-foot">
                   <div>
                     <strong>${h.full}</strong>
-                    <small>好感 ♥${bond} · ${uStage ? uStage.unlockOutfit.title : '私密闺房蕾丝装'}</small>
+                    <small>♥ ${bond} · ${h.personaTag}</small>
                   </div>
                   ${unlocked
-                    ? `<button type="button" class="ctl gold" data-cr="gallery-boudoir" data-val="${h.id}">🔍 全屏 2.5D 直触</button>`
-                    : `<button type="button" class="ctl" data-cr="inspect-hero" data-val="${h.id}">♥ 前往喂香解锁</button>`}
+                    ? `<button type="button" class="ctl gold" data-cr="gallery-boudoir" data-val="${h.id}">🔍 2.5D 直触</button>`
+                    : `<button type="button" class="ctl" data-cr="inspect-hero" data-val="${h.id}">去喂香解锁</button>`}
                 </div>
               </article>`
             }).join('')}
           </div>
-        </section>
-
-        <section class="cr-gal-section" aria-label="四大女皇战后臣服调教与二十群芳侍寝夜话">
-          <div class="cr-gal-sec-head">
-            <h4>${crSvg('crown', 16)} 女性首领战后臣服调教 &amp; 二十群芳侍寝小剧场 <em>首领 ${cs.tamedBosses.length}/${surrenderStages.length} · 群芳夜话 ${trystDone}/20</em></h4>
-            <span>所有已击败女性首领与已结契伙伴均可随时重温双分支成人向互动剧情</span>
-          </div>
+        </section>` : galleryTab === 'stories' ? `<section class="cr-gal-section" aria-label="女皇臣服调教与二十群芳侍寝夜话">
           <div class="cr-gal-bosses">
             ${surrenderStages.map((s) => {
               const bh = heroById(s.bossHeroId)
@@ -8186,32 +8111,26 @@
               return `<div class="cr-gal-bcard ${open ? 'is-open' : 'is-locked'}">
                 <img src="${artOf(bh.id, open)}" alt="${bh.full}" loading="lazy" decoding="async">
                 <div>
-                  <small>${s.code} 首领调教 · ${cs.tamedBosses.includes(s.id) ? '已臣服 ✓' : '可调教'}</small>
+                  <small>${s.code} 首领 · ${cs.tamedBosses.includes(s.id) ? '已臣服 ✓' : '待调教'}</small>
                   <strong>${s.surrender.title}</strong>
                   ${open
-                    ? `<button type="button" class="ctl gold" data-cr="open-surrender" data-val="${s.id}">♥ 重温女皇臣服调教</button>`
-                    : `<button type="button" class="ctl" data-cr="start-stage" data-val="${s.id}">⚔ 击败 ${s.code} 解锁</button>`}
+                    ? `<button type="button" class="ctl gold" data-cr="open-surrender" data-val="${s.id}">♥ 臣服调教</button>`
+                    : `<button type="button" class="ctl" data-cr="start-stage" data-val="${s.id}">🔒 通关 ${s.code}</button>`}
                 </div>
               </div>`
             }).join('')}
           </div>
-          <div class="cr-gal-trysts" role="group" aria-label="二十群芳侍寝小剧场快捷入口">
+          <div class="cr-gal-trysts" role="group" aria-label="二十群芳侍寝夜话">
             ${ROSTER.map((h) => {
               const got = owned.has(h.id)
               const done = cs.completedTrysts?.includes(h.id)
               return `<button type="button" class="cr-gal-tchip ${done ? 'is-done' : ''} ${got ? '' : 'is-locked'}" data-cr="open-tryst" data-val="${h.id}">
                 <img src="${artOf(h.id, wearsStripInField(h.id))}" alt="${h.name}" loading="lazy" decoding="async">
-                <span><b>${h.name}</b><small>${done ? '夜话已阅 ✓' : got ? '🌙 侍寝夜话' : '🔒 未结契'}</small></span>
+                <span><b>${h.name}</b><small>${done ? '已阅 ✓' : got ? '🌙 夜话' : '🔒 未结契'}</small></span>
               </button>`
             }).join('')}
           </div>
-        </section>
-
-        <section class="cr-gal-section" aria-label="暗黑裂隙妖姬与魔物图鉴">
-          <div class="cr-gal-sec-head">
-            <h4>${crSvg('sparkle', 16)} 暗黑裂隙妖姬与魔物图鉴 <em>全 20 种定制暗黑奇幻敌军立绘</em></h4>
-            <span>涵盖催情魔香妖姬、深海触手海妖、重铠审判者、黑曜魔龙与深渊丝巢蛛皇</span>
-          </div>
+        </section>` : galleryTab === 'bestiary' ? `<section class="cr-gal-section" aria-label="裂隙妖姬与魔物图鉴">
           <div class="cr-gal-bestiary">
             ${ENEMY_BESTIARY.map((m) => {
               const tr = FOE_TRAITS[m.trait] || FOE_TRAITS.aphro
@@ -8228,7 +8147,29 @@
               </article>`
             }).join('')}
           </div>
-        </section>
+        </section>` : `<section class="cr-gal-section" aria-label="六幕实机动态侍寝视频馆">
+          <div class="cr-gal-videos">
+            ${videoStages.map((s) => {
+              const hid = videoHeroMap[s.id] || s.bossHeroId || 1
+              const h = heroById(hid) || ROSTER[0]
+              const unlocked = cs.videos.includes(s.unlockVideo.key) || heroBond(st, cs, h.id) >= 20
+              return `<article class="cr-gal-vcard ${unlocked ? 'is-open' : 'is-locked'}">
+                <div class="cr-gal-vposter" role="button" tabindex="0" data-cr="${unlocked ? 'play-unlocked-video' : 'start-stage'}" data-val="${s.id}" aria-label="${s.unlockVideo.title}">
+                  <img src="${artOf(h.id, unlocked && !!h.stripArt)}" alt="${s.unlockVideo.title}" loading="lazy" decoding="async">
+                  <span class="cr-gal-vtag">${s.code} · ${h.rank} ${h.name}</span>
+                  <i class="cr-gal-vplay">${unlocked ? '▶ MP4' : '🔒 待解锁'}</i>
+                </div>
+                <div class="cr-gal-vbody">
+                  <strong>${s.unlockVideo.title}</strong>
+                  <p>${s.unlockVideo.caption}</p>
+                  ${unlocked
+                    ? `<button type="button" class="ctl gold" data-cr="play-unlocked-video" data-val="${s.id}">▶ 播放视频</button>`
+                    : `<button type="button" class="ctl" data-cr="start-stage" data-val="${s.id}">🔒 通关 ${s.code} 或 ♥20</button>`}
+                </div>
+              </article>`
+            }).join('')}
+          </div>
+        </section>`}
       </div>`
     }
 
@@ -8593,7 +8534,7 @@
         const stripBtn = theater.querySelector('[data-cr="toggle-strip"]')
         if (stripBtn) {
           stripBtn.classList.toggle('gold', showStrip)
-          stripBtn.textContent = `👗 ${showStrip ? '当前：闺房褪衣CG' : '切换闺房褪衣CG'}`
+          stripBtn.textContent = `👗 ${showStrip ? '切回盛装' : '褪衣CG'}`
         }
         const fig = theater.querySelector('.cr-bt-figure')
         if (fig) {
@@ -8608,10 +8549,10 @@
         const pBar = theater.querySelector('.cr-bt-pleasure')
         if (pBar) pBar.setAttribute('aria-valuenow', String(pleasure))
         const pHeadB = theater.querySelector('.cr-btp-head b')
-        if (pHeadB) pHeadB.textContent = `♥ 快感敏锐度：${pleasure}%`
+        if (pHeadB) pHeadB.textContent = `♥ 快感 ${pleasure}%`
         const pHeadSp = theater.querySelector('.cr-btp-head span')
         if (pHeadSp) {
-          pHeadSp.textContent = `${pLabel}${pStage === 3 ? '（肌肤潮红微汗 · 满溢绝顶奖励好感 +2！）' : '（继续触碰敏感部位升温潮红）'}`
+          pHeadSp.textContent = `${pLabel}${pStage === 3 ? ' · 绝顶好感 +2' : ''}`
         }
         const pFill = theater.querySelector('.cr-btp-track i')
         if (pFill) pFill.style.width = `${pleasure}%`
@@ -8658,9 +8599,9 @@
         if (bwLabel) {
           bwLabel.textContent = haremTouchQuote
             ? tier1
-              ? '♥ 微醺深触娇喘反馈'
-              : '♥ 敏感带揉捏反馈'
-            : '🌙 闺房侍寝私语（轻触左侧立绘热点或右侧部位互动）'
+              ? '♥ 微醺深触反馈'
+              : '♥ 敏感带反馈'
+            : '🌙 闺房私语'
         }
         const bwQuote = detail.querySelector('.cr-bw-quote')
         if (bwQuote) bwQuote.textContent = haremTouchQuote || h.boudoirLine
@@ -8732,6 +8673,20 @@
       }
       if (actKey === 'harem-subtab') {
         haremSubTab = val === 'combat' ? 'combat' : 'intimate'
+        sfx?.('tap')
+        render()
+        return
+      }
+      if (actKey === 'gallery-tab') {
+        if (['videos', 'cgs', 'stories', 'bestiary'].includes(val)) {
+          galleryTab = val
+          sfx?.('tap')
+          render()
+        }
+        return
+      }
+      if (actKey === 'toggle-pool-preview') {
+        showPoolPreview = !showPoolPreview
         sfx?.('tap')
         render()
         return
