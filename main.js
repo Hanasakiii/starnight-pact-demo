@@ -392,10 +392,11 @@
     return e
   }
   function dressing(postcard,exit=home){
-    screen('studio','3D 试衣间',exit)
+    screen('studio','3D 试衣间',()=>exit())
     dispose=Studio.mount(app,{mains,asset,st,sfx,wear,home,musicTheme,postcard})
   }
-  function home() {
+  function home(opts) {
+    const soloHero = opts && typeof opts === 'object' ? opts.soloHero : 0
     screen('home', '', null)
     r = null
     dispose = Lobby.mount(app, {
@@ -408,7 +409,11 @@
       st,
       save,
       sfx,
+      soloHero,
     })
+    if (soloHero && opts?.outfitName) {
+      toast(`✨ 已为${by(soloHero)?.name || '女伴'}换上「${opts.outfitName}」并展示于寝宫大厅`)
+    }
   }
   function logbook(inbox = 0,resume = null) {
     r = null
@@ -749,12 +754,16 @@
   let collectionMode = 0
   function folioEntry(p) {
     const id = p.id
+    const cs = window.StarCrusade?.loadState?.()
+    const dispLv = cs ? Math.max(level(id), window.StarCrusade.heroLevel(st, cs, id)) : level(id)
+    const dispBond = cs ? Math.max(st.bonds[id] || 0, window.StarCrusade.heroBond(st, cs, id)) : st.bonds[id] || 0
+    const dispOwned = cs ? window.StarCrusade.allOwnedIds(st, cs).includes(id) : own(id)
     return {
       ...p, color: tones[id], photo: img(id), steel: asset('arm' + id + '.webp'),
-      equipped: own(id) && (st.campaign?.team || [1, 2]).includes(id),
-      owned: own(id), trained: !!st.trained[id], level: level(id), partial: xp(id) % 100,
-      bond: st.bonds[id] || 0, copies: st.pool.copies[id] || 0,
-      crowned: !!st.duels?.crown.includes(id),
+      equipped: dispOwned && (cs ? cs.squad.includes(id) : (st.campaign?.team || [1, 2]).includes(id)),
+      owned: dispOwned, trained: !!(st.trained[id] || (cs && dispLv >= 3)), level: dispLv, partial: xp(id) % 100,
+      bond: dispBond, copies: st.pool.copies[id] || 0,
+      crowned: !!(st.duels?.crown.includes(id) || (cs && cs.cleared?.length >= 12)),
       look: id <= 3 ? Wardrobe.catalog[id][attire(id)].name : '',
     }
   }
@@ -783,6 +792,14 @@
     sfx('magic')
     info(id, 2)
     toast('已装备「' + Campaign.heroCards(id, st.campaign)[Campaign.tactics(st,id).slot].name + '」')
+  }
+  function weapon3d(id) {
+    const p = by(id)
+    if (!p) return
+    const person = folioEntry(p)
+    const body = StarRuntime.folio.steel(person)
+    dialog('3D 专属兵装 · ' + p.weapon, `<div class="fc-enlarge" style="--c:${tones[id]}">${body}${bt('关闭鉴赏', 'G.close()', 'gold')}</div>`, 'wide fc-panel')
+    artRig = Studio.armory(panel.querySelector('.fc-enlarge'), id)
   }
   function card(id, page = 0) {
     const p = by(id)
@@ -860,11 +877,19 @@
   }
   function wear(id, look) {
     if (!Wardrobe.available(st, id, look)) {
-      if (id === 1 && look === 'gala')
-        dialog(
-          '星夜礼赞',
-          `<p>与紫弦完成「第十三声钟」的首场战斗，解锁「星夜礼赞」，即可赴约收集蔷薇舞厅的两封私笺。</p><div class="btns">${bt('稍后再说', 'G.close()')}${bt('进入紫弦主线', 'G.start(1)', 'gold')}</div>`,
-        )
+      if (id === 1 && look === 'gala') {
+        if (window.StarCrusade) {
+          dialog(
+            '星夜礼赞',
+            `<p>率领后宫通关「星夜讨伐」首关 1-1，即可为紫弦解锁晚礼服「星夜礼赞」及蔷薇舞厅私密侍寝。</p><div class="btns">${bt('稍后再说', 'G.close()')}${bt('前往星夜讨伐', "G.close();G.crusade('stages')", 'gold')}</div>`,
+          )
+        } else {
+          dialog(
+            '星夜礼赞',
+            `<p>与紫弦完成「第十三声钟」的首场战斗，解锁「星夜礼赞」，即可赴约收集蔷薇舞厅的两封私笺。</p><div class="btns">${bt('稍后再说', 'G.close()')}${bt('进入紫弦主线', 'G.start(1)', 'gold')}</div>`,
+          )
+        }
+      }
       return false
     }
     st.outfits[id] = look
@@ -1103,16 +1128,29 @@
   function heroVideo(id, forcePreview = false) {
     const p = by(id)
     if (!p) return
+    const cs = window.StarCrusade?.loadState?.()
+    const csBond = cs ? window.StarCrusade.heroBond(st, cs, id) : 0
     if (id === 4) {
-      if (st.viewed?.[55] || forcePreview) return queenFilm(home)
+      const unlocked4 = !!(st.viewed?.[55] || forcePreview || csBond >= 20 || cs?.videos?.includes('video4') || cs?.cleared?.includes(10))
+      if (unlocked4) return queenFilm(home)
+      const cta4 = window.StarCrusade
+        ? bt('前往星夜讨伐解锁', "G.close();G.crusade('stages')", 'gold')
+        : bt('前往赤龙讨伐解锁', 'G.close();G.queenPrep()', 'gold')
       dialog(
         '剧情视频节点 · 赤龙·焰姬',
-        `<p>随战斗进度触发的动态视频节点：率领 <b>UR 赤龙·焰姬</b> 赢下「黑曜熔窟」回合讨伐首战，即可升级角色、解锁「卸冠锁腕」深宵侍寝并自动播放动态视频。</p><div class="btns">${bt('抢先预览视频', 'G.close();G.heroVideo(4,true)')}${bt('前往赤龙讨伐解锁', 'G.close();G.queenPrep()', 'gold')}</div>`,
+        `<p>随战斗进度触发的动态视频节点：通关 <b>UR 赤龙·焰姬</b> 讨伐节点或将好感升至 ♥20，即可解锁「卸冠锁腕」深宵侍寝与凯旋动态视频。</p><div class="btns">${bt('抢先预览视频', 'G.close();G.heroVideo(4,true)')}${cta4}</div>`,
       )
       return
     }
+    const crusadeUnlocked = !!(
+      cs &&
+      (csBond >= 20 ||
+        (id === 1 && (cs.videos?.includes('video1') || cs.cleared?.includes(3))) ||
+        (id === 2 && (cs.videos?.length >= 2 || cs.cleared?.includes(6))) ||
+        (id === 3 && (cs.videos?.length >= 3 || cs.cleared?.includes(9))))
+    )
     const hasCoda = st.cinema?.includes(id) || (window.Afterhours?.keepsakes(st, id) || []).length > 0
-    const hasBattle = !!st.battles?.[id]
+    const hasBattle = !!(st.battles?.[id] || crusadeUnlocked)
     if (forcePreview) return film(id, home, forcePreview === 'night')
     if (hasCoda && hasBattle) {
       dialog(
@@ -1123,9 +1161,12 @@
     }
     if (hasCoda) return film(id, home, true)
     if (hasBattle) return film(id, home, false)
+    const ctaHero = window.StarCrusade
+      ? bt('前往星夜讨伐解锁', "G.close();G.crusade('stages')", 'gold')
+      : bt('前往讨伐战解锁', `G.close();G.start(${id})`, 'gold')
     dialog(
       '剧情视频节点 · ' + p.name,
-      `<p>随进度触发动态视频：完成 <b>${p.name}</b> 的「${p.chapter}」讨伐战首胜即可升级并触发<b>战后动态短片</b>（通关夜游终章还可解锁第二段深夜视频）。</p><div class="btns">${bt('抢先预览短片', `G.close();G.heroVideo(${id},true)`)}${bt('前往讨伐战解锁', `G.close();G.start(${id})`, 'gold')}</div>`,
+      `<p>随进度触发动态视频：推进讨伐主线首领战或提升 <b>${p.name}</b> 的闺房好感，即可解锁专属动态剧情短片。</p><div class="btns">${bt('抢先预览短片', `G.close();G.heroVideo(${id},true)`)}${ctaHero}</div>`,
     )
   }
   function letterBook(id) {
@@ -1881,6 +1922,7 @@
     equipTech,
     tokenCard,
     useToken,
+    weapon3d,
     card,
     art,
     ensembleArt,

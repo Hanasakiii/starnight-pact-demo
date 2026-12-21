@@ -25,7 +25,14 @@
     return ready
   }
   function mount(app,{mains,asset,st,sfx,wear,home,musicTheme,postcard}){
-    const places=window.Campaign?.keepsake?.all(st.campaign||{cleared:0})||[]
+    const rawPlaces=window.Campaign?.keepsake?.all(st.campaign||{cleared:0})||[]
+    const cs=window.StarCrusade?.loadState?.()
+    const crusadeMilestones=[1,3,5,7,9,12]
+    const places=cs?rawPlaces.map(p=>{
+      const req=crusadeMilestones[p.chapter-1]||12
+      const open=!!(p.open||(cs.cleared?.length||0)>=req||cs.cleared?.includes(req))
+      return {...p,open,reason:open?'':'通关星夜讨伐第 '+Math.min(4,Math.ceil(p.chapter*2/3))+' 章解锁'}
+    }):rawPlaces
     let person=mains.find(p=>p.id===(postcard?.hero||st.featured))||mains[0]
     const outfits=Object.fromEntries(mains.map(p=>[p.id,Wardrobe.current(st,p.id)]))
     let version=0,live,previous
@@ -49,17 +56,20 @@
       if(live)previous=live.checkpoint()
       live?.dispose()
       live=null
+      root.classList.remove('is-2d-fallback')
       root.dataset.scene=String(id)
       root.dataset.look=key
       q('.show-bg').innerHTML=Wardrobe.scenery(asset,id,key,true)
       root.querySelectorAll('[data-select]').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.select===id)))
       const keys=Wardrobe.keys(id)
       const collected=keys.filter(k=>Wardrobe.available(st,id,k)).length
+      const lockHint=window.StarCrusade?'讨伐 1-1 首胜解锁':'主线首胜解锁'
+      const lockTitle=window.StarCrusade?'通关星夜讨伐 1-1 解锁':'紫弦主线战首胜解锁'
       q('.fit-heading small').textContent=`已解锁 ${collected} / ${keys.length}`
       q('.fit-rack').innerHTML=keys.map(k=>{
         const unlocked=Wardrobe.available(st,id,k)
         const info=Wardrobe.catalog[id][k]
-        return `<button data-try="${k}" aria-pressed="${k===key}" title="${unlocked?info.name:'紫弦主线战首胜解锁'}"><i>${Wardrobe.picture(asset,id,k,'thumb')}</i><span>${info.name}<small>${unlocked?info.location:'主线首胜解锁'}</small></span>${icon(unlocked ? k===key?'check':'next':'lock',17)}</button>`
+        return `<button data-try="${k}" aria-pressed="${k===key}" title="${unlocked?info.name:lockTitle}"><i>${Wardrobe.picture(asset,id,k,'thumb')}</i><span>${info.name}<small>${unlocked?info.location:lockHint}</small></span>${icon(unlocked ? k===key?'check':'next':'lock',17)}</button>`
       }).join('')
       try{
         await load()
@@ -83,7 +93,8 @@
         if(!Wardrobe.available(st,person.id,k)){wear(person.id,k);return}
         outfits[person.id]=k
       }else if(b.matches('.fit-apply')){
-        if(wear(person.id,outfits[person.id]))home()
+        const chosen=outfits[person.id]
+        if(wear(person.id,chosen))home({soloHero:person.id,outfitName:Wardrobe.catalog[person.id]?.[chosen]?.name||''})
         return
       }else return
       display()

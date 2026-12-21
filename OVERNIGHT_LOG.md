@@ -331,3 +331,19 @@
   4. **【网页标题 `· Godot` 清理 & 立项评审台升级】**：将 [index.html](file:///Users/mac/Documents/Codex/2026-12-19/rpg-web-ai-demo-1-2/outputs/starport-luxe/index.html) 网页标题清理为纯净的 **`绯色后宫 · 星夜契约`**；`评审台` 一键满配同步点亮 `春宵回想 -> 臣服与夜话 (25/25)`（同时保留首次夜话好感奖励兼容 `test-crusade.mjs`），将 Boss 演示升级为**「直入 3-3 血月女伯爵部位揉捏单件脱衣实战（预置 52% 防备心一击入揉捏）」**，并新增**「🌱 一键重置回新手 3 选 1 初始宝贝开局」**按钮。
   5. **【开局 3 选 1 去除重复评审台按钮 & 宽屏全高垂直居中】**：移除新手三选一内层重复的第二个 `评审台` 按钮，并在宽屏视口下实现全屏垂直舒展居中与更高挑的全身立绘展示。
 - **测试与实机验证**：`npm run typecheck`、`npm run build:room`、全项目 **`147/147` 项自动化测试 100% 通过**；`2000×976` 与 `390×844` 浏览器实机逐项核验标题、大厅 5+1 导航、重置三选一居中、3-3 女首领贴身部位引线与一击入揉捏、后宫浮窗居中及整图直触快感 `0% → 28%` 实时刷新全部通过，**0 控制台/页面/网络错误**；重新执行 `node build.mjs` 更新离线单文件包并推送部署至 GitHub Pages。
+
+
+### [Milestone 13 — 3D试衣间/留影与主线讨伐进度双向打通、大厅单人模式与推镜抽屉重构、后宫侍寝直达3D试衣与兵装展台及降级态精修]
+- **优化模块**：[tryst.js](file:///Users/mac/Documents/Codex/2026-12-19/rpg-web-ai-demo-1-2/outputs/starport-luxe/tryst.js)、[studio.js](file:///Users/mac/Documents/Codex/2026-12-19/rpg-web-ai-demo-1-2/outputs/starport-luxe/studio.js)、[stage/index.js](file:///Users/mac/Documents/Codex/2026-12-19/rpg-web-ai-demo-1-2/outputs/starport-luxe/stage/index.js)、`character.js`、[stage.css](file:///Users/mac/Documents/Codex/2026-12-19/rpg-web-ai-demo-1-2/outputs/starport-luxe/stage.css)、[luxe-romance.css](file:///Users/mac/Documents/Codex/2026-12-19/rpg-web-ai-demo-1-2/outputs/starport-luxe/luxe-romance.css)、[engine/collection.ts](file:///Users/mac/Documents/Codex/2026-12-19/rpg-web-ai-demo-1-2/outputs/starport-luxe/engine/collection.ts)、`runtime.js`、[lobby.js](file:///Users/mac/Documents/Codex/2026-12-19/rpg-web-ai-demo-1-2/outputs/starport-luxe/lobby.js)、[luxe-home.css](file:///Users/mac/Documents/Codex/2026-12-19/rpg-web-ai-demo-1-2/outputs/starport-luxe/luxe-home.css)、[main.js](file:///Users/mac/Documents/Codex/2026-12-19/rpg-web-ai-demo-1-2/outputs/starport-luxe/main.js)、[crusade.js](file:///Users/mac/Documents/Codex/2026-12-19/rpg-web-ai-demo-1-2/outputs/starport-luxe/crusade.js)、[crusade.css](file:///Users/mac/Documents/Codex/2026-12-19/rpg-web-ai-demo-1-2/outputs/starport-luxe/crusade.css)
+- **具体改动点**：
+  1. **【3D 试衣间 / 留影棚 / 珍藏卡与主线讨伐进度全面打通】**：
+     - [tryst.js](file:///Users/mac/Documents/Codex/2026-12-19/rpg-web-ai-demo-1-2/outputs/starport-luxe/tryst.js) `Wardrobe.available` 与 [studio.js](file:///Users/mac/Documents/Codex/2026-12-19/rpg-web-ai-demo-1-2/outputs/starport-luxe/studio.js) 同步识别 `StarCrusade` 主线讨伐通关进度（通关讨伐 `1-1` 或开启 `评审台 -> 全解锁` 即解锁紫弦 `星夜礼赞` `3/3` 盛装及留影棚 6 大章节远征布景 `view4..view9.webp`），同时在无 `StarCrusade` 测试沙盒下保持 100% 原版兼容；
+     - [engine/collection.ts](file:///Users/mac/Documents/Codex/2026-12-19/rpg-web-ai-demo-1-2/outputs/starport-luxe/engine/collection.ts) 与 [main.js](file:///Users/mac/Documents/Codex/2026-12-19/rpg-web-ai-demo-1-2/outputs/starport-luxe/main.js) `folioEntry` 清除旧版 `"武器试炼"` 残留文案，同步读取 `StarCrusade` 等级/好感/编队以解锁 `UR 焰姬` 二阶 `签绘回信`（`读小笺`）；在 `3D 试衣间` 点击 `应用至主页` 直接切入对应女主的**大厅单人全身鉴赏模式**并弹出换装确认提示。
+  2. **【大厅单人立绘模式与推镜详情抽屉（`.port-hud`）全视口排版重构】**：
+     - 推镜详情抽屉 `.port-hud` 改为 `top: 74px; bottom: calc(var(--dock) + 14px); margin-block: auto; height: fit-content`，彻底消除与底栏 `出战编队` 的压盖（`0px` 重叠）；
+     - 单人立绘模式下左移避让头像列（`0px` 碰撞）、显示 `.bliss-strip` 装扮/触碰/视频进度胶囊、收缩右侧邀约浮卡，并将边缘柔化遮罩直接作用于 `.queen-stage img`，令 `焰姬` 竖幅原画左右边缘自然融入夜色背景。
+  3. **【原神式后宫侍寝 ⇄ 3D 试衣间 & 3D 专属兵装展台无缝桥接】**：
+     - 在 `后宫侍寝` 右下切换坞与详情条为 `紫弦 / 璃歌 / 绯雪` 新增 `✨ 3D 闺房试衣与留影` 一键直达按钮，并为前 8 位拥有独立 3D 兵装的角色新增 `🗡 3D 专属兵装` 实时三维鉴赏弹窗（`G.weapon3d(id)`）。
+  4. **【3D 试衣间无 WebGL 降级态与移动端卡片对比度精修】**：
+     - 降级态自动隐藏无效的 `拖动旋转…` 提示条、将状态胶囊精巧置于顶部（`top: 14px`）并令高清立绘居中陈列；加深手机端未选中服装卡底纹渐变与文字阴影。
+- **测试与实机验证**：`npm run typecheck`、`npm run build:room`、全量 **`147/147` 项自动化测试 100% 通过**；在 `1440×900`、`2000×976`、`390×844` 实机核验紫弦 `已解锁 3/3`、`应用至主页` 单人礼服直展、焰姬单人边缘羽化、推镜抽屉 `0px` 重叠及 **0 网络/JS 错误**。

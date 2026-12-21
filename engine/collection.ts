@@ -103,9 +103,9 @@ function render(p:Card,asset:(key:string)=>string,from:number){
     <small>${note.place}</small><strong>${note.title}</strong>
     <span>${note.body}</span><em>${n===2?stamp(note.doodle):''}${p.name}</em>
   </span>`:''
-  const message=!p.owned?'结契后可以收藏这张卡。':n===0?'重复结契 1 次，或赢得她的武器试炼，解锁星箔卡面与背面小笺。':
-    n===1?'重复结契满 3 次、武器试炼首胜且达到 Lv.2、战胜她的冠军队，任选一项解锁签绘与回信。':
-      p.crowned?'这是击败她的冠军队后收到的签绘。翻到背面，回她一句。':'轻触卡面读她写的小笺，试着回她一句。'
+  const message=!p.owned?'结契后可以收藏这张卡。':n===0?'重复结契 1 次，或提升角色等级与亲密历练，解锁星箔卡面与背面小笺。':
+    n===1?'重复结契满 3 次，或历练达到 Lv.2 及以上，即可解锁专属签绘与私密回信。':
+      p.crowned?'这是与她深入结契后收到的专属签绘。翻到背面，回她一句。':'轻触卡面读她写的小笺，试着回她一句。'
   const exit=from===-1?'G.close()':`G.info(${p.id},${from})`
   return `<div class="tc-album" data-tier="${n}" style="--c:${p.color};--rim:url('${asset('edge-'+p.rank.toLowerCase()+'.webp')}');--cover:url('${asset('back.webp')}')">
     <div class="tc-camera">
@@ -120,7 +120,7 @@ function render(p:Card,asset:(key:string)=>string,from:number){
     </div>
     <div class="tc-copy">
       <div class="tc-deck"><img alt="" src="${p.steel}"><span>NO. 0${p.id}<b>${chapter[n]}</b></span></div>
-      <div class="tc-progress"><span>${p.owned?'重复结契 '+p.copies+' 次':'未结契'}</span><span>${p.trained?'试炼已首胜':'试炼未完成'} · Lv.${p.level}</span></div>
+      <div class="tc-progress"><span>${p.owned?'重复结契 '+p.copies+' 次':'未结契'}</span><span>${p.trained?'历练已达成':'契约历练中'} · Lv.${p.level}</span></div>
       <div class="tc-note">${message}</div>
       <div class="tc-script" aria-live="polite"></div>
       <div class="tc-footer">

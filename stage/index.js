@@ -370,8 +370,9 @@ function mount(root,{id,key,name,sfx,previous,asset,places,shootAt}){
    if(pins)setPins(false)
    if(hero)scene.remove(hero.root)
    root.classList.remove('on-model')
+   root.classList.add('is-2d-fallback')
    hero=null
-   loader.textContent='3D 暂不可用，已显示原画'
+   loader.textContent='当前未启用 WebGL 3D · 已切换高清原画预览'
    view.insertAdjacentHTML('beforebegin', '<div class="fit-fallback">'+window.Studio.poster(asset,id,key)+'</div>')
    loader.hidden=false
  }

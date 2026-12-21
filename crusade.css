@@ -6337,6 +6337,7 @@ button.cr-relic-slot:hover {
   gap: 8px;
 }
 .cr-gh-pose-btn,
+.cr-gh-3d-btn,
 .cr-gh-pure-btn {
   display: inline-flex;
   align-items: center;
@@ -6350,8 +6351,15 @@ button.cr-relic-slot:hover {
   cursor: pointer;
   transition: transform .16s ease, border-color .16s ease, background .16s ease;
 }
+.cr-gh-3d-btn {
+  background: linear-gradient(125deg, rgba(164, 52, 92, .88), rgba(62, 18, 52, .92));
+  border-color: rgba(255, 224, 156, .75);
+  color: #fff6dc;
+  box-shadow: 0 4px 16px rgba(214, 48, 104, .28);
+}
 .cr-gh-pose-btn.is-strip-on,
 .cr-gh-pose-btn:hover,
+.cr-gh-3d-btn:hover,
 .cr-gh-pure-btn:hover {
   background: linear-gradient(125deg, #c6245e, #631442);
   border-color: #ffe5a0;

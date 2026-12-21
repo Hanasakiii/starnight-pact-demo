@@ -387,14 +387,21 @@
 .mode-studio .fit-people b {font-weight:500}
 .mode-studio .fit-people button[aria-pressed=true] b {font-weight:700;text-shadow:0 0 14px #fbb595a2}
 .mode-studio .fit-rack button {
-  background:linear-gradient(105deg,#28375294,#202f50a6 62%,#202d4d42);
+  background:linear-gradient(105deg,#18233be0,#162340eb 58%,#131e38f2);
   border:0;
-  box-shadow:inset 0 -1px var(--vn-rule),inset 0 1px #cfe1ff1a;
+  box-shadow:inset 0 -1px var(--vn-rule),inset 0 1px #cfe1ff24;
   border-radius:0;
   clip-path:var(--vn-cut);
-  color:#f1f7ff;
-  text-shadow:none;
+  color:#f6f9ff;
+  text-shadow:0 1px 6px #060a18,0 0 12px #060a18;
   transition:filter .2s;
+}
+.mode-studio .fit-rack button:not([aria-pressed=true]) i {
+  opacity:.78;
+  mask-image:linear-gradient(90deg,#000 28%,transparent 94%);
+}
+.mode-studio .fit-rack button[aria-pressed=true] {
+  text-shadow:none;
 }
 .mode-studio .fit-rack button:hover {filter:brightness(1.23)}
 .mode-studio .fit-rack button[aria-pressed=true] {

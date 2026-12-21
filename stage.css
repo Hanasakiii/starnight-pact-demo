@@ -428,11 +428,19 @@
 .showroom .uncropped .star-row{box-shadow:0 3px 18px #1308194d}
 .showroom .uncropped .star-view,.showroom .uncropped .star-pins {bottom:min(12%,85px)}
 .showroom.star-solo .uncropped .star-view,.showroom.star-solo .uncropped .star-pins{bottom:0}
-.fit-fallback {inset:10% 6%;display:grid;position:absolute;justify-items:center;align-items:center}
-.fit-fallback .look-art{height:auto;width:min(100%,calc(69dvh * var(--ratio)));aspect-ratio:var(--ratio)}
+.fit-fallback {inset:9% 4% 6%;display:flex;position:absolute;justify-content:center;align-items:center;pointer-events:none}
+.fit-fallback .look-art{height:auto;max-height:100%;width:min(94%,calc(75dvh * var(--ratio)));aspect-ratio:var(--ratio);border-radius:10px;box-shadow:0 16px 48px #05020db8,0 0 0 1px #ffdcb24a}
+.showroom.is-2d-fallback .fit-tips {display:none !important}
+.showroom.is-2d-fallback .star-loading {
+  top:14px !important;bottom:auto !important;left:50%;transform:translateX(-50%);
+  padding:5px 14px;font-size:12px;opacity:.88;white-space:nowrap;z-index:4;
+}
 @media(max-width:610px),(max-aspect-ratio:.83){
 .showroom .uncropped .star-view,.showroom .uncropped .star-pins {bottom:56px}
 .showroom.star-solo .uncropped .star-view,.showroom.star-solo .uncropped .star-pins {bottom:0}
+.fit-fallback {inset:52px 5% 43%}
+.fit-fallback .look-art {width:min(92%,calc(49dvh * var(--ratio)));max-height:100%}
+.showroom.is-2d-fallback .star-loading {top:48px;font-size:11px;padding:3px 11px}
 }
 /* Keep the entire crown and ears below the controls, with the same crop as the touch rig. */
 @media(min-width:611px) and (min-height:500px) and (min-aspect-ratio:.84) {

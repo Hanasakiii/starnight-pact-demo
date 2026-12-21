@@ -125,11 +125,11 @@
     return '下一关 ' + (Math.floor(n / 5) + 1) + '-' + (1 + n % 5)
   }
   function mount(app, ctx) {
-    const { mains, queen, asset, level, shown, st, save, sfx } = ctx
+    const { mains, queen, asset, level, shown, st, save, sfx, soloHero } = ctx
     const sofaOrder = queen ? [mains[0], queen, mains[1], mains[2]].filter(Boolean) : mains
-    let active = mains.find((p) => p.id === st.featured) || mains[0],
+    let active = sofaOrder.find((p) => p.id === (soloHero || st.featured)) || mains[0],
       line = 0,
-      ensemble = true,
+      ensemble = !soloHero,
       focused = false,
       firstPeek = true,
       peekTimer
@@ -161,7 +161,7 @@
         <div class="hud-top">
           <div class="port-choices" role="group" aria-label="切换角色">${choices}</div>
           <div class="port-ctrls">
-            <button class="port-view" data-port="viewmode" aria-label="切换单人立绘" aria-pressed="true" title="切换单人触碰立绘 / 星夜合照（G）">${icon('eye', 17)}<span>单人触碰</span></button>
+            <button class="port-view" data-port="viewmode" aria-label="切换单人立绘" title="切换单人触碰立绘 / 星夜合照（G）">${icon('eye', 17)}<span>单人触碰</span></button>
             <button class="port-zoom" aria-label="欣赏原画" data-port="zoom" title="欣赏高清互动原画">${icon('full', 19)}</button>
             <button class="port-unfocus" data-port="unfocus" aria-label="返回全景合照" title="返回四人全景卧榻（Esc）">${icon('close', 17)}</button>
           </div>
@@ -258,7 +258,6 @@
       q('.port-character').hidden = ensemble
       q('.boudoir-invite').hidden = !ensemble || focused
       q('.port-unfocus').hidden = !ensemble
-      q('.port-view').setAttribute('aria-pressed', String(ensemble))
       q('.port-view').innerHTML = `${icon(ensemble ? 'eye' : 'team', 17)}<span>${ensemble ? '单人触碰' : '星夜合照'}</span>`
       q('.port-view').title = ensemble ? '切换为单人立绘与六处敏感触碰（G）' : '返回四人绯夜寝宫合照（G）'
       q('.port-view').setAttribute('aria-label', ensemble ? '切换单人立绘' : '切换星夜合照')
@@ -293,7 +292,8 @@
       } else {
         clearTimeout(peekTimer)
         if (isUr) {
-          q('.port-stage').innerHTML = `<div class="velour-glow"><img src="${asset('asset4.webp')}" alt=""></div><div class="velour-paint stage-print queen-stage"><img src="${asset('asset4.webp')}" alt="${name}"></div><div class="velour-haze"></div>`
+          const queenArtSrc = asset(csNow?.wearStrip?.includes(4) && csNow?.outfits?.includes('boudoir4.webp') ? 'boudoir4.webp' : 'asset4.webp')
+          q('.port-stage').innerHTML = `<div class="velour-glow"><img src="${queenArtSrc}" alt=""></div><div class="velour-paint stage-print queen-stage"><img src="${queenArtSrc}" alt="${name}"></div><div class="velour-haze"></div>`
         } else {
           q('.port-stage').innerHTML = backdrop(asset, id, key)
         }
@@ -305,15 +305,24 @@
         ${isUr
           ? `<button data-port="queenCard" class="az-wear az-queen-card" title="欣赏焰姬 3D 珍藏签绘卡">${icon('star', 15)}珍藏卡</button>`
           : `<button data-port="rack" class="az-wear" aria-expanded="${!q('.az-rack').hidden}" title="${look.name}">${icon('coat',17)}换装</button>`}</div>`
+      const crusadeHeroVideoReady = (hid) => {
+        if (!csNow) return false
+        if (bond >= 20) return true
+        if (hid === 1) return !!(csNow.videos?.includes('video1') || csNow.cleared?.includes(3))
+        if (hid === 2) return !!(csNow.videos?.length >= 2 || csNow.cleared?.includes(6))
+        if (hid === 3) return !!(csNow.videos?.length >= 3 || csNow.cleared?.includes(9))
+        if (hid === 4) return !!(csNow.videos?.includes('video4') || csNow.cleared?.includes(10))
+        return false
+      }
       if (isUr) {
         q('.az-rack').hidden = true
-        const wonBoss = !!(st.viewed?.[55] || csNow?.outfits?.includes('boudoir4.webp'))
-        const qNotes = (Wardrobe.queenCount?.(st, 'royal') || 0) + (Wardrobe.queenCount?.(st, 'unveiled') || 0)
+        const wonBoss = !!(st.viewed?.[55] || csNow?.outfits?.includes('boudoir4.webp') || crusadeHeroVideoReady(4))
+        const qNotes = Math.min(4, (Wardrobe.queenCount?.(st, 'royal') || 0) + (Wardrobe.queenCount?.(st, 'unveiled') || 0) + (csNow?.completedTrysts?.includes(4) ? 2 : 0))
         q('.port-start').innerHTML = window.StarCrusade
           ? `<b>率领女王讨伐</b><small>${crusadeProgress(st)}</small>`
           : `<b>${wonBoss ? '再战熔窟' : '赤龙讨伐'}</b><small>${wonBoss ? '黑曜熔窟 · 实战升级' : '首胜升级 · 解锁卸冠与视频'}</small>`
         q('[data-port="go"]').setAttribute('aria-label', name + ' · ' + (window.StarCrusade ? '星夜讨伐' : '赤龙讨伐'))
-        q('.date-start').innerHTML = `<b>闺房侍寝</b><small>私笺 ${qNotes}/4</small>`
+        q('.date-start').innerHTML = `<b>闺房侍寝</b><small>${wonBoss && qNotes === 0 ? '2 套侍寝可赴约' : `私笺 ${qNotes}/4`}</small>`
         q('.port-night').innerHTML = window.StarCrusade
           ? `<button class="az-route az-night" data-port="more">${emblem('moon')}<span><b>星夜寝宫</b><small>20群芳全身触碰</small></span>${arrow}</button>`
           : `<button class="az-route az-night" data-port="after">${emblem('moon')}<span><b>龙杖试炼</b><small>${st.trained?.[4] ? '试炼已首胜' : '首胜赠契约信'}</small></span>${arrow}</button>`
@@ -322,7 +331,9 @@
           <button class="bliss-pill is-ready" data-port="queenTouch" title="打开高清原画进行六部位私密触碰">${icon('eye', 15)}<span>触碰CG <b>互动</b></span></button>
           <button class="bliss-pill${wonBoss ? ' is-ready' : ' is-locked'}" data-port="video" title="${wonBoss ? '播放凯旋动态剧情短片' : '讨伐首胜解锁动态视频（支持抢先预览）'}">${filmSvg}<span>视频 <b>${wonBoss ? '可播放' : '首胜解锁'}</b></span></button>`
       } else {
-        q('.port-night').innerHTML = nightLink(st, id)
+        q('.port-night').innerHTML = window.StarCrusade
+          ? `<button class="az-route az-night" data-port="fittingHero">${emblem('moon')}<span><b>3D 试衣与留影</b><small>360° 换装 · 互动触碰</small></span>${arrow}</button>`
+          : nightLink(st, id)
         if (!ensemble) {
           live = window.Companion?.mount(root, { asset, id, key, name, sfx, scope: 'home', otherwise: actions.talk })
           for (const el of root.children || []) {
@@ -334,23 +345,28 @@
         }
         const keys = Wardrobe.keys(id)
         const unlockedSuits = keys.filter((k) => Wardrobe.available(st, id, k)).length
-        const hasVideo = !!(st.battles?.[id] || st.cinema?.includes(id) || (window.Afterhours?.keepsakes(st, id) || []).length)
+        const hasVideo = !!(st.battles?.[id] || st.cinema?.includes(id) || (window.Afterhours?.keepsakes(st, id) || []).length || crusadeHeroVideoReady(id))
         q('.bliss-strip').innerHTML = `
           <button class="bliss-pill${unlockedSuits === keys.length ? ' is-ready' : ''}" data-port="rack" title="切换${name}的私密装扮">${icon('coat', 15)}<span>装扮 <b>${unlockedSuits}/${keys.length}</b></span></button>
           <button class="bliss-pill is-ready" data-port="heroArt" title="打开${name}的高清原画进行六部位触碰互动">${icon('eye', 15)}<span>触碰CG <b>6处</b></span></button>
-          <button class="bliss-pill${hasVideo ? ' is-ready' : ' is-locked'}" data-port="video" title="${hasVideo ? '立即播放已解锁的动态剧情视频' : '讨伐首胜或夜游终章触发动态视频（支持抢先预览）'}">${filmSvg}<span>视频 <b>${hasVideo ? '可播放' : '首胜解锁'}</b></span></button>`
+          <button class="bliss-pill${hasVideo ? ' is-ready' : ' is-locked'}" data-port="video" title="${hasVideo ? '立即播放已解锁的动态剧情视频' : '讨伐首胜或好感满额触发动态视频（支持抢先预览）'}">${filmSvg}<span>视频 <b>${hasVideo ? '可播放' : '首胜解锁'}</b></span></button>`
         q('.attire-count').textContent = unlockedSuits + ' / ' + keys.length
+        const suitLockHint = window.StarCrusade ? '通关星夜讨伐 1-1 解锁' : '紫弦主线战首胜解锁'
         q('.port-outfits').innerHTML = keys
           .map((k) => {
             const suit = Wardrobe.catalog[id][k],
               unlocked = Wardrobe.available(st, id, k)
-            return `<button data-dress="${k}" class="${unlocked ? '' : 'sealed'}" aria-pressed="${k === key}" title="${unlocked ? suit.name : '紫弦主线战首胜解锁'}">
+            return `<button data-dress="${k}" class="${unlocked ? '' : 'sealed'}" aria-pressed="${k === key}" title="${unlocked ? suit.name : suitLockHint}">
            <span>${Wardrobe.picture(asset, id, k, 'thumb')}</span><b>${suit.name}</b>
            ${!unlocked ? icon('lock', 16) : k === key ? icon('check', 16) : ''}</button>`
           })
           .join('')
+        const noteCount = Wardrobe.count(st, id, key)
+        const trystSub = csNow && noteCount === 0 && (csNow.completedTrysts?.includes(id) || unlockedSuits === keys.length)
+          ? `${look.name} · 可赴约`
+          : `私笺 ${noteCount}/2`
         q('.date-start').innerHTML =
-          `<b>私密侍寝</b><small>私笺 ${Wardrobe.count(st, id, key)}/2</small>`
+          `<b>私密侍寝</b><small>${trystSub}</small>`
         q('.port-start').innerHTML = window.StarCrusade
           ? `<b>星夜讨伐</b><small>${crusadeProgress(st)}</small>`
           : `<b>${verb(id)}</b><small>${chapter}${!st.battles?.[id] ? ' · 首胜解锁视频' : ''}</small>`
@@ -470,7 +486,8 @@
       date: () => (active.id === 4 ? (G.queenDate ? G.queenDate() : G.card(4)) : G.date(active.id, now())),
       zoom: () => (ensemble && G.ensembleArt ? G.ensembleArt() : G.art(active.id)),
       more: () => (window.StarCrusade && G.crusade ? G.crusade('harem', { heroId: active.id }) : G.info(active.id)),
-      fitting: () => G.dressing(),
+      fitting: () => G.dressing(active.id <= 3 ? { hero: active.id } : undefined),
+      fittingHero: () => G.dressing({ hero: active.id <= 3 ? active.id : 1 }),
       blade: () => G.practice(active.id),
       book: () => G.memories(active.id <= 3 ? active.id : st.featured || 1),
       cards: () => (window.StarCrusade && G.crusade ? G.crusade('gacha') : G.summon()),

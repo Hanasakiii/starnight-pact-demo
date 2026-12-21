@@ -182,7 +182,8 @@ const Wardrobe = (() => {
   }
   function available(st, id, look) {
     if (!Object.hasOwn(catalog[id] || {}, look)) return false
-    const won = !!st.battles?.[1]
+    const crusadeWon = !!(typeof window !== 'undefined' && window.StarCrusade?.loadState?.()?.cleared?.length)
+    const won = !!(st.battles?.[1] || crusadeWon)
     return globalThis.StarportRules?.('wardrobe.available', {id, look, won}) ?? (look !== 'gala' || won)
   }
   function current(st, id) {

@@ -8143,6 +8143,7 @@
 
             <div class="cr-gh-pose-dock">
               ${h.stripArt ? `<button type="button" class="cr-gh-pose-btn ${showStrip ? 'is-strip-on' : ''}" data-cr="toggle-strip">👗 ${showStrip ? '切回战斗盛装' : tier2 ? '切换闺房褪衣CG' : '试览闺房褪衣CG'}</button>` : ''}
+              ${h.id <= 3 ? `<button type="button" class="cr-gh-3d-btn" data-cr="jump-3d-room" data-val="${h.id}">✨ 3D 闺房试衣与留影</button>` : ''}
               <button type="button" class="cr-gh-pure-btn" data-cr="toggle-fullscreen-boudoir">${crSvg('expand', 12)}<span>纯净全屏 2.5D 直触</span></button>
             </div>
           </aside>
@@ -8269,9 +8270,11 @@
                   </button>
                 </div>
 
-                ${(h.stripArt && tier2) || (bossTameStage && (cs.cleared.includes(bossTameStage.id) || tier2)) || h.id <= 4 ? `<div class="cr-hd-extra-strip">
+                ${(h.stripArt && tier2) || (bossTameStage && (cs.cleared.includes(bossTameStage.id) || tier2)) || h.id <= 8 ? `<div class="cr-hd-extra-strip">
                   ${h.stripArt && tier2 ? `<button type="button" class="cr-extra-pill ${permanentStrip ? 'on' : ''}" data-cr="toggle-wear-strip" data-val="${h.id}">👗 ${permanentStrip ? '常驻褪衣出战 ✓' : '设为常驻褪衣出战'}</button>` : ''}
                   ${bossTameStage && (cs.cleared.includes(bossTameStage.id) || tier2) ? `<button type="button" class="cr-extra-pill" data-cr="open-surrender" data-val="${bossTameStage.id}">♥ 重温女皇臣服调教</button>` : ''}
+                  ${h.id <= 3 ? `<button type="button" class="cr-extra-pill" data-cr="jump-3d-room" data-val="${h.id}">✨ 3D 试衣留影</button>` : ''}
+                  ${h.id <= 8 ? `<button type="button" class="cr-extra-pill" data-cr="open-3d-weapon" data-val="${h.id}">🗡 3D 专属兵装</button>` : ''}
                   ${h.id <= 4 ? `<button type="button" class="cr-extra-pill" data-cr="jump-date" data-val="${h.id}">💌 海港专属约会</button>` : ''}
                 </div>` : ''}
               </div>
@@ -9698,6 +9701,18 @@
       if (actKey === 'touch-hero') {
         const [rawId, zone = 'chest'] = String(val).split(':')
         triggerHaremBodyTouch(Number(rawId), zone, e.clientX, e.clientY)
+        return
+      }
+      if (actKey === 'jump-3d-room') {
+        const hid = Number(val) || 1
+        if (window.G?.dressing) {
+          window.G.dressing({ hero: hid }, () => window.G?.crusade?.('harem', { heroId: hid }))
+        }
+        return
+      }
+      if (actKey === 'open-3d-weapon') {
+        const hid = Number(val) || 1
+        if (window.G?.weapon3d) window.G.weapon3d(hid)
         return
       }
       if (actKey === 'jump-date') {

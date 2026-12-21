@@ -593,7 +593,7 @@
     stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 55 31"><path pathLength="1" d="${e}"/></svg>`}var bs=["\u5951\u7EA6\u539F\u753B","\u661F\u7B94\u5C0F\u7B3A","\u7B7E\u7ED8\u56DE\u4FE1"];function ys(e,n,t){let r=Cn(e),s=Dt[e.id],a=r?`<span class="tc-letter">
     <small>${s.place}</small><strong>${s.title}</strong>
     <span>${s.body}</span><em>${r===2?Ot(s.doodle):""}${e.name}</em>
-  </span>`:"",v=e.owned?r===0?"\u91CD\u590D\u7ED3\u5951 1 \u6B21\uFF0C\u6216\u8D62\u5F97\u5979\u7684\u6B66\u5668\u8BD5\u70BC\uFF0C\u89E3\u9501\u661F\u7B94\u5361\u9762\u4E0E\u80CC\u9762\u5C0F\u7B3A\u3002":r===1?"\u91CD\u590D\u7ED3\u5951\u6EE1 3 \u6B21\u3001\u6B66\u5668\u8BD5\u70BC\u9996\u80DC\u4E14\u8FBE\u5230 Lv.2\u3001\u6218\u80DC\u5979\u7684\u51A0\u519B\u961F\uFF0C\u4EFB\u9009\u4E00\u9879\u89E3\u9501\u7B7E\u7ED8\u4E0E\u56DE\u4FE1\u3002":e.crowned?"\u8FD9\u662F\u51FB\u8D25\u5979\u7684\u51A0\u519B\u961F\u540E\u6536\u5230\u7684\u7B7E\u7ED8\u3002\u7FFB\u5230\u80CC\u9762\uFF0C\u56DE\u5979\u4E00\u53E5\u3002":"\u8F7B\u89E6\u5361\u9762\u8BFB\u5979\u5199\u7684\u5C0F\u7B3A\uFF0C\u8BD5\u7740\u56DE\u5979\u4E00\u53E5\u3002":"\u7ED3\u5951\u540E\u53EF\u4EE5\u6536\u85CF\u8FD9\u5F20\u5361\u3002",i=t===-1?"G.close()":`G.info(${e.id},${t})`;return`<div class="tc-album" data-tier="${r}" style="--c:${e.color};--rim:url('${n("edge-"+e.rank.toLowerCase()+".webp")}');--cover:url('${n("back.webp")}')">
+  </span>`:"",v=e.owned?r===0?"\u91CD\u590D\u7ED3\u5951 1 \u6B21\uFF0C\u6216\u63D0\u5347\u89D2\u8272\u7B49\u7EA7\u4E0E\u4EB2\u5BC6\u5386\u7EC3\uFF0C\u89E3\u9501\u661F\u7B94\u5361\u9762\u4E0E\u80CC\u9762\u5C0F\u7B3A\u3002":r===1?"\u91CD\u590D\u7ED3\u5951\u6EE1 3 \u6B21\uFF0C\u6216\u5386\u7EC3\u8FBE\u5230 Lv.2 \u53CA\u4EE5\u4E0A\uFF0C\u5373\u53EF\u89E3\u9501\u4E13\u5C5E\u7B7E\u7ED8\u4E0E\u79C1\u5BC6\u56DE\u4FE1\u3002":e.crowned?"\u8FD9\u662F\u4E0E\u5979\u6DF1\u5165\u7ED3\u5951\u540E\u6536\u5230\u7684\u4E13\u5C5E\u7B7E\u7ED8\u3002\u7FFB\u5230\u80CC\u9762\uFF0C\u56DE\u5979\u4E00\u53E5\u3002":"\u8F7B\u89E6\u5361\u9762\u8BFB\u5979\u5199\u7684\u5C0F\u7B3A\uFF0C\u8BD5\u7740\u56DE\u5979\u4E00\u53E5\u3002":"\u7ED3\u5951\u540E\u53EF\u4EE5\u6536\u85CF\u8FD9\u5F20\u5361\u3002",i=t===-1?"G.close()":`G.info(${e.id},${t})`;return`<div class="tc-album" data-tier="${r}" style="--c:${e.color};--rim:url('${n("edge-"+e.rank.toLowerCase()+".webp")}');--cover:url('${n("back.webp")}')">
     <div class="tc-camera">
       <button type="button" class="tc-sheet" aria-label="${r?"\u7FFB\u5230\u80CC\u9762":"\u67E5\u770B\u539F\u753B"}" data-tc="${r?"flip":"plain"}">
         <span class="tc-rotation">
@@ -606,7 +606,7 @@
     </div>
     <div class="tc-copy">
       <div class="tc-deck"><img alt="" src="${e.steel}"><span>NO. 0${e.id}<b>${bs[r]}</b></span></div>
-      <div class="tc-progress"><span>${e.owned?"\u91CD\u590D\u7ED3\u5951 "+e.copies+" \u6B21":"\u672A\u7ED3\u5951"}</span><span>${e.trained?"\u8BD5\u70BC\u5DF2\u9996\u80DC":"\u8BD5\u70BC\u672A\u5B8C\u6210"} \xB7 Lv.${e.level}</span></div>
+      <div class="tc-progress"><span>${e.owned?"\u91CD\u590D\u7ED3\u5951 "+e.copies+" \u6B21":"\u672A\u7ED3\u5951"}</span><span>${e.trained?"\u5386\u7EC3\u5DF2\u8FBE\u6210":"\u5951\u7EA6\u5386\u7EC3\u4E2D"} \xB7 Lv.${e.level}</span></div>
       <div class="tc-note">${v}</div>
       <div class="tc-script" aria-live="polite"></div>
       <div class="tc-footer">
