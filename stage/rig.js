@@ -297,6 +297,7 @@ function addition(h,a){
  rot('KM_PonyTail_Hair_Cover',.049*sin(t*1.73-1)+bend*.14,.0,-.041*sin(t*2-.5)+.12*vel)
  rot('KM_Acc_01_Root',.008*float,0,.018*wind)
  rot('Back',.071+.013*float+.22*bend,.035*turn,swing*.42)
+ rot('Divine_Back_Sway',.048+.015*float+.18*bend,.03*turn,swing*.38)
  rot('Side_2',.016*float-.08*bend,.01*turn,swing*.35)
  rot('P_BackHair_Root',.022*float,0,swing*.34)
  rot('P_SideHair1_Root',.014*float,0,swing*.37)

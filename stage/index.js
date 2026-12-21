@@ -8,10 +8,18 @@ import {openShoot,ambient,roomLight} from './shoot.js'
 
 // The weapon catalogue and the fitting room are exclusive views. Reuse one
 // renderer for all of them, but never retain an inspector's scene or listeners.
-let renderer, current, pending=0, retire
+let renderer, current, pending=0, retire, noWebGL=false
 const next = new Map()
 function graphics(){
- return renderer ||= new T.WebGLRenderer({alpha:true,antialias:true,powerPreference:'high-performance'})
+ if(renderer)return renderer
+ if(noWebGL){const err=new Error('WebGL 2 unavailable');err.noWebGL=true;throw err}
+ const probe=document.createElement('canvas')
+ if(typeof probe.getContext==='function'){
+  const gl=probe.getContext('webgl2')
+  if(!gl){noWebGL=true;const err=new Error('WebGL 2 unavailable');err.noWebGL=true;throw err}
+  gl.getExtension?.('WEBGL_lose_context')?.loseContext()
+ }
+ return renderer = new T.WebGLRenderer({alpha:true,antialias:true,powerPreference:'high-performance'})
 }
 
 const params = {
@@ -90,7 +98,8 @@ function mount(root,{id,key,name,sfx,previous,asset,places,shootAt}){
  const view=q('.star-view'), picker=q('.star-picker'), marks=q('.star-pins'), bubble=q('.star-quote')
  const loader=q('.star-loading'),panel=document.getElementById('panel')
  const state={act:'idle',age:0,time:current?.id===id?current.clock||0:0,handed:-1,voice:0,vel:0,gazeX:0,gazeY:0,peel:false}
- let alive=true,hero,frame=0,w=0,h=0,now=0,first=true,menu='',pins=false,full=false,dewy=false,peeled=false,touchHeat=0,quoteTimer,tapTimer,viewType='mid',mood='neutral',reactMood=null
+ let alive=true,hero,frame=0,w=0,h=0,now=0,first=true,menu='',pins=false,full=false,dewy=!!previous?.dewy,peeled=false,touchHeat=0,quoteTimer,tapTimer,viewType='mid',mood='neutral',reactMood=null
+ if(dewy)q('[data-menu="dew"]')?.setAttribute('aria-pressed','true')
  function syncDew(){
    if(!hero)return
    const level=dewy?0.94:Math.min(0.90,0.24+touchHeat*0.64+(peeled?0.22:0))
@@ -429,7 +438,7 @@ function mount(root,{id,key,name,sfx,previous,asset,places,shootAt}){
  function fail(err){
    cancelAnimationFrame(frame)
    if(hero && renderer?.domElement.parentNode===view)renderer.domElement.remove()
-   console.error('3D',err)
+   if(!err?.noWebGL)console.error('3D',err)
    photo?.dispose();photo=null
    if(full)setFull(false)
    if(menu)closeMenu()
@@ -585,7 +594,7 @@ function mount(root,{id,key,name,sfx,previous,asset,places,shootAt}){
  resize()
  display()
  return {
-    checkpoint:()=>({id,...target,type:viewType,mood}),
+    checkpoint:()=>({id,...target,type:viewType,mood,dewy}),
     dispose(){
        if(!alive)return
        alive=false

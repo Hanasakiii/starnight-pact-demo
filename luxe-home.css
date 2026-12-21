@@ -122,7 +122,7 @@
   display:grid;gap:clamp(18px,3.5dvh,58px);position:absolute;top:48%;left:auto;right:var(--pad);
   width:clamp(258px,22.1vw,472px);bottom:auto;transform:translateY(-50%);text-shadow:none;
 }
-.mode-home #toast{top:max(12px,env(safe-area-inset-top,12px));padding:7px 18px;font-size:13.5px}
+.mode-home #toast{left:35.5%;top:max(12px,env(safe-area-inset-top,12px));padding:7px 16px;font-size:13.5px;max-width:min(26vw,350px)}
 #toast:empty{opacity:0;visibility:hidden}
 .mode-home .port-night{margin:0}
 .az-route {
@@ -509,8 +509,10 @@ body.is-lite-fx .mode-home .port .boudoir-candle{
  .mode-home .port.is-ensemble .port-side{grid-template-columns:repeat(3,minmax(0,1fr));--item:52px;gap:8px}
  .mode-home .port.is-ensemble .az-route b{font-size:clamp(13.5px,1.8vw,17px)}
  .mode-home .port.is-ensemble .az-route small{font-size:clamp(10px,1.2vw,12px)}
+ .mode-home #toast{left:50%;top:max(78px,calc(env(safe-area-inset-top,0px) + 74px));max-width:min(72vw,420px)}
 }
 @media(max-width:610px),(max-aspect-ratio:.83) {
+ .mode-home #toast{left:50%;top:max(58px,calc(env(safe-area-inset-top,0px) + 54px));max-width:88vw;font-size:12.5px;padding:6px 14px}
  .mode-home{--dock:clamp(67px,10dvh,102px);--pad:4.4vw;--rh:clamp(55px,8.3dvh,85px)}
  .mode-home .port[data-scene][data-look]{--center:52%;--paint:max(94vw,50dvh)}
  .mode-home .port .stage-print{top:0;height:71dvh;mask-image:linear-gradient(transparent,#000 5%,#000 71%,transparent)}

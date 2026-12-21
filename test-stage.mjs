@@ -31,7 +31,17 @@ for (const id of [1,2,3,4])for(const look of ['field','night','bunny','towel',..
  assert.ok(h.friend,'四位三维角色均具备伴生灵宠唤灵互动')
  if(id===3)assert.ok(joints.SK_Ears_1_L && joints.SK_Ears_1_R && h.parts.some(p=>p.name==='tail'))
  if(look==='bunny'&&id!==3)assert.ok(joints['VB_ear_L.001'] && joints['VB_ear_R.001'] && h.parts.some(p=>p.name==='ears'))
+ if(id===4)assert.ok(joints.Divine_Back_Sway && h.materials.blaze,'UR 焰姬专属中分微卷红发骨骼与材质已挂载')
  if(id===4&&look==='field')assert.ok(joints.Tail_Devil)
+ if(id===4&&look==='night'){
+  const sh={fragmentShader:'#include <opaque_fragment>',vertexShader:'#include <begin_vertex>',uniforms:{}}
+  h.materials.velour.onBeforeCompile(sh)
+  assert.ok(sh.fragmentShader.includes('vec3(3.15,.36,.64)'),'赤龙寝衣外套使用专属暗绯丝绒着色')
+ }
+ if(look==='bunny'){
+  const bodyMesh=h.parts.find(m=>m.name==='body')
+  assert.ok(bodyMesh.geometry.attributes.position.count>=9800,'兔女郎身体网格保留完整手腕体积无断层')
+ }
  for(const p of h.parts){
   const g=p.geometry
   assert.ok(g.attributes.position.count>0)

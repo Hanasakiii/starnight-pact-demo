@@ -6,7 +6,7 @@ const swatches = {
  face1:['glance1','face'],face2:['glance2','face'],face3:['glance3','face'],face4:['glance4','face'],
  detail1:['glance1','detail'],detail2:['glance2','detail'],detail3:['glance3','detail'],detail4:['glance4','detail'],
  skin:['warmth','skin'],silver:['silver','hair','#fff5ff'],amethyst:['amethyst','violet'],amethyst2:['amethyst2','violet'],
- amethystJ:['amethystJ','trim'],lagoon:['lagoon','lagoon'],blaze:['lagoon','blaze'],ivory:['ivory','fur'],
+ amethystJ:['amethystJ','trim'],lagoon:['lagoon','lagoon'],blaze:['blaze_hair','blaze'],ivory:['ivory','fur'],
  gold:[null,'metal','#ffd281'],garnet:[null,'metal','#dd2459'],aqua:[null,'metal','#3bcfdf'],pearl:[null,'metal','#fff8ee'],
  obsidian:[null,'obsidian','#21070f'],bunnySuit:['bunny_suit','bunnySuit'],bunnyEar:['bunny_suit','bunnyEar'],bunnySock:['bunny_sock','bunnySock'],
  towelSilk:['towel_silk','towelSilk'],
@@ -44,7 +44,7 @@ const dye = {
  embroidery:'d=d*1.27+.017;',
  cord:'d=d*1.18+vec3(.021,.003,.005);',
  lagoon:'d = mix(vec3(.052,.255,.295),vec3(.245,.79,.75),clamp((l-.16)*1.42,0.,1.)); d+=vec3(.21,.31,.29)*smoothstep(.70,.93,l);',
- blaze:'d = mix(vec3(.21,.018,.038),vec3(.92,.145,.20),clamp((l-.13)*1.46,0.,1.)); d+=vec3(.34,.15,.08)*smoothstep(.68,.93,l);',
+ blaze:'d = mix(vec3(.058,.002,.004),vec3(.75,.020,.026),clamp((l-.18)*1.55,0.,1.)); d+=vec3(.38,.082,.016)*smoothstep(.74,.96,l);',
  violet:'d=d*vec3(1.35,1.29,1.82)+vec3(.018,.006,.045);',
  hair:'d=d*vec3(.995,.986,1.018);',
  fur:'float isEar=step(1.55,localV.y); vec3 tailFur=mix(vec3(.76,.71,.84),vec3(1.,.98,.995),smoothstep(.01,.46,sqrt(max(l,.0)))); vec3 earFur=mix(vec3(.34,.28,.40),vec3(1.,.97,.99),sqrt(clamp(l*1.58,.0,1.))); d=mix(tailFur,earFur,isEar);',
@@ -58,6 +58,7 @@ const dye = {
  shoe:'d+=vec3(.027,.018,.063);',
  sock:'d=d*3.5+vec3(.060,.031,.081);',
  midnight:'d=vec3(.004,.001,.011)+d*vec3(2.93,1.62,3.44);',
+ crimsonVelvet:'d=vec3(.018,.001,.004)+d*vec3(3.15,.36,.64);',
  nylon:'d=d*.36+vec3(.11,.067,.155);',
  wave:'float blue=d.b-d.r; d=mix(vec3(.009,.045,.115)+vec3(.043,.185,.24)*sqrt(clamp(l*45.,0.,1.)),vec3(.99,.926,.795),smoothstep(.006,.024,l)); d=mix(d,vec3(.94,.68,.34),smoothstep(.052,.115,blue));',
  foam:'d=mix(vec3(.008,.155,.225),vec3(.93,.98,.99),smoothstep(.06,.55,sqrt(l)));',
@@ -67,7 +68,8 @@ const dye = {
 export async function fabric(key,id,look,used){
  const spec=swatches[key]
  if(!spec)throw new Error('未配置材质 '+key)
- const [file,kind,tint]=spec
+ const [file,rawKind,tint]=spec
+ const kind=id===4&&rawKind==='midnight'?'crimsonVelvet':rawKind
  const face=kind==='face'||kind==='detail',skin=kind==='skin',hair=['hair','lagoon','blaze','violet','fur'].includes(kind)
  const metal=kind==='metal',detail=kind==='detail'
  const alpha=['lace','mantle','cord','lily','hair','lagoon','blaze','violet','silk','foam','nylon','bunnySock'].includes(kind)

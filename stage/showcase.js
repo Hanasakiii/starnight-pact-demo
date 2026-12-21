@@ -209,7 +209,7 @@ export function showcase(root, id, graphics) {
     observer = new ResizeObserver(resize)
     observer.observe(box)
   }).catch(error=>{
-    if (live) { console.warn('图鉴使用兵装插画',error); dispose() }
+    if (live) { if (!error?.noWebGL) console.warn('图鉴使用兵装插画',error); dispose() }
   })
   return {dispose}
 }
