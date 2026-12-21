@@ -337,3 +337,98 @@ test('三阶亲密催情绯香喂养、立项评审台全解锁 11 套 CG 与 Ar
   const restored = Archive.read(packed)
   assert.equal(restored.state.pool.owned.length, 8)
 })
+
+test('治愈/护盾专属视听分类、三部位弱点瞄准、绯欲燃魂增幅、狂热连击与实时魅影弹反玩法闭环', () => {
+  const { StarCrusade } = loadCrusadeEnv()
+  const { engine } = StarCrusade
+  const stage = StarCrusade.stageById(9) // 3-3 双敌首领关
+
+  // 1. 验证治愈战技、护盾战技与甘露共饮均标记专属 fxKind（绝不误走进攻武器刀光与金属挥砍音效）
+  const bSupport = engine.createBattle({
+    squadIds: [2, 8, 1], // 璃歌(治愈)、艾琳(守护)、紫弦(强袭)
+    stage,
+    levelFn: () => 11,
+  })
+  const cNectar = engine.commanderAct(bSupport, 'nectar')
+  assert.equal(cNectar.ok, true)
+  assert.equal(cNectar.fx.fxKind, 'heal', '团长秘术【甘露共饮】必须输出 heal 圣泉特效类型')
+  const rHeal = engine.act(bSupport, 'skill') // 璃歌【圣泉甘露】
+  assert.equal(rHeal.ok, true)
+  assert.equal(rHeal.fx.fxKind, 'heal', '治愈伙伴战技必须标记 fxKind=heal')
+  const rShield = engine.act(bSupport, 'skill') // 艾琳【圣誓白丝壁垒】
+  assert.equal(rShield.ok, true)
+  assert.equal(rShield.fx.fxKind, 'shield', '守护伙伴战技必须标记 fxKind=shield')
+
+  // 2. 验证三部位弱点瞄准（⚡破核额外破蓄力盾 / ♥攻心破绽+爆绯欲珠 / 🩸封脉削减敌攻 30%）
+  const bAim = engine.createBattle({
+    squadIds: [4, 1, 2], // 焰姬(火，不克制 3-3 瑟琳娜弱点)
+    stage,
+    levelFn: () => 12,
+  })
+  const nonWeakElem = !stage.weak.includes(bAim.allies[0].hero.element)
+  bAim.enemies[1].intent = StarCrusade.ENEMY_INTENTS[2] // heavy 魔核狂暴
+  bAim.enemies[1].toughness = 3
+  assert.equal(engine.setAimZone(bAim, 'core'), true)
+  engine.act(bAim, 'basic') // 瞄准【⚡破核】攻击高危蓄力敌军，在常规削盾基础上额外 +1 削盾！
+  assert.equal(bAim.enemies[1].toughness, nonWeakElem ? 2 : 1, '瞄准【⚡破核】应对高危蓄力敌军额外削减 1 层护盾')
+
+  assert.equal(engine.setAimZone(bAim, 'chest'), true)
+  const lustBeforeChest = bAim.allies[1].lust
+  const rChest = engine.act(bAim, 'basic')
+  assert.equal(bAim.enemies[1].vuln, 2, '瞄准【♥攻心】应附加 2 回合破绽易伤')
+  assert.equal(bAim.allies[1].lust, Math.min(100, lustBeforeChest + 28 + 15), '瞄准【♥攻心】应额外震落 +15% 绯欲')
+  assert.equal(rChest.fx.orbDrop?.kind, 'lust', '瞄准【♥攻心】应在战场掉落可拾取绯欲魂珠')
+  const orbRes = engine.collectBattleOrb(bAim, 'lust')
+  assert.equal(orbRes.ok, true)
+
+  // 对比【🩸封脉】虚弱前后的敌军伤害衰减
+  const bNoWeaken = engine.createBattle({ squadIds: [1, 4, 2], stage: StarCrusade.stageById(1), levelFn: () => 6 })
+  const bWeakened = engine.createBattle({ squadIds: [1, 4, 2], stage: StarCrusade.stageById(1), levelFn: () => 6 })
+  bNoWeaken.enemies[0].hp = 99999
+  bNoWeaken.enemies[0].toughness = 99
+  bWeakened.enemies[0].hp = 99999
+  bWeakened.enemies[0].toughness = 99
+  engine.setAimZone(bWeakened, 'limb')
+  for (let i = 0; i < 3; i++) {
+    engine.act(bNoWeaken, 'basic')
+    engine.act(bWeakened, 'basic')
+  }
+  const lostNormal = bNoWeaken.allies.reduce((s, a) => s + (a.maxHp - a.hp), 0)
+  const lostWeakened = bWeakened.allies.reduce((s, a) => s + (a.maxHp - a.hp), 0)
+  assert.ok(lostWeakened < lostNormal * 0.8, '瞄准【🩸封脉】附加虚弱后，敌军造成的伤害应显著降低约 30%')
+
+  // 3. 验证【🔥绯欲燃魂 Overdrive】增幅（消耗 2✦ 战技威力暴涨 + 溅射双敌 + 多段连击）与【⚡魅影完美弹反】
+  const bOd = engine.createBattle({ squadIds: [1, 4, 2], stage, levelFn: () => 12 })
+  bOd.sp = 0
+  assert.equal(engine.toggleOverdrive(bOd).ok, false, '0 战技点时不可开启绯欲燃魂')
+  bOd.sp = 3
+  assert.equal(engine.toggleOverdrive(bOd).ok, true)
+  assert.equal(bOd.overdrive, true)
+  const vanguardHpBefore = bOd.enemies[0].hp
+  const rOd = engine.act(bOd, 'skill') // 紫弦单体战技经燃魂增幅后溅射前排护卫！
+  assert.equal(rOd.ok, true)
+  assert.equal(rOd.fx.overdrive, true)
+  assert.equal(rOd.fx.hits, 3, '燃魂战技应触发 3 段高密度连击')
+  assert.equal(bOd.sp, 1, '燃魂战技消耗 2 点战技点 (3 -> 1)')
+  assert.equal(bOd.overdrive, false, '施放后自动解除燃魂蓄势')
+  assert.ok(bOd.enemies[0].hp < vanguardHpBefore, '单体战技在绯欲燃魂增幅下应溅射其他敌军')
+  assert.ok(bOd.combo >= 2, '连续命中应累积狂热连击数')
+
+  // 推进至本回合最后一名女伴出手并开启 deferEnemyTurn 实时弹反窗口
+  engine.act(bOd, 'basic', { deferEnemyTurn: true })
+  const rLast = engine.act(bOd, 'basic', { deferEnemyTurn: true })
+  assert.equal(rLast.enemyTurnPending, true, '本回合末名女伴行动后应挂起敌军回合等待魅影弹反')
+  const foeToughBeforeParry = bOd.enemies[1].toughness
+  const foeHpBeforeParry = bOd.enemies[1].hp
+  const spBeforeParry = bOd.sp
+  const parryRes = engine.resolvePendingEnemyTurn(bOd, { parried: true })
+  assert.equal(parryRes.ok, true)
+  assert.equal(parryRes.parried, true)
+  assert.ok(parryRes.counterDmg > 0, '完美弹反应立即对攻击敌军造成魅影反击伤害')
+  assert.ok(
+    bOd.enemies[0].hp < vanguardHpBefore || bOd.enemies[1].hp < foeHpBeforeParry || bOd.enemies[1].toughness < foeToughBeforeParry,
+    '完美弹反应削减敌军血量与护盾层数',
+  )
+  assert.equal(bOd.sp, Math.min(bOd.maxSp, spBeforeParry + 1), '完美弹反应奖励 +1 战技点')
+  assert.equal(bOd.round, 2, '弹反结算后正常推进至第 2 回合')
+})
