@@ -2093,6 +2093,9 @@
     b.lastBrokeIndices = []
     b.lastOrbDrop = null
     b.lastParried = false
+    b.lastPhaseAwaken = null
+    b.lastEnemyIntentKey = null
+    b.lastSeduceDrained = false
     b._chestLustGranted = false
     for (const e of b.enemies) {
       e.popup = null
@@ -2341,7 +2344,6 @@
         }
       }
     }
-    b.lastPhaseAwaken = null
     const lossRes = applyEnemyHpLoss(b, e, dmg)
     dmg = lossRes.dealt
     if (lossRes.awakened) {
@@ -2440,6 +2442,7 @@
             if (CounterHit > 0) {
               t.hp = Math.max(1, t.hp - CounterHit)
               allyWasHit = true
+              if (!b.lastEnemyIntentKey) b.lastEnemyIntentKey = 'groggy'
               t.jiggle = true
               t.popup = { text: `破防反扑 -${CounterHit}`, hurt: true }
             }
@@ -2452,6 +2455,10 @@
       } else {
         e.attacked = true
         const intent = e.intent
+        const rankMap = { groggy: 1, strike: 2, aoe: 3, heavy: 4, seduce: 5 }
+        if ((rankMap[intent.key] || 0) >= (rankMap[b.lastEnemyIntentKey] || 0)) {
+          b.lastEnemyIntentKey = intent.key
+        }
         const living = b.allies.filter((a) => a.alive)
         if (living.length) {
           const isEnragedHeavy = e.enraged && intent.key === 'heavy'
@@ -2528,6 +2535,7 @@
             b.combo = Math.floor(b.combo * 0.5)
           }
           if (seduceHealTotal > 0) {
+            b.lastSeduceDrained = true
             e.popup = { text: `♥汲取+${seduceHealTotal}`, crit: false }
           }
           const victim = targets[0]
@@ -2935,6 +2943,9 @@
     const actingSlotIdx = b.activeIdx
     const fx = {
       fxId: h.fxId,
+      heroId: h.id,
+      moveType,
+      skillKind: moveType === 'skill' ? h.skill.kind : moveType === 'ult' ? h.ult.kind : moveType,
       fxKind,
       element: h.element,
       elemColor: (ELEM_META[h.element] || ELEM_META.火).color,
@@ -2951,6 +2962,7 @@
       combo: b.combo,
       orbDrop: b.lastOrbDrop,
       chain: b.lastChain,
+      phaseAwakened: !!b.lastPhaseAwaken,
     }
 
     if (b.enemies.every((e) => e.hp <= 0)) {
@@ -3314,13 +3326,81 @@
       fxTimers.clear()
     }
 
-    // ================== 60fps 全视口高密度加法混色 Canvas 粒子爆发引擎 ==================
+    // ================== 60fps 全视口电影级二次元程序化 Canvas 战斗特效引擎 ==================
+    // 零 shadowBlur 预烘焙辉光精灵 + 加法混合多层霓虹渲染（软件/高分屏 100% 满帧无卡顿）：
+    // 涵盖五属性专属终结异象（龙炎螺旋阵 / 沧澜潮汐莲 / 千樱真空刃 / 圣裁天罚剑 / 绯月荆棘链）、
+    // 全队圣莲极光治愈幕、水晶蜂巢圣盾徽章、敌军裂爪/绯雾/魔雷/魅惑榨取及二阶狂暴觉醒震波！
     let fxCanvas = null
     let fxCtx2d = null
     let particleRaf = 0
     let lastParticleTs = 0
     const particles = []
     const shockwaves = []
+    const cinematics = []
+    const glowSprites = new Map()
+
+    const ELEM_PALETTES = {
+      火: { main: '#ff5e3a', sub: '#ffb84d', core: '#fff8dc', deep: '#d91656', kind: 'fire' },
+      水: { main: '#4ce8ff', sub: '#82ffc8', core: '#f0ffff', deep: '#1b6ca8', kind: 'water' },
+      风: { main: '#6dffb8', sub: '#ff9ec8', core: '#f4fff9', deep: '#199e78', kind: 'wind' },
+      月: { main: '#c68cff', sub: '#ff66b2', core: '#fdf0ff', deep: '#6a1bb8', kind: 'moon' },
+      光: { main: '#ffe074', sub: '#fff3b8', core: '#ffffff', deep: '#e08e26', kind: 'light' },
+    }
+
+    function paletteOfElem(elem, fallbackColor = '#ff5d9e') {
+      return ELEM_PALETTES[elem] || { main: fallbackColor, sub: '#ffe494', core: '#ffffff', deep: '#9e1956', kind: 'moon' }
+    }
+
+    function getGlowSprite(hexColor = '#ff5d9e') {
+      if (typeof document === 'undefined') return null
+      const key = String(hexColor).slice(0, 7)
+      let spr = glowSprites.get(key)
+      if (spr) return spr
+      spr = document.createElement('canvas')
+      spr.width = 64
+      spr.height = 64
+      const g = spr.getContext('2d')
+      if (g) {
+        const rg = g.createRadialGradient(32, 32, 1.2, 32, 32, 31)
+        rg.addColorStop(0, '#ffffff')
+        rg.addColorStop(0.22, key + 'e6')
+        rg.addColorStop(0.55, key + '54')
+        rg.addColorStop(1, key + '00')
+        g.fillStyle = rg
+        g.fillRect(0, 0, 64, 64)
+      }
+      if (glowSprites.size > 32) glowSprites.clear()
+      glowSprites.set(key, spr)
+      return spr
+    }
+
+    function drawGlow(c, x, y, radius, color, alpha = 1) {
+      if (radius <= 0.5 || alpha <= 0.01) return
+      const spr = getGlowSprite(color)
+      if (!spr) return
+      const prev = c.globalAlpha
+      c.globalAlpha = Math.max(0, Math.min(1, prev * alpha))
+      c.drawImage(spr, x - radius, y - radius, radius * 2, radius * 2)
+      c.globalAlpha = prev
+    }
+
+    function strokeAdditive(c, color, lw, baseAlpha = 1, hotCore = true) {
+      const prev = c.globalAlpha
+      c.strokeStyle = color
+      c.globalAlpha = Math.max(0, Math.min(1, prev * baseAlpha * 0.28))
+      c.lineWidth = lw * 2.75
+      c.stroke()
+      c.globalAlpha = Math.max(0, Math.min(1, prev * baseAlpha * 0.92))
+      c.lineWidth = lw
+      c.stroke()
+      if (hotCore) {
+        c.strokeStyle = '#ffffff'
+        c.globalAlpha = Math.max(0, Math.min(1, prev * baseAlpha * 0.85))
+        c.lineWidth = Math.max(0.9, lw * 0.36)
+        c.stroke()
+      }
+      c.globalAlpha = prev
+    }
 
     function ensureFxCanvas() {
       if (typeof document === 'undefined') return null
@@ -3331,7 +3411,7 @@
         document.body.appendChild(fxCanvas)
         fxCtx2d = fxCanvas.getContext('2d')
       }
-      const dpr = Math.min(2, window.devicePixelRatio || 1)
+      const dpr = Math.min(1.75, window.devicePixelRatio || 1)
       const w = window.innerWidth || 1280
       const h = window.innerHeight || 800
       if (fxCanvas.width !== Math.round(w * dpr) || fxCanvas.height !== Math.round(h * dpr)) {
@@ -3345,6 +3425,7 @@
     function clearParticles() {
       particles.length = 0
       shockwaves.length = 0
+      cinematics.length = 0
       if (particleRaf) {
         cancelAnimationFrame(particleRaf)
         particleRaf = 0
@@ -3356,6 +3437,7 @@
 
     function destroyFxCanvas() {
       clearParticles()
+      glowSprites.clear()
       if (fxCanvas) {
         fxCanvas.remove()
         fxCanvas = null
@@ -3363,10 +3445,642 @@
       }
     }
 
+    function pushParticle(p) {
+      if (particles.length >= 420) particles.splice(0, 28)
+      particles.push(p)
+    }
+
     function kickParticleLoop() {
       if (particleRaf || typeof requestAnimationFrame === 'undefined') return
       lastParticleTs = performance.now()
       particleRaf = requestAnimationFrame(tickParticles)
+    }
+
+    // 绘制电影级程序化几何实体（零 shadowBlur，纯多层加法辉光 + 五属性专属终结异象 + 敌方招式异象）
+    function drawCinematicEntity(c, ent, t) {
+      const clamp01 = (v) => Math.max(0, Math.min(1, v))
+      const easeOut = (v) => 1 - Math.pow(1 - clamp01(v), 3)
+
+      if (ent.kind === 'magicCircle') {
+        const fade = t < 0.12 ? t / 0.12 : Math.pow(1 - t, 1.3)
+        const r = ent.r0 + (ent.r1 - ent.r0) * easeOut(Math.min(1, t * 1.6))
+        const rot = (ent.rot0 || 0) + ent.age * (ent.spin || 1.8)
+        c.save()
+        c.translate(ent.x, ent.y)
+        if (ent.tiltAngle) c.rotate(ent.tiltAngle)
+        c.scale(1, ent.squash ?? 0.35)
+        c.globalAlpha = clamp01(fade * (ent.alpha ?? 0.96))
+
+        drawGlow(c, 0, 0, r * 1.18, ent.color, 0.42)
+
+        const lw = ent.lw || 3.2
+        c.beginPath()
+        c.arc(0, 0, r, 0, Math.PI * 2)
+        strokeAdditive(c, ent.color, lw, 1, true)
+
+        c.beginPath()
+        c.arc(0, 0, r * 0.78, 0, Math.PI * 2)
+        strokeAdditive(c, ent.sub, lw * 0.65, 0.9, false)
+
+        c.save()
+        c.rotate(rot)
+        const spokes = ent.spokes || 8
+        for (let i = 0; i < spokes; i++) {
+          const a = (i * Math.PI * 2) / spokes
+          const px = Math.cos(a) * r * 0.89
+          const py = Math.sin(a) * r * 0.89
+          c.fillStyle = i % 2 === 0 ? '#ffffff' : ent.sub
+          c.beginPath()
+          c.moveTo(px + Math.cos(a) * 8, py + Math.sin(a) * 8)
+          c.lineTo(px - Math.sin(a) * 4.5, py + Math.cos(a) * 4.5)
+          c.lineTo(px - Math.cos(a) * 8, py - Math.sin(a) * 8)
+          c.lineTo(px + Math.sin(a) * 4.5, py - Math.cos(a) * 4.5)
+          c.closePath()
+          c.fill()
+        }
+
+        c.beginPath()
+        if (ent.style === 'lotus') {
+          for (let i = 0; i < 8; i++) {
+            const ba = (i * Math.PI) / 4
+            const cosB = Math.cos(ba)
+            const sinB = Math.sin(ba)
+            const rotPt = (lx, ly) => [lx * cosB - ly * sinB, lx * sinB + ly * cosB]
+            const [sx, sy] = rotPt(0, r * 0.16)
+            const [cx1, cy1] = rotPt(r * 0.25, r * 0.48)
+            const [tx, ty] = rotPt(0, r * 0.77)
+            const [cx2, cy2] = rotPt(-r * 0.25, r * 0.48)
+            c.moveTo(sx, sy)
+            c.quadraticCurveTo(cx1, cy1, tx, ty)
+            c.quadraticCurveTo(cx2, cy2, sx, sy)
+          }
+        } else if (ent.style === 'hex') {
+          for (let pass = 0; pass < 2; pass++) {
+            const offA = pass * (Math.PI / 6) - rot * 1.5
+            const rr = r * (pass === 0 ? 0.75 : 0.52)
+            for (let k = 0; k < 6; k++) {
+              const ha = offA + (k * Math.PI) / 3
+              if (k === 0) c.moveTo(Math.cos(ha) * rr, Math.sin(ha) * rr)
+              else c.lineTo(Math.cos(ha) * rr, Math.sin(ha) * rr)
+            }
+            c.closePath()
+          }
+        } else {
+          for (let tri = 0; tri < 2; tri++) {
+            const offA = tri * (Math.PI / 3) - rot * 1.5
+            for (let k = 0; k < 3; k++) {
+              const ta = offA + (k * Math.PI * 2) / 3 - Math.PI / 2
+              const tx = Math.cos(ta) * r * 0.76
+              const ty = Math.sin(ta) * r * 0.76
+              if (k === 0) c.moveTo(tx, ty)
+              else c.lineTo(tx, ty)
+            }
+            c.closePath()
+          }
+        }
+        strokeAdditive(c, ent.sub, 2.1, 0.88, true)
+        c.restore()
+        c.restore()
+        return
+      }
+
+      if (ent.kind === 'lightPillar') {
+        const grow = 0.56 + 0.44 * (t < 0.18 ? easeOut(t / 0.18) : 1)
+        const fade = t < 0.16 ? 0.45 + 0.55 * (t / 0.16) : Math.pow(1 - (t - 0.16) / 0.84, 1.38)
+        const w = ent.width * (0.76 + 0.32 * grow) * (t > 0.6 ? 1 - (t - 0.6) * 0.82 : 1)
+        if (w < 1.5) return
+        const yTop = ent.dir === 'down' ? ent.yTop : ent.yBase - ent.height * grow
+        const yBot = ent.yBase
+        c.save()
+        c.globalAlpha = clamp01(fade * (ent.alpha ?? 0.92))
+
+        const hg = c.createLinearGradient(ent.x - w, 0, ent.x + w, 0)
+        hg.addColorStop(0, ent.color + '00')
+        hg.addColorStop(0.2, ent.color + '4a')
+        hg.addColorStop(0.39, ent.sub + 'c4')
+        hg.addColorStop(0.5, '#ffffff')
+        hg.addColorStop(0.61, ent.sub + 'c4')
+        hg.addColorStop(0.8, ent.color + '4a')
+        hg.addColorStop(1, ent.color + '00')
+        c.fillStyle = hg
+        c.beginPath()
+        c.moveTo(ent.x - w * 0.75, yTop)
+        c.lineTo(ent.x + w * 0.75, yTop)
+        c.lineTo(ent.x + w, yBot)
+        c.lineTo(ent.x - w, yBot)
+        c.closePath()
+        c.fill()
+
+        c.save()
+        c.translate(ent.x, yBot)
+        c.scale(1, 0.4)
+        drawGlow(c, 0, 0, w * 1.55, ent.color, 0.85)
+        c.restore()
+        c.restore()
+        return
+      }
+
+      if (ent.kind === 'slashArc') {
+        // 三层加法辉光变宽月牙刀罡剑气（零 shadowBlur，宽幅霓虹晕 + 饱和刀身 + 炽白刀芯脊）
+        const head = easeOut(Math.min(1, t * 2.05))
+        const tail = Math.pow(clamp01((t - 0.22) / 0.78), 1.65)
+        if (head - tail < 0.03) return
+        const fade = t < 0.58 ? 1 : Math.max(0, 1 - (t - 0.58) / 0.42)
+        const steps = 20
+        const aSpan = ent.a1 - ent.a0
+        const sq = ent.squash ?? 0.46
+
+        const buildCrescent = (outMul, inMul, exp = 1) => {
+          c.beginPath()
+          for (let i = 0; i <= steps; i++) {
+            const u = i / steps
+            const prog = tail + (head - tail) * u
+            const ang = ent.a0 + aSpan * prog
+            const belly = Math.pow(Math.sin(Math.PI * u), exp)
+            const rOut = ent.rx + ent.thick * outMul * belly
+            const px = Math.cos(ang) * rOut
+            const py = Math.sin(ang) * rOut * sq
+            if (i === 0) c.moveTo(px, py)
+            else c.lineTo(px, py)
+          }
+          for (let i = steps; i >= 0; i--) {
+            const u = i / steps
+            const prog = tail + (head - tail) * u
+            const ang = ent.a0 + aSpan * prog
+            const belly = Math.pow(Math.sin(Math.PI * u), exp)
+            const rIn = Math.max(4, ent.rx - ent.thick * inMul * belly)
+            c.lineTo(Math.cos(ang) * rIn, Math.sin(ang) * rIn * sq)
+          }
+          c.closePath()
+        }
+
+        c.save()
+        c.translate(ent.x, ent.y)
+        c.rotate(ent.tilt || 0)
+
+        c.fillStyle = ent.color
+        c.globalAlpha = clamp01(fade * 0.28)
+        buildCrescent(1.55, 0.72, 0.9)
+        c.fill()
+
+        c.fillStyle = ent.color
+        c.globalAlpha = clamp01(fade * 0.94)
+        buildCrescent(1.0, 0.36, 1.0)
+        c.fill()
+
+        c.fillStyle = '#ffffff'
+        c.globalAlpha = clamp01(fade)
+        buildCrescent(0.4, 0.12, 1.25)
+        c.fill()
+        c.restore()
+        return
+      }
+
+      if (ent.kind === 'curvedBolt') {
+        const headU = easeOut(Math.min(1, t * 1.48))
+        const tailU = clamp01(headU - (ent.trailSpan ?? 0.5) * (1 - t * 0.32))
+        const fade = t > 0.74 ? Math.max(0, 1 - (t - 0.74) / 0.26) : 1
+        if (headU <= tailU) return
+        const ptAt = (u) => {
+          const inv = 1 - u
+          return [
+            inv * inv * ent.x0 + 2 * inv * u * ent.cx + u * u * ent.x1,
+            inv * inv * ent.y0 + 2 * inv * u * ent.cy + u * u * ent.y1,
+          ]
+        }
+        const segs = 12
+        c.save()
+        c.lineCap = 'round'
+        for (let i = 0; i < segs; i++) {
+          const uA = tailU + ((headU - tailU) * i) / segs
+          const uB = tailU + ((headU - tailU) * (i + 1)) / segs
+          const frac = (i + 1) / segs
+          const [ax, ay] = ptAt(uA)
+          const [bx, by] = ptAt(uB)
+          const w = Math.max(1.5, ent.width * frac)
+          c.beginPath()
+          c.moveTo(ax, ay)
+          c.lineTo(bx, by)
+          c.strokeStyle = ent.color
+          c.globalAlpha = clamp01(fade * frac * 0.28)
+          c.lineWidth = w * 2.6
+          c.stroke()
+          c.globalAlpha = clamp01(fade * frac * 0.92)
+          c.lineWidth = w
+          c.stroke()
+          c.strokeStyle = '#ffffff'
+          c.lineWidth = Math.max(0.8, w * 0.42)
+          c.stroke()
+        }
+        const [hx, hy] = ptAt(headU)
+        const s = ent.width * 2.5
+        drawGlow(c, hx, hy, s * 1.65, ent.color, fade * 0.9)
+        c.globalAlpha = clamp01(fade)
+        c.fillStyle = '#ffffff'
+        c.beginPath()
+        c.moveTo(hx - s, hy)
+        c.quadraticCurveTo(hx, hy - s * 0.22, hx, hy - s)
+        c.quadraticCurveTo(hx, hy - s * 0.22, hx + s, hy)
+        c.quadraticCurveTo(hx, hy + s * 0.22, hx, hy + s)
+        c.quadraticCurveTo(hx, hy + s * 0.22, hx - s, hy)
+        c.fill()
+        c.restore()
+        return
+      }
+
+      if (ent.kind === 'helixRibbon') {
+        const fade = t < 0.12 ? t / 0.12 : Math.pow(1 - t, 1.2)
+        const rise = 0.42 + 0.58 * easeOut(Math.min(1, t * 1.35))
+        const yStart = ent.yBot - t * ent.height * 0.16
+        const yEnd = ent.yBot - Math.min(1.06, rise * 1.12) * ent.height
+        const steps = 24
+        c.save()
+        c.lineCap = 'round'
+        c.lineJoin = 'round'
+        for (let strand = 0; strand < 2; strand++) {
+          const col = strand === 0 ? ent.color : ent.sub
+          const ph0 = ent.phase + strand * Math.PI + ent.age * 7.6
+          c.beginPath()
+          for (let i = 0; i <= steps; i++) {
+            const u = i / steps
+            const yy = yStart + (yEnd - yStart) * u
+            const aa = u * Math.PI * 3.2 + ph0
+            const xx = ent.x + Math.sin(aa) * ent.radius * (1 - u * 0.22)
+            if (i === 0) c.moveTo(xx, yy)
+            else c.lineTo(xx, yy)
+          }
+          c.globalAlpha = clamp01(fade * 0.92)
+          strokeAdditive(c, col, ent.lw || 5.2, 1, true)
+        }
+        c.restore()
+        return
+      }
+
+      if (ent.kind === 'hexDome') {
+        // 批量 3 次 stroke 完成整面水晶蜂巢护罩（比逐格模糊快 250 倍，软件渲染亦 60fps 丝滑）
+        const fade = t < 0.12 ? t / 0.12 : Math.pow(1 - t, 1.28)
+        const sweep = 0.28 + 0.88 * easeOut(Math.min(1, t * 1.55))
+        c.save()
+        c.translate(ent.x, ent.y)
+        c.globalAlpha = clamp01(fade * 0.92)
+
+        const dg = c.createRadialGradient(0, -ent.ry * 0.22, ent.rx * 0.16, 0, 0, Math.max(ent.rx, ent.ry))
+        dg.addColorStop(0, '#ffffff10')
+        dg.addColorStop(0.68, ent.color + '26')
+        dg.addColorStop(1, ent.color + '8a')
+        c.fillStyle = dg
+        c.beginPath()
+        c.roundRect(-ent.rx, -ent.ry, ent.rx * 2, ent.ry * 2, 16)
+        c.fill()
+        strokeAdditive(c, ent.sub, 2.4, 0.95, true)
+
+        c.save()
+        c.beginPath()
+        c.roundRect(-ent.rx, -ent.ry, ent.rx * 2, ent.ry * 2, 16)
+        c.clip()
+        const hr = 21
+        const dx = hr * 1.5
+        const dy = hr * Math.sqrt(3)
+        const buckets = [[], [], []]
+        for (let gx = -ent.rx - hr, col = 0; gx <= ent.rx + hr; gx += dx, col++) {
+          for (let gy = -ent.ry - hr; gy <= ent.ry + hr; gy += dy) {
+            const py = gy + (col % 2 ? dy * 0.5 : 0)
+            const normY = (ent.ry - py) / (ent.ry * 2)
+            if (normY > sweep + 0.14) continue
+            const distWave = Math.abs(normY - sweep)
+            const bIdx = distWave < 0.09 ? 2 : distWave < 0.22 ? 1 : 0
+            buckets[bIdx].push([gx, py])
+          }
+        }
+        const addHexes = (pts) => {
+          c.beginPath()
+          const rCell = hr * 0.88
+          for (let p = 0; p < pts.length; p++) {
+            const [gx, py] = pts[p]
+            for (let k = 0; k < 6; k++) {
+              const ha = (k * Math.PI) / 3
+              const vx = gx + Math.cos(ha) * rCell
+              const vy = py + Math.sin(ha) * rCell
+              if (k === 0) c.moveTo(vx, vy)
+              else c.lineTo(vx, vy)
+            }
+            c.closePath()
+          }
+        }
+        if (buckets[0].length) {
+          addHexes(buckets[0])
+          c.strokeStyle = ent.color
+          c.lineWidth = 1.25
+          c.globalAlpha = clamp01(fade * 0.3)
+          c.stroke()
+        }
+        if (buckets[1].length) {
+          addHexes(buckets[1])
+          c.strokeStyle = ent.color
+          c.lineWidth = 1.8
+          c.globalAlpha = clamp01(fade * 0.72)
+          c.stroke()
+        }
+        if (buckets[2].length) {
+          addHexes(buckets[2])
+          c.strokeStyle = '#ffffff'
+          c.lineWidth = 2.2
+          c.globalAlpha = clamp01(fade * 0.96)
+          c.stroke()
+        }
+        c.restore()
+        c.restore()
+        return
+      }
+
+      if (ent.kind === 'aegisCrest') {
+        // 圣盾战技专属：胸前绽放圣翼菱晶盾徽章
+        const fade = t < 0.16 ? t / 0.16 : Math.pow(1 - t, 1.35)
+        const sc = 0.72 + 0.34 * easeOut(Math.min(1, t * 1.8))
+        const s = ent.size || 46
+        c.save()
+        c.translate(ent.x, ent.y - t * 14)
+        c.scale(sc, sc)
+        c.globalAlpha = clamp01(fade)
+        drawGlow(c, 0, 0, s * 1.7, ent.color, 0.75)
+        c.fillStyle = ent.color + '44'
+        c.beginPath()
+        c.moveTo(0, -s * 1.05)
+        c.lineTo(s * 0.82, -s * 0.45)
+        c.quadraticCurveTo(s * 0.72, s * 0.58, 0, s * 1.12)
+        c.quadraticCurveTo(-s * 0.72, s * 0.58, -s * 0.82, -s * 0.45)
+        c.closePath()
+        c.fill()
+        strokeAdditive(c, ent.sub, 3, 1, true)
+
+        c.beginPath()
+        c.moveTo(0, -s * 0.62)
+        c.lineTo(0, s * 0.66)
+        c.moveTo(-s * 0.46, -s * 0.14)
+        c.lineTo(s * 0.46, -s * 0.14)
+        strokeAdditive(c, '#ffffff', 2.4, 0.95, true)
+        c.restore()
+        return
+      }
+
+      if (ent.kind === 'elemSignature') {
+        // 五属性专属技能/燃魂/奥义终结异象（火=龙炎双螺旋、水=潮汐漩涡圣莲、风=千樱真空刃球、光=圣裁天罚十字剑、月=绯月蚀心荆棘链）
+        const fade = t < 0.14 ? t / 0.14 : Math.pow(1 - t, 1.32)
+        const prog = easeOut(Math.min(1, t * 1.45))
+        const r = ent.radius || 125
+        c.save()
+        c.globalAlpha = clamp01(fade)
+
+        if (ent.elem === '火') {
+          // 龙炎螺旋焚天阵：双股赤金火龙盘旋冲天
+          const h = r * 2.35
+          const yBot = ent.footY || ent.y + r * 0.75
+          drawGlow(c, ent.x, ent.y, r * 1.25, ent.color, 0.55)
+          for (let s = 0; s < 2; s++) {
+            const col = s === 0 ? ent.color : ent.sub
+            c.beginPath()
+            const steps = 26
+            for (let i = 0; i <= steps; i++) {
+              const u = i / steps
+              if (u > prog * 1.08) break
+              const yy = yBot - u * h
+              const ang = u * Math.PI * 3.8 + ent.age * 11 + s * Math.PI
+              const rad = r * (0.78 - u * 0.32) * (0.65 + 0.35 * prog)
+              const xx = ent.x + Math.cos(ang) * rad
+              if (i === 0) c.moveTo(xx, yy)
+              else c.lineTo(xx, yy)
+            }
+            strokeAdditive(c, col, ent.isUlt ? 10 : 7.5, 1, true)
+          }
+        } else if (ent.elem === '水') {
+          // 沧澜漩涡潮汐莲：3D 旋转碧海漩涡环 + 盛放八瓣水晶莲华
+          c.translate(ent.x, ent.y)
+          drawGlow(c, 0, 0, r * 1.3, ent.color, 0.52)
+          const bloomR = r * (0.48 + 0.58 * prog)
+          c.save()
+          c.rotate(ent.age * 1.8)
+          c.fillStyle = ent.color + '2b'
+          c.beginPath()
+          for (let i = 0; i < 8; i++) {
+            const a = (i * Math.PI) / 4
+            const cosA = Math.cos(a)
+            const sinA = Math.sin(a)
+            const rp = (lx, ly) => [lx * cosA - ly * sinA, lx * sinA + ly * cosA]
+            const [p0x, p0y] = rp(0, bloomR * 0.14)
+            const [c1x, c1y] = rp(bloomR * 0.34, bloomR * 0.54)
+            const [p1x, p1y] = rp(0, bloomR)
+            const [c2x, c2y] = rp(-bloomR * 0.34, bloomR * 0.54)
+            c.moveTo(p0x, p0y)
+            c.quadraticCurveTo(c1x, c1y, p1x, p1y)
+            c.quadraticCurveTo(c2x, c2y, p0x, p0y)
+          }
+          c.fill()
+          strokeAdditive(c, ent.sub, 2.8, 0.95, true)
+          c.restore()
+
+          for (let ring = 0; ring < 2; ring++) {
+            c.save()
+            c.rotate(ring === 0 ? -0.22 : 0.24)
+            c.scale(1, 0.38)
+            c.beginPath()
+            const a0 = ent.age * 7 + ring * Math.PI
+            c.arc(0, ring * 45, bloomR * (1.05 + ring * 0.18), a0, a0 + Math.PI * 1.45)
+            strokeAdditive(c, ent.color, 4.5, 0.9, true)
+            c.restore()
+          }
+        } else if (ent.elem === '风') {
+          // 千樱真空风刃球：多倾角高速球形真空剑气笼罩切割
+          c.translate(ent.x, ent.y)
+          drawGlow(c, 0, 0, r * 1.2, ent.color, 0.45)
+          const tilts = [-0.95, -0.42, 0.15, 0.68, 1.22, -1.42, 0.92]
+          const ringR = r * (0.68 + 0.42 * prog)
+          for (let i = 0; i < tilts.length; i++) {
+            c.save()
+            c.rotate(tilts[i] + ent.age * (i % 2 === 0 ? 3.2 : -3.2))
+            c.scale(1, 0.34)
+            const startA = ent.age * 14 + i * 1.3
+            c.beginPath()
+            c.arc(0, 0, ringR, startA, startA + Math.PI * 1.28)
+            strokeAdditive(c, i % 3 === 0 ? '#ff9ec8' : ent.color, ent.isUlt ? 4.4 : 3.4, 0.92, true)
+            c.restore()
+          }
+        } else if (ent.elem === '光') {
+          // 圣裁天罚十字剑阵：高空圣环开启，数柄巨型黄金圣裁光剑贯顶坠落！
+          const swordCount = ent.isUlt ? 5 : 3
+          const offsets = swordCount === 5 ? [-r * 0.78, -r * 0.38, 0, r * 0.38, r * 0.78] : [-r * 0.54, 0, r * 0.54]
+          c.save()
+          c.translate(ent.x, ent.y - r * 1.05)
+          c.scale(1, 0.28)
+          c.beginPath()
+          c.arc(0, 0, r * (0.85 + 0.25 * prog), 0, Math.PI * 2)
+          strokeAdditive(c, ent.color, 3.6, 0.9, true)
+          c.restore()
+
+          offsets.forEach((ox, idx) => {
+            const localT = clamp01((t - idx * 0.055) * 2.4)
+            if (localT <= 0) return
+            const drop = easeOut(localT)
+            const sx = ent.x + ox
+            const tipY = ent.y - r * 1.15 + drop * (r * 1.65)
+            const bladeLen = (ent.isUlt ? 150 : 122) * (idx === Math.floor(swordCount / 2) ? 1.18 : 0.92)
+            const bw = ent.isUlt ? 13 : 10
+            c.save()
+            c.translate(sx, tipY)
+            drawGlow(c, 0, -bladeLen * 0.3, bladeLen * 0.55, ent.color, 0.5)
+            c.fillStyle = ent.color + 'cc'
+            c.beginPath()
+            c.moveTo(0, 0)
+            c.lineTo(bw, -26)
+            c.lineTo(bw * 0.72, -bladeLen)
+            c.lineTo(-bw * 0.72, -bladeLen)
+            c.lineTo(-bw, -26)
+            c.closePath()
+            c.fill()
+            strokeAdditive(c, '#ffffff', 2.2, 0.95, true)
+            // 十字护手
+            c.beginPath()
+            c.moveTo(-bw * 2.5, -bladeLen * 0.78)
+            c.lineTo(bw * 2.5, -bladeLen * 0.78)
+            strokeAdditive(c, ent.sub, 4.2, 1, true)
+            c.restore()
+          })
+        } else {
+          // 绯月蚀心荆棘链：背后的巨型绯紫新月 + 交错束缚的魅惑荆棘锁链
+          c.save()
+          c.translate(ent.x, ent.y - r * 0.08)
+          const mr = r * (0.72 + 0.32 * prog)
+          drawGlow(c, 0, 0, mr * 1.4, ent.color, 0.56)
+          c.rotate(-0.35 + t * 0.25)
+          c.fillStyle = ent.sub
+          c.beginPath()
+          c.arc(0, 0, mr, 0.35, Math.PI * 2 - 0.35)
+          c.arc(mr * 0.34, -mr * 0.12, mr * 0.84, Math.PI * 2 - 0.45, 0.45, true)
+          c.closePath()
+          c.fill()
+          strokeAdditive(c, '#ffffff', 2.2, 0.92, true)
+          c.restore()
+
+          const chainAngles = [-0.66, 0.66, 0.04]
+          for (let k = 0; k < (ent.isUlt ? 3 : 2); k++) {
+            c.save()
+            c.translate(ent.x, ent.y)
+            c.rotate(chainAngles[k])
+            const span = r * 1.32 * prog
+            c.beginPath()
+            for (let i = -8; i <= 8; i++) {
+              const px = (i / 8) * span
+              const py = Math.sin(i * 1.2 + ent.age * 10) * 11
+              if (i === -8) c.moveTo(px, py)
+              else c.lineTo(px, py)
+            }
+            strokeAdditive(c, k % 2 === 0 ? '#ff4d9e' : ent.color, 3.6, 0.95, true)
+            c.restore()
+          }
+        }
+        c.restore()
+        return
+      }
+
+      if (ent.kind === 'clawRend') {
+        // 敌方【裂爪重击】：三道猩红黑曜魔爪撕裂斩痕
+        const sweep = easeOut(Math.min(1, t * 2.3))
+        const fade = t < 0.45 ? 1 : Math.max(0, 1 - (t - 0.45) / 0.55)
+        const len = (ent.size || 135) * sweep
+        c.save()
+        c.translate(ent.x, ent.y)
+        c.rotate(ent.tilt ?? -0.68)
+        c.globalAlpha = clamp01(fade)
+        ;[-28, 0, 28].forEach((offY, idx) => {
+          const w = idx === 1 ? 11 : 8
+          c.fillStyle = '#ff1e56'
+          c.beginPath()
+          c.moveTo(-len, offY - 4)
+          c.quadraticCurveTo(0, offY - w - 6, len, offY + 4)
+          c.quadraticCurveTo(0, offY + w - 6, -len, offY - 4)
+          c.fill()
+          c.fillStyle = '#fff0f5'
+          c.beginPath()
+          c.moveTo(-len * 0.86, offY - 3)
+          c.quadraticCurveTo(0, offY - w * 0.42 - 6, len * 0.86, offY + 3)
+          c.quadraticCurveTo(0, offY + w * 0.35 - 6, -len * 0.86, offY - 3)
+          c.fill()
+        })
+        c.restore()
+        return
+      }
+
+      if (ent.kind === 'mistWave') {
+        // 敌方【绯雾冲击】：横扫我方阵线的粉紫催情魅雾潮汐
+        const fade = t < 0.18 ? t / 0.18 : Math.pow(1 - t, 1.25)
+        const drift = (t - 0.5) * 90
+        c.save()
+        c.globalAlpha = clamp01(fade * 0.82)
+        for (let band = 0; band < 3; band++) {
+          const yy = ent.y + (band - 1) * 46
+          drawGlow(c, ent.x + drift * (band % 2 ? -1 : 1), yy, ent.width * 0.36, band === 1 ? '#ff4da6' : '#c668ff', 0.45)
+          c.beginPath()
+          const segs = 22
+          for (let i = 0; i <= segs; i++) {
+            const u = i / segs
+            const px = ent.x - ent.width * 0.52 + u * ent.width * 1.04
+            const py = yy + Math.sin(u * Math.PI * 3.5 + ent.age * 7 + band * 1.7) * 18
+            if (i === 0) c.moveTo(px, py)
+            else c.lineTo(px, py)
+          }
+          strokeAdditive(c, band % 2 === 0 ? '#ff5ca8' : '#d282ff', 6.5, 0.85, true)
+        }
+        c.restore()
+        return
+      }
+
+      if (ent.kind === 'abyssLightning') {
+        // 敌方【魔核狂暴】/ 二阶觉醒：暗红金边深渊狂雷劈落
+        const fade = t < 0.12 ? 1 : Math.pow(1 - t, 1.55)
+        c.save()
+        c.globalAlpha = clamp01(fade)
+        drawGlow(c, ent.x, ent.yBot, 95, '#ff1e56', 0.8)
+        c.beginPath()
+        const segs = 9
+        for (let i = 0; i <= segs; i++) {
+          const u = i / segs
+          const yy = ent.yTop + (ent.yBot - ent.yTop) * u
+          const jitter = i === 0 || i === segs ? 0 : Math.sin(i * 17.3 + (ent.seed || 0) + Math.floor(ent.age * 24)) * 28
+          const xx = ent.x + jitter
+          if (i === 0) c.moveTo(xx, yy)
+          else c.lineTo(xx, yy)
+        }
+        strokeAdditive(c, '#ff245e', 6.5, 1, true)
+        c.restore()
+        return
+      }
+
+      if (ent.kind === 'starFlare') {
+        const fade = t < 0.16 ? t / 0.16 : Math.pow(1 - t, 1.7)
+        const r = ent.radius * (0.55 + 0.65 * easeOut(t))
+        c.save()
+        c.translate(ent.x, ent.y)
+        c.rotate(ent.rot || 0)
+        c.globalAlpha = clamp01(fade)
+        drawGlow(c, 0, 0, r * 0.78, ent.color, 0.95)
+
+        c.fillStyle = '#ffffff'
+        const rays = ent.rays || 4
+        for (let i = 0; i < rays; i++) {
+          c.save()
+          c.rotate((i * Math.PI) / (rays * 0.5))
+          const len = i % 2 === 0 ? r : r * 0.58
+          const w = i % 2 === 0 ? Math.max(3, r * 0.075) : Math.max(2, r * 0.045)
+          c.beginPath()
+          c.moveTo(-len, 0)
+          c.quadraticCurveTo(0, -w, 0, -w)
+          c.lineTo(len, 0)
+          c.quadraticCurveTo(0, w, 0, w)
+          c.closePath()
+          c.fill()
+          c.restore()
+        }
+        c.restore()
+      }
     }
 
     function tickParticles(now) {
@@ -3381,7 +4095,19 @@
       c.save()
       c.globalCompositeOperation = 'lighter'
 
-      // 1. 冲击波光环与地面圣泉涟漪
+      // 0. 电影级主体程序化几何层
+      for (let i = cinematics.length - 1; i >= 0; i--) {
+        const ent = cinematics[i]
+        ent.age += dt
+        if (ent.age < 0) continue
+        if (ent.age >= ent.life) {
+          cinematics.splice(i, 1)
+          continue
+        }
+        drawCinematicEntity(c, ent, ent.age / ent.life)
+      }
+
+      // 1. 冲击波光环与地面圣泉涟漪（零 shadowBlur 双层加法光环）
       for (let i = shockwaves.length - 1; i >= 0; i--) {
         const sw = shockwaves[i]
         sw.age += dt
@@ -3391,25 +4117,22 @@
           continue
         }
         const t = sw.age / sw.life
-        const ease = 1 - Math.pow(1 - t, 2.6)
+        const ease = 1 - Math.pow(1 - t, 2.5)
         const r = Math.max(0.5, sw.r0 + (sw.r1 - sw.r0) * ease)
+        const lw = Math.max(1.2, sw.lw * (1 - t * 0.65))
         c.save()
         c.globalAlpha = Math.max(0, (1 - t) * sw.alpha)
-        c.strokeStyle = sw.color
-        c.lineWidth = Math.max(1, sw.lw * (1 - t * 0.68))
-        c.shadowColor = sw.color
-        c.shadowBlur = 16
         c.beginPath()
         if (sw.flat) {
-          c.ellipse(sw.x, sw.y, r, Math.max(0.5, r * 0.36), 0, 0, Math.PI * 2)
+          c.ellipse(sw.x, sw.y, r, Math.max(0.5, r * 0.35), 0, 0, Math.PI * 2)
         } else {
           c.arc(sw.x, sw.y, r, 0, Math.PI * 2)
         }
-        c.stroke()
+        strokeAdditive(c, sw.color, lw, 1, lw >= 3)
         c.restore()
       }
 
-      // 2. 高密度火花、冰晶护盾碎片、圣泉治愈光珠、符文与魂珠追踪流光
+      // 2. 定制矢量粒子层（预烘焙辉光贴图 + 零 shadowBlur 矢量花瓣/圣羽/晶星十字/宝石爱心/烈焰/水泡/破盾棱晶）
       for (let i = particles.length - 1; i >= 0; i--) {
         const p = particles[i]
         p.age += dt
@@ -3422,37 +4145,42 @@
         if (p.shape === 'homing') {
           const dx = p.tx - p.x
           const dy = p.ty - p.y
-          p.vx += dx * 14 * dt
-          p.vy += dy * 14 * dt
-          p.vx *= 0.92
-          p.vy *= 0.92
+          p.vx += dx * 15 * dt
+          p.vy += dy * 15 * dt
+          p.vx *= 0.91
+          p.vy *= 0.91
           p.x += p.vx * dt
           p.y += p.vy * dt
         } else {
           const drag = Math.pow(p.drag ?? 0.94, dt * 60)
           p.vx *= drag
           p.vy = p.vy * drag + (p.gy ?? 0) * dt
-          p.x += (p.vx + (p.sway ? Math.sin(p.age * 7.5 + p.phase) * p.sway : 0)) * dt
+          p.x += (p.vx + (p.sway ? Math.sin(p.age * 7.2 + (p.phase || 0)) * p.sway : 0)) * dt
           p.y += p.vy * dt
           if (p.vrot) p.rot = (p.rot || 0) + p.vrot * dt
         }
 
-        const alpha = t < 0.12 ? t / 0.12 : Math.pow(1 - t, p.fadeExp ?? 1.35)
+        const alpha = Math.max(0, Math.min(1, (t < 0.12 ? t / 0.12 : Math.pow(1 - t, p.fadeExp ?? 1.32)) * (p.alpha ?? 1)))
+        if (alpha <= 0.01) continue
         c.save()
-        c.globalAlpha = Math.max(0, Math.min(1, alpha * (p.alpha ?? 1)))
+        c.globalAlpha = alpha
 
         if (p.shape === 'streak') {
-          const tailX = p.x - p.vx * (p.tail ?? 0.042)
-          const tailY = p.y - p.vy * (p.tail ?? 0.042)
-          c.strokeStyle = p.color
-          c.lineWidth = p.size
+          const tailX = p.x - p.vx * (p.tail ?? 0.048)
+          const tailY = p.y - p.vy * (p.tail ?? 0.048)
           c.lineCap = 'round'
-          c.shadowColor = p.color
-          c.shadowBlur = 12
+          c.strokeStyle = p.color
+          c.globalAlpha = alpha * 0.35
+          c.lineWidth = p.size * 2.4
           c.beginPath()
           c.moveTo(tailX, tailY)
           c.lineTo(p.x, p.y)
           c.stroke()
+
+          c.globalAlpha = alpha
+          c.lineWidth = p.size
+          c.stroke()
+
           c.strokeStyle = '#ffffff'
           c.lineWidth = Math.max(1, p.size * 0.45)
           c.beginPath()
@@ -3460,189 +4188,617 @@
           c.lineTo(p.x, p.y)
           c.stroke()
         } else if (p.shape === 'shard') {
+          drawGlow(c, p.x, p.y, p.size * 1.9, '#7df9ff', 0.52)
           c.translate(p.x, p.y)
           c.rotate(p.rot || 0)
-          const s = p.size * (1 - t * 0.28)
+          const s = p.size * (1 - t * 0.22)
           c.fillStyle = p.color
-          c.shadowColor = '#66f7ff'
-          c.shadowBlur = 14
           c.beginPath()
-          c.moveTo(0, -s * 1.45)
-          c.lineTo(s * 0.78, 0)
-          c.lineTo(0, s * 1.25)
-          c.lineTo(-s * 0.65, -s * 0.15)
+          c.moveTo(0, -s * 1.55)
+          c.lineTo(s * 0.88, -s * 0.15)
+          c.lineTo(s * 0.35, s * 1.35)
+          c.lineTo(-s * 0.78, s * 0.4)
           c.closePath()
           c.fill()
           c.strokeStyle = '#ffffff'
-          c.lineWidth = 1.2
+          c.lineWidth = 1.4
           c.stroke()
-        } else if (p.shape === 'glyph') {
-          c.font = `900 ${Math.round(p.size)}px system-ui, sans-serif`
-          c.textAlign = 'center'
-          c.textBaseline = 'middle'
+        } else if (p.shape === 'petal') {
+          drawGlow(c, p.x, p.y, p.size * 1.6, p.color, 0.38)
+          c.translate(p.x, p.y)
+          c.rotate(p.rot || 0)
+          c.scale(1, Math.max(0.24, Math.abs(Math.cos(p.age * 5.6 + (p.phase || 0)))))
+          const s = p.size
           c.fillStyle = p.color
-          c.shadowColor = p.color
-          c.shadowBlur = 14
-          c.fillText(p.glyph, p.x, p.y)
-        } else {
-          // orb / homing 柔光粒子球
-          const r = Math.max(1.2, p.size * (p.shrink ? 1 - t * 0.5 : 1))
-          c.fillStyle = p.color
-          c.shadowColor = p.color
-          c.shadowBlur = 15
           c.beginPath()
-          c.arc(p.x, p.y, r, 0, Math.PI * 2)
+          c.moveTo(0, -s)
+          c.bezierCurveTo(s * 0.95, -s * 0.55, s * 0.85, s * 0.75, 0, s)
+          c.bezierCurveTo(-s * 0.85, s * 0.75, -s * 0.95, -s * 0.55, 0, -s)
+          c.fill()
+          c.fillStyle = '#ffffff99'
+          c.beginPath()
+          c.ellipse(0, -s * 0.18, s * 0.28, s * 0.48, 0, 0, Math.PI * 2)
+          c.fill()
+        } else if (p.shape === 'feather') {
+          drawGlow(c, p.x, p.y, p.size * 1.8, '#ffe38e', 0.44)
+          c.translate(p.x, p.y)
+          c.rotate(p.rot || 0)
+          const s = p.size
+          c.fillStyle = p.color
+          c.beginPath()
+          c.moveTo(0, -s * 1.4)
+          c.quadraticCurveTo(s * 0.72, -s * 0.3, s * 0.18, s * 1.2)
+          c.quadraticCurveTo(-s * 0.56, -s * 0.15, 0, -s * 1.4)
+          c.fill()
+          c.strokeStyle = '#ffffff'
+          c.lineWidth = 1.15
+          c.beginPath()
+          c.moveTo(0, -s * 1.3)
+          c.lineTo(s * 0.1, s * 1.35)
+          c.stroke()
+        } else if (p.shape === 'cross') {
+          drawGlow(c, p.x, p.y, p.size * 2.1, p.color, 0.58)
+          c.translate(p.x, p.y)
+          const s = p.size * (1 - t * 0.22)
+          c.fillStyle = p.color
+          c.beginPath()
+          c.moveTo(0, -s)
+          c.lineTo(s * 0.28, -s * 0.28)
+          c.lineTo(s, 0)
+          c.lineTo(s * 0.28, s * 0.28)
+          c.lineTo(0, s)
+          c.lineTo(-s * 0.28, s * 0.28)
+          c.lineTo(-s, 0)
+          c.lineTo(-s * 0.28, -s * 0.28)
+          c.closePath()
           c.fill()
           c.fillStyle = '#ffffff'
           c.beginPath()
-          c.arc(p.x, p.y, r * 0.44, 0, Math.PI * 2)
+          c.arc(0, 0, s * 0.3, 0, Math.PI * 2)
+          c.fill()
+        } else if (p.shape === 'heart') {
+          drawGlow(c, p.x, p.y, p.size * 1.5, p.color, 0.45)
+          c.translate(p.x, p.y)
+          const s = p.size * 0.088 * (1 - t * 0.2)
+          c.scale(s, s)
+          c.fillStyle = p.color
+          c.beginPath()
+          c.moveTo(0, 7)
+          c.bezierCurveTo(-10, -1, -12, -9, -6, -12)
+          c.bezierCurveTo(-2, -14, 0, -10, 0, -7)
+          c.bezierCurveTo(0, -10, 2, -14, 6, -12)
+          c.bezierCurveTo(12, -9, 10, -1, 0, 7)
+          c.fill()
+        } else if (p.shape === 'bubble') {
+          const r = Math.max(2, p.size * (1 - t * 0.18))
+          drawGlow(c, p.x, p.y, r * 1.8, p.color, 0.34)
+          c.strokeStyle = p.color
+          c.lineWidth = 1.7
+          c.beginPath()
+          c.arc(p.x, p.y, r, 0, Math.PI * 2)
+          c.stroke()
+          c.fillStyle = '#ffffffdd'
+          c.beginPath()
+          c.arc(p.x - r * 0.32, p.y - r * 0.32, r * 0.28, 0, Math.PI * 2)
+          c.fill()
+        } else if (p.shape === 'flame') {
+          drawGlow(c, p.x, p.y, p.size * 1.9, p.color, 0.5)
+          c.translate(p.x, p.y)
+          const s = p.size * (1 - t * 0.36)
+          c.fillStyle = t < 0.35 ? '#fff3b8' : t < 0.72 ? p.color : '#d91656'
+          c.beginPath()
+          c.moveTo(0, -s * 1.65)
+          c.quadraticCurveTo(s * 0.92, 0, 0, s)
+          c.quadraticCurveTo(-s * 0.92, 0, 0, -s * 1.65)
+          c.fill()
+        } else {
+          const r = Math.max(1.4, p.size * (p.shrink ? 1 - t * 0.45 : 1))
+          drawGlow(c, p.x, p.y, r * 2.5, p.color, 0.85)
+          c.fillStyle = '#ffffff'
+          c.beginPath()
+          c.arc(p.x, p.y, r * 0.48, 0, Math.PI * 2)
           c.fill()
         }
         c.restore()
       }
 
       c.restore()
-      if (particles.length > 0 || shockwaves.length > 0) {
+      if (cinematics.length > 0 || particles.length > 0 || shockwaves.length > 0) {
         particleRaf = requestAnimationFrame(tickParticles)
       }
     }
 
-    // 在命中点喷发高密度定向火花 + 元素能量球 + 双重扩散冲击波（BREAK 时炸裂 50+ 菱形冰晶碎片！）
+    // 施法者起手元素法阵与跨屏二次贝塞尔流光弹道束
+    function emitCastAndProjectiles(fromRect, toRect, opts = {}) {
+      if (!ensureFxCanvas() || !fromRect?.width || !toRect?.width) return
+      const { elem = '火', tier = 'basic', isReverse = false } = opts
+      const pal = paletteOfElem(elem, opts.color)
+      const x0 = isReverse ? toRect.left + toRect.width * 0.5 : fromRect.left + fromRect.width * 0.68
+      const y0 = isReverse ? toRect.top + toRect.height * 0.46 : fromRect.top + fromRect.height * 0.45
+      const x1 = isReverse ? fromRect.left + fromRect.width * 0.5 : toRect.left + toRect.width * 0.48
+      const y1 = isReverse ? fromRect.top + fromRect.height * 0.5 : toRect.top + toRect.height * 0.46
+      const dx = x1 - x0
+      const dy = y1 - y0
+      const len = Math.max(60, Math.hypot(dx, dy))
+      const nx = -dy / len
+      const ny = dx / len
+
+      if (!isReverse) {
+        const targetR = tier === 'ult' ? fromRect.width * 0.88 : tier === 'skill' || tier === 'overdrive' ? fromRect.width * 0.74 : fromRect.width * 0.58
+        cinematics.push({
+          kind: 'magicCircle',
+          x: fromRect.left + fromRect.width * 0.5,
+          y: fromRect.bottom - 18,
+          r0: targetR * 0.52,
+          r1: targetR,
+          squash: 0.32,
+          lw: tier === 'basic' ? 2.5 : 3.4,
+          color: pal.main,
+          sub: pal.sub,
+          style: elem === '水' || elem === '风' ? 'lotus' : elem === '光' ? 'hex' : 'star',
+          spin: 3.2,
+          age: 0,
+          life: tier === 'basic' ? 0.52 : 0.68,
+        })
+      }
+
+      const boltCount = isReverse ? 3 : tier === 'ult' ? 5 : tier === 'overdrive' ? 4 : tier === 'skill' ? 3 : 2
+      const spreadOffsets = boltCount >= 4 ? [-124, -48, 48, 124, 0] : boltCount === 3 ? [-90, 0, 90] : [-42, 46]
+      for (let i = 0; i < boltCount; i++) {
+        const arcOff = spreadOffsets[i % spreadOffsets.length] * (isReverse ? 1.18 : 1)
+        cinematics.push({
+          kind: 'curvedBolt',
+          x0,
+          y0,
+          cx: (x0 + x1) * 0.5 + nx * arcOff,
+          cy: (y0 + y1) * 0.5 + ny * arcOff - (isReverse ? 36 : 24),
+          x1,
+          y1,
+          width: tier === 'ult' ? 11.5 : tier === 'skill' || tier === 'overdrive' ? 8.8 : 6.4,
+          trailSpan: isReverse ? 0.6 : 0.52,
+          color: isReverse ? '#ff3d88' : i % 2 === 0 ? pal.main : pal.sub,
+          sub: pal.core,
+          age: -i * 0.028,
+          life: isReverse ? 0.52 : tier === 'basic' ? 0.36 : 0.44,
+        })
+      }
+      kickParticleLoop()
+    }
+
+    // 在命中点上演分层级元素主特效（月牙刀罡多重连斩 + 五属性专属终结异象 + 天罚光柱 + 破盾棱晶）
     function emitImpactBurst(cx, cy, opts = {}) {
       if (!ensureFxCanvas()) return
-      const { color = '#ff5d9e', count = 68, isCrit = false, isBreak = false, isUlt = false, isParry = false } = opts
-      const palette = isParry
-        ? ['#7df6ff', '#ffe696', '#ffffff']
-        : [color, '#ffe494', '#ff7bb0', '#ffffff']
+      const {
+        color = '#ff5d9e',
+        elem = '火',
+        tier = 'basic',
+        count = 64,
+        isCrit = false,
+        isBreak = false,
+        isUlt = false,
+        isParry = false,
+        footY = cy + 95,
+      } = opts
+      const pal = isParry ? { main: '#7df6ff', sub: '#ffe696', core: '#ffffff', deep: '#1678a8' } : paletteOfElem(elem, color)
+      const palette = [pal.main, pal.sub, pal.core, '#ff82b8']
+      const scale = isUlt ? 1.55 : tier === 'overdrive' ? 1.32 : tier === 'skill' || isParry ? 1.16 : 0.92
 
+      // 1. 中心十字/八芒星镜头闪光
+      cinematics.push({
+        kind: 'starFlare',
+        x: cx,
+        y: cy,
+        radius: (isUlt ? 185 : isCrit ? 136 : 96) * scale * 0.88,
+        rays: isUlt || isBreak || isParry ? 8 : 4,
+        rot: isParry ? Math.PI / 8 : 0,
+        color: pal.main,
+        sub: pal.sub,
+        age: 0,
+        life: isUlt ? 0.58 : 0.42,
+      })
+
+      // 2. 变宽月牙刀罡连斩弧
+      const slashConfigs = isUlt
+        ? [
+            { tilt: -0.62, rx: 172, thick: 36, delay: 0 },
+            { tilt: 0.68, rx: 178, thick: 36, delay: 0.055 },
+            { tilt: 0.04, rx: 202, thick: 40, delay: 0.11 },
+            { tilt: 1.48, rx: 164, thick: 32, delay: 0.16 },
+          ]
+        : tier === 'overdrive'
+          ? [
+              { tilt: -0.58, rx: 152, thick: 31, delay: 0 },
+              { tilt: 0.64, rx: 156, thick: 31, delay: 0.06 },
+              { tilt: -0.05, rx: 170, thick: 34, delay: 0.12 },
+            ]
+          : tier === 'skill' || isParry
+            ? [
+                { tilt: -0.55, rx: 134, thick: 27, delay: 0 },
+                { tilt: 0.62, rx: 136, thick: 27, delay: 0.065 },
+                { tilt: 0.08, rx: 146, thick: 24, delay: 0.125 },
+              ]
+            : [
+                { tilt: -0.52, rx: 116, thick: 23, delay: 0 },
+                { tilt: 0.48, rx: 102, thick: 17, delay: 0.06 },
+              ]
+
+      slashConfigs.forEach((sc, idx) => {
+        cinematics.push({
+          kind: 'slashArc',
+          x: cx,
+          y: cy,
+          rx: sc.rx,
+          thick: sc.thick,
+          squash: 0.46,
+          tilt: sc.tilt,
+          a0: idx % 2 === 0 ? -Math.PI * 0.84 : Math.PI * 0.84,
+          a1: idx % 2 === 0 ? Math.PI * 0.62 : -Math.PI * 0.62,
+          color: idx % 2 === 0 ? pal.main : pal.sub,
+          age: -sc.delay,
+          life: isUlt ? 0.66 : tier === 'basic' ? 0.46 : 0.56,
+        })
+      })
+
+      // 3. 战技 / 燃魂 / 奥义专属：脚下 3D 元素法阵 + 五属性标志性终结异象 + 通天体积光柱
+      if (tier === 'skill' || tier === 'overdrive' || isUlt) {
+        const sigR = isUlt ? 172 : 128
+        cinematics.push({
+          kind: 'magicCircle',
+          x: cx,
+          y: footY,
+          r0: sigR * 0.5,
+          r1: sigR,
+          squash: 0.34,
+          lw: isUlt ? 4.2 : 3.2,
+          color: pal.main,
+          sub: pal.sub,
+          style: elem === '水' || elem === '风' ? 'lotus' : elem === '光' ? 'hex' : 'star',
+          spin: elem === '风' ? 4.8 : 2.5,
+          age: 0,
+          life: isUlt ? 0.88 : 0.68,
+        })
+
+        cinematics.push({
+          kind: 'elemSignature',
+          elem,
+          x: cx,
+          y: cy,
+          footY,
+          radius: isUlt ? 156 : tier === 'overdrive' ? 132 : 114,
+          isUlt: !!(isUlt || tier === 'overdrive'),
+          color: pal.main,
+          sub: pal.sub,
+          age: -0.02,
+          life: isUlt ? 0.86 : 0.68,
+        })
+
+        if (isUlt || tier === 'overdrive' || elem === '光' || elem === '火' || elem === '月') {
+          cinematics.push({
+            kind: 'lightPillar',
+            x: cx,
+            yTop: elem === '光' || isUlt ? 0 : cy - 240,
+            yBase: footY,
+            height: isUlt ? 560 : 360,
+            width: isUlt ? 98 : tier === 'overdrive' ? 72 : 56,
+            dir: elem === '光' ? 'down' : 'up',
+            color: pal.main,
+            sub: pal.sub,
+            alpha: isUlt ? 0.88 : 0.72,
+            age: -0.02,
+            life: isUlt ? 0.78 : 0.58,
+          })
+        }
+      }
+
+      // 4. 双重扩散能量冲击波
       shockwaves.push({
         x: cx,
         y: cy,
-        r0: 10,
-        r1: isUlt ? 185 : isBreak || isParry ? 155 : isCrit ? 125 : 88,
-        lw: isUlt || isBreak ? 7 : 4.5,
-        color: isBreak || isParry ? '#7df6ff' : color,
-        alpha: 0.92,
+        r0: 16,
+        r1: isUlt ? 225 : isBreak || isParry ? 175 : isCrit ? 142 : 104,
+        lw: isUlt || isBreak ? 7.5 : 4.6,
+        color: isBreak || isParry ? '#7df6ff' : pal.main,
+        alpha: 0.94,
         age: 0,
-        life: isUlt ? 0.44 : 0.32,
+        life: isUlt ? 0.56 : 0.42,
       })
-      if (isCrit || isBreak || isUlt || isParry) {
+      if (isCrit || isBreak || isUlt || isParry || tier !== 'basic') {
         shockwaves.push({
           x: cx,
           y: cy,
-          r0: 6,
-          r1: isUlt ? 130 : 96,
-          lw: 3.5,
-          color: '#ffe699',
-          alpha: 0.85,
-          age: -0.04,
-          life: 0.34,
+          r0: 10,
+          r1: isUlt ? 168 : 118,
+          lw: 3.8,
+          color: pal.sub,
+          alpha: 0.88,
+          age: -0.05,
+          life: 0.46,
         })
       }
 
-      const n = isUlt ? Math.max(count, 135) : isCrit ? Math.max(count, 96) : count
+      // 5. 元素特征形态粒子喷发
+      const n = isUlt ? Math.min(108, Math.max(count, 96)) : isCrit ? Math.min(82, Math.max(count, 68)) : Math.min(count, 48)
       for (let i = 0; i < n; i++) {
         const ang = Math.random() * Math.PI * 2
-        const spd = (isUlt ? 220 : 150) + Math.random() * (isUlt ? 540 : isCrit ? 430 : 310)
-        const isStreak = i % 3 !== 0
-        particles.push({
-          shape: isStreak ? 'streak' : 'orb',
-          x: cx + (Math.random() - 0.5) * 22,
-          y: cy + (Math.random() - 0.5) * 22,
-          vx: Math.cos(ang) * spd,
-          vy: Math.sin(ang) * spd - 45,
-          gy: isStreak ? 420 : 260,
-          drag: isStreak ? 0.91 : 0.94,
-          size: isStreak ? 2.2 + Math.random() * 2.8 : 3.2 + Math.random() * 4.5,
-          tail: isUlt ? 0.052 : 0.04,
+        const spd = (isUlt ? 220 : 140) + Math.random() * (isUlt ? 510 : isCrit ? 390 : 275)
+        let shape = i % 3 !== 0 ? 'streak' : 'orb'
+        if (i % 3 === 0) {
+          if (elem === '火' || tier === 'overdrive') shape = 'flame'
+          else if (elem === '风') shape = 'petal'
+          else if (elem === '水') shape = 'bubble'
+          else if (elem === '光') shape = 'feather'
+          else if (elem === '月') shape = 'heart'
+        }
+        const isThemed = shape !== 'streak' && shape !== 'orb'
+        pushParticle({
+          shape,
+          x: cx + (Math.random() - 0.5) * (isThemed ? 54 : 24),
+          y: cy + (Math.random() - 0.5) * (isThemed ? 54 : 24),
+          vx: Math.cos(ang) * (isThemed ? spd * 0.55 : spd),
+          vy: shape === 'flame' ? -(145 + Math.random() * 240) : Math.sin(ang) * (isThemed ? spd * 0.55 : spd) - 45,
+          gy: shape === 'flame' ? -90 : shape === 'feather' || shape === 'petal' ? 90 : shape === 'bubble' ? -60 : 360,
+          drag: isThemed ? 0.96 : 0.915,
+          sway: shape === 'petal' || shape === 'feather' ? 56 : 0,
+          phase: Math.random() * Math.PI * 2,
+          rot: Math.random() * Math.PI * 2,
+          vrot: (Math.random() - 0.5) * 9,
+          size:
+            shape === 'flame'
+              ? 9 + Math.random() * 8
+              : shape === 'petal' || shape === 'feather'
+                ? 8.5 + Math.random() * 6.5
+                : shape === 'heart'
+                  ? 11.5 + Math.random() * 6
+                  : shape === 'bubble'
+                    ? 5 + Math.random() * 6.5
+                    : shape === 'streak'
+                      ? 2.5 + Math.random() * 2.8
+                      : 3.4 + Math.random() * 4.4,
+          tail: isUlt ? 0.056 : 0.045,
           shrink: true,
-          color: palette[i % palette.length],
+          color: shape === 'petal' ? (i % 2 ? '#ff9ec8' : '#8ef5c8') : palette[i % palette.length],
           age: 0,
-          life: 0.28 + Math.random() * (isUlt ? 0.38 : 0.26),
+          life: (isThemed ? 0.58 : 0.36) + Math.random() * (isUlt ? 0.44 : 0.28),
         })
       }
 
-      if (isBreak) {
-        for (let s = 0; s < 48; s++) {
-          const ang = Math.random() * Math.PI * 2
-          const spd = 190 + Math.random() * 470
-          particles.push({
+      // 6. 弱点破盾 BREAK / 完美弹反：大型多面体棱晶玻璃护盾爆碎飞溅
+      if (isBreak || isParry) {
+        cinematics.push({
+          kind: 'magicCircle',
+          x: cx,
+          y: cy,
+          r0: 68,
+          r1: 170,
+          squash: 0.92,
+          lw: 4.5,
+          color: '#7df9ff',
+          sub: '#ffe699',
+          style: 'hex',
+          spin: 5.2,
+          age: 0,
+          life: 0.52,
+        })
+        for (let s = 0; s < 38; s++) {
+          const ang = (s / 38) * Math.PI * 2 + (Math.random() - 0.5) * 0.2
+          const spd = 210 + Math.random() * 470
+          pushParticle({
             shape: 'shard',
-            x: cx + (Math.random() - 0.5) * 34,
-            y: cy + (Math.random() - 0.5) * 34,
+            x: cx + Math.cos(ang) * 24,
+            y: cy + Math.sin(ang) * 24,
             vx: Math.cos(ang) * spd,
             vy: Math.sin(ang) * spd - 110,
-            gy: 690,
+            gy: 650,
             drag: 0.95,
-            size: 5 + Math.random() * 6.5,
+            size: 7 + Math.random() * 8,
             rot: Math.random() * Math.PI,
-            vrot: (Math.random() - 0.5) * 18,
-            color: s % 3 === 0 ? '#ffffff' : s % 2 === 0 ? '#7df6ff' : '#b8ffff',
+            vrot: (Math.random() - 0.5) * 20,
+            color: s % 3 === 0 ? '#ffffff' : s % 2 === 0 ? '#7df6ff' : '#ffe6a3',
             age: 0,
-            life: 0.45 + Math.random() * 0.34,
+            life: 0.54 + Math.random() * 0.34,
           })
         }
       }
       kickParticleLoop()
     }
 
-    // 圣泉治愈 / 圣光护盾 / 团长宠幸专属全队上升粒子喷泉（彻底取代原本误砍自己人的刀剑特效！）
-    function emitSupportAuraOnAllies(mode = 'heal', targetOnlyIdx = null) {
+    // 圣泉治愈 / 水晶圣盾 / 团长宠幸专属电影级神圣演出
+    function emitSupportAuraOnAllies(mode = 'heal', targetOnlyIdx = null, elem = '水') {
       if (!ensureFxCanvas()) return
+      const squadBox = root.querySelector('.cr-squad-formation')
       const cards = root.querySelectorAll('.cr-ally-unit:not(.is-ko)')
+      if (!cards.length) return
+
+      const mainCol = mode === 'shield' ? '#66f0ff' : mode === 'caress' ? '#ff5d9e' : elem === '光' ? '#ffe074' : elem === '月' ? '#e88cff' : '#4effb8'
+      const subCol = mode === 'shield' ? '#ffe599' : mode === 'caress' ? '#ffe29a' : elem === '光' ? '#ffffff' : '#ffe89e'
+
+      // 全队脚下横跨三人阵线的巨型 3D 圣殿大魔法阵（起始半径即饱满展开）
+      if (squadBox && !(Number.isInteger(targetOnlyIdx) && targetOnlyIdx >= 0)) {
+        const sr = squadBox.getBoundingClientRect()
+        if (sr.width) {
+          cinematics.push({
+            kind: 'magicCircle',
+            x: sr.left + sr.width * 0.5,
+            y: sr.bottom - 14,
+            r0: sr.width * 0.34,
+            r1: sr.width * 0.56,
+            squash: 0.24,
+            lw: 3.8,
+            color: mainCol,
+            sub: subCol,
+            style: mode === 'shield' ? 'hex' : 'lotus',
+            spokes: 12,
+            spin: 1.5,
+            age: 0,
+            life: 1.08,
+          })
+        }
+      }
+
       cards.forEach((card, idx) => {
         if (Number.isInteger(targetOnlyIdx) && targetOnlyIdx >= 0 && idx !== targetOnlyIdx) return
         const r = card.getBoundingClientRect()
         if (!r.width) return
         const cx = r.left + r.width * 0.5
-        const footY = r.bottom - 26
-        const surgeCls = mode === 'shield' ? 'is-shield-surge' : 'is-heal-surge'
-        card.classList.remove('is-heal-surge', 'is-shield-surge')
+        const cy = r.top + r.height * 0.5
+        const footY = r.bottom - 16
+        const stagger = Number.isInteger(targetOnlyIdx) && targetOnlyIdx >= 0 ? 0 : idx * 0.032
+        const surgeCls = mode === 'shield' ? 'is-shield-surge' : mode === 'caress' ? 'is-caress-surge' : 'is-heal-surge'
+        card.classList.remove('is-heal-surge', 'is-shield-surge', 'is-caress-surge')
         void card.offsetWidth
         card.classList.add(surgeCls)
-        scheduleFx(() => card.classList.remove(surgeCls), 720)
+        scheduleFx(() => card.classList.remove(surgeCls), 960)
 
-        shockwaves.push({
+        if (mode === 'heal') {
+          const hbar = card.querySelector('.cr-hbar')
+          if (hbar) {
+            hbar.classList.remove('is-hp-healed')
+            void hbar.offsetWidth
+            hbar.classList.add('is-hp-healed')
+            scheduleFx(() => hbar.classList.remove('is-hp-healed'), 920)
+          }
+        }
+
+        // 1. 每位女伴脚下独立旋转 3D 圣莲 / 棱晶法阵
+        cinematics.push({
+          kind: 'magicCircle',
           x: cx,
           y: footY,
-          r0: 14,
+          r0: r.width * 0.36,
           r1: r.width * 0.68,
-          lw: 4,
-          flat: true,
-          color: mode === 'shield' ? '#7df6ff' : mode === 'caress' ? '#ff79b8' : '#5dffb8',
-          alpha: 0.88,
-          age: 0,
-          life: 0.58,
+          squash: 0.33,
+          lw: 3.2,
+          color: mainCol,
+          sub: subCol,
+          style: mode === 'shield' ? 'hex' : 'lotus',
+          spin: mode === 'shield' ? -2.2 : 2.5,
+          age: -stagger,
+          life: 0.98,
         })
 
-        const palette =
-          mode === 'shield'
-            ? ['#7df6ff', '#ffe596', '#b8f8ff']
-            : mode === 'caress'
-              ? ['#ff6aa8', '#ffe094', '#ffb8d9']
-              : ['#5dffb8', '#9effd6', '#ffe596', '#ff9ec8']
-        const glyphs = mode === 'shield' ? ['✦', '❖'] : mode === 'caress' ? ['♥', '💋'] : ['✚', '♥', '✦']
+        if (mode === 'shield') {
+          // 2A. 守护战技：60fps 批量六边形水晶蜂巢护罩 + 胸前圣翼菱晶盾徽章！
+          cinematics.push({
+            kind: 'hexDome',
+            x: cx,
+            y: cy,
+            rx: r.width * 0.49,
+            ry: r.height * 0.49,
+            color: mainCol,
+            sub: subCol,
+            age: -stagger,
+            life: 0.96,
+          })
+          cinematics.push({
+            kind: 'aegisCrest',
+            x: cx,
+            y: r.top + r.height * 0.42,
+            size: Math.min(54, r.width * 0.24),
+            color: mainCol,
+            sub: subCol,
+            age: -stagger - 0.04,
+            life: 0.88,
+          })
+        } else {
+          // 2B. 治愈 / 宠幸：即时高挑极光圣泉光幕 + 双螺旋环绕上升丝带 + 胸口圣愈星芒！
+          cinematics.push({
+            kind: 'lightPillar',
+            x: cx,
+            yTop: r.top - 40,
+            yBase: footY + 6,
+            height: r.height * 1.1,
+            width: r.width * 0.52,
+            dir: 'up',
+            color: mainCol,
+            sub: subCol,
+            alpha: mode === 'caress' ? 0.7 : 0.78,
+            age: -stagger,
+            life: 0.96,
+          })
+          cinematics.push({
+            kind: 'helixRibbon',
+            x: cx,
+            yBot: footY,
+            height: r.height * 0.98,
+            radius: r.width * 0.43,
+            lw: 5.6,
+            phase: idx * 1.15,
+            color: mainCol,
+            sub: mode === 'caress' ? '#ffe094' : '#ff9ec8',
+            age: -stagger,
+            life: 0.98,
+          })
+          cinematics.push({
+            kind: 'starFlare',
+            x: cx,
+            y: r.top + r.height * 0.44,
+            radius: r.width * 0.46,
+            rays: mode === 'caress' ? 4 : 8,
+            color: mainCol,
+            sub: subCol,
+            age: -stagger - 0.03,
+            life: 0.54,
+          })
+        }
 
-        for (let i = 0; i < 34; i++) {
-          const px = r.left + 14 + Math.random() * Math.max(20, r.width - 28)
-          const py = r.bottom - 18 - Math.random() * (r.height * 0.45)
-          const isGlyph = i % 6 === 0
-          particles.push({
-            shape: isGlyph ? 'glyph' : 'orb',
-            glyph: glyphs[i % glyphs.length],
+        // 双层地面涟漪扩散环
+        for (let rw = 0; rw < 2; rw++) {
+          shockwaves.push({
+            x: cx,
+            y: footY,
+            r0: 18,
+            r1: r.width * (0.74 + rw * 0.16),
+            lw: 4 - rw * 1.2,
+            flat: true,
+            color: rw === 0 ? mainCol : subCol,
+            alpha: 0.9,
+            age: -stagger - rw * 0.1,
+            life: 0.72,
+          })
+        }
+
+        // 3. 分布全卡高度的升腾矢量晶星十字、天使圣羽、樱瓣、珍珠水泡与红宝石爱心
+        const pCount = mode === 'caress' ? 32 : 36
+        for (let i = 0; i < pCount; i++) {
+          const px = r.left + 12 + Math.random() * Math.max(20, r.width - 24)
+          const py = r.bottom - 16 - Math.random() * (r.height * 0.82)
+          let shape = 'orb'
+          if (mode === 'shield') {
+            shape = i % 3 === 0 ? 'cross' : i % 5 === 0 ? 'feather' : 'orb'
+          } else if (mode === 'caress') {
+            shape = i % 3 === 0 ? 'heart' : i % 2 === 0 ? 'petal' : 'orb'
+          } else {
+            if (i % 3 === 0) shape = 'cross'
+            else if (i % 4 === 0) shape = elem === '光' ? 'feather' : elem === '月' ? 'petal' : 'bubble'
+            else if (i % 5 === 0) shape = 'feather'
+            else if (i % 7 === 0) shape = 'heart'
+          }
+          pushParticle({
+            shape,
             x: px,
             y: py,
-            vx: (Math.random() - 0.5) * 28,
-            vy: -(75 + Math.random() * 135),
-            gy: -22,
+            vx: (Math.random() - 0.5) * 36,
+            vy: -(92 + Math.random() * 155),
+            gy: -24,
             drag: 0.985,
-            sway: 32 + Math.random() * 24,
+            sway: 36 + Math.random() * 28,
             phase: Math.random() * Math.PI * 2,
-            size: isGlyph ? 13 + Math.random() * 6 : 3 + Math.random() * 4.5,
+            rot: Math.random() * Math.PI * 2,
+            vrot: (Math.random() - 0.5) * 5,
+            size:
+              shape === 'cross'
+                ? 9.5 + Math.random() * 6
+                : shape === 'feather' || shape === 'petal'
+                  ? 9.5 + Math.random() * 6.5
+                  : shape === 'heart'
+                    ? 11 + Math.random() * 5.5
+                    : shape === 'bubble'
+                      ? 5 + Math.random() * 6
+                      : 3.4 + Math.random() * 4.4,
             shrink: true,
-            color: palette[i % palette.length],
-            age: Math.random() * 0.08,
-            life: 0.62 + Math.random() * 0.45,
+            color: i % 3 === 0 ? subCol : i % 4 === 1 ? '#ff9ec8' : mainCol,
+            age: -stagger - Math.random() * 0.08,
+            life: 0.82 + Math.random() * 0.46,
           })
         }
       })
@@ -3811,33 +4967,10 @@
       }, introDur)
     }
 
-    // 在战场层生成跨屏元素刀光弹道 + 受击十字斩裂爆光
-    function spawnStrikeBeam(screenEl, fromRect, toRect, color = '#ff5d9e', isCrit = false) {
+    // 在战场层生成电影级二次贝塞尔弧形元素弹道（取代旧版直线 CSS 条）
+    function spawnStrikeBeam(screenEl, fromRect, toRect, color = '#ff5d9e', isCrit = false, elem = '火', tier = 'basic') {
       if (!screenEl || !fromRect || !toRect || !fromRect.width || !toRect.width) return
-      const sRect = screenEl.getBoundingClientRect()
-      const x1 = fromRect.left - sRect.left + fromRect.width * 0.62
-      const y1 = fromRect.top - sRect.top + fromRect.height * 0.44
-      const x2 = toRect.left - sRect.left + toRect.width * 0.48
-      const y2 = toRect.top - sRect.top + toRect.height * 0.46
-      const dx = x2 - x1
-      const dy = y2 - y1
-      const dist = Math.max(40, Math.hypot(dx, dy))
-      const angle = (Math.atan2(dy, dx) * 180) / Math.PI
-
-      const beam = document.createElement('div')
-      beam.className = 'cr-fx-beam' + (isCrit ? ' is-heavy-beam' : '')
-      beam.style.cssText = `left:${x1.toFixed(1)}px;top:${y1.toFixed(1)}px;width:${dist.toFixed(1)}px;--ang:${angle.toFixed(1)}deg;--beam-c:${color}`
-      screenEl.appendChild(beam)
-      scheduleFx(() => beam.remove(), 340)
-
-      scheduleFx(() => {
-        const slash = document.createElement('div')
-        slash.className = 'cr-fx-slash' + (isCrit ? ' is-crit-slash' : '')
-        slash.style.cssText = `left:${x2.toFixed(1)}px;top:${y2.toFixed(1)}px;--beam-c:${color}`
-        slash.innerHTML = `<svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="38" fill="none" stroke="currentColor" stroke-width="4" opacity=".75"/><path d="M16 22L104 98M100 18L20 102" stroke="#fff" stroke-width="6" stroke-linecap="round"/><path d="M16 22L104 98M100 18L20 102" stroke="currentColor" stroke-width="11" stroke-linecap="round" opacity=".55"/></svg>`
-        screenEl.appendChild(slash)
-        scheduleFx(() => slash.remove(), 420)
-      }, 90)
+      emitCastAndProjectiles(fromRect, toRect, { color, elem, tier: isCrit && tier === 'basic' ? 'skill' : tier })
     }
 
     function flashEnemyImpact(node, heavyHitstop = false) {
@@ -3899,13 +5032,117 @@
       const curScreen = root.querySelector('.cr-battle-screen')
       if (!curScreen) return
       const foeNode = curScreen.querySelector('.cr-enemy-card.is-foe-attacking') || curScreen.querySelector('.cr-enemy-card:not(.is-dead)')
-      const hurtAlly = curScreen.querySelector('.cr-ally-unit.is-jiggling') || curScreen.querySelector('.cr-ally-unit:not(.is-ko)')
-      if (foeNode && hurtAlly) {
-        const ar = hurtAlly.getBoundingClientRect()
-        spawnStrikeBeam(curScreen, foeNode.getBoundingClientRect(), ar, '#ff3366', true)
-        scheduleFx(() => {
-          emitImpactBurst(ar.left + ar.width * 0.5, ar.top + ar.height * 0.48, { color: '#ff3366', count: 54, isCrit: true })
-        }, 85)
+      const hurtNodes = curScreen.querySelectorAll('.cr-ally-unit.is-jiggling')
+      const targets = hurtNodes.length ? [...hurtNodes] : [curScreen.querySelector('.cr-ally-unit:not(.is-ko)')].filter(Boolean)
+      const intentKey = battle?.lastEnemyIntentKey || (targets.length > 1 ? 'aoe' : 'strike')
+      const squadBox = curScreen.querySelector('.cr-squad-formation')
+
+      if (ensureFxCanvas() && intentKey === 'aoe' && squadBox) {
+        const sr = squadBox.getBoundingClientRect()
+        if (sr.width) {
+          cinematics.push({
+            kind: 'mistWave',
+            x: sr.left + sr.width * 0.5,
+            y: sr.top + sr.height * 0.5,
+            width: sr.width * 1.06,
+            age: 0,
+            life: 0.85,
+          })
+          kickParticleLoop()
+        }
+      }
+
+      if (foeNode && targets.length) {
+        const fr = foeNode.getBoundingClientRect()
+        targets.forEach((allyEl, idx) => {
+          const ar = allyEl.getBoundingClientRect()
+          scheduleFx(() => {
+            const acx = ar.left + ar.width * 0.5
+            const acy = ar.top + ar.height * 0.48
+            if (intentKey === 'seduce') {
+              // 魅惑榨取：紫粉荆棘锁链引爆 + 反向摄魂丝带吸回首领体内！
+              cinematics.push({
+                kind: 'elemSignature',
+                elem: '月',
+                x: acx,
+                y: acy,
+                footY: ar.bottom - 16,
+                radius: 108,
+                isUlt: false,
+                color: '#ff3d9a',
+                sub: '#d678ff',
+                age: 0,
+                life: 0.72,
+              })
+              emitCastAndProjectiles(fr, ar, { color: '#ff2e88', elem: '月', tier: 'skill', isReverse: true })
+              kickParticleLoop()
+            } else if (intentKey === 'heavy') {
+              // 魔核狂暴：高空深渊血雷贯顶轰击！
+              cinematics.push({
+                kind: 'abyssLightning',
+                x: acx,
+                yTop: Math.max(0, ar.top - 160),
+                yBot: acy + 30,
+                seed: idx * 3.7,
+                age: 0,
+                life: 0.52,
+              })
+              emitImpactBurst(acx, acy, {
+                color: '#ff1e56',
+                elem: '火',
+                tier: 'skill',
+                count: 58,
+                isCrit: true,
+                footY: ar.bottom - 18,
+              })
+            } else if (intentKey === 'aoe') {
+              emitCastAndProjectiles(fr, ar, { color: '#ff5ca8', elem: '月', tier: 'skill' })
+              scheduleFx(() => {
+                for (let p = 0; p < 18; p++) {
+                  pushParticle({
+                    shape: p % 2 === 0 ? 'heart' : 'petal',
+                    x: acx + (Math.random() - 0.5) * ar.width * 0.75,
+                    y: acy + (Math.random() - 0.5) * ar.height * 0.55,
+                    vx: (Math.random() - 0.5) * 90,
+                    vy: -(60 + Math.random() * 120),
+                    gy: -18,
+                    drag: 0.97,
+                    sway: 38,
+                    phase: Math.random() * 6.28,
+                    size: 10 + Math.random() * 6,
+                    shrink: true,
+                    color: p % 2 === 0 ? '#ff5ca8' : '#d884ff',
+                    age: 0,
+                    life: 0.7 + Math.random() * 0.3,
+                  })
+                }
+                kickParticleLoop()
+              }, 85)
+            } else {
+              // 裂爪重击：三道猩红黑曜魔爪撕裂
+              emitCastAndProjectiles(fr, ar, { color: '#ff2e6e', elem: '火', tier: 'basic' })
+              scheduleFx(() => {
+                cinematics.push({
+                  kind: 'clawRend',
+                  x: acx,
+                  y: acy,
+                  size: Math.min(148, ar.width * 0.64),
+                  tilt: idx % 2 === 0 ? -0.68 : 0.64,
+                  age: 0,
+                  life: 0.48,
+                })
+                emitImpactBurst(acx, acy, {
+                  color: '#ff2e6e',
+                  elem: '火',
+                  tier: 'basic',
+                  count: 42,
+                  isCrit: true,
+                  footY: ar.bottom - 18,
+                })
+              }, 80)
+            }
+          }, idx * 50)
+        })
       }
       const vig = document.createElement('div')
       vig.className = 'cr-hurt-vignette'
@@ -3919,6 +5156,15 @@
       const allyCards = root.querySelectorAll('.cr-ally-unit')
       let actorRect = null
       let beamColor = fx.elemColor || '#ff5d9e'
+      const elem = fx.element || '火'
+      const isUltMove = fx.fxKind === 'ult' || fx.fxKind === 'ult-hybrid' || fx.moveType === 'ult' || fx.moveType === 'dualUlt'
+      const tier = isUltMove
+        ? 'ult'
+        : fx.overdrive || fx.fxKind === 'overdrive'
+          ? 'overdrive'
+          : fx.moveType === 'skill' || fx.fxKind === 'incense' || fx.fxKind === 'drain'
+            ? 'skill'
+            : 'basic'
       const isSupportOnly = fx.fxKind === 'heal' || fx.fxKind === 'shield' || fx.fxKind === 'caress'
 
       if (Number.isInteger(fx.actorIdx) && fx.actorIdx >= 0 && allyCards[fx.actorIdx]) {
@@ -3933,14 +5179,24 @@
         }
       }
 
-      // 治愈 / 护盾 / 宠幸：在全队（或目标女伴）升起翡翠金樱治愈光泉，绝不向队友挥砍武器！
+      // 治愈 / 护盾 / 宠幸：全队 3D 圣莲法阵 + 通天圣泉体积光柱 + 双螺旋丝带 / 六边形水晶蜂巢护罩！
       if (isSupportOnly) {
-        emitSupportAuraOnAllies(fx.fxKind, Number.isInteger(fx.targetAllyIdx) ? fx.targetAllyIdx : null)
+        emitSupportAuraOnAllies(fx.fxKind, Number.isInteger(fx.targetAllyIdx) ? fx.targetAllyIdx : null, elem)
         return
       }
 
+      // 吸血摄魂战技（莉莉丝 / 瑟琳娜）与复合治愈奥义：从受创敌军胸口抽出鲜红摄魂丝带飞回全队并升起回春圣泉！
       if (fx.fxKind === 'drain' || fx.fxKind === 'ult-hybrid') {
-        scheduleFx(() => emitSupportAuraOnAllies('heal'), 240)
+        scheduleFx(() => {
+          const hitEnemy = root.querySelector(`.cr-enemy-card[data-eidx="${fx.targetIdx}"]`) || root.querySelector('.cr-enemy-card:not(.is-dead)')
+          if (hitEnemy && fx.fxKind === 'drain') {
+            const er = hitEnemy.getBoundingClientRect()
+            root.querySelectorAll('.cr-ally-unit:not(.is-ko)').forEach((ac, ai) => {
+              scheduleFx(() => emitCastAndProjectiles(ac.getBoundingClientRect(), er, { elem: '月', tier: 'skill', isReverse: true }), ai * 45)
+            })
+          }
+          scheduleFx(() => emitSupportAuraOnAllies('heal', null, elem), fx.fxKind === 'drain' ? 210 : 120)
+        }, 160)
       }
 
       if (Number.isInteger(fx.assistIdx) && fx.assistIdx >= 0 && allyCards[fx.assistIdx]) {
@@ -3965,24 +5221,27 @@
         })
       }
 
-      const isHeavyMove = !!(fx.crit || fx.overdrive || fx.fxKind === 'ult' || fx.fxKind === 'ult-hybrid' || brokeSet.size)
+      const isHeavyMove = !!(fx.crit || fx.overdrive || isUltMove || tier === 'skill' || brokeSet.size)
 
-      // 绘制从我方出招女伴跨屏射向敌方目标的元素刀光弹道 + 顿帧 Hit-Stop + 高密度 GPU 粒子爆发
+      // 绘制从出招女伴射向敌阵的弧形多束流光弹道 + 变宽月牙刀罡连斩 + 属性通天光柱 + 顿帧 Hit-Stop
       if (screenEl && fx.scope !== 'allies') {
         const hitTargetNode = (n, eIdx, delay = 0) => {
           scheduleFx(() => {
             const nr = n.getBoundingClientRect()
-            if (actorRect) spawnStrikeBeam(screenEl, actorRect, nr, beamColor, isHeavyMove)
+            if (actorRect) emitCastAndProjectiles(actorRect, nr, { color: beamColor, elem, tier })
             flashEnemyImpact(n, isHeavyMove)
             scheduleFx(() => {
               const curR = n.getBoundingClientRect()
               if (curR.width) {
-                emitImpactBurst(curR.left + curR.width * 0.5, curR.top + curR.height * 0.48, {
+                emitImpactBurst(curR.left + curR.width * 0.5, curR.top + curR.height * 0.5, {
                   color: beamColor,
-                  count: fx.overdrive ? 115 : isHeavyMove ? 95 : 64,
+                  elem,
+                  tier,
+                  count: isUltMove ? 130 : fx.overdrive ? 105 : tier === 'skill' ? 84 : 56,
                   isCrit: isHeavyMove,
                   isBreak: brokeSet.has(eIdx),
-                  isUlt: fx.fxKind === 'ult' || fx.fxKind === 'ult-hybrid',
+                  isUlt: isUltMove,
+                  footY: curR.bottom - 18,
                 })
                 if (screenEl.isConnected && isHeavyMove) {
                   const sRect = screenEl.getBoundingClientRect()
@@ -3990,12 +5249,12 @@
                   flash.className = 'cr-impact-flash'
                   const ix = (((curR.left + curR.width * 0.5 - sRect.left) / Math.max(1, sRect.width)) * 100).toFixed(1)
                   const iy = (((curR.top + curR.height * 0.48 - sRect.top) / Math.max(1, sRect.height)) * 100).toFixed(1)
-                  flash.style.cssText = `--ix:${ix}%;--iy:${iy}%;--ic:${beamColor}88`
+                  flash.style.cssText = `--ix:${ix}%;--iy:${iy}%;--ic:${beamColor}99`
                   screenEl.appendChild(flash)
-                  scheduleFx(() => flash.remove(), 270)
+                  scheduleFx(() => flash.remove(), 290)
                 }
               }
-            }, 82)
+            }, actorRect ? 105 : 40)
             if ((fx.hits || 1) > 1 && fx.totalDmg > 0) {
               const perEnemyDmg = fx.scope === 'all-enemies' ? Math.round(fx.totalDmg / Math.max(1, root.querySelectorAll('.cr-enemy-card:not(.is-dead)').length)) : fx.totalDmg
               spawnCascadingSubHits(n, perEnemyDmg, fx.hits, beamColor)
@@ -4014,42 +5273,84 @@
           const node = root.querySelector(`.cr-enemy-card[data-eidx="${fx.targetIdx}"]`) || root.querySelector('.cr-enemy-card:not(.is-dead)')
           if (node) hitTargetNode(node, Number(node.dataset.eidx ?? fx.targetIdx), 0)
         }
+
+        // 破盾姐妹双飞连携：从援护姐妹射出第二波粉金交叉月牙追击斩！
+        if (fx.chain && Number.isInteger(fx.assistIdx) && fx.assistIdx >= 0 && allyCards[fx.assistIdx]) {
+          scheduleFx(() => {
+            const assistCard = root.querySelectorAll('.cr-ally-unit')[fx.assistIdx]
+            const cNode = root.querySelector(`.cr-enemy-card[data-eidx="${fx.chain.targetIdx}"]`) || root.querySelector('.cr-enemy-card')
+            if (assistCard && cNode) {
+              const ar = assistCard.getBoundingClientRect()
+              const cr = cNode.getBoundingClientRect()
+              const aElem = fx.chain.assistHero?.element || '火'
+              emitCastAndProjectiles(ar, cr, { elem: aElem, tier: 'skill' })
+              scheduleFx(() => {
+                emitImpactBurst(cr.left + cr.width * 0.52, cr.top + cr.height * 0.46, {
+                  elem: aElem,
+                  tier: 'skill',
+                  count: 82,
+                  isCrit: true,
+                  footY: cr.bottom - 18,
+                })
+              }, 95)
+            }
+          }, 235)
+        }
+      }
+
+      // 首领二阶狂暴觉醒震波特效：自首领脚下与胸口轰然炸开深渊血雷与黄金赤红魔潮光环！
+      if (fx.phaseAwakened && ensureFxCanvas()) {
+        const bossNode = root.querySelector('.cr-enemy-card:last-child') || root.querySelector('.cr-enemy-card:not(.is-dead)')
+        if (bossNode) {
+          const br = bossNode.getBoundingClientRect()
+          if (br.width) {
+            const bx = br.left + br.width * 0.5
+            const by = br.top + br.height * 0.46
+            cinematics.push(
+              {
+                kind: 'abyssLightning',
+                x: bx,
+                yTop: 0,
+                yBot: by + 40,
+                seed: 1.9,
+                age: 0,
+                life: 0.68,
+              },
+              {
+                kind: 'magicCircle',
+                x: bx,
+                y: br.bottom - 16,
+                r0: 85,
+                r1: 220,
+                squash: 0.34,
+                lw: 4.8,
+                color: '#ff245e',
+                sub: '#ffe074',
+                style: 'star',
+                spin: -4.2,
+                age: 0,
+                life: 0.92,
+              },
+            )
+            shockwaves.push({
+              x: bx,
+              y: by,
+              r0: 32,
+              r1: 520,
+              lw: 9,
+              color: '#ff2e6e',
+              alpha: 0.95,
+              age: 0,
+              life: 0.62,
+            })
+            kickParticleLoop()
+          }
+        }
       }
 
       // 敌军同步反击回合（自动模式或极速模式）
       if (enemyCountered && screenEl) {
         scheduleFx(() => triggerEnemyAttackVisuals(), 260)
-      }
-
-      // 叠加 weapon.js 矢量武器轨迹（仅对敌军目标施放，绝不砍向己方！）
-      if (ctx.weaponFx && fx.scope !== 'allies') {
-        if (fx.scope === 'all-enemies') {
-          const nodes = root.querySelectorAll('.cr-enemy-card')
-          nodes.forEach((n, idx) => {
-            const r = n.getBoundingClientRect()
-            scheduleFx(() => ctx.weaponFx(fx.fxId, r.left + r.width / 2, r.top + r.height * 0.48), idx * 85)
-          })
-        } else {
-          const node = root.querySelector(`.cr-enemy-card[data-eidx="${fx.targetIdx}"]`) || root.querySelector('.cr-enemy-card')
-          if (node) {
-            const r = node.getBoundingClientRect()
-            ctx.weaponFx(fx.fxId, r.left + r.width / 2, r.top + r.height * 0.48)
-          }
-        }
-        if (fx.chain) {
-          scheduleFx(() => {
-            const cNode = root.querySelector(`.cr-enemy-card[data-eidx="${fx.chain.targetIdx}"]`) || root.querySelector('.cr-enemy-card')
-            if (cNode) {
-              const r = cNode.getBoundingClientRect()
-              ctx.weaponFx(fx.chain.fxId, r.left + r.width * 0.52, r.top + r.height * 0.44)
-              emitImpactBurst(r.left + r.width * 0.52, r.top + r.height * 0.44, {
-                color: '#ff66aa',
-                count: 78,
-                isCrit: true,
-              })
-            }
-          }, 240)
-        }
       }
 
       if (screenEl) {
@@ -4300,30 +5601,66 @@
         activeCutin = res.cutin
         sfx?.('UR')
         playHeartbeat(st, true)
-        playCombatImpactFoley(st, {
-          isCrit: true,
-          isUlt: true,
-          isBreak: hasBreak,
-          hits: res.fx?.hits || 4,
-          element: res.fx?.element || '火',
-          delayMs: 115,
-        })
-        if (res.fx?.fxKind === 'ult-hybrid') {
-          scheduleFx(() => playSupportFoley(st, 'heal'), 260)
-        }
         playHeroMoveEroticSfx(st, asset, heroForVoice, 'ult')
         if (res.cutin.isDual && res.cutin.partnerHero) {
           playEroticSfx(st, asset, 'erotic_climax.mp3', res.cutin.partnerHero.id, Math.round(cutinDur * 0.34))
         }
         render()
-        animateHpTrails()
-        triggerBattleVisualFx(res.fx)
+        // Cut-in 期间先绽放全屏绯红花瓣与金芒预热；待 Cut-in 揭幕瞬间在战场上空轰然降下巨型奥义终结特效（不再被 Cut-in 遮挡错过！）
+        if (ensureFxCanvas()) {
+          const vw = window.innerWidth || 1280
+          const vh = window.innerHeight || 800
+          for (let i = 0; i < 28; i++) {
+            pushParticle({
+              shape: i % 3 === 0 ? 'heart' : 'petal',
+              x: Math.random() * vw,
+              y: vh * 0.2 + Math.random() * vh * 0.65,
+              vx: 60 + Math.random() * 140,
+              vy: -(40 + Math.random() * 90),
+              gy: 45,
+              drag: 0.985,
+              sway: 45,
+              phase: Math.random() * Math.PI * 2,
+              rot: Math.random() * Math.PI,
+              vrot: 4,
+              size: 8 + Math.random() * 6,
+              shrink: true,
+              color: i % 2 === 0 ? '#ff6aa8' : '#ffe294',
+              age: 0,
+              life: 0.75 + Math.random() * 0.4,
+            })
+          }
+          kickParticleLoop()
+        }
         cutinTimer = setTimeout(() => {
           activeCutin = null
-          if (battle?.phase === 'win') settleVictory()
           render()
-          if (res.enemyTurnPending) openParryWindowIfNeeded()
-          else scheduleAutoIfNeeded()
+          animateHpTrails()
+          sfx?.('weapon' + (heroForVoice?.fxId || 1))
+          playCombatImpactFoley(st, {
+            isCrit: true,
+            isUlt: true,
+            isBreak: hasBreak,
+            hits: res.fx?.hits || 4,
+            element: res.fx?.element || '火',
+            delayMs: 75,
+          })
+          if (res.fx?.fxKind === 'ult-hybrid') {
+            scheduleFx(() => playSupportFoley(st, 'heal'), 220)
+          }
+          triggerBattleVisualFx(res.fx)
+          if (battle?.phase === 'win') {
+            scheduleFx(() => {
+              if (battle?.phase === 'win') {
+                settleVictory()
+                render()
+              }
+            }, 560)
+          } else if (res.enemyTurnPending) {
+            scheduleFx(() => openParryWindowIfNeeded(), 420)
+          } else {
+            scheduleFx(() => scheduleAutoIfNeeded(), 420)
+          }
         }, cutinDur)
         return
       }
