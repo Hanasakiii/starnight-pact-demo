@@ -30,10 +30,9 @@
 .ec-pair p{margin:5px 0;color:#e3ebfe}
 .cr-root .cr-sp-meta .ec-pair small{display:block;color:#adbdd6;line-height:1.5}
 @media(max-height:710px),(max-width:1140px){.cr-root .cr-sp-meta .ec-pair small{display:none}.ec-pair{padding-top:5px}.ec-pair p{margin:2px 0}}
-/* Keep status labels in their own rail, with one shared image/canvas crop. */
+/* Size both layers from the card. A tall portrait must not set the grid row height. */
 .cr-root .cr-ally-unit .cr-unit-art{background:#12192b}
-.cr-root .cr-unit-art > :is(img:first-child,.cr-blink-canvas){top:27px;height:calc(100% - 27px);object-position:50% 8%}
-.cr-root .cr-unit-art > img:first-child{position:relative}
+.cr-root .cr-unit-art > :is(img:first-child,.cr-blink-canvas){position:absolute;left:0;top:27px;height:calc(100% - 27px);object-position:50% 8%}
 .cr-root .cr-unit-elem{top:3px;left:4px;box-shadow:none;border:none;background:transparent;padding-inline:3px}
 .cr-root .cr-acting-flare{top:3px;right:4px;padding-inline:6px}
 .cr-root .cr-enemy-card,.cr-root .cr-boss-hud,.cr-root .cr-bh-top{min-width:0}

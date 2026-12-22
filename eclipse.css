@@ -308,13 +308,14 @@
 .cr-root .cr-av-node:not(.is-now,.is-foe) {background:#13223d;border-color:#b1c6f455}
 .cr-root .cr-av-node.is-now {background:var(--ec-seal);border-color:var(--cr-foil);box-shadow:none}
 .cr-root .cr-ally-unit.is-active {
-  box-shadow:0 10px 24px #050c1f9c,0 0 0 1px var(--cr-foil),0 0 16px color-mix(in srgb,var(--ec,#ffd475) 58%,transparent)
+  border-color:var(--cr-foil);
+  box-shadow:0 6px 16px #050c1f70,0 0 12px color-mix(in srgb,var(--ec,#ffd475) 35%,transparent)
 }
 .cr-root .cr-acting-flare {background:var(--ec-seal);box-shadow:0 3px 8px #400c2599}
 .cr-root .cr-enemy-card {
   background:linear-gradient(#0d152bea,#0c1229a1 34%,#080e21cc),
              radial-gradient(ellipse at 50% 55%,#89456596,transparent 70%);
-  border-radius:2px 12px
+  border-radius:12px
 }
 .cr-root .cr-bh-top strong i {border-radius:1px 6px}
 .cr-root .cr-boss-hp {border-radius:2px;outline:1px solid #070f2654}
@@ -326,7 +327,7 @@
 .cr-root .cr-tough-chips > em {border-radius:1px 6px;font-weight:600}
 .cr-root .cr-clash-divider i {text-shadow:0 1px 10px #090e1a,0 0 3px #420b22;color:#fff2d4}
 .cr-root .cr-coach-banner.is-card-speech {
-  border-radius:2px 12px;box-shadow:0 4px 12px #050d1c65
+  border-radius:10px;box-shadow:0 4px 12px #050d1c65
 }
 .cr-root .cr-coach-banner.is-card-speech.tone-tactic {
   --speech-bg:#1b314d;--speech-bd:#a3c7df
@@ -342,8 +343,8 @@
 .cr-root .cr-sk-btn {
   --cr-note:#9ce5d7;
   background:linear-gradient(110deg,#254054,#132538);
-  border:1px solid #65bdaa91;border-radius:1px 11px;
-  box-shadow:inset 0 0 0 3px #0815244f,0 4px 10px #0002;
+  border:1px solid #65bdaa91;border-radius:10px;
+  box-shadow:0 3px 8px #0002;
 }
 .cr-root .cr-sk-btn.is-skill {
   --cr-note:#d2c7ff;
@@ -358,7 +359,7 @@
 .cr-root .cr-sk-btn:is(.is-ult,.is-dual-ult).is-ready {
   --cr-note:#ffedb6;
   background:var(--ec-seal);border-color:#ffedbf;
-  animation:none;box-shadow:inset 0 0 0 3px #7c2f42, inset 0 0 0 4px #ffd99f70,0 0 18px #ff97732e;
+  animation:none;box-shadow:0 0 16px #ffb25545;
 }
 .cr-root .cr-sk-btn:enabled:hover {
   border-color:var(--cr-foil);box-shadow:inset 0 0 18px #f9e2b621,0 2px 12px #f8dbac33
@@ -366,23 +367,37 @@
 .cr-root .cr-sk-btn:disabled {opacity:.62}
 .cr-root .cr-sk-btn .cr-sk-icon {
   background:radial-gradient(circle,#2a3854,#0a1328 77%);
-  border-color:var(--cr-note);box-shadow:0 0 0 2px #070c21ad,0 0 0 3px #c6cad23a;
+  border-color:var(--cr-note);box-shadow:0 2px 6px #0004;
 }
 .cr-root .cr-sk-icon i {color:var(--cr-note)}
 .cr-root .cr-sk-icon .cr-ico {width:55%;height:55%}
 .cr-root .cr-sk-icon i:has(svg) {width:100%;height:100%}
-.cr-root .cr-sk-btn .cr-sk-icon kbd {background:#0f1428;color:var(--ec-paper);border-radius:1px 6px}
+.cr-root .cr-sk-btn .cr-sk-icon kbd {background:#0f1428;color:var(--ec-paper);border-radius:5px}
 .cr-root .cr-sk-btn .cr-sk-icon .cr-ult-ring {width:calc(100% - 2px);height:calc(100% - 2px)}
 .cr-root .cr-sk-body small {color:#e1e8f6}
-.cr-root .cr-sk-top em {border-radius:1px 5px}
+.cr-root .cr-sk-top em,.cr-root .cr-sk-forecasts i {border-radius:5px}
+.cr-root .cr-sk-forecasts i {box-shadow:none}
 .cr-root .cr-sk-top .is-sp-cost {background:#2b244c;border-color:#baaeff99;color:#e1daff}
 .cr-root .cr-sk-forecasts i:not([class*="tone-"]) {background:#0b10287d}
+/* Name and cost on the first line, tactical forecasts beside the description. */
+@media(min-width:1181px) and (min-height:521px) {
+  .cr-skill-cards:not(.has-dual) .cr-sk-body {
+    grid-template-columns:minmax(0,1fr) auto auto;
+    grid-template-areas:"name name cost" "detail forecast forecast";
+    align-items:center;
+  }
+  .cr-skill-cards:not(.has-dual) .cr-sk-top {display:contents}
+  .cr-sk-top b {grid-area:name}
+  .cr-sk-top em {grid-area:cost;justify-self:end}
+  .cr-sk-forecasts {grid-area:forecast;justify-self:end;margin:0}
+  .cr-skill-cards:not(.has-dual) .cr-sk-body small {grid-area:detail}
+}
 @media(min-width:1181px) and (min-height:650px) {
   .cr-root .cr-bstage-title strong {font-size:clamp(15px,1.23vw,21px)}
   .cr-root .cr-sk-body small {font-size:clamp(12px,.88vw,15px)}
   .cr-root .cr-skill-cards:not(.has-dual) .cr-sk-top b {font-size:clamp(14px,1.18vw,20px)}
   .cr-root .cr-sk-top em,.cr-root .cr-sk-forecasts i {font-size:clamp(10px,.8vw,14px)}
-  .cr-root .cr-coach-banner.is-card-speech p {font-size:clamp(13px,1.02vw,17px)}
+  .cr-root .cr-coach-banner.is-card-speech {font-size:clamp(13px,1.02vw,17px)}
   .cr-root .cr-boss-sub,.cr-root .cr-intent-tag {font-size:clamp(11px,.88vw,14px)}
 }
 @media(min-width:601px) and (max-width:1180px) {
@@ -392,6 +407,11 @@
   .cr-root .cr-sk-btn {grid-template-columns:32px minmax(0,1fr);gap:8px;padding:7px 8px}
   .cr-root .cr-sp-row strong {font-size:13px}
   .cr-root .cr-sk-top b {font-size:13px}
+}
+@media(min-width:601px) and (max-width:1380px) {
+  .cr-root .cr-sk-top b {
+    white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;
+  }
 }
 
 /* Results */

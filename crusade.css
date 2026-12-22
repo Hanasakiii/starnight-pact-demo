@@ -426,8 +426,7 @@
   pointer-events: none;
   background:
     radial-gradient(ellipse 42% 38% at 26% 68%, #ff4d8836, transparent 72%),
-    radial-gradient(ellipse 40% 38% at 76% 68%, #b330ff33, transparent 72%),
-    repeating-radial-gradient(ellipse 55% 26% at 50% 72%, #ffdba018 0 2px, transparent 2px 36px);
+    radial-gradient(ellipse 40% 38% at 76% 68%, #b330ff33, transparent 72%);
   transform: perspective(640px) rotateX(58deg);
 }
 .cr-battle-sparks { position: absolute; inset: 0; z-index: 1; pointer-events: none; overflow: hidden }
@@ -917,6 +916,7 @@
   flex: 1;
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-rows: minmax(0, 1fr);
   gap: clamp(8px, 1vw, 15px);
   min-height: 0;
   align-items: stretch;
@@ -925,10 +925,11 @@
   position: relative;
   display: flex;
   flex-direction: column;
-  border-radius: 4px 18px;
+  min-height: 0;
+  border-radius: 12px;
   overflow: visible;
   background: linear-gradient(180deg, #270e2888 0%, #110518f0 84%);
-  border: 1.5px solid #f6dba748;
+  border: 1px solid #f6dba748;
   box-shadow: 0 16px 34px #030008d4, inset 0 0 0 1px #fff4dc1a;
   transition: transform .28s cubic-bezier(.22, 1.25, .36, 1), filter .25s, border-color .24s, box-shadow .24s;
 }
@@ -939,14 +940,11 @@
 .cr-ally-unit.rank-ssr {
   border-color: #f49bc099;
 }
-.cr-ally-unit.pos-0 { transform: translateY(3px) }
-.cr-ally-unit.pos-1 { transform: translateY(-5px) }
-.cr-ally-unit.pos-2 { transform: translateY(0px) }
 .cr-ally-unit.is-waiting {
   filter: brightness(.88) saturate(.95);
 }
 .cr-ally-unit.is-active {
-  transform: translate3d(3px, -4px, 0) scale(1.018) !important;
+  transform: translateY(-2px);
   filter: brightness(1.05);
   border-color: #ffe6a3;
   box-shadow: 0 20px 42px #d92b667a, 0 0 0 1.5px #ffe49cbb, 0 0 28px var(--ec, #ff5d9e);
@@ -962,8 +960,8 @@
   z-index: -1;
 }
 .cr-ally-unit.is-active .cr-ground-ring {
-  left: -4%; right: -4%; bottom: -12px; height: 24px;
-  background: radial-gradient(ellipse, var(--ec, #ff4d88) 0%, #ffd98066 42%, transparent 74%);
+  bottom: -6px; height: 12px;
+  background: radial-gradient(ellipse, color-mix(in srgb, var(--ec, #ff4d88) 40%, transparent), transparent 70%);
   filter: blur(3px);
 }
 .cr-acting-flare {
@@ -977,7 +975,7 @@
   white-space: nowrap;
   pointer-events: none;
 }
-.cr-ally-unit .cr-unit-art { border-radius: 3px 16.5px }
+.cr-ally-unit .cr-unit-art { border-radius: 11px }
 .cr-ally-unit.is-lust-max {
   border-color: #ff9ec8;
   box-shadow: 0 0 26px #ff4588b8, inset 0 0 20px #ff548c3d;
@@ -1031,7 +1029,7 @@
 .cr-unit-art {
   position: relative;
   flex: 1;
-  min-height: 215px;
+  min-height: 0;
   overflow: hidden;
   cursor: pointer;
 }
@@ -1404,12 +1402,10 @@
 }
 .cr-foe-rune-floor {
   position: absolute;
-  left: 10%; right: 10%; bottom: 6px;
-  height: 22px;
+  inset: auto 0 0;
+  height: 32px;
   z-index: 2;
-  border-radius: 50%;
-  border: 1.5px dashed color-mix(in srgb, var(--foe-aura, #ff4da6) 65%, #ffd98a);
-  background: radial-gradient(ellipse, color-mix(in srgb, var(--foe-aura, #ff4da6) 34%, transparent), transparent 72%);
+  background: radial-gradient(ellipse at 50% 100%, color-mix(in srgb, var(--foe-aura, #ff4da6) 22%, transparent), transparent 70%);
   pointer-events: none;
 }
 .cr-enemy-card:hover:not(.is-dead) {
@@ -3982,8 +3978,6 @@ dialog#panel.cr-review-dialog .panel-content {
   .cr-campaign-bento, .cr-proto-hero, .cr-gacha-stage, .cr-harem-detail, .cr-gal-hero { grid-template-columns: 1fr }
   .cr-stage-arena { grid-template-columns: 1fr; flex: none; gap: 10px }
   .cr-clash-divider { flex-direction: row; padding: 2px 0; gap: 10px }
-  .cr-ally-unit, .cr-ally-unit.pos-0, .cr-ally-unit.pos-1, .cr-ally-unit.pos-2 { transform: none }
-  .cr-ally-unit.is-active { transform: translateY(-4px) scale(1.01) !important }
   .cr-ally-caress-btn { top: 32px; bottom: auto; right: 6px; padding: 2px 6px; font-size: 9px }
   .cr-unit-art { height: 236px; min-height: 236px; flex: none }
   .cr-enemy-card, .cr-enemy-card.is-vanguard, .cr-enemy-card.is-leader { transform: none }
@@ -4951,6 +4945,7 @@ dialog#panel.cr-review-dialog .panel-content {
 .cr-coach-banner.is-card-speech {
   --speech-bd: color-mix(in srgb, var(--sp-c, #ff8ac4) 55%, #ffdca8);
   --speech-bg: #32102cf2;
+  font: 600 12.2px/1.36 var(--serif);
   position: relative;
   flex-shrink: 0;
   display: flex;
@@ -4962,6 +4957,10 @@ dialog#panel.cr-review-dialog .panel-content {
   background: linear-gradient(95deg, var(--speech-bg), rgba(22, 7, 26, .94));
   border: 1.2px solid var(--speech-bd);
   box-shadow: 0 8px 20px rgba(3, 0, 8, .55), 0 0 14px color-mix(in srgb, var(--sp-c, #ff6aa8) 22%, transparent), inset 0 1px 0 rgba(255, 240, 224, .12);
+}
+/* Keep the portrait still when the next line of dialogue is shorter. */
+@media (min-width: 780px) and (min-height: 521px) {
+  .cr-coach-banner.is-card-speech { min-height: calc(2lh + 16px) }
 }
 .cr-ally-side.count-1 .cr-coach-banner.is-card-speech {
   width: min(100%, 340px);
@@ -5013,7 +5012,7 @@ dialog#panel.cr-review-dialog .panel-content {
   flex: 1;
   min-width: 0;
   margin: 0;
-  font: 600 12.2px/1.36 var(--serif);
+  font: inherit;
   color: #fff6fa;
   display: -webkit-box;
   -webkit-line-clamp: 2;
@@ -5090,6 +5089,11 @@ dialog#panel.cr-review-dialog .panel-content {
   .cr-clash-divider { display: none }
   .cr-unit-art { height: 162px; min-height: 162px }
   .cr-foe-stage { height: 196px; min-height: 196px }
+  @media (orientation: portrait) {
+    /* Reserve space for the second row of commands in a paired attack. */
+    .cr-battle-screen:has(.cr-skill-cards.has-dual) { padding-block: 6px }
+    .cr-battle-screen:has(.cr-skill-cards.has-dual) .cr-foe-stage { height: min(20dvh, 196px); min-height: 144px }
+  }
   .cr-command-dock.is-onehand-dock { padding: 5px 8px 7px; gap: 5px }
   .cr-onehand-row .cr-cmd-actor { display: none }
   .cr-command-dock.is-onehand-dock .cr-skill-cards { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px }
@@ -5122,7 +5126,7 @@ dialog#panel.cr-review-dialog .panel-content {
   .cr-boss-sub { display: none }
   .cr-btop { padding: 2px 8px; gap: 4px }
   .cr-battle-screen { padding: 4px 8px; gap: 3px }
-  .cr-unit-art { height: 112px; min-height: 112px; flex: none }
+  .cr-unit-art { height: auto; min-height: 112px; flex: 1 }
   .cr-foe-stage { height: 108px; min-height: 108px; flex: none }
   .cr-boss-hud { padding: 4px 8px; gap: 2px }
   .cr-guard-meter { margin-top: 1px; padding: 2px 6px }
