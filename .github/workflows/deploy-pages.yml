@@ -26,12 +26,30 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Stage pure static runtime bundle
+      # A tested snapshot keeps future root updates independent of work in progress.
+      - name: Checkout Eclipse 3.0
+        uses: actions/checkout@v4
+        with:
+          ref: 9391f4eb4ab1253a61b7116b5bee871ec3abf927
+          path: eclipse-source
+          persist-credentials: false
+
+      - name: Stage both games with independent runtime files
+        shell: bash
         run: |
-          mkdir -p _site
-          cp index.html .nojekyll *-LICENSE.txt _site/
-          cp *.css *.js _site/
-          cp -R assets web _site/
+          stage_game() {
+            local source_dir="$1" dest="$2"
+            mkdir -p "$dest"
+            cp "$source_dir"/{index.html,.nojekyll,*-LICENSE.txt,*.css,*.js} "$dest/"
+            cp -R "$source_dir"/{assets,web} "$dest/"
+            test -s "$dest/web/star.wasm"
+            test -s "$dest/web/star.pck"
+          }
+          stage_game . _site
+          stage_game eclipse-source _site/eclipse
+          test -s _site/eclipse/blink.js
+          test -s _site/eclipse/eclipse.css
+          test -s _site/eclipse/eclipse-core.css
 
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v5
