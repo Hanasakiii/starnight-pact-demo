@@ -7588,8 +7588,28 @@
       const kneadUltReady = !!(inKnead && b.kneadState.readyForUlt)
       const ultReadyNow = actor.lust >= 100 || kneadUltReady
       const isUrgentCoachCue = b.coachCue && b.coachCue.kind !== 'aim'
-      const coachHero = isUrgentCoachCue ? heroById(b.coachCue.heroId) || actor.hero : actor.hero
-      const coachText = isUrgentCoachCue ? b.coachCue.text : b.coachCue?.kind === 'aim' && b.coachCue.heroId === actor.id ? b.coachCue.text : actor.hero.coachLines?.aim || actor.hero.whisper
+      const moaningIdx = !isUrgentCoachCue ? b.allies.findIndex((al) => al.alive && al.moan) : -1
+      let speakerSlotIdx = b.activeIdx >= 0 && b.activeIdx < b.allies.length ? b.activeIdx : 0
+      let speechTone = b.coachCue?.kind || 'aim'
+      let speakerHero = actor.hero
+      let speechText = actor.hero.coachLines?.aim || actor.hero.whisper
+      if (isUrgentCoachCue) {
+        const cueSlot = b.allies.findIndex((al) => al.id === b.coachCue.heroId && al.alive)
+        if (cueSlot >= 0) speakerSlotIdx = cueSlot
+        speakerHero = heroById(b.coachCue.heroId) || b.allies[speakerSlotIdx]?.hero || actor.hero
+        speechText = b.coachCue.text
+        speechTone = b.coachCue.kind
+      } else if (moaningIdx >= 0) {
+        speakerSlotIdx = moaningIdx
+        speakerHero = b.allies[moaningIdx].hero
+        speechText = b.allies[moaningIdx].moan
+        speechTone = 'blush'
+      } else if (b.coachCue?.kind === 'aim' && b.coachCue.heroId === actor.id && b.coachCue.text) {
+        speechText = b.coachCue.text
+      }
+      const speechTailPct =
+        b.allies.length <= 1 ? 50 : b.allies.length === 2 ? (speakerSlotIdx <= 0 ? 26 : 74) : speakerSlotIdx <= 0 ? 16.5 : speakerSlotIdx === 1 ? 50 : 83.5
+      const speakerElemColor = (ELEM_META[speakerHero.element] || elemMeta).color
 
       return `<div class="cr-battle-screen ${battleIntro ? 'is-entering' : ''} ${inKnead ? 'is-knead-active' : ''}" style="--arena-bg:url('${asset(b.stage.bg)}');--act-c:${elemMeta.color}">
         <div class="cr-arena-backdrop" aria-hidden="true"></div>
@@ -7647,38 +7667,45 @@
         </header>
 
         <div class="cr-stage-arena ${b.allies.length === 1 ? 'is-solo-ally' : b.allies.length === 2 ? 'is-duo-ally' : ''}">
-          <div class="cr-squad-formation count-${b.allies.length}" role="group" aria-label="我方出战女伴">
-            ${b.allies.map((a, idx) => {
-              const isAct = b.phase === 'play' && idx === b.activeIdx && a.alive
-              const useStrip = (cs.wearStrip.includes(a.id) || a.damaged || a.lust >= 90) && !!a.hero.stripArt
-              const hpW = Math.round((a.hp / a.maxHp) * 100)
-              const prevAllyW = prevAllyHpPct[a.id] ?? hpW
-              return `<div class="cr-ally-unit rank-${a.hero.rank.toLowerCase()} pos-${idx} ${isAct ? 'is-active' : 'is-waiting'} ${!a.alive ? 'is-ko' : ''} ${a.damaged ? 'is-blush' : ''} ${a.entangled > 0 ? 'is-entangled' : ''} ${a.jiggle ? 'is-jiggling' : ''} ${a.lust >= 100 ? 'is-lust-max' : ''}" style="--ec:${ELEM_META[a.hero.element].color};--stagger:${idx}">
-                <span class="cr-ground-ring" aria-hidden="true"></span>
-                ${isAct ? `<b class="cr-acting-flare">当前出招</b>` : ''}
-                <div class="cr-unit-art" data-cr="tease-ally" data-val="${idx}" title="轻触${a.hero.name}挑逗互动（${a.hero.personaTag}）">
-                  <img src="${artOf(a.id, useStrip)}" alt="${a.hero.full}" decoding="async">
-                  ${a.alive && PORTRAIT_BLINK_ATLAS[useStrip ? a.hero.stripArt : 'asset' + a.id + '.webp'] ? `<canvas class="cr-blink-canvas" data-blink-unit="ally-${idx}" data-blink-key="${useStrip ? a.hero.stripArt : 'asset' + a.id + '.webp'}" data-blink-fit="cover18" data-blink-mood="${a.entangled > 0 || a.lust >= 90 ? 'aroused' : 'idle'}" aria-hidden="true"></canvas>` : ''}
-                  <span class="cr-unit-elem"><i>${a.hero.rank}</i> ${a.hero.element}·${a.hero.role} <small>Lv.${a.lv}</small></span>
-                  ${a.lust >= 100 && a.alive ? `<em class="cr-blush-tag is-lust-burn">♥ 欲火满溢</em>` : a.damaged && a.alive ? `<em class="cr-blush-tag">👗 褪衣觉醒</em>` : ''}
-                  ${a.moan && a.alive ? `<div class="cr-moan-bubble">${a.moan}</div>` : ''}
-                  ${a.popup ? `<b class="cr-float-num ${a.popup.heal ? 'is-heal' : 'is-hurt'}">${a.popup.text}</b>` : ''}
-                  <div class="cr-unit-bars">
-                    <div class="cr-status-chips">
-                      ${a.shield > 0 ? `<em class="is-shield">🛡圣盾${a.shieldTurns || 1}</em>` : ''}
-                      ${a.atkBuff > 0 ? `<em class="is-buff">攻↑</em>` : ''}
-                      ${a.entangled > 0 ? `<em class="is-lust-debuff">催情</em>` : ''}
+          <div class="cr-ally-side count-${b.allies.length}">
+            <div class="cr-squad-formation count-${b.allies.length}" role="group" aria-label="我方出战女伴">
+              ${b.allies.map((a, idx) => {
+                const isAct = b.phase === 'play' && idx === b.activeIdx && a.alive
+                const useStrip = (cs.wearStrip.includes(a.id) || a.damaged || a.lust >= 90) && !!a.hero.stripArt
+                const hpW = Math.round((a.hp / a.maxHp) * 100)
+                const prevAllyW = prevAllyHpPct[a.id] ?? hpW
+                return `<div class="cr-ally-unit rank-${a.hero.rank.toLowerCase()} pos-${idx} ${isAct ? 'is-active' : 'is-waiting'} ${!a.alive ? 'is-ko' : ''} ${a.damaged ? 'is-blush' : ''} ${a.entangled > 0 ? 'is-entangled' : ''} ${a.jiggle ? 'is-jiggling' : ''} ${a.lust >= 100 ? 'is-lust-max' : ''}" style="--ec:${ELEM_META[a.hero.element].color};--stagger:${idx}">
+                  <span class="cr-ground-ring" aria-hidden="true"></span>
+                  ${isAct ? `<b class="cr-acting-flare">当前出招</b>` : ''}
+                  <div class="cr-unit-art" data-cr="tease-ally" data-val="${idx}" title="轻触${a.hero.name}挑逗互动（${a.hero.personaTag}）">
+                    <img src="${artOf(a.id, useStrip)}" alt="${a.hero.full}" decoding="async">
+                    ${a.alive && PORTRAIT_BLINK_ATLAS[useStrip ? a.hero.stripArt : 'asset' + a.id + '.webp'] ? `<canvas class="cr-blink-canvas" data-blink-unit="ally-${idx}" data-blink-key="${useStrip ? a.hero.stripArt : 'asset' + a.id + '.webp'}" data-blink-fit="cover18" data-blink-mood="${a.entangled > 0 || a.lust >= 90 ? 'aroused' : 'idle'}" aria-hidden="true"></canvas>` : ''}
+                    <span class="cr-unit-elem"><i>${a.hero.rank}</i> ${a.hero.element}·${a.hero.role} <small>Lv.${a.lv}</small></span>
+                    ${a.lust >= 100 && a.alive ? `<em class="cr-blush-tag is-lust-burn">♥ 欲火满溢</em>` : a.damaged && a.alive ? `<em class="cr-blush-tag">👗 褪衣觉醒</em>` : ''}
+                    ${a.popup ? `<b class="cr-float-num ${a.popup.heal ? 'is-heal' : 'is-hurt'}">${a.popup.text}</b>` : ''}
+                    <div class="cr-unit-bars">
+                      <div class="cr-status-chips">
+                        ${a.shield > 0 ? `<em class="is-shield">🛡圣盾${a.shieldTurns || 1}</em>` : ''}
+                        ${a.atkBuff > 0 ? `<em class="is-buff">攻↑</em>` : ''}
+                        ${a.entangled > 0 ? `<em class="is-lust-debuff">催情</em>` : ''}
+                      </div>
+                      <div class="cr-uname">
+                        <b>${a.hero.name}</b>
+                        <span>${a.hp}<i class="cr-hp-max">/${a.maxHp}</i>${a.shield ? ` +${a.shield}` : ''}</span>
+                      </div>
+                      <div class="cr-hbar">${prevAllyW > hpW ? `<b class="cr-hp-trail" style="width:${prevAllyW}%" data-to="${hpW}"></b>` : ''}<i style="width:${hpW}%"></i>${a.shield ? `<u style="width:${Math.min(100, Math.round((a.shield / a.maxHp) * 100))}%"></u>` : ''}</div>
+                      <div class="cr-lbar"><i style="width:${a.lust}%"></i><span>绯欲 ${a.lust}%${a.lust >= 100 ? ' · MAX' : ''}</span></div>
                     </div>
-                    <div class="cr-uname">
-                      <b>${a.hero.name}</b>
-                      <span>${a.hp}<i class="cr-hp-max">/${a.maxHp}</i>${a.shield ? ` +${a.shield}` : ''}</span>
-                    </div>
-                    <div class="cr-hbar">${prevAllyW > hpW ? `<b class="cr-hp-trail" style="width:${prevAllyW}%" data-to="${hpW}"></b>` : ''}<i style="width:${hpW}%"></i>${a.shield ? `<u style="width:${Math.min(100, Math.round((a.shield / a.maxHp) * 100))}%"></u>` : ''}</div>
-                    <div class="cr-lbar"><i style="width:${a.lust}%"></i><span>绯欲 ${a.lust}%${a.lust >= 100 ? ' · MAX' : ''}</span></div>
                   </div>
-                </div>
-              </div>`
-            }).join('')}
+                </div>`
+              }).join('')}
+            </div>
+
+            <div class="cr-coach-banner is-card-speech tone-${speechTone}" style="--tail-x:${speechTailPct}%;--sp-c:${speakerElemColor}" role="status" aria-live="polite">
+              <i class="cr-speech-tail" aria-hidden="true"></i>
+              <p>${speechText}</p>
+              <button type="button" class="cr-cb-voice" data-cr="replay-coach-voice" data-val="${speakerHero.id}" title="播放${speakerHero.name}语音">🔊</button>
+            </div>
           </div>
 
           <div class="cr-clash-divider">
@@ -7815,15 +7842,6 @@
         </div>
 
         <footer class="cr-command-dock is-onehand-dock">
-          <div class="cr-coach-banner tone-${b.coachCue?.kind || 'aim'}" role="status" aria-live="polite">
-            <img src="${artOf(coachHero.id, wearsStripInField(coachHero.id))}" alt="${coachHero.name}" decoding="async">
-            <div class="cr-cb-copy">
-              <b>${coachHero.personaTag} · ${coachHero.name}</b>
-              <p>${coachText}</p>
-            </div>
-            <button type="button" class="cr-cb-voice" data-cr="replay-coach-voice" title="播放宝贝语音提示">🔊</button>
-          </div>
-
           <div class="cr-onehand-row">
             <div class="cr-cmd-actor">
               <div class="cr-actor-avatar" style="--ec:${elemMeta.color}">
@@ -8903,7 +8921,11 @@
       if (b.coachCue) {
         const banner = screenEl.querySelector('.cr-coach-banner')
         if (banner) {
-          banner.className = `cr-coach-banner tone-${b.coachCue.kind || 'knead'}`
+          banner.className = `cr-coach-banner is-card-speech tone-${b.coachCue.kind || 'knead'}`
+          const cueSlot = b.allies.findIndex((al) => al.id === b.coachCue.heroId && al.alive)
+          const slotIdx = cueSlot >= 0 ? cueSlot : b.activeIdx >= 0 ? b.activeIdx : 0
+          const tailPct = b.allies.length <= 1 ? 50 : b.allies.length === 2 ? (slotIdx <= 0 ? 26 : 74) : slotIdx <= 0 ? 16.5 : slotIdx === 1 ? 50 : 83.5
+          banner.style.setProperty('--tail-x', `${tailPct}%`)
           const p = banner.querySelector('p')
           if (p) p.textContent = b.coachCue.text
         }
@@ -8982,15 +9004,18 @@
       void unitCard.offsetWidth
       unitCard.classList.add('is-jiggling')
       triggerPortraitFlutter(`ally-${allyIdx}`, 'flutter')
-      let bubble = artBox.querySelector('.cr-moan-bubble')
-      if (!bubble) {
-        bubble = document.createElement('div')
-        bubble.className = 'cr-moan-bubble'
-        const bars = artBox.querySelector('.cr-unit-bars')
-        if (bars) artBox.insertBefore(bubble, bars)
-        else artBox.appendChild(bubble)
+      const banner = root.querySelector('.cr-coach-banner.is-card-speech')
+      if (banner && battle) {
+        const total = battle.allies.length
+        const tailPct = total <= 1 ? 50 : total === 2 ? (allyIdx <= 0 ? 26 : 74) : allyIdx <= 0 ? 16.5 : allyIdx === 1 ? 50 : 83.5
+        banner.className = 'cr-coach-banner is-card-speech tone-blush'
+        banner.style.setProperty('--tail-x', `${tailPct}%`)
+        banner.style.setProperty('--sp-c', (ELEM_META[a.hero.element] || ELEM_META.火).color)
+        const p = banner.querySelector('p')
+        if (p) p.textContent = a.moan || a.hero.whisper
+        const vBtn = banner.querySelector('.cr-cb-voice')
+        if (vBtn) vBtn.dataset.val = String(a.hero.id)
       }
-      bubble.textContent = a.moan || a.hero.whisper
     }
 
     function patchHaremTouchDOM(h, prevTier2 = false, prevTier3 = false) {
@@ -9581,7 +9606,7 @@
       }
       if (actKey === 'replay-coach-voice') {
         e.stopPropagation()
-        const ch = heroById(battle?.coachCue?.heroId || cs.squad[0] || 18) || ROSTER[0]
+        const ch = heroById(Number(val) || battle?.coachCue?.heroId || cs.squad[0] || 18) || ROSTER[0]
         playEroticSfx(st, asset, 'erotic_caress.mp3', ch.id, 0)
         return
       }
