@@ -300,7 +300,16 @@
           const queenArtSrc = asset(csNow?.wearStrip?.includes(4) && csNow?.outfits?.includes('boudoir4.webp') ? 'boudoir4.webp' : 'asset4.webp')
           q('.port-stage').innerHTML = `<div class="velour-glow"><img src="${queenArtSrc}" alt=""></div><div class="velour-paint stage-print queen-stage"><img src="${queenArtSrc}" alt="${name}"></div><div class="velour-haze"></div>`
         } else {
-          q('.port-stage').innerHTML = backdrop(asset, id, key)
+          const noGl2 = typeof document !== 'undefined' && (() => {
+            const p = document.createElement('canvas')
+            return typeof p.getContext === 'function' && !p.getContext('webgl2')
+          })()
+          if (noGl2) {
+            const soloFb = asset(key === 'night' ? `boudoir${id}.webp` : `asset${id}.webp`)
+            q('.port-stage').innerHTML = `<div class="velour-glow"><img src="${soloFb}" alt=""></div>${backdrop(asset, id, key).replace('class="velour-paint stage-print"', `class="velour-paint stage-print has-2d-fb" style="background:url('${soloFb}') 50% 14%/cover no-repeat"`)}`
+          } else {
+            q('.port-stage').innerHTML = backdrop(asset, id, key)
+          }
         }
       }
       q('.port-character').setAttribute('aria-label', '与' + name + '交谈')

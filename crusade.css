@@ -1367,6 +1367,10 @@
   grid-template-columns: .82fr 1.18fr;
   gap: 12px;
 }
+.cr-enemy-zone.is-multi.has-strip-boss {
+  grid-template-columns: .68fr 1.32fr;
+  gap: 11px;
+}
 .cr-enemy-card {
   position: relative;
   display: flex;
@@ -2239,9 +2243,13 @@
   font: 800 14px/1.2 var(--serif); color: #fff8ee;
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
 }
-.cr-skill-cards.has-dual .cr-sk-btn { padding: 7px 10px; gap: 9px }
-.cr-skill-cards.has-dual .cr-sk-top b { font-size: 13px }
-.cr-skill-cards.has-dual .cr-sk-forecasts i:nth-child(n+2) { display: none }
+.cr-skill-cards.has-dual .cr-sk-btn { padding: 6px 8px; gap: 7px }
+.cr-skill-cards.has-dual .cr-sk-icon { width: 34px; height: 34px }
+.cr-skill-cards.has-dual .cr-sk-icon .cr-ult-ring { width: 32px; height: 32px }
+.cr-skill-cards.has-dual .cr-sk-top { gap: 4px }
+.cr-skill-cards.has-dual .cr-sk-top b { font-size: 12.2px }
+.cr-skill-cards.has-dual .cr-sk-top em { padding: 1px 5px; font-size: 9.5px }
+.cr-skill-cards.has-dual .cr-sk-forecasts { display: none }
 .cr-sk-top em {
   flex: none;
   font: 800 10px system-ui; font-style: normal;
@@ -3960,7 +3968,7 @@ dialog#panel.cr-review-dialog .panel-content {
 .cr-guide-card p b { color: #fff6e6 }
 
 /* 多视口自适应（超宽屏 / 标准桌面 / 方屏 820×820 / 手机竖屏 390×844 / 矮横屏 844×390） */
-@media (max-width: 1020px) {
+@media (max-width: 779px) {
   .cr-btop { flex-wrap: wrap }
   .cr-av-rail { max-width: 100% }
   .cr-campaign-bento, .cr-proto-hero, .cr-gacha-stage, .cr-harem-detail, .cr-gal-hero { grid-template-columns: 1fr }
@@ -4610,14 +4618,14 @@ dialog#panel.cr-review-dialog .panel-content {
 
 .cr-layered-strip-doll {
   position: absolute;
-  top: 2%;
-  bottom: 2%;
+  top: 1%;
+  bottom: 1%;
   left: 50%;
   z-index: 2;
-  height: 96%;
+  height: 98%;
   width: auto;
   aspect-ratio: var(--doll-ar, 540 / 1216);
-  max-width: 86%;
+  max-width: 92%;
   border-radius: 13px;
   box-shadow: 0 14px 36px rgba(0, 0, 0, .72), 0 0 28px rgba(255, 88, 158, .24);
   transform: translate3d(calc(-50% + var(--kdx, 0px)), var(--kdy, 0px), 0);
@@ -4850,48 +4858,52 @@ dialog#panel.cr-review-dialog .panel-content {
   flex-direction: column;
   align-items: center;
   justify-content: space-between;
-  padding: 10px 10px 12px;
+  padding: 5px 8px 6px;
   pointer-events: auto;
-  background: radial-gradient(circle at 50% var(--ky, 40%), rgba(255, 84, 162, .22), transparent 58%);
+  background: radial-gradient(circle at 50% var(--ky, 40%), rgba(255, 84, 162, .16), transparent 48%);
 }
 .cr-knead-overlay.part-chest { --ky: 35% }
 .cr-knead-overlay.part-waist { --ky: 55% }
 .cr-knead-overlay.part-legs { --ky: 76% }
 .cr-knead-ring {
-  display: flex;
-  flex-direction: column;
+  display: inline-flex;
+  flex-direction: row;
+  flex-wrap: wrap;
+  justify-content: center;
   align-items: center;
   text-align: center;
-  gap: 2px;
-  padding: 7px 14px;
-  border-radius: 14px;
-  background: rgba(26, 8, 28, .88);
-  border: 1.5px solid rgba(255, 146, 198, .65);
-  box-shadow: 0 8px 24px rgba(0, 0, 0, .5);
+  gap: 4px 8px;
+  max-width: 96%;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: rgba(24, 6, 26, .88);
+  border: 1.2px solid rgba(255, 146, 198, .72);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, .52);
+  pointer-events: none;
 }
 .cr-knead-overlay.is-sweet-ready .cr-knead-ring {
   border-color: #ffe28a;
   background: rgba(66, 14, 46, .92);
-  box-shadow: 0 0 22px rgba(255, 96, 168, .55);
+  box-shadow: 0 0 18px rgba(255, 96, 168, .55);
 }
 .cr-knead-ring > i {
   font-style: normal;
-  font-size: 20px;
+  font-size: 15px;
   animation: crKneadHandSwing .95s ease-in-out infinite alternate;
 }
 @keyframes crKneadHandSwing {
-  from { transform: translateX(-7px) rotate(-8deg) }
-  to { transform: translateX(7px) rotate(8deg) }
+  from { transform: translateX(-5px) rotate(-8deg) }
+  to { transform: translateX(5px) rotate(8deg) }
 }
 .cr-knead-headline {
-  font-size: 13px;
+  font-size: 11.8px;
   color: #fff4fa;
 }
 .cr-knead-sub {
-  font-size: 11.5px;
+  font-size: 11px;
   color: #ffd0e6;
 }
-.cr-knead-sub b { color: #ffe494; font-size: 13px }
+.cr-knead-sub b { color: #ffe494; font-size: 12px }
 .cr-knead-actions {
   display: flex;
   flex-wrap: wrap;
@@ -5005,7 +5017,7 @@ dialog#panel.cr-review-dialog .panel-content {
   animation: crStripCtaPulse 1s ease-in-out infinite alternate;
 }
 
-@media (max-width: 960px) {
+@media (max-width: 779px) {
   .cr-ob-top { flex-direction: column }
   .cr-ob-grid { grid-template-columns: 1fr; max-width: 480px; margin: 0 auto; width: 100% }
   .cr-st-art { height: 270px }
@@ -5976,7 +5988,7 @@ button.cr-relic-slot:hover {
 }
 
 /* 开局三选一卡片宽屏全高垂直居中与增高立绘占比 */
-@media (min-width: 980px) and (min-height: 660px) {
+@media (min-width: 780px) and (min-height: 620px) {
   .cr-root.is-in-onboarding > .cr-body {
     display: flex;
     flex-direction: column;
@@ -6002,7 +6014,7 @@ button.cr-relic-slot:hover {
   gap: 10px;
   padding-bottom: 4px;
 }
-@media (min-width: 980px) and (min-height: 600px) {
+@media (min-width: 780px) and (min-height: 600px) {
   .cr-hub.is-genshin-harem {
     height: 100%;
     min-height: 560px;
@@ -6195,7 +6207,7 @@ button.cr-relic-slot:hover {
   border: 1px solid rgba(246, 219, 167, .38);
   box-shadow: 0 20px 54px rgba(3, 1, 9, .8), inset 0 1px 0 rgba(255, 246, 224, .16);
   display: grid;
-  grid-template-columns: minmax(260px, 330px) minmax(0, 1fr) minmax(350px, 446px);
+  grid-template-columns: clamp(190px, 21vw, 315px) minmax(210px, 1fr) clamp(260px, 29vw, 436px);
   gap: clamp(10px, 1.4vw, 22px);
   padding: clamp(14px, 2dvh, 24px) clamp(16px, 1.8vw, 28px);
   background: radial-gradient(circle at 48% 44%, var(--ec-tint), var(--ec-deep) 64%, #0c0514 100%);
@@ -6784,7 +6796,7 @@ button.cr-relic-slot:hover {
 }
 
 /* --- 7B. 契约召唤：《原神》祈愿池式全高手风琴 UR 海报 + 精选 SSR 祈愿坛 --- */
-@media (min-width: 980px) and (min-height: 600px) {
+@media (min-width: 780px) and (min-height: 600px) {
   .cr-hub.is-clean-gacha.is-wish-fullscreen {
     height: 100%;
     min-height: 540px;
@@ -6967,32 +6979,30 @@ button.cr-relic-slot:hover {
 }
 
 /* --- 7C. 出战编队 & 主线讨伐 & 春宵回想：宽屏一屏全高精准撑满（既无底部黑边也不产生多余滚屏） --- */
-@media (min-width: 980px) and (min-height: 640px) {
+@media (min-width: 780px) and (min-height: 620px) {
   .cr-hub.is-clean-squad {
-    height: 100%;
-    min-height: 580px;
-    padding-bottom: 4px;
+    min-height: 100%;
+    height: auto;
+    padding-bottom: 6px;
     display: flex;
     flex-direction: column;
     justify-content: space-between;
     gap: 10px;
   }
   .cr-squad-showcase.is-party-stage {
-    flex: 1;
+    flex: 1 0 auto;
     min-height: 0;
     display: flex;
     flex-direction: column;
     gap: 10px;
   }
   .cr-sq-slots.is-genshin-party {
-    flex: 1;
-    min-height: 205px;
-    max-height: 44dvh;
+    flex: 1 0 auto;
+    min-height: 232px;
     align-items: stretch;
   }
   .cr-slot-pillar.is-standing-pillar {
     min-height: 0;
-    max-height: 100%;
   }
   .cr-slot-pillar.is-standing-pillar .cr-sp-pic {
     min-height: 0;
@@ -7001,6 +7011,11 @@ button.cr-relic-slot:hover {
   }
   .cr-squad-roster-dock {
     flex-shrink: 0;
+  }
+  .cr-squad-roster-dock .cr-roster-cards.is-compact-roster {
+    max-height: clamp(150px, 28dvh, 260px);
+    overflow-y: auto;
+    padding-right: 4px;
   }
   .cr-hub.is-clean-hub {
     height: 100%;
@@ -7179,7 +7194,7 @@ button.cr-relic-slot:hover {
 }
 
 /* 响应式平板与手机端适配：窄屏自然竖排零溢出 */
-@media (max-width: 979px) {
+@media (max-width: 779px) {
   .cr-gh-stage {
     grid-template-columns: 1fr;
     padding: 14px;
@@ -7229,4 +7244,113 @@ button.cr-relic-slot:hover {
   .cr-gh-dual-actions {
     grid-template-columns: 1fr;
   }
+}
+
+/* 闺房情趣秘饰可视化衣匣挑选弹窗 */
+.cr-guide-box.is-relic-picker-box {
+  width: min(860px, 94vw);
+  max-height: min(84dvh, 720px);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.cr-rp-head-btns {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.cr-relic-picker-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 9px;
+  overflow-y: auto;
+  padding-right: 2px;
+}
+@media (max-width: 640px) {
+  .cr-relic-picker-grid {
+    grid-template-columns: 1fr;
+  }
+}
+.cr-rp-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 11px;
+  padding: 11px 13px;
+  border-radius: 14px;
+  background: rgba(24, 9, 30, .86);
+  border: 1.2px solid rgba(246, 219, 167, .28);
+  color: #fff5fb;
+  text-align: left;
+  cursor: pointer;
+  transition: transform .16s ease, border-color .16s ease, background .16s ease, box-shadow .16s ease;
+}
+.cr-rp-item:hover {
+  transform: translateY(-1px);
+  border-color: #ffe29a;
+  background: rgba(48, 16, 52, .92);
+}
+.cr-rp-item.is-current {
+  border-color: #ffe394;
+  background: linear-gradient(135deg, rgba(112, 24, 72, .88), rgba(44, 12, 42, .94));
+  box-shadow: 0 0 18px rgba(255, 92, 162, .35);
+}
+.cr-rp-item.is-locked {
+  opacity: .56;
+  border-style: dashed;
+}
+.cr-rp-icon {
+  font-style: normal;
+  font-size: 23px;
+  width: 40px;
+  height: 40px;
+  border-radius: 11px;
+  background: rgba(255, 224, 168, .1);
+  border: 1px solid rgba(255, 224, 168, .28);
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+.cr-rp-copy {
+  display: grid;
+  gap: 3px;
+  min-width: 0;
+  flex: 1;
+}
+.cr-rp-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+.cr-rp-top strong {
+  font: 700 13.5px var(--serif);
+  color: #fff7ee;
+}
+.cr-rp-top em {
+  font-style: normal;
+  font-size: 10.5px;
+  font-weight: 700;
+  padding: 1.5px 7px;
+  border-radius: 99px;
+  background: rgba(255, 255, 255, .1);
+  color: #ffdce9;
+  white-space: nowrap;
+}
+.cr-rp-top em.is-on {
+  background: #ffe38e;
+  color: #560d28;
+}
+.cr-rp-top em.is-other {
+  background: rgba(214, 52, 122, .36);
+  border: 1px solid rgba(255, 166, 206, .45);
+  color: #ffe8f3;
+}
+.cr-rp-short {
+  font-size: 11.8px;
+  color: #ffe094;
+}
+.cr-rp-copy small {
+  font-size: 11px;
+  line-height: 1.38;
+  color: #e4c6d8;
 }

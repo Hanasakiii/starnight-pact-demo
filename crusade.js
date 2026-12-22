@@ -490,7 +490,7 @@
     },
     {
       id: 19, title: '星纱', name: '露娜', rank: 'SR', element: '水', role: '治愈', job: '幻镜占星师',
-      hpBase: 980, atkBase: 192, spd: 110,
+      hpBase: 980, atkBase: 192, spd: 110, voiceLabel: '学姐温软耳语',
       basic: { name: '星盘水光', desc: '引动星露造成 100% 水属性伤害，恢复 1 点战技点。' },
       skill: { name: '星辉霁月露', kind: 'heal', mult: 1.4, desc: '降下清澈星露，恢复全队 140% 攻击 +16% 生命并抚平伤痛。' },
       ult: { name: '命定侍寝夜 · 星河倾泻', kind: 'healAttack', mult: 2.25, desc: '高开叉星纱飞舞，造成 225% 水属性星河冲击并治愈全军！' },
@@ -501,7 +501,7 @@
     },
     {
       id: 20, title: '绯羽', name: '克洛伊', rank: 'SR', element: '火', role: '破盾', job: '丝巾怪盗娘',
-      hpBase: 900, atkBase: 225, spd: 123,
+      hpBase: 900, atkBase: 225, spd: 123, voiceLabel: '怪盗挑逗媚音',
       basic: { name: '绯羽飞牌', desc: '掷出火焰塔罗造成 100% 火属性伤害，恢复 1 点战技点。' },
       skill: { name: '偷香盗甲术', kind: 'break', mult: 1.78, buffAtk: true, desc: '华丽掠过敌身造成 178% 火属性伤害，窃取 2 层护盾并鼓舞全队！' },
       ult: { name: '怪盗预告函 · 偷心礼花', kind: 'single', mult: 2.78, desc: '燕尾礼服之下黑丝闪耀，引爆 278% 绚烂火焰礼花！' },
@@ -624,11 +624,11 @@
     {
       id: 1, code: '1-1', chapter: 1, chapterName: '第一章 · 星港初遇',
       name: '见习噬香小魅蛾 · 蜜露', bg: 'view1.webp', foeId: 1, enemyArt: 'enemy_01_moth.webp', stripPoseArt: 'strip_pose_moth.webp', traitKey: 'aphro',
-      hp: 2200, atk: 145, toughness: 3, weak: ['风', '光', '水', '月', '火'],
+      hp: 4100, atk: 118, toughness: 3, weak: ['风', '光', '水', '月', '火'],
       recLv: 1, rewardTickets: 3, xp: 120,
-      desc: '落单迷糊的见习小魅蛾妖精，点选部位削弱防备心即可趁隙偷袭揉捏、逐件褪去她的黑金紧身衣！',
+      desc: '落单迷糊的见习小魅蛾妖精，点选部位削弱防备心即可趁隙偷袭揉捏、逐件褪去她的胸衣、裙甲与长靴！',
       unlockOutfit: { heroId: 12, art: 'boudoir12.webp', title: '金蔷薇·薇薇安「法式束胸白丝」女仆闺房装' },
-      unlockNote: '首通送 3 抽扩编队伍 + 薇薇安束胸白丝CG',
+      unlockNote: '首通送 3 抽扩编队伍 + 馆藏女仆束胸白丝CG',
       prelude: {
         title: '星港初遇 · 迷糊见习小魅蛾',
         scene: '夜风轻拂观星露台，一只刚混进星港的见习小魅蛾妖精慌张地拍着粉翼，黑金紧身胸衣勒得鼓鼓囊囊。身旁的初始宝贝悄悄贴紧你的耳畔，教你如何一步步卸下她的防备。',
@@ -808,7 +808,7 @@
       recLv: 14, rewardTickets: 5, xp: 520,
       desc: '圣洁与情欲交织的六翼炽天使首领与黑翼堕羽女武神，击溃护盾见证天使纯白婚纱破戒沉沦！',
       unlockOutfit: { heroId: 11, art: 'boudoir11.webp', title: '堕天·米迦勒「纯白破戒婚纱」UR 闺房装扮' },
-      unlockVideo: { key: 'v4', file: 'story1.mp4', heroId: 2, title: '《神殿圣咏 · 破戒良宵》动态剧情视频', caption: '圣殿帷幕落下，褪去庄严圣衣的少女在月光下向你敞开怀抱……' },
+      unlockVideo: { key: 'v4', file: 'story1.mp4', heroId: 11, title: '《神殿圣咏 · 破戒良宵》动态剧情视频', caption: '圣殿帷幕落下，褪去庄严圣衣的炽天使·米迦勒与皇家女仆长在月光下向你敞开怀抱……' },
       unlockNote: '解锁米迦勒 UR 闺房装 + 视频《神殿圣咏》',
       prelude: {
         title: '失乐园圣殿 · 六翼炽天使的颤栗',
@@ -833,7 +833,7 @@
       recLv: 16, rewardTickets: 10, xp: 680,
       desc: '统御深渊魅魔与孽龙的终章女皇！击破她的防线令魅魔夜皇褪衣臣服、彻夜侍寝！',
       unlockOutfit: { heroId: 9, art: 'boudoir9.webp', title: '魅夜·莉莉丝「深渊魅紫束衣」UR 闺房装扮' },
-      unlockVideo: { key: 'v5', file: 'after1.mp4', heroId: 1, title: '《绯月王座 · 群芳侍寝》终章庆典视频', caption: '深渊裂隙平息，群芳齐聚绯月寝宫，漫长而滚烫的庆功良宵才刚刚揭幕……' },
+      unlockVideo: { key: 'v5', file: 'after1.mp4', heroId: 9, title: '《绯月王座 · 群芳侍寝》终章庆典视频', caption: '深渊裂隙平息，魅魔夜皇·莉莉丝携群芳齐聚绯月寝宫，漫长而滚烫的庆功良宵才刚刚揭幕……' },
       unlockNote: '解锁莉莉丝 UR 闺房装 + 终章十连与侍寝视频',
       prelude: {
         title: '绯夜王座 · 深渊魅魔夜皇终战',
@@ -1075,8 +1075,8 @@
     const direct = STAGES.find((s) => s.unlockVideo?.heroId === heroId)
     if (direct) return direct
     const map = {
-      4: 12, 9: 12, 10: 9, 11: 11, 12: 11, 13: 9, 14: 6, 15: 9,
-      16: 3, 17: 3, 18: 9, 19: 6, 20: 12, 5: 9, 6: 3, 7: 3, 8: 11,
+      3: 9, 4: 10, 9: 12, 10: 9, 11: 11, 12: 11, 13: 9, 14: 6, 15: 9,
+      16: 3, 17: 3, 18: 9, 19: 6, 20: 12, 5: 10, 6: 3, 7: 9, 8: 11,
     }
     return stageById(map[heroId] || 3)
   }
@@ -7160,7 +7160,7 @@
                 <img src="${artOf(h.id)}" alt="${h.full}" decoding="async">
                 <span class="cr-st-elem"><i>${h.rank}</i> ${em.icon}${h.element} · ${h.role}</span>
                 <em class="cr-st-persona">${h.personaTag}</em>
-                <button type="button" class="cr-st-voice" data-cr="preview-starter" data-val="${h.id}" title="试听${h.name}的真人贴耳声线">🔊 ${vm.label}</button>
+                <button type="button" class="cr-st-voice" data-cr="preview-starter" data-val="${h.id}" title="试听${h.name}的真人贴耳声线">🔊 ${h.voiceLabel || vm.label}</button>
               </div>
               <div class="cr-st-body">
                 <div class="cr-st-title">
@@ -7565,7 +7565,7 @@
             <i aria-hidden="true">VS</i>
           </div>
 
-          <div class="cr-enemy-zone ${b.enemies.length > 1 ? 'is-multi' : 'is-single'}" role="group" aria-label="敌方目标阵线">
+          <div class="cr-enemy-zone ${b.enemies.length > 1 ? 'is-multi' : 'is-single'} ${b.enemies.some((e) => e.hasPartStrip) ? 'has-strip-boss' : ''}" role="group" aria-label="敌方目标阵线">
             ${b.enemies.map((foe, eIdx) => {
               const isTargeted = eIdx === b.targetIdx && foe.hp > 0
               const dead = foe.hp <= 0
@@ -7820,12 +7820,12 @@
                   </div>
                   <span class="cr-persona-chip">${h.personaTag}</span>
                   <span class="cr-sp-stats">${em.icon}${h.element}·${h.role} · 攻 <b>${stObj.atk}</b> · 血 <b>${stObj.maxHp}</b> · 速 <b>${stObj.spd}</b></span>
-                  <button type="button" class="cr-relic-slot ${rel ? 'is-equipped' : ''}" data-cr="cycle-relic" data-val="${h.id}" title="${rel ? rel.desc : '点击切换已解锁闺房秘饰'}">
+                  <button type="button" class="cr-relic-slot ${rel ? 'is-equipped' : ''}" data-cr="open-relic-picker" data-val="${h.id}" title="${rel ? rel.desc : '点击打开情趣秘饰衣匣自由挑选'}">
                     <div>
                       <b>${rel ? `${rel.icon} ${rel.name}` : `💍 佩戴秘饰 (${cs.relics.length}/${CRUSADE_RELICS.length})`}</b>
-                      <small>${rel ? rel.short : '点击装备情趣信物'}</small>
+                      <small>${rel ? rel.short : '点击挑选情趣信物'}</small>
                     </div>
-                    <span class="cr-relic-cycle">${rel ? '切换' : '佩戴'}</span>
+                    <span class="cr-relic-cycle">${rel ? '更换' : '挑选'}</span>
                   </button>
                   <div class="cr-sp-btns">
                     <button type="button" class="ctl" data-cr="train-up" data-val="${h.id}" ${st.pool.tickets < 1 ? 'disabled' : ''} title="消耗 1 封契约信特训直升 1 级">⚡ 升级 (1信)</button>
@@ -8244,14 +8244,14 @@
                   </div>
                 </div>
 
-                <button type="button" class="cr-gh-card is-interactive ${rel ? 'is-equipped' : ''}" data-cr="cycle-relic" data-val="${h.id}">
+                <button type="button" class="cr-gh-card is-interactive ${rel ? 'is-equipped' : ''}" data-cr="open-relic-picker" data-val="${h.id}">
                   <div class="cr-ghc-row">
                     <i class="cr-ghc-icon">${rel ? rel.icon : '💍'}</i>
                     <div>
                       <strong>${rel ? `情趣秘饰：${rel.name}` : `佩戴闺房情趣秘饰 (${cs.relics.length}/${CRUSADE_RELICS.length})`}</strong>
-                      <small>${rel ? rel.desc : '点击切换已解锁情趣信物提升暴击、吸血与绯欲'}</small>
+                      <small>${rel ? rel.desc : '点击打开秘饰衣匣对比词条、自由佩戴'}</small>
                     </div>
-                    <span class="cr-relic-cycle">${rel ? '切换' : '佩戴'}</span>
+                    <span class="cr-relic-cycle">${rel ? '更换' : '挑选'}</span>
                   </div>
                 </button>
 
@@ -8562,6 +8562,49 @@
     }
 
     let activePreviewKey = null
+    let lastPreviewTurnSig = ''
+    let activeRelicPickerHeroId = null
+
+    function renderRelicPickerOverlay() {
+      if (!activeRelicPickerHeroId) return ''
+      const targetHero = heroById(activeRelicPickerHeroId)
+      if (!targetHero) return ''
+      syncUnlockedRelics(st, cs)
+      const curRelicId = cs.equippedRelics?.[targetHero.id] || null
+      return `<div class="cr-guide-modal is-relic-picker-modal" role="dialog" aria-modal="true" aria-label="${targetHero.full}闺房情趣秘饰衣匣" data-cr="close-relic-picker-bg">
+        <div class="cr-guide-box is-relic-picker-box" onclick="event.stopPropagation()">
+          <div class="cr-guide-head">
+            <div>
+              <span>💍 闺房情趣秘饰衣匣 · 已解锁 ${cs.relics.length}/${CRUSADE_RELICS.length}</span>
+              <h3>为「${targetHero.full}」挑选贴身秘饰</h3>
+            </div>
+            <div class="cr-rp-head-btns">
+              ${curRelicId ? `<button type="button" class="ctl" data-cr="equip-relic-pick" data-val="${targetHero.id}:">卸下当前秘饰</button>` : ''}
+              <button type="button" class="cr-pill" data-cr="close-relic-picker">完成 ×</button>
+            </div>
+          </div>
+          <div class="cr-relic-picker-grid">
+            ${CRUSADE_RELICS.map((r) => {
+              const unlocked = cs.relics.includes(r.id)
+              const isCur = curRelicId === r.id
+              const wearerEntry = Object.entries(cs.equippedRelics || {}).find(([, rk]) => rk === r.id)
+              const wearerHero = wearerEntry ? heroById(Number(wearerEntry[0])) : null
+              return `<button type="button" class="cr-rp-item ${isCur ? 'is-current' : ''} ${!unlocked ? 'is-locked' : ''}" data-cr="equip-relic-pick" data-val="${targetHero.id}:${r.id}">
+                <i class="cr-rp-icon">${r.icon}</i>
+                <div class="cr-rp-copy">
+                  <div class="cr-rp-top">
+                    <strong>${r.name}</strong>
+                    ${isCur ? '<em class="is-on">当前佩戴 ✓</em>' : wearerHero ? `<em class="is-other">${wearerHero.name}佩戴中</em>` : unlocked ? '<em>可佩戴</em>' : '<em class="is-lock">未解锁</em>'}
+                  </div>
+                  <b class="cr-rp-short">${r.short}</b>
+                  <small>${unlocked ? r.desc : `🔒 ${r.unlockHint}`}</small>
+                </div>
+              </button>`
+            }).join('')}
+          </div>
+        </div>
+      </div>`
+    }
 
     function formatPreviewBadgesHtml(pv) {
       return pv?.tags?.length
@@ -8651,6 +8694,11 @@
         }
       }
 
+      const turnSig = `${b.round}-${b.activeIdx}-${actor?.id || 0}`
+      if (lastPreviewTurnSig !== turnSig) {
+        lastPreviewTurnSig = turnSig
+        activePreviewKey = null
+      }
       if (activePreviewKey) {
         const keepKey = activePreviewKey
         clearLiveMovePreview()
@@ -9029,6 +9077,19 @@
         return
       }
 
+      const baseImg = parent.classList.contains('cr-layered-strip-doll')
+        ? key.startsWith('strip_pose_')
+          ? parent.querySelector('.cr-doll-under')
+          : parent.querySelector('.part-head')
+        : parent.querySelector('img')
+      if (baseImg && (!baseImg.complete || !(baseImg.naturalWidth > 0))) {
+        if (!baseImg._blinkBaseHooked) {
+          baseImg._blinkBaseHooked = true
+          baseImg.addEventListener('load', () => kickLiveBlinks(), { once: true })
+        }
+        return
+      }
+
       const atlasImg = ensureBlinkAtlasImage()
       if (!atlasImg || !atlasImg.complete || !(atlasImg.naturalWidth > 0)) return
 
@@ -9154,7 +9215,9 @@
 
     function render() {
       activePreviewKey = null
-      if (tab === 'onboarding' && !shouldBootOnboarding(st)) tab = 'stages'
+      if (shouldBootOnboarding(st)) tab = 'onboarding'
+      else if (tab === 'onboarding') tab = 'stages'
+      if (tab !== 'battle' && battle && battle.phase !== 'play') battle = null
       const inOnboarding = tab === 'onboarding'
       const inCombatTheater = tab === 'battle' && !!battle
       root.classList.toggle('is-in-battle', inCombatTheater)
@@ -9183,6 +9246,7 @@
         ${renderGachaCeremonyModal()}
         ${renderFullscreenBoudoir()}
         ${renderVideoOverlay()}
+        ${renderRelicPickerOverlay()}
         ${renderGuideOverlay()}`
       kickLiveBlinks()
     }
@@ -9401,6 +9465,7 @@
       if (actKey === 'tab') {
         tab = val
         if (tab !== 'battle') {
+          if (battle && battle.phase !== 'play') battle = null
           clearTimeout(autoTimer)
           clearTimeout(introTimer)
           clearTimeout(parryTimer)
@@ -9667,8 +9732,15 @@
         if (!a || !a.alive) return
         a.jiggle = true
         a.moan = a.hero.whisper
+        if (battle._petRound !== battle.round) {
+          battle._petRound = battle.round
+          a.lust = Math.min(100, (a.lust || 0) + 10)
+          if (a.entangled > 0) a.entangled = Math.max(0, a.entangled - 1)
+          a.popup = { text: '♥宠幸 +10%绯欲', heal: true }
+        }
         playHeroMoveEroticSfx(st, asset, a.hero, 'basic')
         patchTeaseAllyDOM(idx)
+        patchBattleLightweightControls()
         return
       }
       if (actKey === 'move') {
@@ -9775,6 +9847,36 @@
         playHeartbeat(st, false)
         sfx?.('magic')
         toast?.(cs.wearStrip.includes(hid) ? '已开启常驻闺房褪衣出战！' : '已切回常规盛装出战')
+        render()
+        return
+      }
+      if (actKey === 'open-relic-picker') {
+        activeRelicPickerHeroId = Number(val)
+        sfx?.('tap')
+        render()
+        return
+      }
+      if (actKey === 'close-relic-picker' || actKey === 'close-relic-picker-bg') {
+        activeRelicPickerHeroId = null
+        sfx?.('tap')
+        render()
+        return
+      }
+      if (actKey === 'equip-relic-pick') {
+        const [hidStr, ridStr] = String(val || '').split(':')
+        const hid = Number(hidStr)
+        const h = heroById(hid)
+        const rid = ridStr || null
+        const res = equipRelic(st, cs, hid, rid)
+        if (!res.ok) {
+          toast?.(`🔒 ${res.reason}`)
+          return
+        }
+        activeRelicPickerHeroId = null
+        saveState(cs)
+        playHeartbeat(st, false)
+        sfx?.('magic')
+        toast?.(res.relic ? `💍 已为「${h?.full}」贴身佩戴【${res.relic.icon}${res.relic.name}】（${res.relic.short}）` : `已为「${h?.full}」卸下闺房秘饰`)
         render()
         return
       }

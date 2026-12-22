@@ -335,7 +335,7 @@ body.is-lite-fx .mode-home .port .boudoir-candle{
 }
 .mode-home .boudoir-lead{
   display:inline-flex;align-items:center;gap:8px;
-  color:#fce8ce;font:500 clamp(12px,.95vw,15px)/1 var(--serif);letter-spacing:.09em;white-space:nowrap;
+  color:#fff6e6;text-shadow:0 1px 6px #000c;font:600 clamp(12px,.95vw,15px)/1 var(--serif);letter-spacing:.09em;white-space:nowrap;
 }
 .mode-home .boudoir-lead i{
   width:7px;height:7px;transform:rotate(45deg);background:#ffbe78;box-shadow:0 0 10px #ff8264;
@@ -568,7 +568,7 @@ body.is-lite-fx .mode-home .port .boudoir-candle{
  .az-rack .port-outfits button{height:clamp(78px,12dvh,139px)}
  .mode-home .port.is-ensemble{--dock:clamp(65px,9.6dvh,94px);--rh:clamp(46px,6.4dvh,58px)}
  .mode-home .port.is-ensemble .ens-frame{
-   top:clamp(52px,6.8dvh,64px);width:116vw;
+   top:clamp(54px,7.2dvh,72px);height:clamp(295px,54dvh,455px);width:auto;aspect-ratio:16/9;
    mask-image:linear-gradient(transparent,#000 6%,#000 88%,transparent);
  }
  .mode-home .port.is-ensemble.is-focused .ens-frame{

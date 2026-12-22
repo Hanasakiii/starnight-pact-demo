@@ -278,6 +278,13 @@ function model(host:HTMLElement,src:string,ready:()=>void,stageId?:number):Viewe
   }
 }
 async function boot(){
+  if(typeof document!=='undefined'){
+    const probe=document.createElement('canvas')
+    if(typeof probe.getContext==='function'&&!probe.getContext('webgl2')){
+      disable('浏览器未启用 WebGL2，自动切换轻量模式')
+      return
+    }
+  }
   placeAside()
   const engine=new Engine({canvas,executable:'web/star',canvasResizePolicy:0,focusCanvas:false,persistentPaths:[],
     onExit:()=>disable('引擎已退出')})
