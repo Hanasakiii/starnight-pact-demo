@@ -84,11 +84,12 @@
       action = new Float64Array(view.length)
     const blended = new Float64Array(view.length)
     const channel = (name) => 21 + faceKeys.indexOf(name)
-    const blink = channel('blink'),
-      smile = channel('smile'),
+    const smile = channel('smile'),
       wink = channel('wink'),
       shy = channel('shy'),
       laugh = channel('laugh')
+    // Keep the face clock independent from the speed of the body animation.
+    let age=0, phase=0, nextBlink=1.35+id*.24
     let seq, speed = 1
     // Smoothly release the previous local lift even if a different target is tapped.
     const previous = {}
@@ -164,8 +165,13 @@
       )
       // Use the controller's blend shape channels as weights, keeping illustrated lashes
       // and lips. Let a blink settle before another expression starts.
-      const level = clamp(v[blink] * 1.21)
-      const closed = closure(level)
+      age += dt
+      if(age>=nextBlink+.235){
+        nextBlink = age + 2.23 + .67*(1+Math.sin(++phase*2.44+id))
+      }
+      const ms=(age-nextBlink)*1000
+      const baseline=window.StarBlink?.beat(ms) ?? (ms<72 ? smooth(ms/72) : smooth((224-ms)/113))
+      const closed = reduced ? 0 : baseline
       const react = clamp(a[shy] + a[smile] + a[wink] + a[laugh])
       const tilt = bow ? clamp(a[9] * 1.24) : 0
       const shut = Math.max(closed, tilt * 0.29, (lean ? 0.14 : 0) * a[shy], a[laugh] * 0.2)

@@ -21,6 +21,7 @@
   function summary(s) {
     const fields = [['远征', s.cleared+' / 30'], ['图鉴', s.owned+' / 8'], ['契约信', s.tickets+' 封'],
       ['主线结局', s.endings+' / 10'], ['夜游结局', s.night+' / 9'], ['私笺', s.letters+' / 14']]
+    if (s.raid) fields.unshift(['讨伐',s.raid.cleared+' / 12'],['群星',s.raid.owned+' / 20'],['祈愿',s.raid.draws+' 次'],['装扮',s.raid.art+' / 12'],['影片',s.raid.videos+' / 6'])
     return `<div class="pf-state"><strong>${s.name} <small>${s.battle ? '第 '+s.battle+' 关战斗中' : '已召唤 '+s.draws+' 次'}</small></strong>
       <div class="pf-stats">${fields.map(([label, value])=>`<span>${label}<b>${value}</b></span>`).join('')}</div></div>`
   }
@@ -62,7 +63,7 @@
         <p>开启后略过主线中的私密文字，不影响战斗、奖励和主要结局。</p>
         <div class="pf-row"><b>${icon('cards',22)} 快速揭晓</b>${toggle('speed','快速揭晓',!!st.pool.quick)}</div>
         <p>召唤后直接查看结果，保底次数和概率保持不变。</p>
-        <div class="pf-bottom">${button('full',icon('full',16)+' 切换全屏','thin')}<small><span class="pf-status">${status()}</span><br>绯月版 2.0 · ${window.StarBattle?.version || '轻量模式'}</small></div>`
+        <div class="pf-bottom">${button('full',icon('full',16)+' 切换全屏','thin')}<small><span class="pf-status">${status()}</span><br>星蚀版 3.0 · ${window.StarBattle?.version || '轻量模式'}</small></div>`
     }
     function storage() {
       if(rehearsal)return '<h3>试演进行中</h3><p>临时进度只在本页生效。退出试演后可继续原来的游戏。</p>'+button('preview','切换场景或退出试演','gold')
@@ -94,6 +95,7 @@
       if (saved?.battle && !Campaign.normalize(saved,data.state.pool.owned,data.state).battle) {
         throw Error('无法恢复这份存档里的战斗。为保留战斗进度，已取消导入。')
       }
+      if(st.crusade && !data.state.crusade) data.warnings.push('该文件没有讨伐记录。确认后将从初始讨伐进度开始。')
       pending = data
       q('.pf-view').innerHTML = `<h3>${restoring?'还原这份备份？':'要导入这份进度吗？'}</h3>${summary(data.summary)}
         <p>确认后会用上方进度替换当前进度。${notice()?'仅替换本页，无法自动备份，关闭前请导出。':unreadable!=null?'建议先导出无法读取的原始副本。':'替换前会自动保留一份备份，可在这里还原。'}</p>

@@ -73,7 +73,7 @@ else document.querySelector('#voyage small').textContent='未能打开星图，�
   .replace('<!-- offline media -->',()=>init)
 if(!code.includes('const source={')||code.indexOf('<main id="app"')>code.indexOf('const source={'))throw Error('离线启动页未就绪')
 if(/<script src=|<link rel="stylesheet"/.test(code))throw Error('存在未打包脚本或样式')
-const dest=process.argv[2]?resolve(process.argv[2]):join(dir,'..','绯色后宫-星夜契约-绯月版.html')
+const dest=process.argv[2]?resolve(process.argv[2]):join(dir,'..','绯色后宫-星夜契约-星蚀版.html')
 mkdirSync(dirname(dest),{recursive:true})
 write(dest+'.tmp',code)
 renameSync(dest+'.tmp',dest)
