@@ -2051,64 +2051,98 @@
 }
 
 .cr-parry-overlay {
-  position: absolute;
+  position: fixed;
   inset: 0;
   z-index: 64;
   display: grid;
   place-items: center;
-  background: radial-gradient(circle at 50% 50%, #ff1e5624, #07020d66 72%);
+  background: radial-gradient(ellipse at center, #4f082b70, #08051a99 75%);
   pointer-events: auto;
 }
 .cr-parry-btn {
   position: relative;
-  display: flex; flex-direction: column; align-items: center; justify-content: center;
-  gap: 3px;
-  width: 158px; height: 158px;
-  border-radius: 50%;
-  background: radial-gradient(circle, #2a1138f2 36%, #5c143ef2 82%);
-  border: 2.5px solid #ffe699;
-  color: #fff;
-  box-shadow: 0 0 42px #ff3b78cc, 0 0 20px #7df6ff99;
+  width: clamp(190px, min(72vw, 56dvh), 286px);
+  aspect-ratio: 280 / 248;
+  margin-top: 54px;
+  border: 0;
+  background: none;
+  color: #fff5e5;
+  container-type: inline-size;
   cursor: pointer;
-  animation: cr-parry-in .16s cubic-bezier(.16, 1.35, .3, 1);
+  touch-action: manipulation;
+  --pulse: #ff9ec4;
+  --glow: #ff346e9c;
 }
-.cr-parry-btn:hover { transform: scale(1.05) }
-.cr-parry-ring {
+.cr-parry-btn > * {
   position: absolute;
-  inset: -11px;
-  width: calc(100% + 22px);
-  height: calc(100% + 22px);
+  left: 0;
+  width: 100%;
   pointer-events: none;
 }
-.cr-parry-ring circle.is-sweetspot {
-  stroke-dasharray: 18 10;
-  opacity: .9;
+.cr-parry-heart {
+  top: 0;
+  height: 100%;
+  color: var(--pulse);
+  stroke-linejoin: round;
+  stroke-linecap: round;
+  filter: drop-shadow(0 4px 5px #210520dd) drop-shadow(0 0 13px var(--glow));
 }
-.cr-parry-ring circle.is-countdown {
-  stroke-dasharray: 515;
-  stroke-dashoffset: 0;
-  transform-origin: 90px 90px;
-  transform: rotate(-90deg);
-  animation: cr-parry-shrink var(--parry-ms, 880ms) linear forwards;
+.cr-parry-progress { filter: drop-shadow(0 0 3px currentColor) }
+.cr-parry-threat {
+  bottom: 98%;
+  display: grid;
+  gap: 2px;
+  padding-block: 5px;
+  background: linear-gradient(90deg, transparent, #14091ef2 16% 84%, transparent);
+  color: #ffd7e7;
+  font: 600 clamp(12px, 5cqw, 14px)/1.45 system-ui;
+  text-shadow: 0 1px 4px #16061c, 0 1px 9px #16061c;
 }
-@keyframes cr-parry-shrink {
-  0% { stroke-dashoffset: 0; stroke: #78c8ff }
-  48% { stroke: #7df6ff }
-  54%, 88% { stroke: #ffe678 }
-  100% { stroke-dashoffset: 515; stroke: #ff3b6b }
+.cr-parry-threat b { color: #fff4d6; font-size: 1.08em }
+.cr-parry-btn strong {
+  top: 36%;
+  transform: translateY(-50%);
+  font: 800 9.6cqw/1.2 var(--serif);
+  letter-spacing: .1em;
+  text-indent: .1em;
+  text-shadow: 0 2px 5px #220922, 0 0 10px #ff98b180;
 }
-@keyframes cr-parry-in {
-  from { opacity: 0; transform: scale(.65) }
-  to { opacity: 1; transform: scale(1) }
+.cr-parry-btn .cr-parry-cue {
+  top: 46%;
+  left: 26%;
+  width: 48%;
+  padding-block: 1.3cqw;
+  border: 1px solid var(--pulse);
+  border-radius: 5cqw;
+  color: var(--pulse);
+  background: #29091fc9;
+  font: 750 5.9cqw/1.2 system-ui;
+  letter-spacing: .08em;
+  text-indent: .08em;
 }
-.cr-parry-btn strong { font: 900 16px var(--serif); color: #fff7dc; text-shadow: 0 0 12px #ff3b78 }
-.cr-parry-btn small { font: 700 10.5px system-ui; color: #9ff8ff }
 .cr-parry-btn kbd {
-  margin-top: 2px;
-  padding: 2px 9px; border-radius: 99px;
-  background: #ffe38e; color: #3b0820;
-  font: 900 10.5px system-ui;
+  top: 62%;
+  color: #fff1e1;
+  font: 650 max(11px, 4.8cqw)/1.25 system-ui;
 }
+.cr-parry-btn[data-grade="perfect"] {
+  --pulse: #ffe596;
+  --glow: #ff9e33da;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .cr-parry-btn[data-grade="perfect"] .cr-parry-heart { animation: cr-heart-beat .32s ease-out }
+}
+.cr-parry-btn[data-grade="perfect"] .cr-parry-rim { stroke: #ffdf8d; stroke-opacity: .9 }
+.cr-parry-btn[data-grade="perfect"] .cr-parry-cue {
+  color: #53152b;
+  background: linear-gradient(#fffad0, #ffcc72);
+  box-shadow: 0 0 14px #ffb85099;
+}
+@keyframes cr-heart-beat {
+  35% { transform: scale(1.055) }
+  65% { transform: scale(.99) }
+}
+.cr-root.is-lite-fx .cr-parry-heart { animation: none; filter: none }
 @keyframes cr-pop-up {
   0% { opacity: 0; transform: translate(-50%, 16px) scale(.45) skewX(-8deg) }
   55% { opacity: 1; transform: translate(-50%, -62%) scale(1.14) skewX(-8deg) }
@@ -4009,7 +4043,6 @@ dialog#panel.cr-review-dialog .panel-content {
   .cr-dock-ribbon { gap: 6px 10px }
   .cr-aim-pill, .cr-cmd-pill { font-size: 10px; padding: 2px 6px }
   .cr-overdrive-btn { font-size: 10px; padding: 2px 8px }
-  .cr-parry-btn { width: 138px; height: 138px }
   .cr-skill-cards, .cr-skill-cards.has-dual, .cr-lvup-grid, .cr-intimacy-ladder, .cr-rv-grid, .cr-enemy-zone.is-multi, .cr-vn-choices, .cr-surrender-layout, .cr-gs-card, .cr-relic-rack, .cr-guide-grid { grid-template-columns: 1fr }
   .cr-tactic-tip-bar > span { white-space: normal }
   .cr-stage-card { grid-template-columns: 102px 1fr }

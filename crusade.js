@@ -3373,7 +3373,7 @@
             opts.parried
               ? `⚡ 魅影完美弹反！大幅卸除「${e.name}」的【${intent.label.split('（')[0]}】（仅受 -${totalHit}）并免疫催情侵蚀！`
               : opts.guarded
-                ? `🛡 偏早勉强招架！卸除「${e.name}」26% 冲击（受 -${totalHit}）——待缩圈与金环重合时按 Space 可触发完美弹反反击！`
+                ? `🛡 招架「${e.name}」的攻击，减伤 26%（受 -${totalHit}）。心形变金时点击或按空格，可触发完美弹反！`
                 : seduceDrainCount > 0
                   ? `♥ 催情引爆！「${e.name}」施放【魅惑榨取】引爆催情缠绕（-${totalHit} · 夺取绯欲并回血 +${seduceHealTotal}）！下次请提前净疗或弹反！`
                   : `「${e.name}」施放【${intent.label.split('（')[0]}】${targets.length > 1 ? '席卷全队' : '重击' + victim.hero.name}（-${totalHit}）！${victim.alive ? victim.hero.hitLine : ''}`,
@@ -3440,7 +3440,15 @@
     return allyWasHit
   }
 
-  // 结算双圈精准敌袭弹反（grade='perfect' 黄金内圈完美弹反削伤 58% + 破 1 盾反击 +1✦；grade='guard' 外圈偏早勉强招架仅减伤 26%）
+  // The heart cue and the input handler must sample the same window, including both edges.
+  const parryNow = () => typeof performance !== 'undefined' ? performance.now() : Date.now()
+  function parryTiming(ratio) {
+    if (ratio < 0.35) return { grade: 'guard', cue: '等待变金' }
+    if (ratio <= 0.98) return { grade: 'perfect', cue: '立即弹反' }
+    return { grade: 'guard', cue: '普通招架' }
+  }
+
+  // 完美弹反减伤 58%、反击、削盾并回复 1 战技点。普通招架仅减伤 26%。
   function resolvePendingEnemyTurn(b, opts = {}) {
     if (!b || b.phase !== 'play') return { ok: false }
     const grade = opts.grade || (opts.parried ? 'perfect' : 'miss')
@@ -4412,6 +4420,57 @@
   }
 
   // ================== 界面渲染与交互控制器 ==================
+  function renderParryHeart(state) {
+    return `<div class="cr-parry-overlay" role="dialog" aria-label="敌方高危杀招魅影弹反">
+      <button type="button" class="cr-parry-btn" data-cr="parry-now" aria-keyshortcuts="Space">
+        <span class="cr-parry-threat"><b>${state.attackerName}</b><span>${state.intentLabel}</span></span>
+        <svg class="cr-parry-heart" viewBox="0 0 280 248" fill="none" aria-hidden="true">
+          <defs>
+            <radialGradient id="cr-heart-gem" cx=".5" cy=".65" r=".66">
+              <stop stop-color="#210f29"/><stop offset=".62" stop-color="#591335"/>
+              <stop offset=".88" stop-color="#b93560"/><stop offset="1" stop-color="#ff99a2"/>
+            </radialGradient>
+            <path id="cr-heart-edge" pathLength="200" d="M140 46C100 -4 14 14 14 83C14 145 96 196 140 232C184 196 266 145 266 83C266 14 180 -4 140 46Z"/>
+            <path id="cr-heart-star" d="M0 -12Q1 -2 8 0Q1 2 0 12Q-1 2 -8 0Q-1 -2 0 -12Z"/>
+          </defs>
+          <use href="#cr-heart-edge" fill="url(#cr-heart-gem)" stroke="#320e2d" stroke-width="10"/>
+          <use href="#cr-heart-edge" class="cr-parry-rim" stroke="#ffafba" stroke-opacity=".48" stroke-width="3"/>
+          <use href="#cr-heart-edge" transform="translate(11.2 9.6) scale(.92)" stroke="#ffdeb0" stroke-opacity=".6"/>
+          <use href="#cr-heart-edge" class="cr-parry-progress" stroke="currentColor" stroke-width="5"/>
+          <g fill="currentColor">
+            <use href="#cr-heart-star" x="140" y="46"/>
+            <use href="#cr-heart-star" x="140" y="231"/>
+            <use href="#cr-heart-star" transform="translate(54 90) scale(.55)"/>
+            <use href="#cr-heart-star" transform="translate(226 90) scale(.55)"/>
+          </g>
+        </svg>
+        <strong>魅影弹反</strong>
+        <span class="cr-parry-cue">等待变金</span>
+        <kbd>点击 / 空格</kbd>
+      </button>
+    </div>`
+  }
+
+  function syncParryHeart(button, state) {
+    const edge = button.querySelector('.cr-parry-progress')
+    const cue = button.querySelector('.cr-parry-cue')
+    function tick() {
+      if (!button.isConnected) return
+      const ratio = (parryNow() - state.startedAt) / state.durationMs
+      const timing = parryTiming(ratio)
+      if (button.dataset.grade !== timing.grade || cue.textContent !== timing.cue) {
+        button.dataset.grade = timing.grade
+        cue.textContent = timing.cue
+      }
+      // Two equal halves drain from the notch to the tip. Re-rendering never resets the clock.
+      const used = Math.min(1, Math.max(0, ratio)) * 100
+      edge.setAttribute('stroke-dasharray', `${200 - 2 * used} 200`)
+      edge.setAttribute('stroke-dashoffset', -used)
+      if (ratio < 1) requestAnimationFrame(tick)
+    }
+    tick()
+  }
+
   function mount(el, ctx) {
     const { st, asset, save, sfx, toast, initialTab = 'stages', bootAction = null } = ctx
     const cs = loadState()
@@ -6741,9 +6800,8 @@
         battle.enemies.find((e) => e.hp > 0 && !e.broken && (e.intent?.key === 'heavy' || e.intent?.key === 'seduce')) ||
         battle.enemies.find((e) => e.hp > 0 && !e.broken)
       const durationMs = speedMul === 2 ? 780 : 1080
-      const nowTs = typeof performance !== 'undefined' ? performance.now() : Date.now()
       parryState = {
-        startedAt: nowTs,
+        startedAt: parryNow(),
         durationMs,
         attackerName: dangerousFoe?.name || '裂隙魔物',
         intentLabel: dangerousFoe?.intent?.key === 'seduce' ? '魅惑榨取 · 引爆催情!' : dangerousFoe?.intent?.label?.split('（')[0] || '猛袭',
@@ -6763,10 +6821,9 @@
       if (!battle || !battle.enemyTurnPending) return
       let grade = 'miss'
       if (triggeredByPlayer) {
-        if (snapParry?.startedAt && snapParry?.durationMs > 0) {
-          const nowTs = typeof performance !== 'undefined' ? performance.now() : Date.now()
-          const ratio = (nowTs - snapParry.startedAt) / snapParry.durationMs
-          grade = ratio >= 0.35 && ratio <= 0.98 ? 'perfect' : 'guard'
+        if (snapParry?.startedAt != null && snapParry.durationMs > 0) {
+          const ratio = (parryNow() - snapParry.startedAt) / snapParry.durationMs
+          grade = parryTiming(ratio).grade
         } else {
           grade = 'perfect'
         }
@@ -6806,7 +6863,7 @@
         }
       } else if (grade === 'guard') {
         playSupportFoley(st, 'shield')
-        toast?.('🛡 偏早勉强招架（减伤 26%）· 待外圈缩至金色虚线环重合再按 Space 即可触发【⚡完美弹反】！')
+        toast?.('招架减伤 26% · 心形变金时点击或按空格，触发完美弹反！')
         render()
         animateHpTrails()
         if (eRes.enemyTurnHit) triggerEnemyAttackVisuals()
@@ -7598,22 +7655,7 @@
           </div>`
         : ''
 
-      const parryOverlay =
-        parryState && b.phase === 'play'
-          ? `<div class="cr-parry-overlay" role="dialog" aria-label="敌方高危杀招魅影弹反">
-              <button type="button" class="cr-parry-btn" data-cr="parry-now" style="--parry-ms:${parryState.durationMs}ms">
-                <svg class="cr-parry-ring" viewBox="0 0 180 180" aria-hidden="true">
-                  <circle cx="90" cy="90" r="82" fill="none" stroke="#ffffff22" stroke-width="5"/>
-                  <circle class="is-sweetspot" cx="90" cy="90" r="82" fill="none" stroke="#ffe678" stroke-width="5.5" stroke-dasharray="320 195" stroke-dashoffset="-180" transform="rotate(-90 90 90)"/>
-                  <circle class="is-countdown" cx="90" cy="90" r="82" fill="none" stroke="#7df6ff" stroke-width="6" stroke-linecap="round"/>
-                </svg>
-                <small>⚠ ${parryState.attackerName}</small>
-                <strong>⚡ 魅影弹反!</strong>
-                <small>${parryState.intentLabel}</small>
-                <kbd>黄圈按 Space / 点击</kbd>
-              </button>
-            </div>`
-          : ''
+      const parryOverlay = parryState && b.phase === 'play' ? renderParryHeart(parryState) : ''
 
       const comboBonusPct = (b.combo || 0) >= 2 ? Math.min(40, ((b.combo || 0) - 1) * 5) : 0
       const renderPreviewBadges = (pv) =>
@@ -8759,7 +8801,7 @@
             </div>
             <div class="cr-guide-card">
               <strong>⑤ 催情双刃剑、爆衣觉醒 &amp; 精准弹反</strong>
-              <p>女伴战损进入<b>👗褪衣觉醒</b>后<b>绯欲获取+22%、战技奥义伤+15%~18%</b>（受击+12%）。敌袭时待蓝圈<b>缩至金色虚线环重合按 Space 触发⚡完美弹反</b>（减伤58%+反削1盾+1✦；按太早仅触发偏早招架-26%伤）。</p>
+              <p>女伴战损进入<b>👗褪衣觉醒</b>后<b>绯欲获取+22%、战技奥义伤+15%~18%</b>（受击+12%）。敌袭时，<b>心形变金就点击或按空格</b>，触发完美弹反，减伤 58%、反击削 1 盾并回复 1✦。其余时间按下只会招架，减伤 26%。</p>
             </div>
             <div class="cr-guide-card">
               <strong>⑥ 敏捷速度顺位 &amp; 四大职能专精</strong>
@@ -9399,6 +9441,10 @@
         ${renderVideoOverlay()}
         ${renderRelicPickerOverlay()}
         ${renderGuideOverlay()}`
+      if (parryState) {
+        const button = root.querySelector('.cr-parry-btn')
+        if (button) syncParryHeart(button, parryState)
+      }
       kickLiveBlinks()
     }
 
@@ -10717,6 +10763,7 @@
       triggerRedressCounter,
       toggleOverdrive,
       collectBattleOrb,
+      parryTiming,
       resolvePendingEnemyTurn,
       hasActiveVanguardCover,
       resolveElemReaction,

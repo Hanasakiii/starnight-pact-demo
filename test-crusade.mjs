@@ -672,7 +672,18 @@ test('深渊四大欲望词缀、战中首次破衣闪帧、战后 MVP 贡献结
   assert.ok(bStrip.lastAllyStrip && bStrip.lastAllyStrip.hero.stripArt, '拥有闺房 CG 的女伴首次战损破衣应触发 lastAllyStrip 特写闪帧数据')
 })
 
-test('速度顺位表里一致（R1编队顺位->R2实时敏捷抢先+疾风增伤）、双圈精准弹反分级与爆衣羞耻觉醒风险收益校验', () => {
+test('心形提示与完美弹反共用 35% 到 98% 的判定窗口，含两个边界', () => {
+  const { parryTiming } = loadCrusadeEnv().StarCrusade.engine
+  for (const [ratio, grade, cue] of [
+    [0, 'guard', '等待变金'], [0.3499, 'guard', '等待变金'],
+    [0.35, 'perfect', '立即弹反'], [0.98, 'perfect', '立即弹反'],
+    [0.9801, 'guard', '普通招架'],
+  ]) {
+    assert.deepEqual({ ...parryTiming(ratio) }, { grade, cue })
+  }
+})
+
+test('速度顺位表里一致（R1编队顺位->R2实时敏捷抢先+疾风增伤）、心形弹反分级与爆衣羞耻觉醒风险收益校验', () => {
   const { StarCrusade } = loadCrusadeEnv()
   const { engine } = StarCrusade
   const stage = StarCrusade.stageById(2)
@@ -709,7 +720,7 @@ test('速度顺位表里一致（R1编队顺位->R2实时敏捷抢先+疾风增�
   const rFastHit = engine.act(bFastSpd, 'basic')
   assert.ok(rFastHit.fx.totalDmg > rSlowHit.fx.totalDmg * 1.15, '高敏捷状态（>=134）应实打实触发【疾风破阵】+20% 伤害与额外连击')
 
-  // 2. 验证双圈精准弹反：外圈偏早招架（guard：仅减伤 26%、无反击无破盾无回点）vs 内圈黄金完美弹反（perfect：减伤 58%+反击破盾+1✦）
+  // 2. 验证心形弹反：提前招架（guard：仅减伤 26%、无反击无破盾无回点）vs 金色心形完美弹反（perfect：减伤 58%+反击破盾+1✦）
   const makeParryReady = () => {
     const bp = engine.createBattle({ squadIds: [1, 4, 2], stage: StarCrusade.stageById(1), levelFn: () => 6 })
     bp.enemies[0].hp = 99999
@@ -735,7 +746,7 @@ test('速度顺位表里一致（R1编队顺位->R2实时敏捷抢先+疾风增�
   assert.equal(bGuard.enemies[0].toughness, 5, '偏早勉强招架不应削减敌军护盾')
 
   assert.equal(resPerf.parried, true)
-  assert.ok(resPerf.counterDmg > 0 && bPerf.sp === 3 && bPerf.enemies[0].toughness === 4, '黄金内圈完美弹反应触发反击伤害、破 1 盾并奖励 +1✦')
+  assert.ok(resPerf.counterDmg > 0 && bPerf.sp === 3 && bPerf.enemies[0].toughness === 4, '金色心形完美弹反应触发反击伤害、破 1 盾并奖励 +1✦')
 
   const lostMiss = bMiss.allies.reduce((s, a) => s + (a.maxHp - a.hp), 0)
   const lostGuard = bGuard.allies.reduce((s, a) => s + (a.maxHp - a.hp), 0)
