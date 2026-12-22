@@ -53,6 +53,7 @@ const baseline=tour()
 </script>
 <script src="web/star.js"></script>
 <script src="arena.js"></script>
+<script src="crusade.js"></script>
 <script>
 const statusLine=document.querySelector('#result')
 const test=(ok,text)=>{if(!ok)throw Error(text)}
@@ -80,12 +81,33 @@ function check(){
   test(StarportRules('wardrobe.parts',{id:3,look:'field'}).includes('fox'),'绯雪装饰')
   test(StarportRules('trial.hit',{hp:100,damage:20,bonus:10,ignite:false})===22,'剧情战加成')
   test(StarportRules('combat.flow',{event:'end',state:'windup'})==='resume','跳过演出')
+  const C=window.StarCrusade
+  for(const id of C.STARTER_IDS){
+    const st={pool:Pool.initial(),xp:{},bonds:{}}, cs=C.freshState()
+    test(C.pickStarterCompanion(st,cs,id).ok,'初契')
+    const b=C.engine.createBattle({stage:C.STAGES[0],squadIds:cs.squad,levelFn:()=>1})
+    for(let turn=0;turn<30&&b.phase==='play';turn++){
+      test(C.engine.act(b,C.engine.autoPickMove(b)).ok,'出招')
+    }
+    test(b.phase==='win','首战 '+id)
+    test(C.nextOdds(st,cs).ranks.UR===6,'实时概率')
+    const before=JSON.stringify([st,cs])
+    test(C.summonExpanded(st,cs,1,()=>.001,true)[0].hero.rank==='UR','首抽概率')
+    test(JSON.stringify([st,cs])===before,'试抽隔离')
+    test(C.lootPlan(C.STAGES[0],true,cs,[id]).outfit,'首胜掉落')
+    C.equipRelic(st,cs,id,'garter_lace')
+    C.engine.resolveElemReaction('风','火')
+  }
   const counts=StarportDiagnostics()
+  const eclipse=Object.keys(counts).filter(k=>/^(raid|stars)\./.test(k))
+  for(const key of ['raid.hit','raid.reaction','raid.turn','raid.auto','stars.starter','stars.odds','stars.draw','stars.stats','stars.equip','stars.loot']){
+    test(counts[key]>0,'未在引擎执行 '+key)
+  }
   for(const key of ['combat.resolve','combat.think','combat.flow','summon.draw','journey.promote','journey.journal','story.date','wardrobe.parts','trial.hit']){
     test(counts[key]>0,'未在引擎执行 '+key)
   }
   test(Object.values(counts).every(n=>n>0),'触发了兼容逻辑')
-  statusLine.textContent=api.version+' · 出牌校验通过\n30 关和 6 个传奇首领共 '+n+' 个结算样本全部一致。\n9 场人机对局、首通升级、十连、手账、私笺、换装和剧情战通过。\n正在测试命中和收尾…'
+  statusLine.textContent=api.version+' · 三人首战、首抽与试抽隔离通过，已执行 '+eclipse.length+' 类新增指令。\n出牌校验通过\n30 关和 6 个传奇首领共 '+n+' 个结算样本全部一致。\n9 场人机对局、首通升级、十连、手账、私笺、换装和剧情战通过。\n正在测试命中和收尾…'
   const stage=document.querySelector('#stage'),scene=api.create(k=>'assets/'+k)
   const move=board.hand.find(c=>c.hero===1)||board.hand[0]
   scene.show(board,{container:stage,party:document.querySelector('#party'),enemy:document.querySelector('#enemy')})

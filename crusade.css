@@ -3363,7 +3363,7 @@ dialog#panel.cr-review-dialog .panel-content {
   50% { opacity: .95; transform: translateY(3px) scale(1.12) }
 }
 @media (prefers-reduced-motion: reduce) {
-  .cr-bt-figure, .cr-bt-figure img { transform: none !important; translate: none !important; scale: 1 !important }
+  .cr-bt-figure, .cr-bt-figure img, .cr-bt-figure .cr-blink-canvas { transform: none !important; translate: none !important; scale: 1 !important }
 }
 .cr-bt-figure .cr-hotspot { width: auto; height: 32px; padding: 0 10px; border-radius: 99px }
 .cr-bt-bottom { width: min(780px, 95vw); margin: 0 auto; display: grid; gap: 8px }

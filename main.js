@@ -159,7 +159,9 @@
     32: '治疗队友，把溢出的治疗化作另一人的护盾。',
     38: '识破分身，抢先打断真身的攻击。',
   }
-  const key = 'starnight.scarlet.3d.v1'
+  const previousKey = 'starnight.scarlet.3d.v1'
+  const raid = window.StarCrusade
+  const key = raid ? 'starnight.scarlet.eclipse.v1' : previousKey
   const legacyKey = 'starnight.scarlet.motion.v1'
   const backupKey = key + '.before-import'
   const rescueKey = key + '.unreadable'
@@ -189,9 +191,15 @@
   // The profile being played in preview never goes through the archive.
   // Keep the exact previous object, including unsaved progress, in memory.
   let original=null,sceneKey=''
+  let legacyRaid, migrated = false
+  const prior = () => (raid ? localStorage.getItem(previousKey) : null) ?? localStorage.getItem(legacyKey) ?? null
+  const oldRaid = () => localStorage.getItem('starnight.scarlet.crusade.v1') ?? null
   try {
     baseline = localStorage.getItem(key) ?? null
-    if (baseline === null) inherited = localStorage.getItem(legacyKey) ?? null
+    if (baseline === null) {
+      inherited = prior()
+      if (raid) legacyRaid = oldRaid()
+    }
     const raw = baseline ?? inherited
     if (raw != null) {
       try {
@@ -204,6 +212,19 @@
   } catch {
     baseline = undefined
     saveWarning = '无法读取本地存档。进度仅保留在本页，关闭前请从设置导出。'
+  }
+  if (raid) {
+    if (legacyRaid && !st.crusade && unreadable === null) {
+      try {
+        if (JSON.parse(legacyRaid)?.v !== 1) throw Error('旧版讨伐格式异常')
+        const state = {...st,crusade:raid.loadState({getItem:()=>legacyRaid})}
+        Archive.pack(state)
+        st = state
+        migrated = true
+      } catch { unreadable = legacyRaid }
+    }
+    st.crusade ??= raid.freshState()
+    raid.bindProfile(()=>st, save)
   }
   let mode = 'home',
     r,
@@ -232,7 +253,7 @@
   const lineStar = `<span class="filigree" aria-hidden="true">${jewel}${icon('star', 14)}${jewel}</span>`
   function checkBaseline() {
     const current = localStorage.getItem(key) ?? null
-    if (current === baseline && (current !== null || (localStorage.getItem(legacyKey) ?? null) === inherited)) return
+    if (current === baseline && (current !== null || (prior() === inherited && (!raid || oldRaid() === legacyRaid)))) return
     baseline = undefined
     saveWarning = '其他页面已更改存档。本页暂停自动保存，请先从设置导出，再重新打开游戏。'
     throw Error(saveWarning)
@@ -448,6 +469,7 @@
     if(original)return
     const previous = st
     const full = { ...fresh(), ...next }
+    if (raid) full.crusade ??= raid.freshState()
     let target = backupKey
     if (!saveWarning) {
       let before
@@ -604,32 +626,38 @@
     if (!window.StarCrusade) return frontier()
     r = null
     const extra = `<button type="button" class="toptext" onclick="G.reviewConsole()">${icon('star', 15)}<span>评审台</span></button>`
-    const el = ext('crusade', '绯夜讨伐', home, extra)
+    const title=original?'临时试演':'星夜讨伐'
+    const el = ext('crusade',title,home,extra)
     dispose = StarCrusade.mount(el, {
       st, asset, icon, save, sfx, toast, home, initialTab, bootAction, weaponFx,
-      refreshBar() { nav('绯夜讨伐', home, extra) },
+      showRates:html=>dialog('契约概率',html),
+      refreshBar() { nav(title,home,extra) },
     })
   }
   function reviewConsole() {
     if (!window.StarCrusade?.openReviewConsole) return showcase()
     StarCrusade.openReviewConsole({
-      st, dialog, close, save, sfx, toast, asset,
-      goCrusade: (tabName, bootAct) => {
+      preview(action) {
         close(false)
-        crusade(tabName, bootAct)
+        if (!original) {
+          original=st
+          st=JSON.parse(JSON.stringify(original))
+        }
+        if (['gift-pulls','go-gallery'].includes(action) && raid.shouldBootOnboarding(st)) {
+          raid.loadState().reviewUnlocked=true
+        }
+        if (action==='reset-ftue') {
+          st={...fresh(),crusade:raid.freshState(),music:st.music,sound:{...st.sound},quiet:st.quiet}
+          crusade('onboarding')
+        } else if (action==='go-studio') dressing()
+        else if (action==='go-gallery') crusade('gallery')
+        else {
+          const res=raid.applyReviewAction(action,st,raid.loadState())
+          if(res) crusade(res.tab,res.bootAction)
+        }
+        toast('临时试演 · 回大厅点左上角退出，或刷新恢复原档')
       },
-      goStudio: () => {
-        close(false)
-        dressing()
-      },
-      goClassicShowcase: () => {
-        close(false)
-        if (mode !== 'home') home()
-        showcase()
-      },
-      refreshHome: () => {
-        if (mode === 'home') home()
-      },
+      st, dialog,
     })
   }
   function frontier(candidate, relic, atlas = false, aid = 0, origin = 0, technique, launch) {
@@ -828,9 +856,10 @@
     let stripped = !!(window.StarCrusade?.loadState?.()?.outfits?.includes('boudoir4.webp'))
     dialog(
       '赤龙·焰姬 · 绯纱侍寝原画',
-      `<div class="art-frame queen-art-frame"><div class="queen-art-stage"><img class="queen-art-img" src="${asset(stripped ? 'boudoir4.webp' : 'asset4.webp')}" alt="赤龙·焰姬"></div><div class="touch-quote spoken" id="queen-quote">轻触下方敏感部位，倾听女王的寝宫私语</div><div class="touch-menu queen-touch-bar">${queenTouches.map(([part], i) => `<button data-qzone="${i}">${part}</button>`).join('')}<button data-qstrip="1">👗 切换龙榻褪衣CG</button><button onclick="G.close();G.crusade('harem',{heroId:4,fullscreen:true})">🔍 全屏烛光直触</button></div></div>`,
+      `<div class="art-frame queen-art-frame"><div class="queen-art-stage" style="position:relative"><img class="queen-art-img" src="${asset(stripped ? 'boudoir4.webp' : 'asset4.webp')}" alt="赤龙·焰姬"></div><div class="touch-quote spoken" id="queen-quote">轻触下方敏感部位，倾听女王的寝宫私语</div><div class="touch-menu queen-touch-bar">${queenTouches.map(([part], i) => `<button data-qzone="${i}">${part}</button>`).join('')}<button data-qstrip="1">👗 切换龙榻褪衣CG</button><button onclick="G.close();G.crusade('harem',{heroId:4,fullscreen:true})">🔍 全屏烛光直触</button></div></div>`,
       'velour-art queen-art-modal',
     )
+    artRig = window.StarBlink?.mount(panel.querySelector('.queen-art-img'), asset)
     const box = panel.querySelector('.queen-art-frame')
     if (box)
       box.onclick = (e) => {
@@ -849,8 +878,8 @@
         const text = lines[queenTouchTurn++ % lines.length]
         const qEl = panel.querySelector('#queen-quote')
         if (qEl) qEl.textContent = `【触碰${part}】「${text}」`
-        const imgEl = panel.querySelector('.queen-art-img')
-        imgEl?.animate?.([{ transform: 'scale(1.025)' }, { transform: 'scale(1)' }], { duration: 360 })
+        artRig?.cue?.(4)
+        panel.querySelector('.queen-art-stage')?.animate?.([{ transform: 'scale(1.025)' }, { transform: 'scale(1)' }], { duration: 360 })
         sfx(idx === 0 || idx === 3 ? 'magic' : 'page')
         window.StarCrusade?.playLobbyVoice?.(st, asset, 4, idx)
       }
@@ -874,6 +903,7 @@
       `<div class="art-frame ens-art-frame"><img class="ens-art-img" src="${asset('palace.webp')}" alt="星夜群芳：紫弦、焰姬、璃歌、绯雪"><div class="touch-quote spoken">「赤龙卸冠，星弦低语，潮歌微醺，白狐系铃——这一夜的露台软榻，只为你一人留座。」</div><div class="touch-menu ens-art-cast">${stars.map((p) => `<button onclick="G.art(${p.id})">${p.rank} · ${p.full}</button>`).join('')}</div></div>`,
       'velour-art ens-art-modal',
     )
+    artRig = window.StarBlink?.mount(panel.querySelector('.ens-art-img'), asset, true)
   }
   function wear(id, look) {
     if (!Wardrobe.available(st, id, look)) {
@@ -1045,6 +1075,7 @@
         <div class="tryst-voice"><h2>${p.name}</h2><p>${chosen ? chosen[2] : suit.question}</p></div>
         ${chosen ? after : `<div class="tryst-responses">${answers}</div>`}
       </section></div>`
+    dispose = window.StarBlink?.mount(app.querySelector('.queen-stage img'), asset)?.dispose
   }
   function queenPrep(supportId) {
     const candidates = st.pool.owned.filter((i) => i !== 4)
@@ -1131,7 +1162,7 @@
     const cs = window.StarCrusade?.loadState?.()
     const csBond = cs ? window.StarCrusade.heroBond(st, cs, id) : 0
     if (id === 4) {
-      const unlocked4 = !!(st.viewed?.[55] || forcePreview || csBond >= 20 || cs?.videos?.includes('video4') || cs?.cleared?.includes(10))
+      const unlocked4 = !!(st.viewed?.[55] || forcePreview || csBond >= 20 || cs?.videos?.includes('v6') || cs?.cleared?.includes(10))
       if (unlocked4) return queenFilm(home)
       const cta4 = window.StarCrusade
         ? bt('前往星夜讨伐解锁', "G.close();G.crusade('stages')", 'gold')
@@ -1145,9 +1176,9 @@
     const crusadeUnlocked = !!(
       cs &&
       (csBond >= 20 ||
-        (id === 1 && (cs.videos?.includes('video1') || cs.cleared?.includes(3))) ||
-        (id === 2 && (cs.videos?.length >= 2 || cs.cleared?.includes(6))) ||
-        (id === 3 && (cs.videos?.length >= 3 || cs.cleared?.includes(9))))
+        (id === 1 && (cs.videos?.includes('v1') || cs.cleared?.includes(3))) ||
+        (id === 2 && (cs.videos?.includes('v2') || cs.cleared?.includes(6))) ||
+        (id === 3 && (cs.videos?.includes('v3') || cs.cleared?.includes(9))))
     )
     const hasCoda = st.cinema?.includes(id) || (window.Afterhours?.keepsakes(st, id) || []).length > 0
     const hasBattle = !!(st.battles?.[id] || crusadeUnlocked)
@@ -1906,7 +1937,6 @@
     askReset,
     reset() {
       try {
-        window.StarCrusade?.resetState?.()
         replaceProgress(fresh())
         if (window.StarCrusade?.shouldBootOnboarding?.(st)) crusade('onboarding')
       } catch (error) {
@@ -2051,7 +2081,8 @@
   ).join('')
   home()
   if (unreadable !== null) options(2)
-  else if (/(?:^|[?&])review=1(?:&|$)/.test(window.location?.search||'')) showcase()
+  else if (/(?:^|[?&])review=1(?:&|$)/.test(window.location?.search||'')) raid ? reviewConsole() : showcase()
   else if (window.StarCrusade?.shouldBootOnboarding?.(st)) crusade('onboarding')
   if (saveWarning) toast(saveWarning)
+  else if (migrated && save()) toast('已复制旧版进度，原档保留')
 })()
