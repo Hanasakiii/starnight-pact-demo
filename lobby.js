@@ -210,7 +210,7 @@
     const root = app.querySelector('.port')
     const q = (s) => root.querySelector(s)
     const now = () => (active.id <= 3 ? Wardrobe.current(st, active.id) : st.viewed?.[55] ? 'unveiled' : 'royal')
-    let live
+    let live, portraitEyes
     function speak() {
       const { id, name } = active
       const bond = st.bonds[id] || 0
@@ -283,6 +283,7 @@
             })
             .join('')
           q('.port-stage').innerHTML = `<div class="ens-stage"><div class="ens-glow"><img src="${asset('palace.webp')}" alt=""></div><div class="ens-frame"><img class="ens-photo" src="${asset('palace.webp')}" alt="绯夜寝宫合照：紫弦、焰姬、璃歌、绯雪"><div class="boudoir-candle"></div><div class="ens-spots${firstPeek ? ' peek' : ''}">${spots}</div></div><div class="velour-haze"></div></div>`
+          portraitEyes = window.StarBlink?.mount(q('.ens-photo'), asset, true)
           if (firstPeek) {
             firstPeek = false
             clearTimeout(peekTimer)
@@ -291,6 +292,8 @@
         }
       } else {
         clearTimeout(peekTimer)
+        portraitEyes?.dispose()
+        portraitEyes = null
         const extra3dKey = (csNow?.wardrobe3d?.[id] === 'bunny' || csNow?.wardrobe3d?.[id] === 'towel') ? csNow.wardrobe3d[id] : null
         const hasExtra3dSolo = !!(window.StarCrusade && extra3dKey && Wardrobe.available3d?.(st, id, extra3dKey))
         if (hasExtra3dSolo) {
@@ -299,6 +302,7 @@
         } else if (isUr) {
           const queenArtSrc = asset(csNow?.wearStrip?.includes(4) && csNow?.outfits?.includes('boudoir4.webp') ? 'boudoir4.webp' : 'asset4.webp')
           q('.port-stage').innerHTML = `<div class="velour-glow"><img src="${queenArtSrc}" alt=""></div><div class="velour-paint stage-print queen-stage"><img src="${queenArtSrc}" alt="${name}"></div><div class="velour-haze"></div>`
+          portraitEyes = window.StarBlink?.mount(q('.queen-stage img'), asset)
         } else {
           const noGl2 = typeof document !== 'undefined' && (() => {
             const p = document.createElement('canvas')
@@ -322,10 +326,10 @@
       const crusadeHeroVideoReady = (hid) => {
         if (!csNow) return false
         if (bond >= 20) return true
-        if (hid === 1) return !!(csNow.videos?.includes('video1') || csNow.cleared?.includes(3))
-        if (hid === 2) return !!(csNow.videos?.length >= 2 || csNow.cleared?.includes(6))
-        if (hid === 3) return !!(csNow.videos?.length >= 3 || csNow.cleared?.includes(9))
-        if (hid === 4) return !!(csNow.videos?.includes('video4') || csNow.cleared?.includes(10))
+        if (hid === 1) return !!(csNow.videos?.includes('v1') || csNow.cleared?.includes(3))
+        if (hid === 2) return !!(csNow.videos?.includes('v2') || csNow.cleared?.includes(6))
+        if (hid === 3) return !!(csNow.videos?.includes('v3') || csNow.cleared?.includes(9))
+        if (hid === 4) return !!(csNow.videos?.includes('v6') || csNow.cleared?.includes(10))
         return false
       }
       if (isUr) {
@@ -416,6 +420,7 @@
       }
       if (zoomIn) window.StarCrusade?.playLobbyVoice?.(st, asset, p.id, 'talk')
       update()
+      if (zoomIn) portraitEyes?.cue(active.id)
     }
     function step(n, list = sofaOrder) {
       const idx = list.indexOf(active)
@@ -480,6 +485,7 @@
         line++
         speak()
         live?.say(q('.port-line span').textContent)
+        portraitEyes?.cue(active.id)
         if (window.StarCrusade?.playLobbyVoice) window.StarCrusade.playLobbyVoice(st, asset, active.id, 'talk')
         else sfx('page')
       },
@@ -597,6 +603,7 @@
     return () => {
       clearTimeout(peekTimer)
       live?.dispose()
+      portraitEyes?.dispose()
       document.removeEventListener('keydown', key)
     }
   }

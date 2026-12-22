@@ -115,7 +115,7 @@ class Element {
   scrollIntoView() {}
 }
 
-function boot(saved, storage, warning = false) {
+function boot(saved, storage, warning = false, eclipse = false) {
   const doc = new Element('document')
   doc.createElement = tag => new Element(tag)
   doc.body = doc.appendChild(new Element('body'))
@@ -141,6 +141,7 @@ function boot(saved, storage, warning = false) {
     StarBattle: { create: () => ({ show() {}, select() {}, suspend() {}, dispose() {} }) },
   })
   world.window = world
+  if (eclipse) new Script(readFileSync(new URL('crusade.js', game),'utf8'),{filename:'crusade.js'}).runInContext(world)
   for (const script of scripts) script.runInContext(world)
   const screen = mode => assert.equal(doc.body.className, 'mode-' + mode)
   screen('home')
@@ -518,8 +519,8 @@ console.log('私密邀约返回牌槽通过。验证大厅、图鉴与专属战�
       removeItem(name) { data.delete(name) },
     }
   }
-  function open(storage, warning = false) {
-    const p = boot(undefined, storage, warning)
+  function open(storage, warning = false, eclipse = false) {
+    const p = boot(undefined, storage, warning, eclipse)
     const pref = id => p.tap('pref',id)
     const file = input => {
       const target = p.q('.pf-file')
@@ -624,6 +625,35 @@ console.log('私密邀约返回牌槽通过。验证大厅、图鉴与专属战�
     h.options()
     assert.equal(await h.download('rescue'),bad)
   }
+  // 模拟同源旧版双存档。读入、导入与回退都不应改动两个旧键。
+  const oldRaid='starnight.scarlet.crusade.v1', eclipse='starnight.scarlet.eclipse.v1'
+  const legacyRaid = JSON.stringify({v:1,starterId:8,crusadeRoster:[8],cleared:[1],squad:[8],draws:17,noUR:17,srStreak:3,
+    outfits:['boudoir12.webp'],stars:{1:3},equippedRelics:{8:'garter_lace'}})
+  const oldDrive=bucket({[key]:original,[oldRaid]:legacyRaid})
+  const migrated=open(oldDrive,false,true)
+  const copied=oldDrive.getItem(eclipse)
+  assert.equal(archive.read(copied).state.crusade.stars[1],3)
+  migrated.options()
+  const savedFull=archive.read(await migrated.download())
+  assert.equal(savedFull.summary.raid.draws,17)
+  assert.equal(savedFull.state.crusade.noUR,17)
+  await migrated.file(other)
+  migrated.pref('apply')
+  assert.equal(archive.read(oldDrive.getItem(eclipse)).summary.raid.draws,0)
+  migrated.options()
+  migrated.pref('undo')
+  migrated.pref('apply')
+  assert.equal(archive.read(oldDrive.getItem(eclipse)).state.crusade.noUR,17)
+  assert.equal(oldDrive.getItem(key),original)
+  assert.equal(oldDrive.getItem(oldRaid),legacyRaid)
+  const stale=migrated.world.StarCrusade.loadState()
+  const reopened=open(oldDrive,false,true).world.StarCrusade
+  assert.equal(reopened.loadState().starterId,8)
+  reopened.setWardrobe3d(1,'gala')
+  stale.gifts++
+  assert.equal(migrated.world.StarCrusade.saveState(stale),false)
+  assert.equal(archive.read(oldDrive.getItem(eclipse)).state.crusade.wardrobe3d[1],'gala')
+  console.log('星蚀同源双档合并、完整导出、旧档导入、备份恢复和跨页保护通过。')
   console.log('存档保护通过。跨页冲突、写入失败、备份回退、导入顺序与原始副本均正常。')
 }
 // Demonstrations can start on an account with an ongoing expedition. All

@@ -270,6 +270,10 @@
     'strip_pose_16.webp': [540, 1216, 184, 205, 158, 82, 0, 906, 160],
   }
 
+  function eyelids(key) {
+    return PORTRAIT_BLINK_ATLAS[key] || window.StarBlink?.handDrawn?.[key]
+  }
+
   function smooth01(e0, e1, x) {
     const t = Math.max(0, Math.min(1, (x - e0) / Math.max(1e-6, e1 - e0)))
     return t * t * (3 - 2 * t)
@@ -1081,9 +1085,16 @@
     return stageById(map[heroId] || 3)
   }
 
+  // Godot commands take plain data only. Browser rendering never consumes randomness.
+  const stars = (name, data) => globalThis.StarportRules?.('stars.' + name, data)
+  const RATES = Object.freeze({ur:6, ssr:32, urLimit:20, highLimit:10, newBias:0.75})
+  const POOLS = {UR:[4,9,10,11],SSR:[1,2,3,12,13,14,15,16],SR:[5,6,7,8,17,18,19,20]}
   function levelStats(hero, lv, relic = null) {
     const L = Math.max(1, lv || 1)
     const rs = relic?.stats || {}
+    const answer = stars('stats',{level:L,hp:hero.hpBase,atk:hero.atkBase,speed:hero.spd,hpPct:rs.hpPct||0,
+      atkPct:rs.atkPct||0,bonus:rs.spdAdd||0,power:relic?.power||0})
+    if (answer) return answer
     const maxHp = Math.round(hero.hpBase * (1 + (L - 1) * 0.145) * (1 + (rs.hpPct || 0)))
     const atk = Math.round(hero.atkBase * (1 + (L - 1) * 0.135) * (1 + (rs.atkPct || 0)))
     const spd = hero.spd + (rs.spdAdd || 0)
@@ -1125,10 +1136,14 @@
     }
   }
 
-  function loadState(storage = globalThis.localStorage) {
+  // The live profile owns a single snapshot. A stale view cannot write to another slot.
+  let profile
+  function bindProfile(get, commit) { profile = {get, commit} }
+  function loadState(storage) {
+    if (profile && storage === undefined) return profile.get().crusade ??= freshState()
     const base = freshState()
     try {
-      const raw = storage?.getItem?.(CRUSADE_KEY)
+      const raw = (storage || globalThis.localStorage)?.getItem?.(CRUSADE_KEY)
       if (!raw) return base
       const p = JSON.parse(raw)
       if (!p || typeof p !== 'object') return base
@@ -1190,15 +1205,16 @@
     }
   }
 
-  function shouldBootOnboarding(_st = null, storage = globalThis.localStorage) {
+  function shouldBootOnboarding(_st = null, storage) {
     const cs = loadState(storage)
-    return !(cs.starterId > 0) && (cs.cleared?.length || 0) === 0 && !cs.reviewUnlocked
+    return !(cs.starterId > 0) && !cs.cleared.length && !cs.crusadeRoster.length && !cs.draws && !cs.reviewUnlocked
   }
 
   function pickStarterCompanion(_st, cs, heroId) {
     const id = Number(heroId)
     const h = heroById(id)
-    if (!h || !STARTER_IDS.includes(id)) return { ok: false, reason: '请选择三位初始契约少女之一' }
+    const allowed = stars('starter',{id,options:STARTER_IDS}) ?? STARTER_IDS.includes(id)
+    if (!h || !allowed) return { ok: false, reason: '请选择三位初始契约少女之一' }
     cs.starterId = id
     cs.crusadeRoster = [id]
     cs.squad = [id] // 开局 1v1 单独带玩家进入首战手把手教学，绝不一次塞 3 人
@@ -1207,13 +1223,20 @@
     return { ok: true, hero: h }
   }
 
-  function saveState(cs, storage = globalThis.localStorage) {
+  function saveState(cs, storage) {
+    if (profile && storage === undefined) {
+      if (profile.get().crusade !== cs) return false
+      return profile.commit()
+    }
     try {
-      storage?.setItem?.(CRUSADE_KEY, JSON.stringify(cs))
-    } catch {}
+      (storage || globalThis.localStorage)?.setItem?.(CRUSADE_KEY, JSON.stringify(cs))
+      return true
+    } catch { return false }
   }
 
-  function resetState(storage = globalThis.localStorage) {
+  function resetState(storage) {
+    if (profile && storage === undefined) return false
+    storage ??= globalThis.localStorage
     try {
       storage?.removeItem?.(CRUSADE_KEY)
     } catch {}
@@ -1272,6 +1295,12 @@
       const b = heroBond(st, cs, id)
       if (b > maxBond) maxBond = b
     }
+    const keys = stars('relics',{items:CRUSADE_RELICS.map(r=>({id:r.id,start:!!r.defaultUnlocked,stage:r.unlockStageId||0,bond:r.unlockBond||0})),
+      owned:cs.relics,cleared:cs.cleared,bond:maxBond})
+    if (keys) {
+      cs.relics.push(...keys)
+      return keys.map(relicById)
+    }
     const newlyUnlocked = []
     for (const r of CRUSADE_RELICS) {
       if (cs.relics.includes(r.id)) continue
@@ -1300,20 +1329,22 @@
   function equipRelic(st, cs, heroId, relicId) {
     const h = heroById(heroId)
     if (!h) return { ok: false, reason: '未找到该角色' }
-    cs.equippedRelics ||= {}
-    if (!relicId) {
-      delete cs.equippedRelics[h.id]
-      return { ok: true, relic: null }
+    const relic = relicId ? relicById(relicId) : null
+    if (relicId && !relic) return {ok:false,reason:'未知闺房秘饰'}
+    if (relic) syncUnlockedRelics(st, cs)
+    const data={hero:String(h.id),item:relic?.id||'',owned:cs.relics,equipped:cs.equippedRelics||{}}
+    const result=stars('equip',data)
+    if (result ? !result.ok : relic && !cs.relics.includes(relic.id)) {
+      return {ok:false,reason:`尚未解锁【${relic.name}】（${relic.unlockHint}）`}
     }
-    syncUnlockedRelics(st, cs)
-    const relic = relicById(relicId)
-    if (!relic || !cs.relics.includes(relic.id)) {
-      return { ok: false, reason: relic ? `尚未解锁【${relic.name}】（${relic.unlockHint}）` : '未知闺房秘饰' }
+    if (result) cs.equippedRelics=result.equipped
+    else {
+      const next={...data.equipped}
+      for (const k of Object.keys(next)) if (next[k] === data.item) delete next[k]
+      if (relic) next[h.id]=data.item
+      else delete next[h.id]
+      cs.equippedRelics=next
     }
-    for (const k of Object.keys(cs.equippedRelics)) {
-      if (cs.equippedRelics[k] === relic.id) delete cs.equippedRelics[k]
-    }
-    cs.equippedRelics[h.id] = relic.id
     return { ok: true, relic }
   }
 
@@ -1340,22 +1371,33 @@
     return equipRelic(st, cs, heroId, null)
   }
 
+  function relationship(st, cs, id, kind, seen=false) {
+    const bond=heroBond(st,cs,id)
+    const owned=kind==='story'||allOwnedIds(st,cs).includes(id)
+    const decision=stars('bond',{kind,owned,bond,gifts:cs.gifts,seen})
+    if(decision) return decision
+    const active=owned&&!seen&&(kind!=='gift'||cs.gifts>0)
+    const [xp,delta,cost]=active?({gift:[35,5,1],date:[60,4,0],story:[50,4,0],touch:[0,1,0],bonus:[15,2,0]})[kind]:[0,0,0]
+    return {xp,bond:delta,cost,art:bond+delta>=10||kind==='story',video:bond+delta>=20}
+  }
+
   function giftIncense(st, cs, heroId) {
     const h = heroById(heroId)
     if (!h) return { ok: false, reason: '未找到该角色' }
     if ((cs.gifts || 0) < 1) return { ok: false, reason: '催情绯香不足，通关任意主线讨伐即可掉落！' }
     if (!allOwnedIds(st, cs).includes(h.id)) return { ok: false, reason: '请先在召唤或关卡中结契该伙伴' }
-    cs.gifts--
-    addHeroProgress(st, cs, h.id, 35, 5)
+    const gain=relationship(st,cs,h.id,'gift')
+    cs.gifts-=gain.cost
+    addHeroProgress(st, cs, h.id, gain.xp, gain.bond)
     const bond = heroBond(st, cs, h.id)
     let newlyUnlockedArt = null
-    if (bond >= 10 && h.stripArt && !cs.outfits.includes(h.stripArt)) {
+    if (gain.art && h.stripArt && !cs.outfits.includes(h.stripArt)) {
       cs.outfits.push(h.stripArt)
       newlyUnlockedArt = h.stripArt
     }
     const vStage = videoStageForHero(h.id)
     let newlyUnlockedVideo = null
-    if (bond >= 20 && vStage?.unlockVideo && !cs.videos.includes(vStage.unlockVideo.key)) {
+    if (gain.video && vStage?.unlockVideo && !cs.videos.includes(vStage.unlockVideo.key)) {
       cs.videos.push(vStage.unlockVideo.key)
       newlyUnlockedVideo = vStage.unlockVideo
     }
@@ -1373,15 +1415,13 @@
     if (!cs.completedTrysts.includes(h.id)) {
       cs.completedTrysts.push(h.id)
       firstClear = true
-      if (allOwnedIds(st, cs).includes(h.id)) {
-        addHeroProgress(st, cs, h.id, 60, 4)
-      }
-      const nowBond = heroBond(st, cs, h.id)
-      if (nowBond >= 10 && h.stripArt && !cs.outfits.includes(h.stripArt)) {
+      const gain=relationship(st,cs,h.id,'date')
+      addHeroProgress(st, cs, h.id, gain.xp, gain.bond)
+      if (gain.art && h.stripArt && !cs.outfits.includes(h.stripArt)) {
         cs.outfits.push(h.stripArt)
       }
       const vStage = videoStageForHero(h.id)
-      if (nowBond >= 20 && vStage?.unlockVideo && !cs.videos.includes(vStage.unlockVideo.key)) {
+      if (gain.video && vStage?.unlockVideo && !cs.videos.includes(vStage.unlockVideo.key)) {
         cs.videos.push(vStage.unlockVideo.key)
       }
       syncUnlockedRelics(st, cs)
@@ -1835,38 +1875,34 @@
 
   function normalizeSquad(st, cs) {
     const owned = allOwnedIds(st, cs)
-    const clean = []
-    for (const id of cs.squad || []) {
-      if (owned.includes(id) && !clean.includes(id)) clean.push(id)
-    }
-    // 新手首战（已选初始宝贝且尚未通关 1-1）：保持 1v1 单人教学出战，不塞满 3 人；抽卡获得新伙伴后自动扩充至最多 3 人
-    const maxSlots = cs?.starterId > 0 && !cs?.reviewUnlocked && (cs?.cleared?.length || 0) === 0 ? 1 : 3
-    for (const id of owned) {
-      if (clean.length >= maxSlots) break
-      if (!clean.includes(id)) clean.push(id)
-    }
-    cs.squad = clean.slice(0, maxSlots)
+    const slots = cs.starterId>0 && !cs.reviewUnlocked && !cs.cleared.length ? 1 : 3
+    cs.squad = stars('squad',{owned,squad:cs.squad,slots}) ??
+      [...new Set([...cs.squad,...owned])].filter(id=>owned.includes(id)).slice(0,slots)
     return cs.squad
   }
 
-  function autoBestSquad(st, cs) {
-    const owned = allOwnedIds(st, cs).map((id) => {
-      const h = heroById(id)
-      const stats = levelStats(h, heroLevel(st, cs, id))
-      return { h, power: stats.power + (h.rank === 'UR' ? 350 : h.rank === 'SSR' ? 160 : 0) }
-    })
-    owned.sort((a, b) => b.power - a.power)
-    const sustain = owned.find((x) => x.h.role === '治愈' || x.h.role === '守护')
-    const breaker = owned.find((x) => x.h.role === '破盾' && x.h.id !== sustain?.h.id)
-    const picked = []
-    if (owned[0]) picked.push(owned[0].h.id)
-    if (breaker && !picked.includes(breaker.h.id)) picked.push(breaker.h.id)
-    if (sustain && !picked.includes(sustain.h.id)) picked.push(sustain.h.id)
-    for (const item of owned) {
-      if (picked.length >= 3) break
-      if (!picked.includes(item.h.id)) picked.push(item.h.id)
+  function formation(rows, weak) {
+    const weight=Math.max(...rows.map(x=>x.power),1)*0.29
+    const answer=stars('formation',{rows,weak,weight})
+    if(answer) return answer
+    if(rows.length<=3) return rows.map(r=>r.id)
+    let best=[],score=-1
+    for(let a=0;a<rows.length-2;a++) for(let b=a+1;b<rows.length-1;b++) for(let c=b+1;c<rows.length;c++){
+      const team=[rows[a],rows[b],rows[c]]
+      const total=team.reduce((n,r)=>n+r.power+(weak.includes(r.element)?weight:0),0)
+        +weight*(1.8*team.some(r=>r.sustain)+1.4*team.some(r=>r.breaker)+0.4*new Set(team.map(r=>r.element)).size)
+      if(total>score){score=total;best=team.map(r=>r.id)}
     }
-    cs.squad = picked.slice(0, 3)
+    return best
+  }
+  function autoBestSquad(st,cs,target=STAGES.find(s=>!cs.cleared.includes(s.id))||STAGES.at(-1)) {
+    const rows=allOwnedIds(st,cs).map(id=>{
+      const h=heroById(id)
+      return {id,element:h.element,power:levelStats(h,heroLevel(st,cs,id)).power,
+        sustain:h.role==='治愈'||h.role==='守护',breaker:h.role==='破盾'}
+    })
+    cs.squad=formation(rows,target.weak||[])
+    normalizeSquad(st,cs)
 
     // 自动按职能智能佩戴最强 3 件已解锁闺房情趣信物
     const avail = [...unlockedRelics(st, cs)].sort((a, b) => b.power - a.power)
@@ -1886,32 +1922,50 @@
   }
 
   // 20 人五属性扩充抽卡（严格不触碰 st.pool.copies 保证 Archive.pack 100% 兼容！）
+  function nextOdds(st,cs) {
+    const owned=allOwnedIds(st,cs), {noUR,srStreak}=cs
+    const base=stars('odds',{rules:RATES,noUR,srStreak})
+    const ur=noUR>=RATES.urLimit-1 ? 100 : RATES.ur
+    const ssr=ur===100 ? 0 : srStreak>=RATES.highLimit-1 ? 100-ur : RATES.ssr
+    const ranks=base ?? {UR:ur,SSR:ssr,SR:100-ur-ssr}
+    const heroes=[]
+    for(const [rank,ids] of Object.entries(POOLS)) {
+      const unseen=ids.filter(id=>!owned.includes(id))
+      const bias=unseen.length ? RATES.newBias : 0
+      for(const id of ids){
+        const weight=(1-bias)/ids.length + (unseen.includes(id) ? bias/unseen.length : 0)
+        heroes.push({rank,id,chance:ranks[rank]*weight})
+      }
+    }
+    return {ranks,heroes}
+  }
   function summonExpanded(st, cs, count, rng = Math.random, trial = false) {
     if (!Number.isInteger(count) || count < 1) return []
     if (!trial && (st.pool.tickets || 0) < count) return []
-    const poolUR = [4, 9, 10, 11]
-    const poolSSR = [1, 2, 3, 12, 13, 14, 15, 16]
-    const poolSR = [5, 6, 7, 8, 17, 18, 19, 20]
-    const results = []
-    for (let i = 0; i < count; i++) {
-      let rank = 'SR'
-      const noUR = trial ? i % 20 : cs.noUR
-      const srStreak = trial ? i % 10 : cs.srStreak
-      const r = rng() * 100
-      const earlyCap = !trial && cs?.starterId > 0 && !cs?.reviewUnlocked && (cs?.cleared?.length || 0) <= 1 && cs.draws < 3 && noUR < 19
-      if (!earlyCap && (noUR >= 19 || r < 6)) rank = 'UR'
-      else if (srStreak >= 9 || r < (earlyCap ? 26 : 38)) rank = 'SSR'
-      const bucket = rank === 'UR' ? poolUR : rank === 'SSR' ? poolSSR : poolSR
-      const ownedNow = allOwnedIds(st, cs)
-      const unowned = bucket.filter((id) => !ownedNow.includes(id))
-      const pickPool = unowned.length && rng() < 0.75 ? unowned : bucket
-      const id = pickPool[Math.floor(rng() * pickPool.length)]
-      const isNew = !ownedNow.includes(id)
+    const results=[]
+    const owned = allOwnedIds(st,cs)
+    // Trial is an isolated fork of the current streaks, including duplicates within a ten-pull.
+    let {noUR,srStreak}=cs
+    for(let i=0;i<count;i++){
+      const roll=rng(), prefer=rng(), pick=rng()
+      let result=stars('draw',{rules:RATES,pools:POOLS,owned,noUR,srStreak,roll,prefer,pick})
+      if(!result) {
+        const rank = noUR>=RATES.urLimit-1 || roll*100<RATES.ur ? 'UR' :
+          srStreak>=RATES.highLimit-1 || roll*100<RATES.ur+RATES.ssr ? 'SSR':'SR'
+        const bucket=POOLS[rank], unseen=bucket.filter(id=>!owned.includes(id))
+        const pool=unseen.length&&prefer<RATES.newBias?unseen:bucket
+        const id=pool[Math.min(pool.length-1,Math.floor(pick*pool.length))]
+        result={id,isNew:!owned.includes(id),noUR:rank==='UR'?0:noUR+1,srStreak:rank==='SR'?srStreak+1:0}
+      }
+      const {id,isNew}=result
+      if(isNew) owned.push(id)
+      noUR=result.noUR
+      srStreak=result.srStreak
       if (!trial) {
         st.pool.tickets--
         cs.draws++
-        cs.noUR = rank === 'UR' ? 0 : cs.noUR + 1
-        cs.srStreak = rank === 'SR' ? cs.srStreak + 1 : 0
+        cs.noUR=noUR
+        cs.srStreak=srStreak
         cs.crusadeRoster ||= []
         const alreadyInRoster = cs.crusadeRoster.includes(id)
         if (!alreadyInRoster) cs.crusadeRoster.push(id)
@@ -2175,6 +2229,12 @@
     return { list, weakBonus, atkBonus, hpBonus, regenPct, chainDualBonus }
   }
 
+  // Commands carry no DOM references, RNG, audio or mutable game state.
+  // Keep the pure fallbacks available when WebGL or the WASM runtime is unavailable.
+  function raidRule(name, data, fallback) {
+    return globalThis.StarportRules?.('raid.' + name, data) ?? fallback(data)
+  }
+
   function allyEffSpd(a) {
     const mult = 1 + (a.spdBuff > 0 ? 0.18 : 0) - (a.entangled > 0 ? 0.12 : 0)
     return Math.max(60, Math.round(a.spd * mult))
@@ -2183,17 +2243,19 @@
   // 选出下一个行动女伴：第 1 回合严格遵循玩家编队战术顺位（领队挂印 -> 2号位连携），第 2 回合起按实时有效速度（allyEffSpd）抢先出手！
   function pickNextAllyIndex(b, forNewRound = false) {
     if (!b || !Array.isArray(b.allies)) return -1
-    const candidates = b.allies
-      .map((a, idx) => ({ a, idx, spd: allyEffSpd(a) }))
-      .filter((x) => x.a.alive && !x.a.acted)
-    if (!candidates.length) return -1
-    const roundNum = forNewRound ? b.round : b.round || 1
-    if (roundNum <= 1 && !forNewRound) {
-      const afterCur = candidates.find((x) => x.idx > b.activeIdx)
-      return afterCur ? afterCur.idx : candidates[0].idx
-    }
-    candidates.sort((x, y) => y.spd - x.spd || x.idx - y.idx)
-    return candidates[0].idx
+    return raidRule('turn', {
+      first: (b.round || 1) <= 1 && !forNewRound,
+      active: b.activeIdx,
+      speeds: b.allies.map(a => a.alive && !a.acted ? allyEffSpd(a) : 0)
+    }, ({first, active, speeds}) => {
+      let pick = -1
+      for (let i = 0; i < speeds.length; i++) {
+        if (!speeds[i]) continue
+        if (first && i > active) return i
+        if (pick < 0 || (!first && speeds[i] > speeds[pick])) pick = i
+      }
+      return pick
+    })
   }
 
   // 动态头像环速度行动队列（与真实出手逻辑 100% 同步：首回合反映编队顺位，次轮起实时反映速度增益、金铃秘饰与催情减速）
@@ -2254,19 +2316,17 @@
   }
 
   function nextEnemyIntent(e, affixKey = 'standard') {
-    const usesSeduce = e.trait?.key === 'aphro' || e.trait?.key === 'queen'
-    const seq =
-      affixKey === 'lust_mark' && usesSeduce
-        ? [1, 3, 2, 3]
-        : usesSeduce
-          ? e.enraged
-            ? [2, 1, 3, 2]
-            : [1, 3, 0, 2]
-          : e.trait?.key === 'fury' || e.enraged
-            ? [2, 0, 2, 1]
-            : [0, 1, 2]
-    e.seqPos = ((e.seqPos ?? 0) + 1) % seq.length
-    e.intentIdx = seq[e.seqPos]
+    const result = raidRule('intent', {
+      trait: e.trait?.key || '', enraged: !!e.enraged, affix: affixKey, pos: e.seqPos || 0,
+    }, ({trait, enraged, affix, pos}) => {
+      const caster = trait === 'aphro' || trait === 'queen'
+      const seq = caster ? (affix === 'lust_mark' ? [1,3,2,3] : enraged ? [2,1,3,2] : [1,3,0,2])
+        : (trait === 'fury' || enraged ? [2,0,2,1] : [0,1,2])
+      const next = (pos + 1) % seq.length
+      return {next, index: seq[next]}
+    })
+    e.seqPos = result.next
+    e.intentIdx = result.index
     e.intent = ENEMY_INTENTS[e.intentIdx] || ENEMY_INTENTS[0]
   }
 
@@ -2370,50 +2430,38 @@
     const targets = candidateEnemies.map(({ e, i }) => {
       const isMain = e === primaryRef
       const reaction = canDetonate && e.elemMark && e.elemMark !== h.element ? resolveElemReaction(e.elemMark, h.element) : null
-      const rxnExtraShred = reaction?.extraShred || 0
       const hitWeak = e.weak.includes(h.element)
       const isChargingHeavy = !e.broken && e.intent?.key === 'heavy'
       const coreChargeShred = aim === 'core' && isChargingHeavy ? 1 : 0
 
       let extraBreak = 0
-      let ignoreWeak = false
       if (actionKey === 'basic') {
         if (usedOverdrive && isMain) {
           extraBreak = 1 + relicBreakAdd
-          ignoreWeak = true
         }
       } else if (actionKey === 'skill') {
         if (h.skill.kind === 'aoe') {
           extraBreak = (hitWeak ? 1 : 0) + relicBreakAdd + (usedOverdrive ? 1 : 0)
-          ignoreWeak = usedOverdrive || relicBreakAdd > 0
         } else if (isMain) {
           extraBreak = (h.skill.kind === 'break' ? 2 : hitWeak ? 1 : 0) + relicBreakAdd + (usedOverdrive ? 1 : 0)
-          ignoreWeak = h.skill.kind === 'break' || relicBreakAdd > 0 || usedOverdrive
         } else if (usedOverdrive) {
           extraBreak = 1
         }
       } else if (actionKey === 'ult') {
         const mainBrk = h.ult.kind === 'healAttack' || h.ult.kind === 'shieldAttack' ? 2 : h.rank === 'UR' ? 3 : 2
         extraBreak = (isMain || h.ult.kind === 'aoe' ? mainBrk : 1) + relicBreakAdd
-        ignoreWeak = true
       } else if (actionKey === 'dualUlt') {
         extraBreak = 4 + relicBreakAdd
-        ignoreWeak = true
       }
 
-      const isWeak = ignoreWeak || hitWeak || coreChargeShred > 0 || rxnExtraShred > 0
-      const rawShred =
-        !e.broken && (isWeak || extraBreak > 0 || rxnExtraShred > 0)
-          ? (hitWeak ? 1 : 0) + extraBreak + coreChargeShred + rxnExtraShred
-          : 0
-      const shred = !e.broken ? Math.min(e.toughness, rawShred) : 0
-      const willBreak = !e.broken && e.toughness > 0 && rawShred >= e.toughness
+      const {actualShred: shred, brokeNow: willBreak, resistance} = raidBreak(b, e, hitWeak, reaction, extraBreak, coreChargeShred)
       const willInterrupt = willBreak && (e.intent?.key === 'heavy' || e.intent?.key === 'seduce')
       const guardedByCover = hasActiveVanguardCover(b, e) && !(reaction && reaction.ignoreCover)
       return {
         enemyIdx: i,
         isMain,
         shred,
+        resistance,
         willBreak,
         willInterrupt,
         hitWeak,
@@ -2429,6 +2477,7 @@
     if (targets.some((t) => t.willInterrupt)) tags.push({ text: '⚡打断蓄力!', tone: 'break' })
     else if (targets.some((t) => t.willBreak)) tags.push({ text: '💥一击破防!', tone: 'break' })
     if (rxnT?.reaction) tags.push({ text: `✦${rxnT.reaction.name}`, tone: 'rxn' })
+    if (mainT?.resistance && !mainT.willBreak) tags.push({text:'压制−' + mainT.resistance + '%', tone:'warn'})
     if (tags.length < 2 && mainT) {
       if (mainT.shred > 0 && !mainT.willBreak) tags.push({ text: `削盾-${mainT.shred}◆`, tone: 'shred' })
       else if (actionKey === 'basic' && !usedOverdrive && mainT.primeElem) {
@@ -2451,8 +2500,11 @@
   // 五属性元素印记与异色战技/燃魂/奥义引爆【合欢元素反应】（覆盖全部 10 种双属性异色组合）
   function resolveElemReaction(markElem, hitElem) {
     if (!markElem || !hitElem || markElem === hitElem) return null
-    const pair = [markElem, hitElem].sort().join('+')
-    if (pair === '火+风') {
+    const pair = raidRule('reaction',{mark:markElem,hit:hitElem},({mark,hit})=>{
+      const elements=[mark,hit].sort().join('+')
+      return ({'火+风':'firestorm','水+火':'vaporize','光+火':'radiance','光+水':'aurora','光+风':'aurora','光+月':'eclipse'})[elements] || 'corrosion'
+    })
+    if (pair === 'firestorm') {
       return {
         key: 'firestorm',
         name: '烈风焚城',
@@ -2463,7 +2515,7 @@
         desc: '伤害 +24%，掀起火龙卷对其他敌军溅射 45% 攻击伤害',
       }
     }
-    if (pair === '水+火') {
+    if (pair === 'vaporize') {
       return {
         key: 'vaporize',
         name: '绯雾蒸腾',
@@ -2475,7 +2527,7 @@
         desc: '蒸发爆发伤害 +35%，附加 2 回合【破绽】并震落绯欲魂珠',
       }
     }
-    if (pair === '光+火') {
+    if (pair === 'radiance') {
       return {
         key: 'radiance',
         name: '炽阳圣裁',
@@ -2486,7 +2538,7 @@
         desc: '圣焰贯顶伤害 +28%，无视弱点额外击碎 1 层护盾',
       }
     }
-    if (pair === '光+水' || pair === '光+风') {
+    if (pair === 'aurora') {
       return {
         key: 'aurora',
         name: '圣泉极光',
@@ -2498,7 +2550,7 @@
         desc: '伤害 +20%，折射极光为最低血量女伴恢复 14% 生命与 10% 圣盾',
       }
     }
-    if (pair === '光+月') {
+    if (pair === 'eclipse') {
       return {
         key: 'eclipse',
         name: '破戒极昼',
@@ -2566,21 +2618,25 @@
     // 动态战力同步 & 炼狱死斗压制：确保高等级/全满配队伍重打任意关卡或深渊试炼均拥有饱满多回合策略博弈，杜绝一击秒杀
     const avgLv = Math.max(1, Math.round(allies.reduce((s, a) => s + a.lv, 0) / Math.max(1, allies.length)))
     const recLv = Math.max(1, stage.recLv || 1)
-    let effLv = recLv
-    if (stage.isAbyssTrial) {
-      effLv = Math.max(recLv, avgLv + Math.min(12, (abyssClears || 0) * 2) + (hardMode ? 3 : 0))
-    } else if (hardMode) {
-      effLv = Math.max(recLv + 2, avgLv + 2)
-    } else if (avgLv > recLv + 1) {
-      effLv = recLv + Math.round((avgLv - recLv) * 0.94)
-    }
-    const relicSyncCnt = !stage.isAbyssTrial && avgLv > recLv + 2 ? allies.filter((a) => a.relic).length : 0
-    const relicSyncScale = 1 + relicSyncCnt * 0.06
-    const hpScale = ((1 + (effLv - 1) * 0.145) / (1 + (recLv - 1) * 0.145)) * (hardMode ? 1.24 : 1.0) * relicSyncScale
-    const atkScale = ((1 + (effLv - 1) * 0.135) / (1 + (recLv - 1) * 0.135)) * (hardMode ? 1.16 : 1.0) * relicSyncScale
-    const scaledStageHp = Math.round(stage.hp * hpScale)
-    const scaledStageAtk = Math.round(stage.atk * atkScale)
-    const toughBonus = hardMode ? 1 : effLv >= recLv + 8 ? 1 : 0
+    const {scaledStageHp, scaledStageAtk, toughBonus, effLv} = raidRule('scale', {
+      avgLv, recLv, abyss: !!stage.isAbyssTrial, clears: abyssClears || 0,
+      hard: !!hardMode, relics: allies.filter(a => a.relic).length, chapter: stage.chapter || 1,
+      hp: stage.hp, atk: stage.atk
+    }, d => {
+      const lv = d.abyss ? Math.max(d.recLv, d.avgLv + Math.min(12, d.clears * 2) + (d.hard ? 3 : 0))
+        : d.hard ? Math.max(d.recLv + 2, d.avgLv + 2)
+        : d.avgLv > d.recLv + 1 ? d.recLv + Math.round((d.avgLv - d.recLv) * 0.94) : d.recLv
+      const scale = k => (1 + (lv - 1) * k) / (1 + (d.recLv - 1) * k)
+        * (1 + (!d.abyss && d.avgLv > d.recLv + 2 ? d.relics * 0.06 : 0))
+      // Chapters 2–4 reward breaking a shield before the telegraphed attack.
+      const depth = Math.max(0, Math.min(3, d.chapter - 1))
+      return {
+        effLv:lv,
+        scaledStageHp: Math.round(d.hp * scale(0.145) * (d.hard ? 1.24 : 1) * (1 + depth * 0.09)),
+        scaledStageAtk: Math.round(d.atk * scale(0.135) * (d.hard ? 1.16 : 1) * (1 + depth * 0.15)),
+        toughBonus: d.hard || lv >= d.recLv + 8 ? 1 : 0
+      }
+    })
     const baseTough = stage.toughness + toughBonus
 
     const bossHero = stage.bossHeroId ? heroById(stage.bossHeroId) : null
@@ -2933,26 +2989,21 @@
 
   function applyEnemyHpLoss(b, e, rawDmg) {
     if (!e || e.hp <= 0 || rawDmg <= 0) return { dealt: 0, awakened: false }
-    let rem = rawDmg
-    if ((e.foeShield || 0) > 0) {
-      const abs = Math.min(e.foeShield, rem)
-      e.foeShield -= abs
-      rem -= abs
-      if (e.foeShield === 0 && !e.broken && e.toughness > 0) {
-        e.toughness = Math.max(0, e.toughness - 1)
-      }
-    }
-    const isPhaseBoss = !!(b?.stage?.isBoss && e.slot === 'leader' && !e.enraged)
-    const gateHp = isPhaseBoss ? Math.max(1, Math.round(e.maxHp * 0.42)) : 0
-    let awakened = false
-    if (isPhaseBoss && e.hp - rem <= gateHp) {
-      const dealt = Math.max(0, e.hp - gateHp) + (rawDmg - rem)
-      e.hp = gateHp
-      awakened = triggerBossPhase2(b, e)
-      return { dealt: Math.max(1, dealt), awakened }
-    }
-    e.hp = Math.max(0, e.hp - rem)
-    return { dealt: rawDmg, awakened }
+    const result = raidRule('damage', {
+      shield: e.foeShield || 0, hp: e.hp, maxHp: e.maxHp, raw: rawDmg,
+      gate: !!(b?.stage?.isBoss && e.slot === 'leader' && !e.enraged)
+    }, d => {
+      const absorbed = Math.min(d.shield, d.raw)
+      const gate = d.gate ? Math.max(1, Math.round(d.maxHp * 0.42)) : 0
+      const remaining = d.hp - (d.raw - absorbed)
+      const awaken = d.gate && remaining <= gate
+      const hp = Math.max(gate, remaining)
+      return {hp, shield: d.shield - absorbed, awaken, dealt: Math.max(1, d.hp - hp + absorbed)}
+    })
+    if (e.foeShield > 0 && result.shield === 0 && !e.broken && e.toughness > 1) e.toughness--
+    e.foeShield = result.shield
+    e.hp = result.hp
+    return {dealt: result.dealt, awakened: result.awaken && triggerBossPhase2(b, e)}
   }
 
   function triggerSisterChain(b, actor, brokenEnemy) {
@@ -2986,7 +3037,20 @@
     return chain
   }
 
-  function dealEnemyDamage(b, actor, rawMult, extraBreak = 0, ignoreWeak = false, explicitEnemy = null, isUlt = false, isAoe = false, canDetonateReaction = false) {
+  // Resolves the same shield/wall projection for tooltips and actual hits.
+  function raidBreak(b, e, weak, reaction, extra, core) {
+    return raidRule('break', {
+      tough: e.toughness, broken: !!e.broken, weak, reaction: !!reaction,
+      extra: extra + (reaction?.extraShred || 0) + core, chapter: b.stage.chapter || 1
+    }, d => {
+      const actualShred = d.broken ? 0 : Math.min(d.tough, d.extra + Number(d.weak))
+      const brokeNow = actualShred > 0 && d.tough === actualShred
+      const guarded = !d.broken && d.tough > 0 && !brokeNow && !d.reaction && !d.weak
+      return {actualShred, brokeNow, resistance: guarded ? Math.min(3, Math.max(0, d.chapter-1)) * 15 : 0}
+    })
+  }
+
+  function dealEnemyDamage(b, actor, rawMult, extraBreak = 0, explicitEnemy = null, isUlt = false, isAoe = false, canDetonateReaction = false) {
     syncTarget(b)
     const e = explicitEnemy || b.enemy
     if (!e || e.hp <= 0) return { dmg: 0, brokeNow: false, crit: false, chain: null, drained: 0, reaction: null }
@@ -2996,56 +3060,36 @@
     const rxn = canDetonateReaction && priorMark && priorMark !== actor.hero.element ? resolveElemReaction(priorMark, actor.hero.element) : null
     if (rxn) e.elemMark = null
     const afKey = b.abyssAffix?.key || 'standard'
-    const rxnMult = rxn ? rxn.mult * (afKey === 'elem_spring' ? 1.55 : 1.0) : 1.0
-    const rxnExtraShred = rxn?.extraShred || 0
     const isChargingHeavy = !e.broken && e.intent?.key === 'heavy'
     const hitWeakElem = e.weak.includes(actor.hero.element)
     const coreChargeShred = aim === 'core' && isChargingHeavy ? 1 : 0
-    const isWeak = ignoreWeak || hitWeakElem || coreChargeShred > 0 || rxnExtraShred > 0
-    const atkVal = actor.atk * (1 + (actor.atkBuff > 0 ? 0.22 : 0))
-    const weakMult = hitWeakElem ? 1.35 + (b.resonance?.weakBonus || 0) : 1.0
-    // 未破防魔障减伤（普通敌军减伤 32%，重铠铁壁减伤 46%，元素春潮词缀额外加厚 14%），破盾后瓦解为 1.55×~1.82× 崩解高易伤！
-    const armorWall = !e.broken && e.toughness > 0 ? (e.trait?.key === 'armor' ? 0.54 : 0.68) * (afKey === 'elem_spring' ? 0.86 : 1.0) : 1.0
-    const breakMult = e.broken ? (e.trait?.key === 'armor' ? 1.82 : e.stripped ? 1.65 : 1.55) : 1.0
-    // 四大职能专精：强袭【绝顶处决】（破防/残血+22%），破盾【破甲追风】（对未破防魔障穿透+18%）
-    const roleMult =
-      actor.hero.role === '强袭' && (e.broken || e.hp / e.maxHp <= 0.5)
-        ? 1.22
-        : actor.hero.role === '破盾' && !e.broken && e.toughness > 0
-          ? 1.18
-          : 1.0
-    // 前排未破防护卫替后排首领分担掩护（单体减伤 36%，群攻减伤 15%，【破戒极昼】反应可无视掩护）
-    const guardedByVanguard = hasActiveVanguardCover(b, e) && !(rxn && rxn.ignoreCover)
-    const coverMult = guardedByVanguard ? (isAoe ? 0.85 : 0.64) : 1.0
-    const vulnMult = e.vuln > 0 ? 1.25 : 1.0
-    const comboBonus = (b.combo || 0) >= 2 ? 1 + Math.min(0.4, ((b.combo || 0) - 1) * 0.05) : 1.0
-    const relicWeakMult = (hitWeakElem || e.vuln > 0) && rs.weakBonus ? 1 + rs.weakBonus : 1.0
-    const relicUltMult = isUlt && rs.ultBonus ? 1 + rs.ultBonus : 1.0
-    // 速度实战收益【⚡疾风破阵】（有效速度 >=122 伤害+12%，>=134 伤害+20%）+ 战损爆衣【👗羞耻觉醒】（褪衣态战技+15% / 奥义+18%）
+    const atkVal = actor.atk * (actor.atkBuff > 0 ? 1.22 : 1)
+    const guardedByVanguard = hasActiveVanguardCover(b, e) && !rxn?.ignoreCover
     const effSpd = allyEffSpd(actor)
-    const swiftMult = effSpd >= 134 ? 1.2 : effSpd >= 122 ? 1.12 : 1.0
-    const shameAwakenMult = actor.damaged && canDetonateReaction ? (isUlt ? 1.18 : 1.15) : 1.0
-    let dmg = Math.max(
-      1,
-      Math.round(atkVal * rawMult * weakMult * armorWall * breakMult * roleMult * rxnMult * coverMult * vulnMult * comboBonus * relicWeakMult * relicUltMult * swiftMult * shameAwakenMult),
-    )
-
-    let brokeNow = false
-    let actualShred = 0
-    if (!e.broken && (isWeak || extraBreak > 0 || rxnExtraShred > 0)) {
-      const shred = (hitWeakElem ? 1 : 0) + extraBreak + coreChargeShred + rxnExtraShred
-      if (shred > 0) {
-        const beforeT = e.toughness
-        e.toughness = Math.max(0, e.toughness - shred)
-        actualShred = Math.max(0, beforeT - e.toughness)
-        if (e.toughness === 0) {
-          e.broken = true
-          brokeNow = true
-          const coreBreakMult = (aim === 'core' && isChargingHeavy ? 1.25 : 0.98) * (afKey === 'bare_vow' ? 1.25 : 1.0)
-          dmg += Math.round(actor.atk * coreBreakMult)
-        }
-      }
-    }
+    const {actualShred, brokeNow, resistance} = raidBreak(b, e, hitWeakElem, rxn, extraBreak, coreChargeShred)
+    let dmg = raidRule('hit', {
+      atk: actor.atk, buff: actor.atkBuff > 0, mult: rawMult, weak: hitWeakElem, bonus: b.resonance?.weakBonus || 0,
+      armor: e.trait?.key === 'armor', broken: !!e.broken, tough: e.toughness, exposed: !!e.stripped,
+      finish: e.hp / e.maxHp <= 0.5, role: actor.hero.role, reaction: rxn?.mult || 0, affix: afKey,
+      covered: guardedByVanguard, aoe: !!isAoe, vuln: e.vuln > 0, combo: b.combo || 0,
+      relic: rs.weakBonus || 0, ultimate: !!isUlt, ultBonus: rs.ultBonus || 0, speed: effSpd,
+      awaken: !!(actor.damaged && canDetonateReaction), brokeNow, core: !!coreChargeShred, resistance
+    }, d => {
+      const protectedFoe = !d.broken && d.tough > 0
+      const wall = protectedFoe ? (d.armor ? 0.54 : 0.68) * (d.affix === 'elem_spring' ? 0.86 : 1) : 1
+      const collapse = d.broken ? (d.armor ? 1.82 : d.exposed ? 1.65 : 1.55) : 1
+      const role = d.role === '强袭' && (d.broken || d.finish) ? 1.22 : d.role === '破盾' && protectedFoe ? 1.18 : 1
+      const reaction = d.reaction ? d.reaction * (d.affix === 'elem_spring' ? 1.55 : 1) : 1
+      const combo = d.combo >= 2 ? 1 + Math.min(0.4, (d.combo - 1) * 0.05) : 1
+      const total = d.atk * (d.buff ? 1.22 : 1) * d.mult * (d.weak ? 1.35 + d.bonus : 1) * wall * collapse * role
+        * reaction * (d.covered ? (d.aoe ? 0.85 : 0.64) : 1) * (d.vuln ? 1.25 : 1) * combo
+        * (d.weak || d.vuln ? 1 + d.relic : 1) * (d.ultimate ? 1 + d.ultBonus : 1)
+        * (d.speed >= 134 ? 1.2 : d.speed >= 122 ? 1.12 : 1)
+        * (d.awaken ? (d.ultimate ? 1.18 : 1.15) : 1) * (1 - d.resistance / 100)
+      return Math.max(1, Math.round(total)) + (d.brokeNow ? Math.round(d.atk * (d.core ? 1.25 : 0.98) * (d.affix === 'bare_vow' ? 1.25 : 1)) : 0)
+    })
+    e.toughness -= actualShred
+    if (brokeNow) e.broken = true
     const lossRes = applyEnemyHpLoss(b, e, dmg)
     dmg = lossRes.dealt
     if (actor.stats) {
@@ -3223,28 +3267,34 @@
           const isEnragedHeavy = e.enraged && intent.key === 'heavy'
           const hasGuardian = living.some((a) => a.hero.role === '守护')
           const anyShieldedAlly = living.some((a) => a.shield > 0)
-          const primaryTarget = [...living].sort((x, y) => (y.hero.role === '守护' ? 1 : 0) - (x.hero.role === '守护' ? 1 : 0) || y.hp - x.hp)[0]
+          const primaryTarget = living[raidRule('target', {
+            hunt: b.stage.chapter >= 2,
+            units: living.map(a => ({guard: a.hero.role === '守护', hp:a.hp, effective:a.hp + (a.shield || 0)}))
+          }, d => d.units.reduce((best, u, i) => {
+            const old = d.units[best]
+            if (u.guard !== old.guard) return u.guard ? i : best
+            return (d.hunt && !u.guard ? u.effective < old.effective : u.hp > old.hp) ? i : best
+          }, 0))]
           const targets = intent.aoe || isEnragedHeavy ? living : [primaryTarget]
-          const weakenScale = (e.weakened || 0) > 0 ? (intent.aoe ? 0.6 : 0.7) : 1.0
-          const guardianAoeScale = targets.length > 1 && hasGuardian && anyShieldedAlly ? 0.82 : 1.0
           let totalHit = 0
           let seduceDrainCount = 0
           let seduceHealTotal = 0
           for (const t of targets) {
-            const splashScale = isEnragedHeavy && t !== primaryTarget ? 0.55 : 1.0
-            const hadEntangle = (t.entangled || 0) > 0
             const hadShieldBefore = t.shield > 0
-            const isSeduceDetonate = !opts.parried && intent.key === 'seduce' && hadEntangle
-            // 陷入催情缠绕承受伤害 +15%（魅惑榨取引爆 1.42×）；处于【👗褪衣羞耻觉醒】的女伴衣衫不整承受伤害 +12%（换取高绯欲与战技奥义爆发！）
-            const entangleExtra = afKey === 'lust_mark' ? 0.15 : 0
-            const entangleVuln = isSeduceDetonate ? 1.42 + entangleExtra : hadEntangle && !opts.parried ? 1.15 + entangleExtra : 1.0
-            const stripVuln = t.damaged && !opts.parried ? 1.12 : 1.0
-            let incoming = Math.max(12, Math.round(e.atk * intent.mult * splashScale * weakenScale * guardianAoeScale * entangleVuln * stripVuln * dmgScale))
-            if (t.shield > 0) {
-              const absorbed = Math.min(t.shield, incoming)
-              t.shield -= absorbed
-              incoming -= absorbed
-            }
+            const {incoming, shield, detonate: isSeduceDetonate} = raidRule('counter', {
+              atk:e.atk, intent:intent.key, mult:intent.mult, aoe:intent.aoe, splash:isEnragedHeavy && t !== primaryTarget,
+              weakened:e.weakened > 0, aegis: targets.length > 1 && hasGuardian && anyShieldedAlly,
+              mark:afKey === 'lust_mark', scale:dmgScale, parry:!!opts.parried, entangled:t.entangled > 0,
+              damaged:!!t.damaged, shield:t.shield || 0
+            }, d => {
+              const detonate = !d.parry && d.entangled && d.intent === 'seduce'
+              const status = d.entangled && !d.parry ? (detonate ? 1.42 : 1.15) + (d.mark ? 0.15 : 0) : 1
+              const amount = Math.max(12, Math.round(d.atk * d.mult * (d.splash ? 0.55 : 1)
+                * (d.weakened ? d.aoe ? 0.6 : 0.7 : 1) * (d.aegis ? 0.82 : 1) * status
+                * (d.damaged && !d.parry ? 1.12 : 1) * d.scale))
+              return {detonate, incoming:Math.max(0,amount-d.shield), shield:Math.max(0,d.shield-amount)}
+            })
+            t.shield = shield
             if (t.hero.role === '守护' && hadShieldBefore && !opts.parried && e.hp > 1) {
               const thornDmg = Math.min(e.hp - 1, Math.max(8, Math.round(t.atk * 0.35)))
               if (thornDmg > 0) {
@@ -3360,31 +3410,32 @@
       b.log.unshift('小队力竭撤退……提升角色等级或编入治愈/守护伙伴再来讨伐吧！')
       return allyWasHit
     }
-    b.round++
+    const refresh = raidRule('round', {
+      round:b.round, regen:b.resonance?.regenPct || 0, cooldown:b.cmdCd,
+      units:b.allies.map(a=>({
+        alive:a.alive, atkBuff:a.atkBuff, spdBuff:a.spdBuff, shield:a.shield, shieldTurns:a.shieldTurns,
+        hp:a.hp, maxHp:a.maxHp, lust:a.lust, damaged:a.damaged, entangled:a.entangled
+      }))
+    }, d => ({
+      round:d.round+1,
+      cooldown:Object.fromEntries(Object.entries(d.cooldown).map(([key,cd])=>[key,Math.max(0,cd-1)])),
+      units:d.units.map(u=>{
+        const barrier = u.shield > 0 && u.shieldTurns > 0
+        const entangled = u.alive && u.entangled > 0
+        return {
+          acted:!u.alive, atkBuff:Math.max(0,u.atkBuff-1), spdBuff:Math.max(0,u.spdBuff-1),
+          shieldTurns:barrier ? u.shieldTurns-1 : 0, shield:barrier && u.shieldTurns===1 ? 0 : u.shield,
+          hp:u.alive && d.regen ? Math.min(u.maxHp,u.hp+Math.max(1,Math.round(u.maxHp*d.regen))) : u.hp,
+          lust:entangled ? Math.min(100,u.lust+25) : u.lust, damaged:entangled || u.damaged,
+          entangled:entangled ? u.entangled-1 : u.entangled
+        }
+      })
+    }))
+    b.round = refresh.round
     b.cmdUsedThisRound = false
     b._breakerRefundedThisRound = false
-    for (const k of Object.keys(b.cmdCd)) {
-      if (b.cmdCd[k] > 0) b.cmdCd[k]--
-    }
-    for (const a of b.allies) {
-      a.acted = !a.alive
-      if (a.atkBuff > 0) a.atkBuff--
-      if (a.spdBuff > 0) a.spdBuff--
-      if (a.shield > 0 && a.shieldTurns > 0) {
-        a.shieldTurns--
-        if (a.shieldTurns === 0) a.shield = 0
-      } else if (a.shield <= 0) {
-        a.shieldTurns = 0
-      }
-      if (a.alive && b.resonance?.regenPct > 0 && a.hp < a.maxHp) {
-        a.hp = Math.min(a.maxHp, a.hp + Math.max(1, Math.round(a.maxHp * b.resonance.regenPct)))
-      }
-      if (a.alive && a.entangled > 0) {
-        a.lust = Math.min(100, a.lust + 25)
-        a.damaged = true
-        a.entangled--
-      }
-    }
+    b.cmdCd = refresh.cooldown
+    refresh.units.forEach((u,i)=>Object.assign(b.allies[i],u))
     b.activeIdx = pickNextAllyIndex(b, true)
     return allyWasHit
   }
@@ -3465,7 +3516,17 @@
     }
   }
 
+  function supportPower(a, type, mult, scale, boost = 1) {
+    return raidRule('support',{atk:a.atk, hp:a.maxHp, type, mult, scale, boost}, d => {
+      if (d.type === 'heal') return Math.round((d.atk*d.mult*0.72 + d.hp*0.11)*d.scale*d.boost)
+      if (d.type === 'shield') return Math.round((d.atk*d.mult + d.hp*0.14)*d.scale*d.boost)
+      if (d.type === 'healAttack') return Math.round((d.atk*1.45 + d.hp*0.22)*d.scale)
+      return Math.round((d.atk*1.6 + d.hp*0.18)*d.scale)
+    })
+  }
+
   function act(b, moveType, opts = {}) {
+    if (!['basic','skill','ult','dualUlt'].includes(moveType)) return {ok:false, reason:'未知招式'}
     if (b.phase !== 'play') return { ok: false, reason: '战斗已结束' }
     if (b.enemyTurnPending) return { ok: false, reason: '敌方回合结算中' }
     const actor = b.allies[b.activeIdx]
@@ -3501,30 +3562,40 @@
     const rs = actor.relic?.stats || {}
     const healScale = 1 + (rs.healShieldBonus || 0)
     const relicBreakAdd = rs.extraBreak || 0
-    const lustMult = (b.abyssAffix?.key === 'lust_mark' ? 1.6 : 1.0) * (actor.damaged ? 1.22 : 1.0)
+    const cost = raidRule('action', {
+      type:moveType, sp:b.sp, limit:b.maxSp, lust:actor.lust, boost:!!b.overdrive, bonus:rs.gainLustBonus || 0,
+      damaged:!!actor.damaged, mark:b.abyssAffix?.key === 'lust_mark', refund:rs.ultRefundLust || 0
+    }, d => {
+      if (d.type === 'ult' || d.type === 'dualUlt') return {sp:d.sp,lust:d.refund,overdrive:false}
+      const basic = d.type === 'basic'
+      const overdrive = d.boost && d.sp >= (basic ? 1 : 2)
+      const sp = Math.min(d.limit, d.sp + (basic ? overdrive ? -1 : 1 : overdrive ? -2 : -1))
+      const base = basic ? overdrive ? 40 : 28 : overdrive ? 46 : 34
+      const gain = Math.round((base + d.bonus) * ((d.mark ? 1.6 : 1) * (d.damaged ? 1.22 : 1)))
+      return {sp,lust:Math.min(100,d.lust+gain),overdrive}
+    })
+    b.sp = cost.sp
+    actor.lust = cost.lust
     const primaryTargetIdx = b.targetIdx
     let fxScope = 'enemy'
     let fxKind = 'attack'
-    let usedOverdrive = false
+    const usedOverdrive = cost.overdrive
     let hitCount = 1
     let totalDealtDmg = 0
     let anyCrit = false
 
     if (moveType === 'basic') {
-      if (b.overdrive && b.sp >= 1) {
-        usedOverdrive = true
-        b.overdrive = false
+      b.overdrive = false
+      if (usedOverdrive) {
         fxKind = 'overdrive'
         hitCount = 3
-        b.sp = Math.max(0, b.sp - 1)
-        actor.lust = Math.min(100, actor.lust + Math.round((40 + (rs.gainLustBonus || 0)) * lustMult))
         const targetRef = b.enemy
-        const mainHit = dealEnemyDamage(b, actor, 1.65, 1 + relicBreakAdd, true, targetRef, false, false, true)
+        const mainHit = dealEnemyDamage(b, actor, 1.65, 1 + relicBreakAdd, targetRef, false, false, true)
         totalDealtDmg += mainHit.dmg
         anyCrit = true
         for (const foe of b.enemies) {
           if (foe === targetRef || foe.hp <= 0) continue
-          const spHit = dealEnemyDamage(b, actor, 0.75, 0, false, foe, false, true, true)
+          const spHit = dealEnemyDamage(b, actor, 0.75, 0, foe, false, true, true)
           totalDealtDmg += spHit.dmg
           fxScope = 'all-enemies'
         }
@@ -3532,9 +3603,6 @@
         b.lastCallout = { actor: h.full, skill: `🔥 燃魂 · ${h.basic.name}`, tone: 'gold' }
         b.log.unshift(`🔥 绯欲燃魂增幅！${h.full}轰出三连【${h.basic.name}】，强行破盾重创 ${totalDealtDmg} 点伤害！`)
       } else {
-        b.overdrive = false
-        b.sp = Math.min(b.maxSp, b.sp + 1)
-        actor.lust = Math.min(100, actor.lust + Math.round((28 + (rs.gainLustBonus || 0)) * lustMult))
         const { dmg, crit } = dealEnemyDamage(b, actor, 1.0, 0)
         totalDealtDmg = dmg
         anyCrit = crit
@@ -3543,16 +3611,9 @@
         b.log.unshift(`${h.full}施展【${h.basic.name}】，造成 ${dmg} 点${h.element}属性伤害（战技点 +1）！`)
       }
     } else if (moveType === 'skill') {
-      if (b.overdrive && b.sp >= 2) {
-        usedOverdrive = true
-        b.sp = Math.max(0, b.sp - 2)
-      } else {
-        b.sp = Math.max(0, b.sp - 1)
-      }
       b.overdrive = false
       const odScale = usedOverdrive ? 1.55 : 1.0
       const odBreak = usedOverdrive ? 1 : 0
-      actor.lust = Math.min(100, actor.lust + Math.round(((usedOverdrive ? 46 : 34) + (rs.gainLustBonus || 0)) * lustMult))
       const sk = h.skill
       b.lastCallout = {
         actor: h.full,
@@ -3562,7 +3623,7 @@
       if (sk.kind === 'heal') {
         fxScope = 'allies'
         fxKind = 'heal'
-        const healAmt = Math.round((actor.atk * sk.mult * 0.72 + actor.maxHp * 0.11) * healScale * odScale)
+        const healAmt = supportPower(actor, sk.kind, sk.mult, healScale, odScale)
         let pearlShieldCount = 0
         for (const a of b.allies) {
           if (!a.alive) continue
@@ -3592,7 +3653,7 @@
       } else if (sk.kind === 'shield') {
         fxScope = 'allies'
         fxKind = 'shield'
-        const shAmt = Math.round((actor.atk * sk.mult + actor.maxHp * 0.14) * healScale * odScale)
+        const shAmt = supportPower(actor, sk.kind, sk.mult, healScale, odScale)
         for (const a of b.allies) {
           if (!a.alive) continue
           a.shield += shAmt
@@ -3608,14 +3669,14 @@
         hitCount = 3
         const targetRef = b.enemy
         const hitW = targetRef ? targetRef.weak.includes(h.element) : false
-        const { dmg } = dealEnemyDamage(b, actor, sk.mult * odScale, (hitW ? 1 : 0) + relicBreakAdd + odBreak, usedOverdrive || relicBreakAdd > 0, targetRef, false, false, true)
+        const { dmg } = dealEnemyDamage(b, actor, sk.mult * odScale, (hitW ? 1 : 0) + relicBreakAdd + odBreak, targetRef, false, false, true)
         totalDealtDmg += dmg
         anyCrit = true
         if (sk.vuln && targetRef) targetRef.vuln = Math.max(targetRef.vuln, sk.vuln)
         if (usedOverdrive) {
           for (const foe of b.enemies) {
             if (foe === targetRef || foe.hp <= 0) continue
-            totalDealtDmg += dealEnemyDamage(b, actor, sk.mult * 0.65, 1, false, foe, false, true, true).dmg
+            totalDealtDmg += dealEnemyDamage(b, actor, sk.mult * 0.65, 1, foe, false, true, true).dmg
             fxScope = 'all-enemies'
           }
         }
@@ -3637,7 +3698,7 @@
         for (const foe of b.enemies) {
           if (foe.hp <= 0) continue
           const hitW = foe.weak.includes(h.element)
-          const { dmg } = dealEnemyDamage(b, actor, sk.mult * odScale, (hitW ? 1 : 0) + relicBreakAdd + odBreak, usedOverdrive || relicBreakAdd > 0, foe, false, true, true)
+          const { dmg } = dealEnemyDamage(b, actor, sk.mult * odScale, (hitW ? 1 : 0) + relicBreakAdd + odBreak, foe, false, true, true)
           if (sk.vuln) foe.vuln = Math.max(foe.vuln, sk.vuln)
           totalDmg += dmg
         }
@@ -3652,14 +3713,14 @@
         const hitW = targetRef ? targetRef.weak.includes(h.element) : false
         const extraBrk = (sk.kind === 'break' ? 2 : hitW ? 1 : 0) + relicBreakAdd + odBreak
         if (sk.buffAtk) for (const a of b.allies) if (a.alive) a.atkBuff = 2
-        const { dmg } = dealEnemyDamage(b, actor, sk.mult * odScale, extraBrk, sk.kind === 'break' || relicBreakAdd > 0 || usedOverdrive, targetRef, false, false, true)
+        const { dmg } = dealEnemyDamage(b, actor, sk.mult * odScale, extraBrk, targetRef, false, false, true)
         totalDealtDmg = dmg
         anyCrit = true
         if (sk.vuln && targetRef) targetRef.vuln = Math.max(targetRef.vuln, sk.vuln)
         if (usedOverdrive) {
           for (const foe of b.enemies) {
             if (foe === targetRef || foe.hp <= 0) continue
-            totalDealtDmg += dealEnemyDamage(b, actor, sk.mult * 0.65, 1, false, foe, false, true, true).dmg
+            totalDealtDmg += dealEnemyDamage(b, actor, sk.mult * 0.65, 1, foe, false, true, true).dmg
             fxScope = 'all-enemies'
           }
         }
@@ -3672,7 +3733,6 @@
       hitCount = 4
       anyCrit = true
       b.shake = true
-      actor.lust = rs.ultRefundLust || 0
       actor.damaged = true
       actor.jiggle = true
       actor.moan = h.cutinLine
@@ -3694,7 +3754,6 @@
             actor,
             isMain ? mainMult : mainMult * splashFactor,
             (isMain ? mainBreak : 1) + relicBreakAdd,
-            true,
             foe,
             true,
             true,
@@ -3708,7 +3767,7 @@
         fxKind = 'ult-hybrid'
         const totalDmg = splashAll(ul.mult, 2, 0.65)
         totalDealtDmg = totalDmg
-        const healAmt = Math.round((actor.atk * 1.45 + actor.maxHp * 0.22) * healScale)
+        const healAmt = supportPower(actor, ul.kind, ul.mult, healScale)
         for (const a of b.allies) {
           if (!a.alive) continue
           const missing = Math.max(0, a.maxHp - a.hp)
@@ -3730,7 +3789,7 @@
         fxKind = 'ult-hybrid'
         const totalDmg = splashAll(ul.mult, 2, 0.65)
         totalDealtDmg = totalDmg
-        const shAmt = Math.round((actor.atk * 1.6 + actor.maxHp * 0.18) * healScale)
+        const shAmt = supportPower(actor, ul.kind, ul.mult, healScale)
         for (const a of b.allies) {
           if (!a.alive) continue
           a.shield += shAmt
@@ -3755,7 +3814,6 @@
       b.shake = true
       const pHero = dualPartner.hero
       const pRs = dualPartner.relic?.stats || {}
-      actor.lust = rs.ultRefundLust || 0
       dualPartner.lust = pRs.ultRefundLust || 0
       actor.damaged = true
       dualPartner.damaged = true
@@ -3776,7 +3834,7 @@
       const combinedMult = (h.ult.mult + pHero.ult.mult) * 0.88 * (1 + (b.resonance?.chainDualBonus || 0))
       for (const foe of b.enemies) {
         if (foe.hp <= 0) continue
-        const { dmg } = dealEnemyDamage(b, actor, combinedMult, 4 + relicBreakAdd, true, foe, true, true, true)
+        const { dmg } = dealEnemyDamage(b, actor, combinedMult, 4 + relicBreakAdd, foe, true, true, true)
         foe.vuln = Math.max(foe.vuln, 2)
         totalDmg += dmg
       }
@@ -4083,28 +4141,32 @@
       const needCleanse = anyEntangled && seduceIncoming
       const heavyCharging = b.enemies.some((e) => e.hp > 0 && !e.broken && e.intent?.key === 'heavy' && e.toughness <= 2)
       const dualSetupIdx = actor.lust >= 100 ? b.allies.findIndex((a, i) => a.alive && i !== b.activeIdx && a.lust >= 65 && a.lust < 100) : -1
-      if ((hurt || needCleanse) && (b.cmdCd.nectar || 0) === 0) commanderAct(b, 'nectar')
-      else if (dualSetupIdx >= 0 && (b.cmdCd.caress || 0) === 0) commanderAct(b, 'caress', dualSetupIdx)
-      else if (heavyCharging && (b.cmdCd.incense || 0) === 0) commanderAct(b, 'incense')
-      else if (actor.lust >= 65 && actor.lust < 100 && (b.cmdCd.caress || 0) === 0) commanderAct(b, 'caress')
-      else if ((b.cmdCd.incense || 0) === 0) commanderAct(b, 'incense')
+      const order = raidRule('commander', {
+        hurt, needCleanse, heavyCharging, dualSetupIdx, ready:actor.lust >= 65 && actor.lust < 100, cooldown:b.cmdCd
+      }, d => {
+        if ((d.hurt || d.needCleanse) && !d.cooldown.nectar) return 'nectar'
+        if (d.dualSetupIdx >= 0 && !d.cooldown.caress) return 'caress'
+        if (d.heavyCharging && !d.cooldown.incense) return 'incense'
+        if (d.ready && !d.cooldown.caress) return 'caress'
+        return !d.cooldown.incense ? 'incense' : 'hold'
+      })
+      if (order !== 'hold') commanderAct(b, order, order === 'caress' ? dualSetupIdx : null)
     }
-    const livingEnemies = b.enemies.map((e, i) => ({ e, i })).filter((x) => x.e.hp > 0)
+    const livingEnemies = b.enemies.map((e,i) => ({
+      idx:i, hp:e.hp, exposed:e.broken, front:e.slot==='vanguard', heavy:e.intent?.key==='heavy',
+      weak:e.weak.includes(actor.hero.element)
+    })).filter(e=>e.hp>0)
     if (livingEnemies.length > 1) {
-      const chargingFoe = livingEnemies.find((x) => !x.e.broken && x.e.intent?.key === 'heavy')
-      const unbrokenVanguard = livingEnemies.find((x) => x.e.slot === 'vanguard' && !x.e.broken)
-      const lowVanguard = livingEnemies.find((x) => x.e.slot === 'vanguard' && x.e.hp <= actor.atk * 2.6)
-      if (chargingFoe && (chargingFoe.e.weak.includes(actor.hero.element) || actor.hero.skill.kind === 'break' || actor.lust >= 100)) {
-        b.targetIdx = chargingFoe.i
-      } else if (unbrokenVanguard && actor.hero.skill.kind !== 'aoe') {
-        // 优先击破前排护卫解除【前排掩护-36%】屏障！
-        b.targetIdx = unbrokenVanguard.i
-      } else if (lowVanguard) {
-        b.targetIdx = lowVanguard.i
-      } else {
-        const weakTarget = livingEnemies.find((x) => !x.e.broken && x.e.weak.includes(actor.hero.element))
-        if (weakTarget) b.targetIdx = weakTarget.i
-      }
+      b.targetIdx = raidRule('focus', {
+        enemies:livingEnemies, skill:actor.hero.skill.kind, ready:actor.lust>=100, atk:actor.atk, target:b.targetIdx
+      }, d => {
+        const charged = d.enemies.find(e=>!e.exposed && e.heavy)
+        if (charged && (charged.weak || d.skill === 'break' || d.ready)) return charged.idx
+        const guard = d.enemies.find(e=>e.front && !e.exposed)
+        if (guard && d.skill !== 'aoe') return guard.idx
+        return d.enemies.find(e=>e.front && e.hp <= d.atk*2.6)?.idx
+          ?? d.enemies.find(e=>!e.exposed && e.weak)?.idx ?? d.target
+      })
     }
     // AI 智能切换三部位战术瞄准与绯欲燃魂增幅
     const foeNow = b.enemy
@@ -4117,25 +4179,23 @@
       else if ((foeNow.vuln || 0) === 0 || actor.lust < 85) b.aimZone = 'chest'
       else b.aimZone = 'core'
     }
-    if (actor.lust >= 100 && findDualUltPartner(b)) return 'dualUlt'
-    const sk = actor.hero.skill
-    const urgentCleanseHeal = sk.kind === 'heal' && b.sp >= 1 && ((anyEntangled && seduceIncoming) || b.allies.some((a) => a.alive && a.hp / a.maxHp < 0.66))
-    if (urgentCleanseHeal) return 'skill'
-    if (actor.lust >= 100) return 'ult'
-    if (b.sp >= 3) b.overdrive = true
-    if (b.sp >= 1) {
-      const hurtAlly = b.allies.some((a) => a.alive && a.hp / a.maxHp < 0.80)
-      if (sk.kind === 'heal' && (hurtAlly || (anyEntangled && seduceIncoming))) return 'skill'
-      if (sk.kind === 'shield' && b.allies.every((a) => a.shield < 140)) return 'skill'
-      if (sk.kind === 'aoe' && livingEnemies.length > 1) return 'skill'
-      if (sk.kind !== 'heal' && sk.kind !== 'shield') {
-        const canReact = foeNow?.elemMark && foeNow.elemMark !== actor.hero.element
-        if (canReact || b.sp >= 2 || b.enemy.weak.includes(actor.hero.element) || sk.kind === 'break') {
-          return 'skill'
-        }
-      }
-    }
-    return 'basic'
+    const pick = raidRule('auto', {
+      dual:!!findDualUltPartner(b), ready:actor.lust >= 100, skill:actor.hero.skill.kind, sp:b.sp,
+      cleanse:anyEntangled && seduceIncoming, hurt:b.allies.some(a=>a.alive && a.hp/a.maxHp<0.80),
+      urgent:b.allies.some(a=>a.alive && a.hp/a.maxHp<0.66), shield:b.allies.every(a=>a.shield<140),
+      multi:livingEnemies.length>1, react:!!foeNow?.elemMark && foeNow.elemMark!==actor.hero.element,
+      weak:!!foeNow?.weak.includes(actor.hero.element)
+    }, d => {
+      if (d.dual) return 'dualUlt'
+      if (d.skill === 'heal' && d.sp && (d.cleanse || d.urgent)) return 'skill'
+      if (d.ready) return 'ult'
+      if (!d.sp) return 'basic'
+      if (d.skill === 'heal') return d.hurt || d.cleanse ? 'skill' : 'basic'
+      if (d.skill === 'shield') return d.shield ? 'skill' : 'basic'
+      return d.skill === 'aoe' && d.multi || d.react || d.sp >= 2 || d.weak || d.skill === 'break' ? 'skill' : 'basic'
+    })
+    if (actor.lust < 100 && b.sp >= 3) b.overdrive = true
+    return pick
   }
 
   // 三部位敏感揉捏台词（好感 ≥ 3 解锁微醺深触进阶台词）
@@ -4221,6 +4281,25 @@
   }
 
   // ================== 部门立项评审一键验收控制台 ==================
+  function lootPlan(stage,first,cs,owned) {
+    const p={outfit:stage.unlockOutfit?.art||'',video:stage.unlockVideo?.key||'',gift:stage.giftHero||0,
+      first,owned,outfits:cs.outfits,videos:cs.videos}
+    return stars('loot',p) ?? {
+      outfit:!!p.outfit && !p.outfits.includes(p.outfit),
+      video:!!p.video && !p.videos.includes(p.video),
+      hero:!!(first && p.gift && !owned.includes(p.gift))}
+  }
+
+  function rewardPlan(p) {
+    const decision=stars('victory',p)
+    if(decision) return decision
+    const first=!p.abyss&&!p.cleared.includes(p.id), repeat=!p.abyss&&!first
+    return {first,tickets:(repeat?1:p.tickets)+(p.abyss?p.bonusTickets:0),
+      gainXp:Math.round((repeat?Math.round(p.xp*.5):p.xp)*(p.hard?1.5:1)*(p.abyss?p.mult:1)),
+      gainBond:(p.abyss?2:first?3:1)+Number(p.hard),
+      gainGifts:(p.abyss?3+p.bonusGifts:repeat?1:p.boss?3:2)+Number(p.hard),
+      earnedStars:1+Number(p.alive)+Number(p.round<=9)}
+  }
   function applyReviewAction(actionKey, st, cs) {
     if (actionKey === 'gift-pulls') {
       st.pool.tickets = (st.pool.tickets || 0) + 50
@@ -4279,14 +4358,14 @@
   }
 
   function openReviewConsole(opts) {
-    const { st, dialog, save, sfx, toast, goCrusade, goStudio, refreshHome } = opts
-    const cs = loadState()
+    const { st, dialog } = opts
+    const cs = JSON.parse(JSON.stringify(loadState()))
     syncUnlockedRelics(st, cs)
-    const ownedCount = allOwnedIds(st, cs).length
+    const ownedCount = shouldBootOnboarding(st) ? 0 : allOwnedIds(st, cs).length
     const surrenderStagesList = STAGES.filter((s) => s.surrender)
     const openSurrenders = surrenderStagesList.filter((s) => cs.cleared.includes(s.id) || cs.tamedBosses?.includes(s.id)).length
     const html = `<div class="cr-rv-console">
-      <p class="cr-rv-lead">部门立项集中评审沙盒：支持<b>一键注入 50 连抽体验祈愿池、直入女首领部位破防→滑动揉捏→单部位缓慢脱衣实战、全解锁 20 角色原神式侍寝舞台 + 12 套 CG + 6 段 MP4 视频，或随时重置体验新手 3 选 1 引导</b>。</p>
+      <p class="cr-rv-lead">选择体验场景后进入临时副本。刷新页面或退出试演即可恢复正式进度。</p>
       <div class="cr-rv-metrics">
         <span>已结契群芳 <b>${ownedCount}/20</b></span>
         <span>主线讨伐 <b>${cs.cleared.length}/12</b></span>
@@ -4318,45 +4397,17 @@
         </button>
         <button type="button" class="cr-rv-btn" data-rv="reset-ftue">
           <strong>🌱 一键重置回「新手 3 选 1 初始宝贝」开局</strong>
-          <span>自动备份当前进度并回到第 1 秒新档，实测 SR 初始宝贝三选一与 1v1 首战部位脱衣引导。</span>
+          <span>只重置临时进度，正式存档保持不变。</span>
         </button>
       </div>
-      <div class="cr-rv-spec">
-        <div><b>① 玩法完整度</b>：3 选 1 初始宝贝 1v1 引导 → 祈愿召唤扩编 → 部位针对破防 + 滑动揉捏 + 单部位褪衣/反攻穿衣 → 原神式闺房养成与 MP4 视频闭环。</div>
-        <div><b>② 交互流畅度</b>：22 段真人女声优母带级娇喘/湿吻/舐音实录、60fps 零闪烁滑动揉捏与整图直触爱心粒子、宽屏至手机全视口零留白适配。</div>
-        <div><b>③ 框架扩展性</b>：数据驱动角色/关卡/服装/视频配置表支持 AI 内容部正式素材零代码替换，<code>Archive.pack</code> 存档兼容与离线单文件 HTML 交付。</div>
-      </div>
     </div>`
-    dialog('👑 部门立项评审控制台', html, 'wide cr-review-dialog')
+    dialog('星港试演', html, 'wide cr-review-dialog')
     const box = document.querySelector('.cr-rv-console')
     if (!box) return
     box.onclick = (e) => {
       const btn = e.target.closest('[data-rv]')
       if (!btn) return
-      const key = btn.dataset.rv
-      if (key === 'go-studio') {
-        sfx?.('magic')
-        goStudio?.()
-        return
-      }
-      if (key === 'go-gallery') {
-        sfx?.('magic')
-        goCrusade?.('gallery')
-        return
-      }
-      if (key === 'reset-ftue') {
-        sfx?.('magic')
-        window.G?.reset?.()
-        toast?.('🌱 已重置并进入「星夜初契 · 3 选 1 初始侍寝宝贝」新手开局（上一份进度已自动备份）！')
-        return
-      }
-      const res = applyReviewAction(key, st, cs)
-      if (!res) return
-      save?.()
-      refreshHome?.()
-      sfx?.('UR')
-      goCrusade?.(res.tab, res.bootAction || null)
-      toast?.(res.msg)
+      opts.preview?.(btn.dataset.rv)
     }
   }
 
@@ -5992,8 +6043,8 @@
     const frameOf = (rank) => asset('edge-' + (rank || 'sr').toLowerCase() + '.webp')
 
     function persistBoth() {
-      saveState(cs)
-      save?.()
+      if (profile) saveState(cs)
+      else { saveState(cs); save?.() }
     }
 
     function squadPower() {
@@ -6579,13 +6630,10 @@
       const isAbyss = !!stg.isAbyssTrial
       const isHard = !!battle.hardMode
       const af = isAbyss ? battle.abyssAffix || ABYSS_AFFIXES[0] : ABYSS_AFFIXES[0]
-      const first = !isAbyss && !cs.cleared.includes(stg.id)
-      const tickets = (isAbyss ? stg.rewardTickets : first ? stg.rewardTickets : 1) + (isAbyss ? af.bonusTickets || 0 : 0)
-      const baseXp = isAbyss ? stg.xp : first ? stg.xp : Math.round(stg.xp * 0.5)
-      const gainXp = Math.round(baseXp * (isHard ? 1.5 : 1.0) * (isAbyss ? af.xpMult || 1.0 : 1.0))
-      const gainBond = (isAbyss ? 2 : first ? 3 : 1) + (isHard ? 1 : 0)
-      const gainGifts = (isAbyss ? 3 + (af.bonusGifts || 0) : stg.isBoss ? (first ? 3 : 1) : (first ? 2 : 1)) + (isHard ? 1 : 0)
-
+      const {first,tickets,gainXp,gainBond,gainGifts,earnedStars}=rewardPlan({
+        id:stg.id,cleared:cs.cleared,abyss:isAbyss,hard:isHard,boss:!!stg.isBoss,xp:stg.xp,tickets:stg.rewardTickets,
+        bonusGifts:af.bonusGifts||0,bonusTickets:af.bonusTickets||0,mult:af.xpMult||1,
+        alive:battle.allies.every(a=>a.alive),round:battle.round})
       const oldCmdLv = commanderLevel(cs)
       cs.commanderXp += gainXp
       cs.gifts = (cs.gifts || 0) + gainGifts
@@ -6609,27 +6657,20 @@
       if (first) cs.cleared.push(stg.id)
       if (isAbyss) cs.abyssClears = (cs.abyssClears || 0) + 1
       const allAlive = battle.allies.every((a) => a.alive)
-      const fastWin = battle.round <= 9
-      const earnedStars = 1 + (allAlive ? 1 : 0) + (fastWin ? 1 : 0)
       if (!isAbyss) {
         cs.stars ||= {}
         cs.stars[stg.id] = Math.max(cs.stars[stg.id] || 0, earnedStars)
       }
       st.pool.tickets = (st.pool.tickets || 0) + tickets
 
-      let unlockedOutfit = null
-      if (stg.unlockOutfit && !cs.outfits.includes(stg.unlockOutfit.art)) {
-        cs.outfits.push(stg.unlockOutfit.art)
-        unlockedOutfit = stg.unlockOutfit
-      }
-      let unlockedVideo = null
-      if (stg.unlockVideo) {
-        if (!cs.videos.includes(stg.unlockVideo.key)) cs.videos.push(stg.unlockVideo.key)
-        unlockedVideo = stg.unlockVideo
-      }
+      const loot=lootPlan(stg,first,cs,allOwnedIds(st,cs))
+      const unlockedOutfit=loot.outfit ? stg.unlockOutfit : null
+      const unlockedVideo=loot.video ? stg.unlockVideo : null
+      if (unlockedOutfit) cs.outfits.push(unlockedOutfit.art)
+      if (unlockedVideo) cs.videos.push(unlockedVideo.key)
       let giftedHero = null
-      if (first && stg.giftHero && !allOwnedIds(st, cs).includes(stg.giftHero)) {
-        cs.owned.push(stg.giftHero)
+      if (loot.hero) {
+        if (!cs.owned.includes(stg.giftHero)) cs.owned.push(stg.giftHero)
         cs.crusadeRoster ||= []
         if (!cs.crusadeRoster.includes(stg.giftHero)) cs.crusadeRoster.push(stg.giftHero)
         giftedHero = heroById(stg.giftHero)
@@ -7015,8 +7056,8 @@
               <span class="cr-pt-kicker">♥ 战前遭遇 · ${s.code}</span>
               <h3>${s.prelude.title}</h3>
               <div class="cr-weak-row">
-                <span>敌方弱点：</span>
-                ${s.weak.map((w) => `<em style="--ec:${ELEM_META[w].color}">${ELEM_META[w].icon}${w}</em>`).join('')}
+                <span>弱点</span>
+                ${s.weak.map((w) => `<em style="--ec:${ELEM_META[w].color}">${crElemSvg(w)} ${w}</em>`).join('')}
               </div>
             </div>
             <button type="button" class="cr-pill" data-cr="prelude-go" data-val="${s.id}:none">跳过剧情直入战斗 »</button>
@@ -7218,7 +7259,7 @@
         <div class="cr-bt-stage">
           <div class="cr-bt-figure ${showStrip ? 'is-strip' : ''} ${pStage === 3 ? 'is-climax' : pStage === 2 ? 'is-aroused' : ''}" style="--blush-alpha:${blushAlpha};--sweat-alpha:${sweatAlpha}">
             <img src="${artOf(h.id, showStrip)}" alt="${h.full}" decoding="async">
-            ${PORTRAIT_BLINK_ATLAS[showStrip && h.stripArt ? h.stripArt : 'asset' + h.id + '.webp'] ? `<canvas class="cr-blink-canvas" data-blink-unit="boudoir-${h.id}" data-blink-key="${showStrip && h.stripArt ? h.stripArt : 'asset' + h.id + '.webp'}" data-blink-fit="cover18" data-blink-mood="${pStage >= 2 ? 'aroused' : 'idle'}" aria-hidden="true"></canvas>` : ''}
+            ${eyelids(showStrip && h.stripArt ? h.stripArt : 'asset' + h.id + '.webp') ? `<span class="cr-blink-canvas" data-blink-unit="boudoir-${h.id}" data-blink-key="${showStrip && h.stripArt ? h.stripArt : 'asset' + h.id + '.webp'}" data-blink-fit="cover18" data-blink-mood="${pStage >= 2 ? 'aroused' : 'idle'}" aria-hidden="true"><canvas hidden></canvas></span>` : ''}
             <div class="cr-bt-blush" aria-hidden="true"></div>
             <div class="cr-bt-sheen" aria-hidden="true"></div>
             <div class="cr-bt-sweat" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
@@ -7244,12 +7285,12 @@
 
     function renderOnboarding() {
       const starters = STARTER_IDS.map((id) => heroById(id)).filter(Boolean)
-      return `<div class="cr-onboarding-stage" role="region" aria-label="选择你的初始侍寝宝贝">
+      return `<div class="cr-onboarding-stage" role="region" aria-label="选择初契伙伴">
         <div class="cr-ob-top">
           <div class="cr-ob-head">
-            <small>✦ 星夜初契 · 1v1 贴身入门 ✦</small>
-            <h2>选择你的初始侍寝宝贝</h2>
-            <p>点选部位降防备 → <b>滑动揉捏</b> → <b>接大招脱去单件衣衫</b>（首胜送召唤信）</p>
+            <small>星 夜 初 契</small>
+            <h2>选择初契伙伴</h2>
+            <p>结契后与她并肩迎战。首胜可获 <b>3 封契约信</b>，召唤更多伙伴。</p>
           </div>
           <div class="cr-ob-quick">
             <button type="button" class="cr-pill" onclick="window.G&&G.home()">返回大厅</button>
@@ -7262,17 +7303,17 @@
             return `<article class="cr-starter-card" style="--ec:${em.color}">
               <div class="cr-st-art">
                 <img src="${artOf(h.id)}" alt="${h.full}" decoding="async">
-                <span class="cr-st-elem"><i>${h.rank}</i> ${em.icon}${h.element} · ${h.role}</span>
+                <span class="cr-st-elem"><i>${h.rank}</i> ${crElemSvg(h.element)} ${h.element} · ${h.role}</span>
                 <em class="cr-st-persona">${h.personaTag}</em>
-                <button type="button" class="cr-st-voice" data-cr="preview-starter" data-val="${h.id}" title="试听${h.name}的真人贴耳声线">🔊 ${h.voiceLabel || vm.label}</button>
+                <button type="button" class="cr-st-voice" data-cr="preview-starter" data-val="${h.id}" title="试听${h.name}的真人贴耳声线">${crSvg('voice',14)} 试听</button>
               </div>
               <div class="cr-st-body">
                 <div class="cr-st-title">
                   <h3>${h.full}</h3>
                   <small>${h.job}</small>
                 </div>
-                <blockquote class="cr-st-pitch">${h.starterPitch}</blockquote>
-                <button type="button" class="ctl gold cr-st-pick" data-cr="pick-starter" data-val="${h.id}">♥ 选「${h.name}」开启首战 →</button>
+                <blockquote class="cr-st-pitch">${({8:'「站到我身后。等它蓄力时，我替你挡下这一击。」',18:'「我先出手，趁它还没站稳，咱们一起拿下它。」',19:'「别急，交给我来治疗。今夜我们有的是时间。」'})[h.id]}</blockquote>
+                <button type="button" class="ctl gold cr-st-pick" data-cr="pick-starter" data-val="${h.id}">与${h.name}结契</button>
               </div>
             </article>`
           }).join('')}
@@ -7311,9 +7352,10 @@
               <small>${nextStage.chapterName} · 推荐 Lv.${nextStage.recLv}${nextStage.stripPoseArt ? ' · ♥ 支持三部位揉捏脱衣' : ''}</small>
               <h3>${nextStage.name}</h3>
               <div class="cr-weak-row">
-                <span>弱点属性：</span>
-                ${nextStage.weak.map((w) => `<em style="--ec:${ELEM_META[w].color}">${ELEM_META[w].icon}${w}</em>`).join('')}
+                <span>弱点</span>
+                ${nextStage.weak.map((w) => `<em style="--ec:${ELEM_META[w].color}">${crElemSvg(w)} ${w}</em>`).join('')}
               </div>
+              ${nextStage.chapter>1?'<div class="ec-match">护甲压制 · 命中弱点或触发异色反应可绕过减伤</div>':''}
               <div class="cr-unlock-pill">${crSvg(nextStage.unlockVideo ? 'cinema' : 'heart', 13)}<span>${nextStage.unlockNote} · 首胜 +${nextStage.rewardTickets} 封契约信</span></div>
               <div class="cr-fsh-cta-row">
                 <button type="button" class="ctl gold cr-giant-launch" data-cr="start-stage" data-val="${nextStage.id}">${crSvg('swords', 17)} 立即出击 · ${nextStage.code}</button>
@@ -7410,7 +7452,7 @@
                 <div class="cr-sc-body">
                   <div class="cr-sc-meta-row">
                     <small>推荐 Lv.${s.recLv}</small>
-                    <div class="cr-weak-row">${s.weak.map((w) => `<em style="--ec:${ELEM_META[w].color}">${ELEM_META[w].icon}${w}</em>`).join('')}</div>
+                    <div class="cr-weak-row">${s.weak.map((w) => `<em style="--ec:${ELEM_META[w].color}">${crElemSvg(w)} ${w}</em>`).join('')}</div>
                   </div>
                   <strong>${s.name}</strong>
                   <div class="cr-unlock-pill">${crSvg(s.unlockVideo ? 'cinema' : 'heart', 12)}<span>${s.unlockNote}</span></div>
@@ -7447,8 +7489,8 @@
               <h3>✦ 征服「${b.stage.name}」</h3>
               <div class="cr-res-pills">
                 <span>团长 <b>Lv.${vr.newCmdLv}</b></span>
-                <span>💌 契约信 <b>+${vr.tickets}</b></span>
-                <span>🎁 绯香 <b>+${vr.gainGifts}</b></span>
+                <span>${crSvg("sparkle",13)} 契约信 <b>+${vr.tickets}</b></span>
+                <span>${crSvg("heart",13)} 绯香 <b>+${vr.gainGifts}</b></span>
                 <span>✦ 经验 <b>+${vr.gainXp}</b></span>
               </div>
             </div>
@@ -7607,6 +7649,21 @@
       } else if (b.coachCue?.kind === 'aim' && b.coachCue.heroId === actor.id && b.coachCue.text) {
         speechText = b.coachCue.text
       }
+      const target=b.enemies[b.targetIdx]
+      const pressure = b.stage.chapter>=2 || b.stage.isAbyssTrial
+      const reaction = resolveElemReaction(target?.elemMark,actor.hero.element)
+      const interrupt = [pvBasic,pvSkill,ultReadyNow?pvUlt:null].find(pv=>pv?.targets?.some(t=>t.willInterrupt))
+      const tactic = moaningIdx < 0 && !inKnead && !isUrgentCoachCue && target && !target.broken && (
+        interrupt ? '敌方正在蓄力，'+({basic:'普攻',skill:'战技',ult:'奥义'})[interrupt.actionKey]+'可破盾打断。' :
+        chargingEnemies.length && actor.hero.role==='守护' ? '敌方蓄力，施放护盾可保护队友。' :
+        pressure && reaction && actor.hero.skill.kind!=='heal' && actor.hero.skill.kind!=='shield' ?
+          target.elemMark+'印记 × '+actor.hero.element+'战技，可触发「'+reaction.name+'」。' :
+        pressure && !target.weak.includes(actor.hero.element) ? '护甲压制中。用'+target.weak.join('、')+'属性攻击，或换色引爆印记。' :
+        b.round===1 && b.stage.id===1 ? '先用普攻积攒能量。留意敌人的蓄力，破盾可以打断它。' : '')
+      if (tactic) {
+        speechText = '战术提示 · ' + tactic
+        speechTone = 'tactic'
+      }
       const speechTailPct =
         b.allies.length <= 1 ? 50 : b.allies.length === 2 ? (speakerSlotIdx <= 0 ? 26 : 74) : speakerSlotIdx <= 0 ? 16.5 : speakerSlotIdx === 1 ? 50 : 83.5
       const speakerElemColor = (ELEM_META[speakerHero.element] || elemMeta).color
@@ -7679,7 +7736,7 @@
                   ${isAct ? `<b class="cr-acting-flare">当前出招</b>` : ''}
                   <div class="cr-unit-art" data-cr="tease-ally" data-val="${idx}" title="轻触${a.hero.name}挑逗互动（${a.hero.personaTag}）">
                     <img src="${artOf(a.id, useStrip)}" alt="${a.hero.full}" decoding="async">
-                    ${a.alive && PORTRAIT_BLINK_ATLAS[useStrip ? a.hero.stripArt : 'asset' + a.id + '.webp'] ? `<canvas class="cr-blink-canvas" data-blink-unit="ally-${idx}" data-blink-key="${useStrip ? a.hero.stripArt : 'asset' + a.id + '.webp'}" data-blink-fit="cover18" data-blink-mood="${a.entangled > 0 || a.lust >= 90 ? 'aroused' : 'idle'}" aria-hidden="true"></canvas>` : ''}
+                    ${a.alive && eyelids(useStrip ? a.hero.stripArt : 'asset' + a.id + '.webp') ? `<span class="cr-blink-canvas" data-blink-unit="ally-${idx}" data-blink-key="${useStrip ? a.hero.stripArt : 'asset' + a.id + '.webp'}" data-blink-fit="cover18" data-blink-mood="${a.entangled > 0 || a.lust >= 90 ? 'aroused' : 'idle'}" aria-hidden="true"><canvas hidden></canvas></span>` : ''}
                     <span class="cr-unit-elem"><i>${a.hero.rank}</i> ${a.hero.element}·${a.hero.role} <small>Lv.${a.lv}</small></span>
                     ${a.lust >= 100 && a.alive ? `<em class="cr-blush-tag is-lust-burn">♥ 欲火满溢</em>` : a.damaged && a.alive ? `<em class="cr-blush-tag">👗 褪衣觉醒</em>` : ''}
                     ${a.popup ? `<b class="cr-float-num ${a.popup.heal ? 'is-heal' : 'is-hurt'}">${a.popup.text}</b>` : ''}
@@ -7704,7 +7761,7 @@
             <div class="cr-coach-banner is-card-speech tone-${speechTone}" style="--tail-x:${speechTailPct}%;--sp-c:${speakerElemColor}" role="status" aria-live="polite">
               <i class="cr-speech-tail" aria-hidden="true"></i>
               <p>${speechText}</p>
-              <button type="button" class="cr-cb-voice" data-cr="replay-coach-voice" data-val="${speakerHero.id}" title="播放${speakerHero.name}语音">🔊</button>
+              <button type="button" class="cr-cb-voice" data-cr="replay-coach-voice" data-val="${speakerHero.id}" title="播放${speakerHero.name}语音">${crSvg("voice",16)}</button>
             </div>
           </div>
 
@@ -7792,7 +7849,7 @@
                       const redressingNow = b.justRedressedPart?.enemyIdx === eIdx && b.justRedressedPart?.part === p.key
                       return `<img class="cr-doll-garment part-${p.key} ${peeled ? 'is-peeled' : ''} ${peelingNow ? 'is-peeling-now' : ''} ${redressingNow ? 'is-redressing-now' : ''}" src="${clothedSrc}" alt="" aria-hidden="true" decoding="async">`
                     }).join('')}
-                    ${!dead ? `<canvas class="cr-blink-canvas is-boss-blink" data-blink-unit="boss-${eIdx}" data-blink-key="${foe.strippedParts?.chest || strippedCnt >= 3 ? foe.stripPoseArt : foe.bossHero ? 'asset' + foe.bossHero.id + '.webp' : foe.enemyArt}" data-blink-fit="fill" data-blink-mood="${isKneadingThis || strippedCnt > 0 ? 'shy' : 'idle'}" aria-hidden="true"></canvas>` : ''}
+                    ${!dead ? `<span class="cr-blink-canvas is-boss-blink" data-blink-unit="boss-${eIdx}" data-blink-key="${foe.strippedParts?.chest || strippedCnt >= 3 ? foe.stripPoseArt : foe.bossHero ? 'asset' + foe.bossHero.id + '.webp' : foe.enemyArt}" data-blink-fit="fill" data-blink-mood="${isKneadingThis || strippedCnt > 0 ? 'shy' : 'idle'}" aria-hidden="true"><canvas hidden></canvas></span>` : ''}
                     ${!dead && !isKneadingThis ? `<div class="cr-doll-body-zones" aria-hidden="true">
                       ${STRIP_PARTS.map((p) => {
                         const peeled = !!foe.strippedParts?.[p.key]
@@ -7920,11 +7977,12 @@
           <div class="cr-sq-header">
             <div class="cr-sq-title-row">
               <h3>出战编队 <b>战力 ${squadPower()}</b></h3>
-              <span class="cr-sq-target-pill">🎯 目标 ${nextStg.code} 弱点：${nextStg.weak.map((w) => ELEM_META[w].icon + w).join(' ')}（克制 <b>${counterDiag.count}/${cs.squad.length}</b>）</span>
+              <span class="cr-sq-target-pill">${crSvg('target')} ${nextStg.code} 弱点 ${nextStg.weak.join(' · ')}　<b>${counterDiag.count} 人克制</b></span>
+              <span class="ec-build-note">${cs.squad.length<3?'可补入 '+(3-cs.squad.length)+' 名伙伴':!cs.squad.some(id=>['治愈','守护'].includes(heroById(id).role))?'建议带一位守护或治愈':counterDiag.count===0?'尝试换入弱点属性伙伴':'轮换属性可引爆印记'}</span>
               ${sqRes.list.map((r) => `<span class="cr-res-badge" title="${r.desc}"><b>${r.icon} ${r.name}</b></span>`).join('')}
             </div>
             <div class="cr-sq-actions">
-              <button type="button" class="ctl" data-cr="auto-squad">✦ 一键最优配队</button>
+              <button type="button" class="ctl" data-cr="auto-squad">✦ 按弱点配队</button>
               <button type="button" class="ctl gold" data-cr="tab" data-val="stages">前往讨伐 →</button>
             </div>
           </div>
@@ -7946,6 +8004,11 @@
               const rel = heroRelic(st, cs, id)
               const stObj = levelStats(h, lv, rel)
               const countersNext = nextWeakSet.has(h.element)
+              const mate=cs.squad.map(heroById).find(a=>a && a.element!==h.element)
+              const rx=mate && resolveElemReaction(mate.element,h.element)
+              const technique=({heal:'全队治疗',shield:'全队护盾',aoe:'攻击全体',break:'集中破盾',single:'单体强攻'})[h.skill.kind] || '战技'
+              const plan=rx ? `${mate.name}普攻挂${mate.element}印，${h.name}用${['heal','shield'].includes(h.skill.kind)?'奥义':'战技'}引爆。` :
+                (countersNext ? '命中弱点削弱护盾，打断敌人蓄力。' : '搭配异属性伙伴，交替出手触发反应。')
               const em = ELEM_META[h.element] || ELEM_META.火
               return `<div class="cr-slot-pillar is-standing-pillar rank-${h.rank.toLowerCase()}" style="--ec:${em.color}">
                 <div class="cr-sp-pic" role="button" tabindex="0" data-cr="inspect-hero" data-val="${h.id}" title="进入${h.full}闺房侍寝">
@@ -7968,6 +8031,11 @@
                     </div>
                     <span class="cr-relic-cycle">${rel ? '更换' : '挑选'}</span>
                   </button>
+                  <div class="ec-pair">
+                    <b>${rx ? `${mate.element} × ${h.element}　${rx.name}` : h.skill.name+' · '+technique}</b>
+                    <p>${plan}</p>
+                    ${rx ? `<small>${rx.desc}</small>` : ''}
+                  </div>
                   <div class="cr-sp-btns">
                     <button type="button" class="ctl" data-cr="train-up" data-val="${h.id}" ${st.pool.tickets < 1 ? 'disabled' : ''} title="消耗 1 封契约信特训直升 1 级">⚡ 升级 (1信)</button>
                     <button type="button" class="ctl" data-cr="inspect-hero" data-val="${h.id}">♥ 侍寝</button>
@@ -8047,8 +8115,8 @@
     function renderGacha() {
       const owned = allOwnedIds(st, cs)
       const ownedSet = new Set(owned)
-      const urLeft = Math.max(1, 20 - cs.noUR)
-      const pityPct = Math.min(100, Math.round(((20 - urLeft) / 20) * 100))
+      const urLeft = Math.max(1, RATES.urLimit - cs.noUR)
+      const pityPct = Math.min(100, Math.round(((RATES.urLimit - urLeft) / RATES.urLimit) * 100))
       const featuredPool = ROSTER.filter((h) => h.rank !== 'UR')
       const featuredSsrs = [1, 2, 3, 12].map((id) => heroById(id)).filter(Boolean)
       return `<div class="cr-hub is-clean-gacha ${showPoolPreview ? 'has-pool-open' : 'is-wish-fullscreen'}">
@@ -8061,7 +8129,7 @@
                 <img src="${artOf(id, wearsStripInField(id))}" alt="${h.name}" decoding="async">
                 <em>UR · ${em.icon}</em>
                 <span>
-                  <i>${em.icon}${h.element} · ${h.role}</i>
+                  <i>${crElemSvg(h.element)} ${h.element} · ${h.role}</i>
                   <b>${h.full}</b>
                   <small>${h.personaTag}</small>
                   <q class="cr-ur-hover-quote">${h.whisper}</q>
@@ -8072,11 +8140,11 @@
           <div class="cr-gacha-panel is-wish-altar">
             <div class="cr-wish-head">
               <div class="cr-gp-top">
-                <span class="cr-wish-ribbon">✦ 限定群芳祈愿 · 褪衣CG全配 ✦</span>
-                <button type="button" class="cr-pill" data-cr="toggle-pool-preview" aria-expanded="${showPoolPreview}">📖 卡池一览 ${showPoolPreview ? '▴' : '▾'}</button>
+                <span class="cr-wish-ribbon">✦ 常驻契约</span>
+                <button type="button" class="cr-pill" data-cr="toggle-pool-preview" aria-expanded="${showPoolPreview}">卡池一览 ${showPoolPreview ? '▴' : '▾'}</button>
               </div>
-              <h3>绯月星坛 · 二十群芳缔约</h3>
-              <p>十连必出 <b>SSR / UR</b> · 全 12 位 UR/SSR 均解锁<b>双形态闺房褪衣 CG</b></p>
+              <h3>绯月星坛</h3>
+              <p>每十抽至少一位 <b>SSR 或 UR</b>　<button class="ec-rules" data-cr="rates">概率说明 ${crSvg('sparkle',12)}</button></p>
             </div>
 
             ${pullResults ? `<div class="cr-pull-results">
@@ -8108,28 +8176,28 @@
             <div class="cr-wish-footer">
               <div class="cr-pity-box">
                 <div class="cr-pity-top">
-                  <span>${crSvg('crown', 13)} 再抽 <b>${urLeft}</b> 次必出 UR 女皇</span>
-                  <div class="cr-rate-chips"><em>UR 6%</em><em>SSR 32%</em><em>SR 62%</em></div>
+                  <span>${crSvg('crown', 13)} <b>${urLeft}</b> 抽内必得 UR · <b>${RATES.highLimit-cs.srStreak}</b> 抽内 SSR+</span>
+                  <div class="cr-rate-chips"><em>UR ${RATES.ur}%</em><em>SSR ${RATES.ssr}%</em><em>SR ${100-RATES.ur-RATES.ssr}%</em></div>
                 </div>
-                <div class="cr-pity-track"><i style="width:${Math.max(8, pityPct)}%"></i></div>
+                <div class="cr-pity-track"><i style="width:${pityPct}%"></i></div>
               </div>
               <div class="cr-ticket-bar">
-                <span>💌 契约信 <b>${st.pool.tickets}</b> 封</span>
-                <span>🎁 绯香 <b>${cs.gifts}</b> 瓶</span>
+                <span>${crSvg("sparkle",13)} 契约信 <b>${st.pool.tickets}</b> 封</span>
+                <span>${crSvg("heart",13)} 绯香 <b>${cs.gifts}</b> 瓶</span>
                 <span>♥ 收录 <b>${owned.length}/20</b></span>
               </div>
               <div class="cr-draw-btns is-wish-dock">
                 <button type="button" class="ctl cr-wish-btn is-single" data-cr="pull" data-val="1" ${st.pool.tickets < 1 ? 'disabled' : ''}>
                   <b>单次祈愿</b>
-                  <small>💌 × 1</small>
+                  <small>契约信 × 1</small>
                 </button>
                 <button type="button" class="ctl gold cr-wish-btn is-ten" data-cr="pull" data-val="10" ${st.pool.tickets < 10 ? 'disabled' : ''}>
                   <b>${crSvg('sparkle', 15)} 十连绯月祈愿</b>
-                  <small>💌 × 10 · 必出 SSR/UR</small>
+                  <small>契约信 × 10 · 必出 SSR/UR</small>
                 </button>
                 <button type="button" class="ctl cr-wish-btn is-trial" data-cr="pull-trial">
                   <b>免费试抽</b>
-                  <small>十连体验</small>
+                  <small>沿用当前保底</small>
                 </button>
               </div>
             </div>
@@ -8352,7 +8420,7 @@
             <span class="cr-gh-pedestal" aria-hidden="true"></span>
             <div class="cr-gh-figure ${showStrip ? 'is-strip' : ''} ${pStage === 3 ? 'is-climax' : pStage === 2 ? 'is-aroused' : ''}" style="--blush-alpha:${blushAlpha};--sweat-alpha:${sweatAlpha}">
               <img class="cr-gh-portrait" src="${artOf(h.id, showStrip)}" alt="${h.full}" decoding="async">
-              ${PORTRAIT_BLINK_ATLAS[showStrip && h.stripArt ? h.stripArt : 'asset' + h.id + '.webp'] ? `<canvas class="cr-blink-canvas" data-blink-unit="harem-${h.id}" data-blink-key="${showStrip && h.stripArt ? h.stripArt : 'asset' + h.id + '.webp'}" data-blink-fit="contain" data-blink-mood="${pStage >= 2 ? 'aroused' : 'idle'}" aria-hidden="true"></canvas>` : ''}
+              ${eyelids(showStrip && h.stripArt ? h.stripArt : 'asset' + h.id + '.webp') ? `<span class="cr-blink-canvas" data-blink-unit="harem-${h.id}" data-blink-key="${showStrip && h.stripArt ? h.stripArt : 'asset' + h.id + '.webp'}" data-blink-fit="contain" data-blink-mood="${pStage >= 2 ? 'aroused' : 'idle'}" aria-hidden="true"><canvas hidden></canvas></span>` : ''}
               <div class="cr-bt-blush" aria-hidden="true"></div>
               <div class="cr-bt-sheen" aria-hidden="true"></div>
               <div class="cr-bt-sweat" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
@@ -8375,7 +8443,7 @@
                     <div><span>♥ 生命上限</span><b>${stObj.maxHp}</b></div>
                     <div><span>⚔ 攻击强度</span><b>${stObj.atk}</b></div>
                     <div><span>⚡ 敏捷速度</span><b>${stObj.spd}</b></div>
-                    <div><span>🎯 元素职能</span><b>${em.icon}${h.element} · ${h.role}</b></div>
+                    <div><span>🎯 元素职能</span><b>${crElemSvg(h.element)} ${h.element} · ${h.role}</b></div>
                   </div>
                   <div class="cr-gh-dual-actions">
                     <button type="button" class="ctl gold" data-cr="train-up" data-val="${h.id}" ${!isOwned || st.pool.tickets < 1 ? 'disabled' : ''}>⚡ 特训升级 (耗1信 · 余${st.pool.tickets})</button>
@@ -9142,7 +9210,7 @@
         if (bwQuote) bwQuote.textContent = haremTouchQuote || h.boudoirLine
       }
     }
-    let blinkRaf = 0
+    let blinkRaf = 0, blinkSleep = 0, blinkDisposed = false
     const blinkActors = new Map()
 
     function evalBlinkLid(mode, elapsed) {
@@ -9155,24 +9223,11 @@
         if (elapsed < 545) return 0.38 * (1 - smooth01(335, 545, elapsed))
         return 0
       }
-      if (mode === 'double') {
-        if (elapsed < 56) return smooth01(0, 56, elapsed)
-        if (elapsed < 118) return 1
-        if (elapsed < 204) return 1 - smooth01(118, 204, elapsed)
-        if (elapsed < 276) return 0
-        if (elapsed < 332) return smooth01(276, 332, elapsed)
-        if (elapsed < 398) return 1
-        if (elapsed < 492) return 1 - smooth01(398, 492, elapsed)
-        return 0
-      }
-      if (elapsed < 64) return smooth01(0, 64, elapsed)
-      if (elapsed < 138) return 1
-      if (elapsed < 246) return 1 - smooth01(138, 246, elapsed)
-      return 0
+      return window.StarBlink.beat(elapsed >= 290 && mode === 'double' ? elapsed-290 : elapsed)
     }
 
     function blinkDurationOf(mode) {
-      return mode === 'flutter' ? 580 : mode === 'double' ? 492 : 246
+      return mode === 'flutter' ? 545 : mode === 'double' ? 514 : 224
     }
 
     function nextBlinkGap(mood) {
@@ -9196,111 +9251,45 @@
       kickLiveBlinks()
     }
 
-    let blinkAtlasImg = null
-    function ensureBlinkAtlasImage() {
-      if (blinkAtlasImg) return blinkAtlasImg
-      if (typeof Image === 'undefined') return null
-      blinkAtlasImg = new Image()
-      blinkAtlasImg.decoding = 'async'
-      blinkAtlasImg.addEventListener('load', () => kickLiveBlinks(), { once: true })
-      blinkAtlasImg.src = asset('blink_atlas.webp')
-      return blinkAtlasImg
-    }
-
-    function drawCanvasBlink(cvs, stActor, lid) {
-      const key = cvs.getAttribute('data-blink-key') || ''
-      const entry = PORTRAIT_BLINK_ATLAS[key]
-      const fit = cvs.getAttribute('data-blink-fit') || 'cover18'
-      const parent = cvs.parentElement
-      if (!entry || !parent || typeof cvs.getContext !== 'function') return
-      const ctx2d = cvs.getContext('2d')
-      if (!ctx2d) return
-
-      if (lid <= 0.02) {
-        if (!stActor.wasOpen || cvs._lastKey !== key) {
-          if (cvs.width > 0 && cvs.height > 0) ctx2d.clearRect(0, 0, cvs.width, cvs.height)
-          stActor.wasOpen = true
-          cvs._lastKey = key
-        }
+    // The shell shares the artwork's CSS animation. Rasterise only the eye patch,
+    // including on Retina screens, with the containing image's crop and alignment.
+    function drawCanvasBlink(shell, actor, lid) {
+      const key = shell.dataset.blinkKey
+      const entry = eyelids(key)
+      const layer = shell.firstElementChild
+      const parent = shell.parentElement
+      if (!layer || !parent) return
+      if (!entry || lid <= .02) {
+        layer.hidden = true
+        actor.wasOpen = true
         return
       }
-
-      const baseImg = parent.classList.contains('cr-layered-strip-doll')
-        ? key.startsWith('strip_pose_')
-          ? parent.querySelector('.cr-doll-under')
-          : parent.querySelector('.part-head')
-        : parent.querySelector('img')
-      if (baseImg && (!baseImg.complete || !(baseImg.naturalWidth > 0))) {
-        if (!baseImg._blinkBaseHooked) {
-          baseImg._blinkBaseHooked = true
-          baseImg.addEventListener('load', () => kickLiveBlinks(), { once: true })
-        }
+      const isDoll = parent.classList.contains('cr-layered-strip-doll')
+      const img = parent.querySelector(isDoll ? (key.startsWith('strip_pose_') ? '.cr-doll-under' : '.part-head') : 'img')
+      const sheet = entry.length === 7 ? null : window.StarBlink.frames(asset)
+      if (!img?.complete || !img.naturalWidth || (sheet && !sheet.naturalWidth)) {
+        layer.hidden = true
         return
       }
-
-      const atlasImg = ensureBlinkAtlasImage()
-      if (!atlasImg || !atlasImg.complete || !(atlasImg.naturalWidth > 0)) return
-
-      const [iw, ih, bx, by, bw, bh, axHalf, ay, axClosed] = entry
-      const cw = cvs.clientWidth || parent.clientWidth
-      const ch = cvs.clientHeight || parent.clientHeight
-      if (!(cw > 4 && ch > 4)) return
-      const dpr = Math.min(2, (typeof window !== 'undefined' && window.devicePixelRatio) || 1)
-      const rw = Math.round(cw * dpr)
-      const rh = Math.round(ch * dpr)
-      if (cvs.width !== rw || cvs.height !== rh) {
-        cvs.width = rw
-        cvs.height = rh
-      } else {
-        ctx2d.clearRect(0, 0, rw, rh)
+      const [iw, ih, x, y, w, h] = entry
+      const cw = shell.clientWidth, ch = shell.clientHeight
+      if (!cw || !ch) return
+      if (layer.width !== w || layer.height !== h) {
+        layer.width = w
+        layer.height = h
       }
-
-      let dx = 0
-      let dy = 0
-      let dw = 0
-      let dh = 0
-      if (fit === 'fill') {
-        const sx = rw / iw
-        const sy = rh / ih
-        dx = bx * sx
-        dy = by * sy
-        dw = bw * sx
-        dh = bh * sy
-      } else if (fit === 'contain') {
-        const sc = Math.min(rw / iw, rh / ih)
-        const ox = (rw - iw * sc) * 0.5
-        const oy = (rh - ih * sc) * 0.5
-        dx = ox + bx * sc
-        dy = oy + by * sc
-        dw = bw * sc
-        dh = bh * sc
-      } else {
-        const sc = Math.max(rw / iw, rh / ih)
-        const ox = (rw - iw * sc) * 0.5
-        const oy = (rh - ih * sc) * 0.18
-        dx = ox + bx * sc
-        dy = oy + by * sc
-        dw = bw * sc
-        dh = bh * sc
-      }
-
-      // 三段式真实手绘帧平滑过渡：初段半闭媚眼 -> 中段半闭叠全闭 -> 峰值 100% 纯手绘全闭垂睫
-      ctx2d.save()
-      if (lid >= 0.84) {
-        ctx2d.globalAlpha = 1
-        ctx2d.drawImage(atlasImg, axClosed, ay, bw, bh, dx, dy, dw, dh)
-      } else if (lid >= 0.44) {
-        ctx2d.globalAlpha = 1
-        ctx2d.drawImage(atlasImg, axHalf, ay, bw, bh, dx, dy, dw, dh)
-        ctx2d.globalAlpha = smooth01(0.44, 0.84, lid)
-        ctx2d.drawImage(atlasImg, axClosed, ay, bw, bh, dx, dy, dw, dh)
-      } else {
-        ctx2d.globalAlpha = smooth01(0.02, 0.44, lid)
-        ctx2d.drawImage(atlasImg, axHalf, ay, bw, bh, dx, dy, dw, dh)
-      }
-      ctx2d.restore()
-      stActor.wasOpen = false
-      cvs._lastKey = key
+      const ctx = layer.getContext('2d')
+      if (!ctx) return
+      const fit = shell.dataset.blinkFit
+      const sx = cw / iw, sy = ch / ih
+      const s = fit === 'contain' ? Math.min(sx,sy) : fit === 'fill' ? 0 : Math.max(sx,sy)
+      const dx = (cw-iw*(s||sx))*.5+x*(s||sx)
+      const dy = (ch-ih*(s||sy))*(fit === 'contain' ? .5 : shell.dataset.blinkUnit?.startsWith('ally-') ? .08 : .18)+y*(s||sy)
+      layer.style.cssText = 'position:absolute;left:'+dx+'px;top:'+dy+'px;width:'+w*(s||sx)+'px;height:'+h*(s||sy)+'px'
+      ctx.clearRect(0,0,w,h)
+      window.StarBlink.stamp(ctx,sheet,entry,lid,0,0,w,h)
+      layer.hidden = false
+      actor.wasOpen = false
     }
 
     function stepLiveBlinks(now) {
@@ -9309,7 +9298,7 @@
       if (typeof document !== 'undefined' && document.hidden) return
       const canvases = root.querySelectorAll('.cr-blink-canvas')
       if (!canvases.length) return
-
+      let due = Infinity
       canvases.forEach((cvs, idx) => {
         const unitId = cvs.getAttribute('data-blink-unit') || `u-${idx}`
         const mood = cvs.getAttribute('data-blink-mood') || 'idle'
@@ -9340,26 +9329,40 @@
             ? roll < 0.34 ? 'flutter' : roll < 0.62 ? 'double' : 'single'
             : mood === 'aroused'
               ? roll < 0.38 ? 'double' : 'single'
-              : roll < 0.26 ? 'double' : 'single'
+              : roll < 0.12 ? 'double' : 'single'
           stActor.mode = picked
           stActor.startAt = now
           stActor.dur = blinkDurationOf(picked)
           lid = evalBlinkLid(picked, 0)
         }
-        drawCanvasBlink(cvs, stActor, lid)
+        if (lid > .02 || !stActor.wasOpen) drawCanvasBlink(cvs, stActor, lid)
+        due = Math.min(due, stActor.mode ? now : stActor.nextAt)
       })
-
-      if (typeof requestAnimationFrame === 'function') {
-        blinkRaf = requestAnimationFrame(stepLiveBlinks)
-      }
+      if (due-now > 28) blinkSleep = setTimeout(kickLiveBlinks, due-now-12)
+      else blinkRaf = requestAnimationFrame(stepLiveBlinks)
     }
 
     function kickLiveBlinks() {
-      if (blinkRaf || typeof requestAnimationFrame !== 'function') return
-      if (!root.isConnected) return
-      if (!root.querySelector('.cr-blink-canvas')) return
+      clearTimeout(blinkSleep)
+      if (blinkDisposed || blinkRaf || !window.StarBlink || typeof requestAnimationFrame !== 'function') return
+      if (document.hidden || !root.isConnected || !root.querySelector('.cr-blink-canvas')) return
+      if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return
+      window.StarBlink.frames(asset)
       blinkRaf = requestAnimationFrame(stepLiveBlinks)
     }
+    function onBlinkVisibility() {
+      clearTimeout(blinkSleep)
+      if (blinkRaf) cancelAnimationFrame(blinkRaf)
+      blinkRaf = 0
+      if (!document.hidden) {
+        // A throttled tab may have missed several deadlines. Stagger the next
+        // blinks instead of having the entire party close its eyes at once.
+        blinkActors.clear()
+        root.querySelectorAll('.cr-blink-canvas canvas').forEach(c => { c.hidden = true })
+        kickLiveBlinks()
+      }
+    }
+    document.addEventListener('visibilitychange', onBlinkVisibility)
 
     function render() {
       activePreviewKey = null
@@ -9411,7 +9414,8 @@
       pleasureByHero[h.id] = nextP
       const hitClimax = nextP >= 95 && prevP < 95
       if (allOwnedIds(st, cs).includes(h.id)) {
-        addHeroProgress(st, cs, h.id, hitClimax ? 15 : 0, hitClimax ? 2 : 1)
+        const gain = relationship(st,cs,h.id,hitClimax?'bonus':'touch')
+        addHeroProgress(st,cs,h.id,gain.xp,gain.bond)
         const nowBond = heroBond(st, cs, h.id)
         if (nowBond >= 10 && h.stripArt && !cs.outfits.includes(h.stripArt)) {
           cs.outfits.push(h.stripArt)
@@ -9496,6 +9500,19 @@
       const actKey = btn.dataset.cr
       const val = btn.dataset.val
 
+      if (actKey === 'rates') {
+        const r=RATES, {ranks,heroes}=nextOdds(st,cs)
+        ctx.showRates?.(`<div class="ec-rates"><h3>基础概率</h3><p>UR ${r.ur}%　 SSR ${r.ssr}%　 SR ${100-r.ur-r.ssr}%</p>
+          <div class="ec-next"><b>下一抽</b><span>UR ${ranks.UR}%</span><span>SSR ${ranks.SSR}%</span><span>SR ${ranks.SR}%</span></div>
+          <details class="ec-table"><summary>查看下一抽的角色概率</summary><div>${heroes.map(({rank,id,chance})=>
+            `<span>${rank} · ${heroById(id).name}<b>${Number(chance.toFixed(3))}%</b></span>`).join('')}</div>
+          <small>已计入当前保底和未收录优先。各项取近似值，实际抽取后重新计算。</small></details>
+          <h3>保底进度</h3><p>连续 ${r.highLimit-1} 抽没有 SSR 或 UR，下一抽为 SSR 或 UR，UR 概率保持 ${r.ur}%。连续 ${r.urLimit-1} 抽没有 UR，下一抽必得 UR。UR 同时重置两项进度。</p>
+          <p>距 SSR 或以上最多 ${r.highLimit-cs.srStreak} 抽，距 UR 最多 ${r.urLimit-cs.noUR} 抽。单抽与十连共享进度。</p>
+          <h3>角色选择与试抽</h3><p>确定稀有度后，如果还有未收录的同级伙伴，有 ${r.newBias*100}% 的机会仅从她们中等概率选择，其余情况从同级全员中等概率选择。</p>
+          <p>新手与正式卡池概率相同。每次试抽从当前保底开始，不消耗契约信，也不改变正式进度。</p></div>`)
+        return
+      }
       if (actKey === 'preview-starter') {
         const hid = Number(val)
         const h = heroById(hid)
@@ -9694,7 +9711,10 @@
         const bHero = heroById(bossId)
         if (!cs.tamedBosses.includes(stg.id)) {
           cs.tamedBosses.push(stg.id)
-          if (bossId) addHeroProgress(st, cs, bossId, 50, 4)
+          if (bossId) {
+            const gain=relationship(st,cs,bossId,'story')
+            addHeroProgress(st,cs,bossId,gain.xp,gain.bond)
+          }
           if (bHero?.stripArt && !cs.outfits.includes(bHero.stripArt)) cs.outfits.push(bHero.stripArt)
           persistBoth()
         }
@@ -10601,6 +10621,9 @@
       clearTimeout(parryTimer)
       clearTimeout(orbTimer)
       if (parallaxRaf) cancelAnimationFrame(parallaxRaf)
+      blinkDisposed = true
+      clearTimeout(blinkSleep)
+      document.removeEventListener('visibilitychange', onBlinkVisibility)
       if (blinkRaf) cancelAnimationFrame(blinkRaf)
       blinkActors.clear()
       clearFxTimers()
@@ -10653,7 +10676,7 @@
     surrenderStageForHero,
     climaxLineFor,
     levelStats,
-    setWardrobe3d(hid, key, storage = globalThis.localStorage) {
+    setWardrobe3d(hid, key, storage) {
       const id = Number(hid)
       if (!Number.isInteger(id) || id < 1 || id > 4 || typeof key !== 'string') return false
       const cs = loadState(storage)
@@ -10667,6 +10690,7 @@
       saveState(cs, storage)
       return true
     },
+    bindProfile, freshState,
     loadState,
     saveState,
     resetState,
@@ -10681,7 +10705,7 @@
     playCombatImpactFoley,
     applyReviewAction,
     openReviewConsole,
-    summonExpanded,
+    summonExpanded, nextOdds, rewardPlan, lootPlan, rates:RATES,
     normalizeSquad,
     autoBestSquad,
     engine: {
