@@ -2049,7 +2049,7 @@
 .cr-parry-overlay {
   position: absolute;
   inset: 0;
-  z-index: 26;
+  z-index: 64;
   display: grid;
   place-items: center;
   background: radial-gradient(circle at 50% 50%, #ff1e5624, #07020d66 72%);
@@ -2243,7 +2243,7 @@
   font: 800 14px/1.2 var(--serif); color: #fff8ee;
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
 }
-.cr-skill-cards.has-dual .cr-sk-btn { padding: 6px 8px; gap: 7px }
+.cr-skill-cards.has-dual .cr-sk-btn { grid-template-columns: 34px minmax(0, 1fr); padding: 6px 9px; gap: 7px }
 .cr-skill-cards.has-dual .cr-sk-icon { width: 34px; height: 34px }
 .cr-skill-cards.has-dual .cr-sk-icon .cr-ult-ring { width: 32px; height: 32px }
 .cr-skill-cards.has-dual .cr-sk-top { gap: 4px }
@@ -4998,9 +4998,20 @@ dialog#panel.cr-review-dialog .panel-content {
 }
 .cr-onehand-row {
   display: grid;
-  grid-template-columns: 220px 1fr;
-  gap: 12px;
+  grid-template-columns: 184px minmax(0, 1fr);
+  gap: 10px;
   align-items: center;
+}
+@media (max-width: 1180px) and (min-width: 601px) {
+  .cr-sk-forecasts { display: none }
+  .cr-sk-btn { grid-template-columns: 36px minmax(0, 1fr); padding: 7px 10px; gap: 8px }
+  .cr-skill-cards.has-dual {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 7px;
+  }
+}
+.cr-foe-stage.is-rubbing-stage .cr-foe-preview-pill {
+  display: none !important;
 }
 .cr-actor-persona {
   display: block;
@@ -7018,16 +7029,16 @@ button.cr-relic-slot:hover {
     padding-right: 4px;
   }
   .cr-hub.is-clean-hub {
-    height: 100%;
-    min-height: 580px;
-    padding-bottom: 4px;
-    justify-content: space-between;
+    height: auto;
+    min-height: 100%;
+    padding-bottom: 6px;
+    justify-content: flex-start;
     gap: clamp(10px, 1.5dvh, 16px);
   }
   .cr-focus-stage-hero {
-    flex: 1.08;
-    min-height: 224px;
-    max-height: 47dvh;
+    flex: 0 0 auto;
+    min-height: 214px;
+    max-height: none;
     align-items: stretch;
   }
   .cr-fsh-target {
@@ -7055,14 +7066,14 @@ button.cr-relic-slot:hover {
     height: 100%;
   }
   .cr-chapter-browser {
-    flex: 1;
+    flex: 1 0 auto;
     min-height: 0;
-    justify-content: flex-end;
+    justify-content: flex-start;
   }
   .cr-stage-grid.is-chapter-3 {
-    flex: 1;
+    flex: 1 0 auto;
     min-height: 176px;
-    max-height: 36dvh;
+    max-height: none;
     align-items: stretch;
   }
   .cr-stage-grid.is-chapter-3 .cr-stage-card {

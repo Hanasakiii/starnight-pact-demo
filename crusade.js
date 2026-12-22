@@ -624,7 +624,7 @@
     {
       id: 1, code: '1-1', chapter: 1, chapterName: '第一章 · 星港初遇',
       name: '见习噬香小魅蛾 · 蜜露', bg: 'view1.webp', foeId: 1, enemyArt: 'enemy_01_moth.webp', stripPoseArt: 'strip_pose_moth.webp', traitKey: 'aphro',
-      hp: 4100, atk: 118, toughness: 3, weak: ['风', '光', '水', '月', '火'],
+      hp: 4100, atk: 128, toughness: 3, weak: ['风', '光', '水', '月', '火'],
       recLv: 1, rewardTickets: 3, xp: 120,
       desc: '落单迷糊的见习小魅蛾妖精，点选部位削弱防备心即可趁隙偷袭揉捏、逐件褪去她的胸衣、裙甲与长靴！',
       unlockOutfit: { heroId: 12, art: 'boudoir12.webp', title: '金蔷薇·薇薇安「法式束胸白丝」女仆闺房装' },
@@ -639,7 +639,7 @@
       id: 2, code: '1-2', chapter: 1, chapterName: '第一章 · 星港初遇',
       name: '潮汐见习海妖姬', bg: 'view2.webp', foeId: 10, enemyArt: 'enemy_03_siren.webp', traitKey: 'aphro',
       vanguard: { name: '浅滩噬梦水母妖', foeId: 6, enemyArt: 'enemy_02_jelly.webp', traitKey: 'aphro' },
-      hp: 4600, atk: 235, toughness: 4, weak: ['风', '光', '水', '月'],
+      hp: 5200, atk: 275, toughness: 4, weak: ['风', '光', '水', '月'],
       recLv: 2, rewardTickets: 3, xp: 145,
       desc: '双小妖协防关卡！建议先去【契约召唤】抽取第 2、3 位伙伴组队克制速推！',
       unlockOutfit: { heroId: 3, art: 'boudoir3.webp', title: '白狐·绯雪「红绡蕾丝金铃」私密装扮' },
@@ -653,9 +653,9 @@
     {
       id: 3, code: '1-3', chapter: 1, chapterName: '第一章 · 星港初遇', isBoss: true,
       name: '【首领】绯海傲娇女船长 · 卡琳娜', bg: 'view3.webp', foeId: 15, bossHeroId: 16, stripPoseArt: 'strip_pose_16.webp', traitKey: 'queen',
-      hp: 7600, atk: 310, toughness: 4, weak: ['水', '光', '风', '火'],
+      hp: 10800, atk: 410, toughness: 4, weak: ['水', '光', '风', '火'],
       recLv: 3, rewardTickets: 6, xp: 200,
-      desc: '第一章关底女首领！点选她的束胸、热裤与网袜逐件破防揉捏褪衣，注意在倒计时前破防以免她羞怒把衣服穿回去！',
+      desc: '第一章关底女首领！点选她的束胸、热裤与网袜逐件破防揉捏褪衣，注意在 2 回合倒计时前破防以免她羞怒把衣服穿回去！',
       unlockOutfit: { heroId: 16, art: 'boudoir16.webp', title: '怒涛·卡琳娜「微醺船长室皮束衣」私密装扮' },
       unlockVideo: { key: 'v1', file: 'story0.mp4', heroId: 1, title: '《星夜初契 · 露台解纱》实机剧情短片', caption: '首章告捷的星夜露台，紫弦卸下弓弦贴入你怀中，夜风吹开颈后暗扣……' },
       unlockNote: '解锁卡琳娜船长室CG + 视频《星夜初契》',
@@ -678,7 +678,7 @@
       id: 4, code: '2-1', chapter: 2, chapterName: '第二章 · 绯雾私汤',
       name: '紫月窥视魔眼妖', bg: 'view4.webp', foeId: 20, enemyArt: 'enemy_07_gazer.webp', traitKey: 'aphro',
       vanguard: { name: '绯雾催情花妖姬', foeId: 14, enemyArt: 'enemy_06_flower_nymph.webp', traitKey: 'aphro' },
-      hp: 16500, atk: 590, toughness: 5, weak: ['风', '光', '水'],
+      hp: 17500, atk: 650, toughness: 5, weak: ['风', '光', '水'],
       recLv: 4, rewardTickets: 2, xp: 200,
       desc: '潜伏在温泉粉雾中的禁忌魔眼与催情花妖姬，获胜解锁砂海舞娘·莎乐美波斯软毯闺房装！',
       unlockOutfit: { heroId: 13, art: 'boudoir13.webp', title: '幻纱·莎乐美「金鳞红纱卸面」私密装扮' },
@@ -693,7 +693,7 @@
       id: 5, code: '2-2', chapter: 2, chapterName: '第二章 · 绯雾私汤',
       name: '失控圣铠处刑者', bg: 'view5.webp', foeId: 25, enemyArt: 'enemy_09_armor_lord.webp', traitKey: 'armor',
       vanguard: { name: '断剑秘银魔甲卫', foeId: 18, enemyArt: 'enemy_08_knight_guard.webp', traitKey: 'armor' },
-      hp: 19800, atk: 650, toughness: 5, weak: ['水', '火', '月'],
+      hp: 21000, atk: 720, toughness: 5, weak: ['水', '火', '月'],
       recLv: 5, rewardTickets: 3, xp: 230,
       desc: '重铠铁壁双卫编队！用弱点破盾战技轰碎重甲可造成高额破防崩解并触发姐妹双飞追击！',
       unlockOutfit: { heroId: 2, art: 'boudoir2.webp', title: '碧海·璃歌「烛光湿身微纱」私密装扮' },
@@ -708,7 +708,7 @@
       id: 6, code: '2-3', chapter: 2, chapterName: '第二章 · 绯雾私汤', isBoss: true,
       name: '【首领】冰泉妖巫 · 雪乃魅影', bg: 'view6.webp', foeId: 10, bossHeroId: 14, stripPoseArt: 'strip_pose_14.webp', traitKey: 'queen',
       vanguard: { name: '寒泉护法冰晶狼', foeId: 8, enemyArt: 'enemy_10_frost_wolf.webp', traitKey: 'fury' },
-      hp: 24200, atk: 715, toughness: 6, weak: ['火', '风', '月'],
+      hp: 26800, atk: 810, toughness: 6, weak: ['火', '风', '月'],
       recLv: 6, rewardTickets: 5, xp: 280, giftHero: 14,
       desc: '被绯雾侵蚀心智的雪巫女首领！破盾即刻令其白羽织滑落显露冰蓝蕾丝，获胜结契 SSR 雪乃！',
       unlockOutfit: { heroId: 14, art: 'boudoir14.webp', title: '霜华·雪乃「雪夜私汤冰蓝蕾丝」闺房装扮' },
@@ -733,7 +733,7 @@
       id: 7, code: '3-1', chapter: 3, chapterName: '第三章 · 红绡魔堡',
       name: '红绡催情蝶妖姬', bg: 'view7.webp', foeId: 5, enemyArt: 'enemy_12_butterfly_dryad.webp', traitKey: 'aphro',
       vanguard: { name: '催情毒粉夜蛾姬', foeId: 4, enemyArt: 'enemy_11_velvet_moth.webp', traitKey: 'aphro' },
-      hp: 29800, atk: 805, toughness: 6, weak: ['水', '光', '月'],
+      hp: 31500, atk: 890, toughness: 6, weak: ['水', '光', '月'],
       recLv: 8, rewardTickets: 3, xp: 300,
       desc: '散布催情花粉的古堡红蝶妖姬与夜蛾小恶魔，获胜解锁彼岸大花魁·椿半褪和服绯红束衣 CG！',
       unlockOutfit: { heroId: 15, art: 'boudoir15.webp', title: '冥蝶·椿「红绡半褪绯红束衣」花魁闺房装' },
@@ -748,7 +748,7 @@
       id: 8, code: '3-2', chapter: 3, chapterName: '第三章 · 红绡魔堡',
       name: '暗夜血铠审判者', bg: 'view8.webp', foeId: 25, enemyArt: 'enemy_14_inquisitor.webp', traitKey: 'armor',
       vanguard: { name: '蔷薇铁处女魔像', foeId: 22, enemyArt: 'enemy_13_rose_golem.webp', traitKey: 'armor' },
-      hp: 34800, atk: 885, toughness: 6, weak: ['月', '火', '风'],
+      hp: 36800, atk: 980, toughness: 6, weak: ['月', '火', '风'],
       recLv: 9, rewardTickets: 3, xp: 340,
       desc: '镇守古堡长廊的血铠死骑与蔷薇铁处女魔偶，开启护盾并击破重甲可打出爆发连携。',
       unlockOutfit: { heroId: 1, art: 'boudoir1.webp', title: '月影·紫弦「裸背蕾丝晚礼」私密装扮' },
@@ -763,7 +763,7 @@
       id: 9, code: '3-3', chapter: 3, chapterName: '第三章 · 红绡魔堡', isBoss: true,
       name: '【首领】血月盛宴 · 瑟琳娜伯爵', bg: 'view9.webp', foeId: 30, bossHeroId: 10, stripPoseArt: 'strip_pose_10.webp', traitKey: 'queen',
       vanguard: { name: '猩红夜蝠魅魔侍', foeId: 19, enemyArt: 'enemy_15_vamp_bat.webp', traitKey: 'aphro' },
-      hp: 41500, atk: 965, toughness: 6, weak: ['光', '水', '月'],
+      hp: 45500, atk: 1085, toughness: 6, weak: ['光', '水', '月'],
       recLv: 11, rewardTickets: 6, xp: 420,
       desc: 'UR 血月伯爵夫人亲自迎战！击破护盾可令女伯爵现场战损褪衣显露红酒蕾丝真容！',
       unlockOutfit: { heroId: 10, art: 'boudoir10.webp', title: '血月·瑟琳娜「红酒蕾丝吊带」UR 闺房装扮' },
@@ -788,7 +788,7 @@
       id: 10, code: '4-1', chapter: 4, chapterName: '第四章 · 绯夜王座',
       name: '黑曜烬火孽龙皇', bg: 'view8.webp', foeId: 30, enemyArt: 'enemy_17_obsidian_dragon.webp', traitKey: 'fury',
       vanguard: { name: '熔岩龙鳞黑骑士', foeId: 27, enemyArt: 'enemy_16_dragon_guard.webp', traitKey: 'armor' },
-      hp: 48500, atk: 1045, toughness: 6, weak: ['水', '月', '光'],
+      hp: 52000, atk: 1160, toughness: 6, weak: ['水', '月', '光'],
       recLv: 12, rewardTickets: 4, xp: 450,
       desc: '盘踞王座黑阶的远古黑曜魔龙与龙鳞黑骑士，获胜解锁赤龙女王·焰姬黑金蕾丝龙榻装与侍寝短片！',
       unlockOutfit: { heroId: 4, art: 'boudoir4.webp', title: '赤龙·焰姬「龙榻黑金蕾丝」UR 闺房装扮' },
@@ -804,7 +804,7 @@
       id: 11, code: '4-2', chapter: 4, chapterName: '第四章 · 绯夜王座', isBoss: true,
       name: '【首领】失乐园折翼 · 米迦勒', bg: 'view7.webp', foeId: 25, bossHeroId: 11, stripPoseArt: 'strip_pose_11.webp', traitKey: 'queen',
       vanguard: { name: '失乐园堕羽女武神', foeId: 24, enemyArt: 'enemy_18_fallen_valkyrie.webp', traitKey: 'fury' },
-      hp: 58000, atk: 1150, toughness: 7, weak: ['月', '火', '风'],
+      hp: 63000, atk: 1280, toughness: 7, weak: ['月', '火', '风'],
       recLv: 14, rewardTickets: 5, xp: 520,
       desc: '圣洁与情欲交织的六翼炽天使首领与黑翼堕羽女武神，击溃护盾见证天使纯白婚纱破戒沉沦！',
       unlockOutfit: { heroId: 11, art: 'boudoir11.webp', title: '堕天·米迦勒「纯白破戒婚纱」UR 闺房装扮' },
@@ -829,7 +829,7 @@
       id: 12, code: '4-3', chapter: 4, chapterName: '第四章 · 绯夜王座', isBoss: true,
       name: '【终章首领】深渊魅魔夜皇 · 莉莉丝', bg: 'view9.webp', foeId: 30, bossHeroId: 9, stripPoseArt: 'strip_pose_9.webp', traitKey: 'queen',
       vanguard: { name: '深渊魅魔禁卫姬', foeId: 29, enemyArt: 'enemy_19_succubus_guard.webp', traitKey: 'aphro' },
-      hp: 72000, atk: 1260, toughness: 7, weak: ['光', '火', '风', '水'],
+      hp: 78000, atk: 1410, toughness: 7, weak: ['光', '火', '风', '水'],
       recLv: 16, rewardTickets: 10, xp: 680,
       desc: '统御深渊魅魔与孽龙的终章女皇！击破她的防线令魅魔夜皇褪衣臣服、彻夜侍寝！',
       unlockOutfit: { heroId: 9, art: 'boudoir9.webp', title: '魅夜·莉莉丝「深渊魅紫束衣」UR 闺房装扮' },
@@ -2046,13 +2046,14 @@
       b.justRedressedPart = { enemyIdx: eIdx, part: redressedPart, garment: redressedGarment, reason }
     }
     foe.guard = Math.min(100, Math.round((foe.guard ?? 40) + 45))
-    foe.guardTurnsLeft = foe.guardWindowMax || 3
+    foe.guardTurnsLeft = foe.guardWindowMax || 2
     foe.attacked = true
 
     let counterDmg = 0
     if (living.length) {
       const victim = [...living].sort((x, y) => (y.hero.role === '守护' ? 1 : 0) - (x.hero.role === '守护' ? 1 : 0) || y.hp - x.hp)[0]
-      let hit = Math.max(12, Math.round(foe.atk * (reason === 'guarded' ? 0.36 : 0.45)))
+      const wasDamagedBefore = !!victim.damaged
+      let hit = Math.max(16, Math.round(foe.atk * (reason === 'guarded' ? 0.48 : 0.58)))
       if (victim.shield > 0) {
         const abs = Math.min(victim.shield, hit)
         victim.shield -= abs
@@ -2061,6 +2062,13 @@
       if (hit > 0) {
         victim.hp = Math.max(1, victim.hp - hit)
         victim.jiggle = true
+        victim.entangled = Math.max(victim.entangled || 0, 1)
+        victim.lust = Math.min(100, victim.lust + 14)
+        if (victim.hp / victim.maxHp < 0.68 || victim.lust >= 85) victim.damaged = true
+        if (victim.damaged && !wasDamagedBefore && !victim.stripFlashed && victim.hero.stripArt && !b.lastAllyStrip) {
+          victim.stripFlashed = true
+          b.lastAllyStrip = { heroId: victim.id, hero: victim.hero, line: victim.hero.hitLine }
+        }
         victim.popup = { text: `羞怒反击 -${hit}`, hurt: true }
       }
       counterDmg = hit
@@ -2563,11 +2571,13 @@
       effLv = Math.max(recLv, avgLv + Math.min(12, (abyssClears || 0) * 2) + (hardMode ? 3 : 0))
     } else if (hardMode) {
       effLv = Math.max(recLv + 2, avgLv + 2)
-    } else if (avgLv > recLv + 2) {
-      effLv = recLv + Math.round((avgLv - (recLv + 2)) * 0.85)
+    } else if (avgLv > recLv + 1) {
+      effLv = recLv + Math.round((avgLv - recLv) * 0.94)
     }
-    const hpScale = ((1 + (effLv - 1) * 0.145) / (1 + (recLv - 1) * 0.145)) * (hardMode ? 1.24 : 1.0)
-    const atkScale = ((1 + (effLv - 1) * 0.135) / (1 + (recLv - 1) * 0.135)) * (hardMode ? 1.16 : 1.0)
+    const relicSyncCnt = !stage.isAbyssTrial && avgLv > recLv + 2 ? allies.filter((a) => a.relic).length : 0
+    const relicSyncScale = 1 + relicSyncCnt * 0.06
+    const hpScale = ((1 + (effLv - 1) * 0.145) / (1 + (recLv - 1) * 0.145)) * (hardMode ? 1.24 : 1.0) * relicSyncScale
+    const atkScale = ((1 + (effLv - 1) * 0.135) / (1 + (recLv - 1) * 0.135)) * (hardMode ? 1.16 : 1.0) * relicSyncScale
     const scaledStageHp = Math.round(stage.hp * hpScale)
     const scaledStageAtk = Math.round(stage.atk * atkScale)
     const toughBonus = hardMode ? 1 : effLv >= recLv + 8 ? 1 : 0
@@ -2586,8 +2596,9 @@
             guardedPart: null,
             guard: preludeBuff === 'shred' ? 72 : 100,
             maxGuard: 100,
-            guardWindowMax: stage.id === 1 ? 4 : 3,
-            guardTurnsLeft: stage.id === 1 ? 4 : 3,
+            guardWindowMax: stage.id === 1 ? 4 : 2,
+            guardTurnsLeft: stage.id === 1 ? 4 : 2,
+            _skipGuardTick: false,
           }
         : { hasPartStrip: false }
     const enemies = []
@@ -2607,7 +2618,7 @@
         hp: vHp,
         maxHp: vHp,
         foeShield: 0,
-        atk: Math.round(scaledStageAtk * 0.44),
+        atk: Math.round(scaledStageAtk * 0.54),
         toughness: preludeBuff === 'shred' ? Math.max(1, vTough - 1) : vTough,
         maxToughness: vTough,
         weak: stage.weak.slice(0, 2),
@@ -2624,7 +2635,7 @@
         moan: null,
         attacked: false,
       })
-      const bHp = Math.round(scaledStageHp * 0.78)
+      const bHp = Math.round(scaledStageHp * (stage.isBoss ? 0.88 : 0.80))
       const lStartIdx = 1
       enemies.push({
         slot: 'leader',
@@ -2637,7 +2648,7 @@
         hp: bHp,
         maxHp: bHp,
         foeShield: 0,
-        atk: Math.round(scaledStageAtk * 0.78),
+        atk: Math.round(scaledStageAtk * (stage.isBoss ? 1.02 : 0.92)),
         toughness: preludeBuff === 'shred' ? Math.max(1, baseTough - 1) : baseTough,
         maxToughness: baseTough,
         weak: stage.weak,
@@ -2713,6 +2724,7 @@
       kneadState: null,
       justStrippedPart: null,
       justRedressedPart: null,
+      justShyCountered: null,
       coachCue: stage.stripPoseArt
         ? { kind: 'aim', heroId: allies[0]?.id || 1, text: (allies[0]?.hero || ROSTER[0]).coachLines.aim }
         : null,
@@ -2761,6 +2773,7 @@
     b._chestLustGranted = false
     b.justStrippedPart = null
     b.justRedressedPart = null
+    b.justShyCountered = null
     for (const e of b.enemies) {
       e.popup = null
       e.moan = null
@@ -3138,7 +3151,9 @@
       crit,
     }
     if (e.bossHero && (brokeNow || (e.hp > 0 && e.hp / e.maxHp <= 0.55))) {
-      if (!e.stripped) {
+      if (b.interactiveStripMode && e.hasPartStrip) {
+        if (brokeNow) e.moan = e.bossHero.hitLine
+      } else if (!e.stripped) {
         e.stripped = true
         b.lastBossStrip = true
         e.moan = e.bossHero.hitLine
@@ -3318,8 +3333,13 @@
       }
       if (e.vuln > 0) e.vuln--
       if ((e.weakened || 0) > 0) e.weakened--
-      if (b.interactiveStripMode && e.hasPartStrip && e.hp > 0 && !b.kneadState?.active && !e.stripped) {
-        e.guardTurnsLeft = Math.max(0, (e.guardTurnsLeft ?? (e.guardWindowMax || 3)) - 1)
+      const allPartsStripped = e.hasPartStrip ? STRIP_PARTS.every((p) => e.strippedParts?.[p.key]) : !!e.stripped
+      if (b.interactiveStripMode && e.hasPartStrip && e.hp > 0 && !b.kneadState?.active && !allPartsStripped) {
+        if (e._skipGuardTick) {
+          e._skipGuardTick = false
+        } else {
+          e.guardTurnsLeft = Math.max(0, (e.guardTurnsLeft ?? (e.guardWindowMax || 2)) - 1)
+        }
         if (e.guardTurnsLeft <= 0) {
           triggerRedressCounter(b, e, 'timeout')
         } else if ((b.stage?.id || 0) >= 3) {
@@ -3805,25 +3825,71 @@
           heroId: leadCoachHero.id,
           text: `「三件衣衫全都脱光啦♥ 她已经彻底羞软无力，一鼓作气征服她吧！」`,
         }
+        if (stripTargetFoe.hp > 0) {
+          stripTargetFoe.broken = true
+          stripTargetFoe.fullStun = true
+          stripTargetFoe.popup = { text: `👗全褪臣服! (3/3)`, crit: true }
+          stripTargetFoe.moan = stripTargetFoe.bossHero?.hitLine || `「呀啊♥ 三件全都滑下来了……浑身发软动不了啦……」`
+        }
+        b.log.unshift(`👗 衣衫尽褪！「${stripTargetFoe.name}」的【${kneadFinish.garment}】滑落（已脱 3/3 件），羞软无力彻底眩晕！`)
       } else {
         stripTargetFoe.guard = 100
-        stripTargetFoe.guardTurnsLeft = stripTargetFoe.guardWindowMax || 3
+        stripTargetFoe.guardTurnsLeft = stripTargetFoe.guardWindowMax || 2
+        stripTargetFoe._skipGuardTick = true
         stripTargetFoe.activePart = openLeft[0]
         b.aimZone = STRIP_PARTS.find((p) => p.key === openLeft[0])?.aimKey || 'chest'
         stripTargetFoe.guardedPart = (b.stage?.id || 0) >= 3 && openLeft.length >= 2 ? openLeft[1] : null
         b.coachCue = {
           kind: 'aim',
           heroId: leadCoachHero.id,
-          text: `「太棒啦♥ 成功褪去了她的【${kneadFinish.garment}】！接着瞄准下一个部位继续扒光她吧！」`,
+          text: `「太棒啦♥ 成功褪去了她的【${kneadFinish.garment}】！小心她的羞怒催情雾，集火下一个部位继续扒光她！」`,
+        }
+        if (stripTargetFoe.hp > 0) {
+          if ((b.stage?.id || 0) >= 3 && actor?.alive) {
+            // 1/3、2/3 单部位被脱：不白送眩晕，女首领羞愤喷涌催情魔雾反扑出招女伴！
+            const wasDamagedBefore = !!actor.damaged
+            let shyHit = Math.max(18, Math.round(stripTargetFoe.atk * (strippedCnt >= 2 ? 0.40 : 0.32)))
+            if (actor.shield > 0) {
+              const abs = Math.min(actor.shield, shyHit)
+              actor.shield -= abs
+              shyHit -= abs
+            }
+            if (shyHit > 0) {
+              actor.hp = Math.max(1, actor.hp - shyHit)
+              actor.jiggle = true
+              actor.popup = { text: `♥羞怒催情 -${shyHit}`, hurt: true }
+            } else {
+              actor.popup = { text: '🛡挡住羞怒雾!', heal: true }
+            }
+            actor.entangled = Math.max(actor.entangled || 0, 2)
+            actor.lust = Math.min(100, actor.lust + 18)
+            if (actor.hp / actor.maxHp < 0.68 || actor.lust >= 85) actor.damaged = true
+            if (actor.damaged && !wasDamagedBefore && !actor.stripFlashed && actor.hero.stripArt && !b.lastAllyStrip) {
+              actor.stripFlashed = true
+              b.lastAllyStrip = { heroId: actor.id, hero: actor.hero, line: actor.hero.hitLine }
+            }
+            stripTargetFoe.attacked = true
+            b.justShyCountered = {
+              enemyIdx: kneadFinish.enemyIdx,
+              allyIdx: actingSlotIdx,
+              allyHeroId: actor.id,
+              dmg: shyHit,
+              strippedCnt,
+            }
+            stripTargetFoe.popup = { text: `👗褪去${kneadFinish.garment}! (${strippedCnt}/3) · 💢羞怒反扑`, crit: true }
+            stripTargetFoe.moan = `「呀啊♥ 竟敢扯下我的${kneadFinish.garment}……尝尝羞怒催情雾吧！」`
+            b.log.unshift(
+              `👗 单部位褪衣 & 羞怒反扑！「${stripTargetFoe.name}」的【${kneadFinish.garment}】滑落（已脱 ${strippedCnt}/3），羞愤喷涌催情魔雾反击${actor.hero.name}（-${shyHit} · 附加【催情】）！`,
+            )
+          } else {
+            stripTargetFoe.popup = { text: `👗褪去${kneadFinish.garment}! (${strippedCnt}/3)`, crit: true }
+            stripTargetFoe.moan = stripTargetFoe.bossHero?.hitLine || `「呀啊♥ 不要……${kneadFinish.garment}滑下来了啦……」`
+            b.log.unshift(`👗 单部位褪衣！「${stripTargetFoe.name}」的【${kneadFinish.garment}】被缓慢剥落（已脱 ${strippedCnt}/3 件）！`)
+          }
+        } else {
+          b.log.unshift(`👗 单部位褪衣！「${stripTargetFoe.name}」的【${kneadFinish.garment}】被缓慢剥落（已脱 ${strippedCnt}/3 件）！`)
         }
       }
-      if (stripTargetFoe.hp > 0) {
-        stripTargetFoe.broken = true
-        stripTargetFoe.fullStun = true
-        stripTargetFoe.popup = { text: `👗褪去${kneadFinish.garment}! (${strippedCnt}/3)`, crit: true }
-        stripTargetFoe.moan = stripTargetFoe.bossHero?.hitLine || `「呀啊♥ 不要……${kneadFinish.garment}滑下来了啦……」`
-      }
-      b.log.unshift(`👗 单部位褪衣！「${stripTargetFoe.name}」的【${kneadFinish.garment}】被缓慢剥落（已脱 ${strippedCnt}/3 件）！`)
     } else if (b.interactiveStripMode && stripTargetFoe?.hasPartStrip && stripTargetFoe.hp > 0 && fxScope !== 'allies') {
       // 2) 若强行攻击女首领正用手护羞遮挡的部位 -> 立即遭到羞怒反攻并穿回一件衣服！
       const curPart = stripTargetFoe.activePart || 'chest'
@@ -3831,15 +3897,24 @@
         triggerRedressCounter(b, stripTargetFoe, 'guarded')
       } else if (!stripTargetFoe.strippedParts[curPart]) {
         const hitW = stripTargetFoe.weak.includes(h.element)
-        const baseShred =
-          moveType === 'ult' || moveType === 'dualUlt'
+        const isPartyCombat = b.allies.filter((a) => a.alive).length >= 2
+        const baseShred = isPartyCombat
+          ? moveType === 'ult' || moveType === 'dualUlt'
+            ? 44
+            : moveType === 'skill'
+              ? h.role === '破盾' || h.skill.kind === 'break'
+                ? 38
+                : 30
+              : 20
+          : moveType === 'ult' || moveType === 'dualUlt'
             ? 76
             : moveType === 'skill'
               ? h.role === '破盾' || h.skill.kind === 'break'
                 ? 68
                 : 56
               : 36
-        const guardDrop = baseShred + (hitW ? 14 : 0)
+        const weakBonus = isPartyCombat ? (moveType === 'basic' ? 6 : 8) : 14
+        const guardDrop = baseShred + (hitW ? weakBonus : 0)
         stripTargetFoe.guard = Math.max(10, Math.round((stripTargetFoe.guard ?? 100) - guardDrop))
         if (stripTargetFoe.guard <= 48 && stripTargetFoe.hp > 0) {
           const gName = stripTargetFoe.garmentNames?.[curPart] || '衣衫'
@@ -3854,7 +3929,7 @@
             readyForUlt: alreadySweet,
           }
           if (alreadySweet) actor.lust = 100
-          stripTargetFoe.guardTurnsLeft = stripTargetFoe.guardWindowMax || 3
+          stripTargetFoe.guardTurnsLeft = stripTargetFoe.guardWindowMax || 2
           enteredKneadNow = true
           b.coachCue = {
             kind: alreadySweet ? 'ult' : 'knead',
@@ -3911,6 +3986,7 @@
         bossStripped: !!b.lastBossStrip,
         justStrippedPart: b.justStrippedPart,
         justRedressedPart: b.justRedressedPart,
+        shyCountered: b.justShyCountered,
         enteredKnead: false,
         enemyTurnHit: false,
         enemyTurnPending: false,
@@ -3929,6 +4005,7 @@
         bossStripped: !!b.lastBossStrip,
         justStrippedPart: b.justStrippedPart,
         justRedressedPart: b.justRedressedPart,
+        shyCountered: b.justShyCountered,
         enteredKnead: true,
         enemyTurnHit: false,
         enemyTurnPending: false,
@@ -3957,6 +4034,7 @@
       bossStripped: !!b.lastBossStrip,
       justStrippedPart: b.justStrippedPart,
       justRedressedPart: b.justRedressedPart,
+      shyCountered: b.justShyCountered,
       enteredKnead: false,
       enemyTurnHit,
       enemyTurnPending,
@@ -4001,7 +4079,7 @@
     const anyEntangled = b.allies.some((a) => a.alive && (a.entangled || 0) > 0)
     const seduceIncoming = b.enemies.some((e) => e.hp > 0 && !e.broken && e.intent?.key === 'seduce')
     if (!b.cmdUsedThisRound) {
-      const hurt = b.allies.some((a) => a.alive && a.hp / a.maxHp < 0.62)
+      const hurt = b.allies.some((a) => a.alive && a.hp / a.maxHp < 0.72)
       const needCleanse = anyEntangled && seduceIncoming
       const heavyCharging = b.enemies.some((e) => e.hp > 0 && !e.broken && e.intent?.key === 'heavy' && e.toughness <= 2)
       const dualSetupIdx = actor.lust >= 100 ? b.allies.findIndex((a, i) => a.alive && i !== b.activeIdx && a.lust >= 65 && a.lust < 100) : -1
@@ -4031,21 +4109,24 @@
     // AI 智能切换三部位战术瞄准与绯欲燃魂增幅
     const foeNow = b.enemy
     if (foeNow) {
-      if (!foeNow.broken && foeNow.intent?.key === 'heavy') b.aimZone = 'core'
-      else if (b.allies.some((a) => a.alive && a.hp / a.maxHp < 0.65) && (foeNow.weakened || 0) === 0) b.aimZone = 'limb'
+      if (b.interactiveStripMode && foeNow.hasPartStrip) {
+        const safePart = nextUnstrippedPart(foeNow, true)
+        if (safePart && foeNow.activePart !== safePart) selectBodyPart(b, safePart, b.targetIdx)
+      } else if (!foeNow.broken && foeNow.intent?.key === 'heavy') b.aimZone = 'core'
+      else if (b.allies.some((a) => a.alive && a.hp / a.maxHp < 0.72) && (foeNow.weakened || 0) === 0) b.aimZone = 'limb'
       else if ((foeNow.vuln || 0) === 0 || actor.lust < 85) b.aimZone = 'chest'
       else b.aimZone = 'core'
     }
     if (actor.lust >= 100 && findDualUltPartner(b)) return 'dualUlt'
     const sk = actor.hero.skill
-    const urgentCleanseHeal = sk.kind === 'heal' && b.sp >= 1 && ((anyEntangled && seduceIncoming) || b.allies.some((a) => a.alive && a.hp / a.maxHp < 0.58))
+    const urgentCleanseHeal = sk.kind === 'heal' && b.sp >= 1 && ((anyEntangled && seduceIncoming) || b.allies.some((a) => a.alive && a.hp / a.maxHp < 0.66))
     if (urgentCleanseHeal) return 'skill'
     if (actor.lust >= 100) return 'ult'
     if (b.sp >= 3) b.overdrive = true
     if (b.sp >= 1) {
-      const hurtAlly = b.allies.some((a) => a.alive && a.hp / a.maxHp < 0.72)
+      const hurtAlly = b.allies.some((a) => a.alive && a.hp / a.maxHp < 0.80)
       if (sk.kind === 'heal' && (hurtAlly || (anyEntangled && seduceIncoming))) return 'skill'
-      if (sk.kind === 'shield' && b.allies.every((a) => a.shield < 120)) return 'skill'
+      if (sk.kind === 'shield' && b.allies.every((a) => a.shield < 140)) return 'skill'
       if (sk.kind === 'aoe' && livingEnemies.length > 1) return 'skill'
       if (sk.kind !== 'heal' && sk.kind !== 'shield') {
         const canReact = foeNow?.elemMark && foeNow.elemMark !== actor.hero.element
@@ -6618,7 +6699,7 @@
       const dangerousFoe =
         battle.enemies.find((e) => e.hp > 0 && !e.broken && (e.intent?.key === 'heavy' || e.intent?.key === 'seduce')) ||
         battle.enemies.find((e) => e.hp > 0 && !e.broken)
-      const durationMs = speedMul === 2 ? 720 : 960
+      const durationMs = speedMul === 2 ? 780 : 1080
       const nowTs = typeof performance !== 'undefined' ? performance.now() : Date.now()
       parryState = {
         startedAt: nowTs,
@@ -6644,7 +6725,7 @@
         if (snapParry?.startedAt && snapParry?.durationMs > 0) {
           const nowTs = typeof performance !== 'undefined' ? performance.now() : Date.now()
           const ratio = (nowTs - snapParry.startedAt) / snapParry.durationMs
-          grade = ratio >= 0.45 && ratio <= 0.96 ? 'perfect' : 'guard'
+          grade = ratio >= 0.35 && ratio <= 0.98 ? 'perfect' : 'guard'
         } else {
           grade = 'perfect'
         }
@@ -6747,7 +6828,11 @@
       const actingIdxBefore = battle.activeIdx
       const targetIdxBefore = battle.targetIdx
       const actingHero = battle.allies[battle.activeIdx]?.hero
-      const res = act(battle, moveType, { deferEnemyTurn: false, interactiveStrip: !autoMode })
+      const shouldDeferHighThreat =
+        !autoMode &&
+        speedMul < 3 &&
+        battle.enemies.some((e) => e.hp > 0 && !e.broken && (e.intent?.key === 'heavy' || e.intent?.key === 'seduce' || e.enraged))
+      const res = act(battle, moveType, { deferEnemyTurn: shouldDeferHighThreat, interactiveStrip: !autoMode })
       if (!res.ok) {
         toast?.(res.reason)
         return
@@ -6812,6 +6897,19 @@
           if (res.justStrippedPart) {
             playEroticSfx(st, asset, 'erotic_strip_gasp.mp3', battle?.bossHero?.id || 16, 130)
           }
+          if (res.shyCountered) {
+            scheduleFx(() => {
+              playCombatImpactFoley(st, { isCrit: false, element: '月' })
+              playEroticSfx(
+                st,
+                asset,
+                battle?.lastAllyStrip ? 'erotic_strip_gasp.mp3' : 'erotic_hit.mp3',
+                res.shyCountered.allyHeroId || 0,
+                80,
+              )
+              triggerPortraitFlutter(`ally-${actingIdxBefore}`, 'flutter')
+            }, 300)
+          }
           if (res.fx?.fxKind === 'ult-hybrid') {
             scheduleFx(() => playSupportFoley(st, 'heal'), 220)
           }
@@ -6823,6 +6921,8 @@
                 render()
               }
             }, 560)
+          } else if (battle?.enemyTurnPending) {
+            scheduleFx(() => openParryWindowIfNeeded(), 280)
           } else {
             scheduleFx(() => scheduleAutoIfNeeded(), 420)
           }
@@ -6871,7 +6971,11 @@
       render()
       animateHpTrails()
       triggerBattleVisualFx(res.fx, !!res.enemyTurnHit)
-      scheduleAutoIfNeeded()
+      if (res.enemyTurnPending) {
+        scheduleFx(() => openParryWindowIfNeeded(), speedMul === 2 ? 220 : 340)
+      } else {
+        scheduleAutoIfNeeded()
+      }
     }
 
     function scheduleAutoIfNeeded() {
@@ -7452,6 +7556,23 @@
           </div>`
         : ''
 
+      const parryOverlay =
+        parryState && b.phase === 'play'
+          ? `<div class="cr-parry-overlay" role="dialog" aria-label="敌方高危杀招魅影弹反">
+              <button type="button" class="cr-parry-btn" data-cr="parry-now" style="--parry-ms:${parryState.durationMs}ms">
+                <svg class="cr-parry-ring" viewBox="0 0 180 180" aria-hidden="true">
+                  <circle cx="90" cy="90" r="82" fill="none" stroke="#ffffff22" stroke-width="5"/>
+                  <circle class="is-sweetspot" cx="90" cy="90" r="82" fill="none" stroke="#ffe678" stroke-width="5.5" stroke-dasharray="320 195" stroke-dashoffset="-180" transform="rotate(-90 90 90)"/>
+                  <circle class="is-countdown" cx="90" cy="90" r="82" fill="none" stroke="#7df6ff" stroke-width="6" stroke-linecap="round"/>
+                </svg>
+                <small>⚠ ${parryState.attackerName}</small>
+                <strong>⚡ 魅影弹反!</strong>
+                <small>${parryState.intentLabel}</small>
+                <kbd>黄圈按 Space / 点击</kbd>
+              </button>
+            </div>`
+          : ''
+
       const comboBonusPct = (b.combo || 0) >= 2 ? Math.min(40, ((b.combo || 0) - 1) * 5) : 0
       const renderPreviewBadges = (pv) =>
         pv?.tags?.length
@@ -7466,8 +7587,9 @@
       const inKnead = !!(b.kneadState?.active && b.phase === 'play')
       const kneadUltReady = !!(inKnead && b.kneadState.readyForUlt)
       const ultReadyNow = actor.lust >= 100 || kneadUltReady
-      const coachHero = heroById(b.coachCue?.heroId || b.allies[0]?.id || actor.id) || actor.hero
-      const coachText = b.coachCue?.text || coachHero.whisper
+      const isUrgentCoachCue = b.coachCue && b.coachCue.kind !== 'aim'
+      const coachHero = isUrgentCoachCue ? heroById(b.coachCue.heroId) || actor.hero : actor.hero
+      const coachText = isUrgentCoachCue ? b.coachCue.text : b.coachCue?.kind === 'aim' && b.coachCue.heroId === actor.id ? b.coachCue.text : actor.hero.coachLines?.aim || actor.hero.whisper
 
       return `<div class="cr-battle-screen ${battleIntro ? 'is-entering' : ''} ${inKnead ? 'is-knead-active' : ''}" style="--arena-bg:url('${asset(b.stage.bg)}');--act-c:${elemMeta.color}">
         <div class="cr-arena-backdrop" aria-hidden="true"></div>
@@ -7489,7 +7611,7 @@
             <div class="cr-bstage-title">
               <strong>${b.stage.code} · ${b.stage.name}</strong>
               <div class="cr-bstage-tags">
-                <span>${crSvg('target', 11)} <b>${focusedEnemy.name}</b></span>
+                ${b.enemies.length > 1 ? `<span>${crSvg('target', 11)} <b>${focusedEnemy.name}</b></span>` : ''}
                 ${b.abyssAffix && b.abyssAffix.key !== 'standard' ? `<em class="cr-affix-pill" title="${b.abyssAffix.desc}">${b.abyssAffix.icon}${b.abyssAffix.name}</em>` : ''}
                 ${b.hardMode ? `<em class="cr-hard-pill" title="炼狱死斗压制生效：经验+50% · 催情绯香+1">🔥炼狱 Lv.${b.effectiveLv}</em>` : ''}
                 ${chainPartner ? `<em class="cr-chain-hint">双飞：<b>${chainPartner.hero.name}</b></em>` : ''}
@@ -7758,6 +7880,7 @@
           </div>
         </footer>
 
+        ${parryOverlay}
         ${introOverlay}
         ${cutinOverlay}
         ${climaxModal}

@@ -882,3 +882,74 @@ test('全 31 幅 UR/SSR 伙伴（盛装 + 闺房褪衣 CG）与 6 位可脱衣�
     assert.ok(axHalf >= 0 && axClosed >= axHalf + bw && axClosed + bw <= 1024 && ay + bh <= 1024, `${k} 半闭/全闭帧坐标应在 1024 图集边界内`)
   }
 })
+
+test('组队脱衣拉锯平衡：多人集火破防、单件褪衣羞怒催情反扑（不白送眩晕）、2回合穿衣紧迫感与满配动态同步', () => {
+  const { StarCrusade } = loadCrusadeEnv()
+  const { engine } = StarCrusade
+  const stageBoss = StarCrusade.stageById(3) // 1-3 【首领】卡琳娜
+
+  // 1) 三人组队需 2~3 次集中攻击同一部位方可打进 <=48% 偷袭揉捏窗口
+  const b = engine.createBattle({
+    squadIds: [18, 20, 2], // 琥珀(风·破盾) + 克洛伊(火·强袭) + 璃歌(水·治愈)
+    stage: stageBoss,
+    levelFn: () => 4,
+  })
+  const bossIdx = b.enemies.length - 1
+  const boss = b.enemies[bossIdx]
+  boss.hp = 90000
+  boss.maxHp = 90000
+  boss.toughness = 99 // 隔离护盾击破，专项校验脱衣是否还会白送眩晕
+  boss.maxToughness = 99
+  assert.equal(boss.guardWindowMax, 2, '正式首领关防反穿衣窗口应收紧为 2 回合')
+  assert.equal(boss.guardTurnsLeft, 2)
+
+  engine.selectBodyPart(b, 'chest', bossIdx)
+  const hit1 = engine.act(b, 'skill', { interactiveStrip: true })
+  assert.equal(hit1.ok, true)
+  assert.equal(hit1.enteredKnead, false, '三人组队第 1 次战技不应直接秒进揉捏窗口')
+  assert.ok(boss.guard > 48 && boss.guard < 100, `第 1 击后防备心应处于 49~70 区间，实际 ${boss.guard}`)
+
+  const hit2 = engine.act(b, 'skill', { interactiveStrip: true })
+  assert.equal(hit2.ok, true)
+  assert.equal(hit2.enteredKnead, true, '第 2 位伙伴集中追击同一部位后应击溃防备进入揉捏窗口')
+  assert.ok(boss.guard <= 48)
+
+  // 2) 剥落第 1/3 件衣衫：不应白送首领眩晕，且应触发【羞怒催情反扑】扣血挂催情！
+  const actorBeforeUlt = b.allies[b.activeIdx]
+  const hpBeforeUlt = actorBeforeUlt.hp
+  engine.kneadBossPart(b, 30)
+  const strip1 = engine.act(b, 'ult', { interactiveStrip: true })
+  assert.equal(strip1.ok, true)
+  assert.equal(strip1.justStrippedPart?.part, 'chest')
+  assert.equal(boss.broken, false, '仅脱 1/3 件且未破蓝盾时绝不可白送首领眩晕停动')
+  assert.ok(strip1.shyCountered && strip1.shyCountered.dmg > 0, '单件被脱应触发女首领羞怒催情反扑伤害')
+  assert.ok(actorBeforeUlt.hp < hpBeforeUlt, '出招女伴应承受羞怒催情反扑扣血')
+  assert.ok(actorBeforeUlt.entangled >= 2, '羞怒催情反扑应给出招女伴挂上催情缠绕')
+
+  // 结束本回合第 3 位伙伴行动：首领未眩晕正常出手，且刚脱衣当回合不提前吞掉 2 回合倒计时
+  const endR1 = engine.act(b, 'basic', { interactiveStrip: true })
+  assert.equal(endR1.enemyTurnHit, true, '首领未被白送眩晕，回合末应正常猛攻我方')
+  assert.equal(boss.guardTurnsLeft, 2, '新部位刚解锁的首个回合末不应提前扣减 2 回合防反倒计时')
+
+  // 3) 脱满 3/3 全褪时：奖励真正全褪羞软眩晕！
+  boss.strippedParts.waist = true
+  engine.selectBodyPart(b, 'legs', bossIdx)
+  boss.guard = 20
+  b.kneadState = { active: true, enemyIdx: bossIdx, part: 'legs', garment: boss.garmentNames.legs, sweetThreshold: 25, strokes: 2, readyForUlt: true }
+  const strip3 = engine.act(b, 'ult', { interactiveStrip: true })
+  assert.equal(strip3.justStrippedPart?.part, 'legs')
+  assert.equal(boss.stripped, true, '3/3 全褪后应标记 stripped=true')
+  assert.equal(boss.broken, true, '3/3 衣衫尽褪时应触发终极羞软眩晕奖励')
+  assert.equal(boss.fullStun, true)
+
+  // 4) 评审台满级带秘饰打低级关动态战力同步校验
+  const bLow = engine.createBattle({ squadIds: [1, 2, 3], stage: stageBoss, levelFn: () => 3 })
+  const bHigh = engine.createBattle({
+    squadIds: [1, 2, 3],
+    stage: stageBoss,
+    levelFn: () => 15,
+    relicFn: () => StarCrusade.relicById('garter') || { id: 'garter', stats: { atkPct: 0.14 } },
+  })
+  assert.ok(bHigh.enemies[0].atk > bLow.enemies[0].atk * 2.4, '满级带秘饰队伍重打前期首领应获得充分动态攻击力同步')
+  assert.ok(bHigh.enemies[0].maxHp > bLow.enemies[0].maxHp * 2.5, '满级带秘饰队伍重打前期首领应获得充分动态血量同步')
+})

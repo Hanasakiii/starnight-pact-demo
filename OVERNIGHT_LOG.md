@@ -431,3 +431,18 @@
      - [stage/index.js](file:///Users/mac/Documents/Codex/2026-12-19/rpg-web-ai-demo-1-2/outputs/starport-luxe/stage/index.js) `checkpoint()` 新增 `dewy` 持久化，切换服装或角色时保留 `水光` 开启状态；在浏览器真实 Canvas 环境下先探测 `webgl2` 上下文并静默降级至高清原画预览（消除无 WebGL2 环境下 `THREE.WebGLRenderer` 的控制台报错，同时完美兼容 Node 单元测试 `tests/engine/room.mjs` 虚拟 DOM 渲染器）；
      - 精细调校 [luxe-home.css](file:///Users/mac/Documents/Codex/2026-12-19/rpg-web-ai-demo-1-2/outputs/starport-luxe/luxe-home.css) `.mode-home #toast` 在桌面宽屏（`1440×900` / `2000×1000` `left: 35.5%`）、方屏（`820×820` `top: 78px`）、手机竖屏（`390×844` `top: 58px`）与矮横屏（`844×390` `left: 41%`）的位置，实机测量与左上 Logo、右上抽卡券胶囊及角色面部均为 **`0px` 重叠**。
 - **测试与实机验证**：`npm run typecheck`、`npm run build:room`、全量 **`147/147` 项自动化测试 100% 通过**（[test-stage.mjs](file:///Users/mac/Documents/Codex/2026-12-19/rpg-web-ai-demo-1-2/outputs/starport-luxe/test-stage.mjs) 覆盖 17 套三维装扮、`2,538,336` 三角面次、`9,095` 组姿势、`102` 组表情及 `Divine_Back_Sway` / `crimsonVelvet` / 兔女郎完整手腕网格断言）；Blender Eevee 正背面/唤灵/寝衣多角度审片与实机多视口浏览器核验 **`0` 控制台/页面/网络报错，`0px` 重叠**；同步运行 `node build.mjs` 更新离线单文件包并推送部署至 GitHub Pages。
+
+
+### [Milestone 20 — 成人向首领战拉锯重平衡：取消单件脱衣白送眩晕、新增「羞怒催情反扑」、多人集火破防、2回合穿衣紧迫感与高危杀招「魅影弹反环」恢复]
+- **优化模块**：[crusade.js](file:///Users/mac/Documents/Codex/2026-12-19/rpg-web-ai-demo-1-2/outputs/starport-luxe/crusade.js)、[crusade.css](file:///Users/mac/Documents/Codex/2026-12-19/rpg-web-ai-demo-1-2/outputs/starport-luxe/crusade.css)、[test-crusade.mjs](file:///Users/mac/Documents/Codex/2026-12-19/rpg-web-ai-demo-1-2/outputs/starport-luxe/test-crusade.mjs)、`../绯色后宫-星夜契约-绯月版.html`
+- **具体改动点**：
+  1. **【取消单件脱衣（`1/3`、`2/3`）白送全回合眩晕 -> 升级为女首领「羞怒催情反扑」】**：
+     - 修正原先每剥落一件单部位衣衫即强制 `broken = true; fullStun = true` 导致女首领被无限罚站至死的漏洞；现在仅当**真正击碎首领蓝格魔障护盾**或**剥满 `3/3` 全身衣衫尽褪**时才触发眩晕奖励；
+     - 在 `1-3` 及后续首领关剥落第 `1/3`、`2/3` 件衣衫时，女首领会羞愤喷涌催情魔雾即时反击出招女伴（扣除可被护盾吸收的反扑血量、附加 2 回合【催情】缠绕并注入 `+18%` 绯欲），与我方女伴 `<68%` 血量或高绯欲触发的 **「👗 褪衣觉醒」战损内衣立绘** 形成双向成人向拉锯反馈。
+  2. **【组队集火破防节奏（需 2~3 击破防）与 2 回合穿衣紧迫感】**：
+     - 保留 `1-1` 新手单人 `1v1` 一击入揉捏的爽快教学节奏；当 `2~3` 人组队出战时将防备心削减下调为组队梯度（普攻 `20+6`、战技 `30~38+8`、非揉捏大招 `44+8`），需集中 2~3 次火力针对同一未护羞部位方可打进 `≤48%` 滑动揉捏窗口；
+     - 正式首领关防反穿衣倒计时由 `3` 回合收紧至 **`2` 回合**（新增首件刚剥落当回合末 `_skipGuardTick` 保护，确保玩家稳定拥有完整 2 回合进攻下一部位；并修复 `interactiveStripMode` 下首领半血提前标记 `stripped=true` 导致穿衣倒计时失效的问题），同步强化反攻穿衣伤害与催情压迫。
+  3. **【恢复高危敌招「⚡ 魅影弹反环（Space / 点击）」与中后期/满配动态战力同步】**：
+     - 修复 `performPlayerMove` 硬编码 `deferEnemyTurn: false` 及 `renderBattle` 漏渲染 `.cr-parry-overlay` 的问题；当敌方准备施放 `⚠ 魔核狂暴（蓄力重击）`、`♥ 魅惑榨取（催情引爆）` 或处于二阶狂暴时，回合末自动弹出金色缩圈弹反环（`z-index: 64` 置于粒子画布之上），精准点击或按 `Space` 即可减伤 `58%`、削 1 层敌盾并反击回能；
+     - 提升双敌编队前排/首领攻击系数（`0.44/0.78 -> 0.54/1.02`）、上调 `1-3` 至 `4-3` 血攻基线，并为超等级带秘饰队伍（如 `评审台` 满级满配重打前期首领）加入 `94%` 动态等级同步与秘饰战力加成，同时优化底栏 3/4 技能卡窄屏自适应排版与选关页间距。
+- **测试与实机验证**：新增组队集火破防、单件脱衣羞怒反扑不白送眩晕、3/3 全褪眩晕、2 回合穿衣窗口与满配动态同步单测，全项目 **`149/149` 项自动化测试 100% 通过**（含全 12 关 AI 自动战斗通关回归与 `-12.1 dBFS` 混音峰值校验）；浏览器实机试玩 `1-3 卡琳娜` 核验 2 击入揉捏、脱衣羞怒催情反扑触发我方女伴战损褪衣、魅影弹反环反击 `946` 伤害及 **0 控制台/页面/网络错误**；重新执行 `node build.mjs` 更新离线单文件包（`397` 项资源，`143.53 MiB`）并推送部署至 GitHub Pages。
