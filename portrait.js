@@ -91,42 +91,44 @@ float band(float x,float a,float b){return 1.-smoothstep(a,b,abs(x));}
 vec3 eye(vec3 rgb,vec4 organ,float outer,float lid){
  vec2 q=spin(-organ.w)*(uv-organ.xy)/organ.z;
  float x=q.x*outer, y=q.y;
- if(abs(x)>1.72||abs(y)>1.48)return rgb;
- float blush=falloff((q-vec2(.19*outer,.94))*vec2(1.22,2.11));
- rgb=mix(rgb,vec3(1.,.32,.32),blush*expression.z*.25);
- float horizontal=band(x,.76,1.08);
- float eyeLine=.05-.255*(1.-x*x)-.055*x;
- float bottom=.06+.25*(1.-x*x)-.035*x;
- float height=max(.10,bottom-eyeLine);
- float edge=eyeLine+height*lid*.81;
- // Retain lash colour and thickness from the source. Compress the exposed iris
- // between the moving upper lid and the lower one, never draw a replacement pupil.
- float inside=band(x,.72,1.14)*band(y,.34,.61);
- if(inside<=.0001)return rgb;
- float movement=lid*horizontal;
- vec2 gaze=vec2(voice.z,voice.w)*.041*(1.-lid);
- vec2 sampleAt=q-gaze*band(y,.085,.256)*horizontal;
- float cap=clamp((y-edge)/max(.035,bottom-edge),.0,1.);
- sampleAt.y+=mix(-height*movement*.81,0.,cap);
- vec3 base=ink(organ.xy+spin(organ.w)*sampleAt*organ.z);
- float cover=smoothstep(eyeLine-.33,eyeLine-.16,y)*(1.-smoothstep(edge-.17,edge-.09,y));
- vec3 cheek=ink(organ.xy+spin(organ.w)*vec2(clamp(q.x,-.37,.46),.61)*organ.z);
- vec3 warm=ink(organ.xy+spin(organ.w)*vec2(.03,.63)*organ.z);
- vec3 skin=mix(cheek,warm,.63)*vec3(.986,.95,.966);
- base=mix(base,skin,cover*smoothstep(0.,.49,movement));
- float shut=smoothstep(.52,.975,lid);
- if(shut>0.){
-   float turnDown=.162*(1.-x*x)-.067*x-.085*expression.w;
-   float stripe=.017+.042*smoothstep(-.8,.64,x);
-   float path=band(y-turnDown,stripe,stripe+.078)*band(x,.78,1.06);
-   float lashes=band(y-turnDown+.119*(x-.39),.016,.062)*smoothstep(.47,.69,x)*(1.-smoothstep(.86,1.12,x));
-   path=max(path,lashes);
-   vec3 kohl=ink(organ.xy+spin(organ.w)*vec2(q.x,eyeLine)*organ.z);
-   vec3 dark=min(kohl,vec3(.245,.10,.215));
-   vec3 closed=mix(skin*(1.-.047*band(y-turnDown+.16,.05,.16)),dark,path);
-   base=mix(base,closed,shut);
+ if(abs(x)>1.65||abs(y)>1.4)return rgb;
+ // Natural blush below the eyes.
+ float cheek=falloff((q-vec2(.17*outer,.92))*vec2(1.17,2.35));
+ rgb=mix(rgb,vec3(1.,.26,.33),cheek*expression.z*.36);
+ float margin=1.-smoothstep(.75,1.06,abs(x));
+ float almond=margin*band(y,.178,.42);
+ float delta=1.-lid;
+ if(almond>.0&&delta>.01){
+  vec2 glance=vec2(voice.z,voice.w)*.052;
+  vec3 gaze=ink(uv-spin(organ.w)*glance*organ.z);
+  rgb=mix(rgb,gaze,almond*delta);
+  rgb+=vec3(.65,.84,1.)*falloff((q-vec2(-.08,-.09)-glance)*vec2(14.,13.))*delta*.28;
  }
- return mix(rgb,base,inside);
+ if(lid<.014)return rgb;
+ float arch=1.-x*x;
+ float upper=-.28*arch-.018-.045*x;
+ float bottom=.302*arch+.053;
+ float shut=.231*arch+.047-expression.w*.31*arch-.043*x;
+ float edge=mix(upper,shut,lid);
+ float pad=smoothstep(0.,.42,lid);
+ // Close from the upper orbital rim. Retain the original iris and the lower lid until covered.
+ float inside=band(x,.82,1.14)*smoothstep(upper-.25,upper-.073,y)*
+   (1.-smoothstep(mix(edge-.02,bottom+.058,smoothstep(.58,1.,lid)),mix(edge+.07,bottom+.23,smoothstep(.58,1.,lid)),y));
+ vec2 skinSample=vec2(clamp(x,-.55,.49)*outer,.60+.08*arch);
+ vec3 skin=ink(organ.xy+spin(organ.w)*skinSample*organ.z);
+ vec3 warm=ink(organ.xy+spin(organ.w)*vec2(0.,.61)*organ.z);
+ skin=mix(warm,skin,.32);
+ skin=mix(clamp(skin,vec3(.67,.40,.36),vec3(1.,.84,.82)),vec3(.98,.65,.63),.24);
+ skin*=vec3(.97,.91,.93)+vec3(.026,.046,.034)*smoothstep(-.26,.24,y);
+ skin-=vec3(.04,.096,.067)*band(y-edge+.105,.012,.1);
+ rgb=mix(rgb,skin,pad*inside);
+ float k=clamp(x*.5+.5,0.,1.);
+ float thick=.027+.073*sin(k*2.52);
+ float ridge=band(y-edge,thick*.49,thick+.051)*band(x,.85,1.105);
+ float wing=band(y-(edge-.135*(x-.52)),.015,.065)*smoothstep(.48,.75,x)*(1.-smoothstep(.91,1.16,x));
+ vec3 mascara=mix(vec3(.23,.068,.133),vec3(.32,.117,.164),1.-k);
+ rgb=mix(rgb,mascara,max(ridge,wing)*pad*.96);
+ return rgb;
 }
 vec3 lips(vec3 rgb){
  vec2 p=spin(-lip.w)*(uv-lip.xy)/lip.z;

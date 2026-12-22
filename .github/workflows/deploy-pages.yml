@@ -1,64 +1,62 @@
 name: Deploy Static Game to GitHub Pages
 
 on:
+  pull_request:
+    branches: [dev, main]
   push:
-    branches:
-      - main
-      - overnight-opt
+    branches: [main]
   workflow_dispatch:
 
 permissions:
   contents: read
-  pages: write
-  id-token: write
-
-concurrency:
-  group: "pages"
-  cancel-in-progress: true
 
 jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Check the prebuilt game
+        run: |
+          node --test --test-concurrency=1 test-firstplay.mjs test-crusade.mjs test-eclipse*.mjs test-raid.mjs
+      - name: Stage the single game at the project root
+        run: |
+          mkdir _site
+          cp index.html .nojekyll *-LICENSE.txt *.css *.js _site/
+          cp -R assets web _site/
+          test -s _site/web/star.wasm
+          test -s _site/web/star.pck
+          test -s _site/blink.js
+          test -s _site/eclipse.css
+          test -s _site/eclipse-core.css
+          test ! -e _site/eclipse
+          node -e 'const fs=require("node:fs"); for(const [,url] of fs.readFileSync("_site/index.html","utf8").matchAll(/(?:src|href)="([^"]+)"/g)) if(!fs.statSync("_site/"+url).size) throw Error(url)'
+      - name: Upload Pages artifact
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
   deploy:
+    needs: verify
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    concurrency:
+      group: pages
+      cancel-in-progress: true
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
-
-      # A tested snapshot keeps future root updates independent of work in progress.
-      - name: Checkout Eclipse 3.0
-        uses: actions/checkout@v4
-        with:
-          ref: 9391f4eb4ab1253a61b7116b5bee871ec3abf927
-          path: eclipse-source
-          persist-credentials: false
-
-      - name: Stage both games with independent runtime files
-        shell: bash
-        run: |
-          stage_game() {
-            local source_dir="$1" dest="$2"
-            mkdir -p "$dest"
-            cp "$source_dir"/{index.html,.nojekyll,*-LICENSE.txt,*.css,*.js} "$dest/"
-            cp -R "$source_dir"/{assets,web} "$dest/"
-            test -s "$dest/web/star.wasm"
-            test -s "$dest/web/star.pck"
-          }
-          stage_game . _site
-          stage_game eclipse-source _site/eclipse
-          test -s _site/eclipse/blink.js
-          test -s _site/eclipse/eclipse.css
-          test -s _site/eclipse/eclipse-core.css
-
-      - name: Configure GitHub Pages
-        uses: actions/configure-pages@v5
-
-      - name: Upload Pages artifact
-        uses: actions/upload-pages-artifact@v3
-        with:
-          path: "_site"
-
+      - uses: actions/configure-pages@v5
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4

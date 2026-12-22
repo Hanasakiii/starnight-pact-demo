@@ -786,10 +786,10 @@ test('星夜初契 3选1 SR 初始宝贝 1v1 开局、20 角色鲜明个性人�
   assert.deepEqual([...cs.squad], [18], '初始宝贝选定后必须为 1v1 单人轻装上阵，不一次性塞入 3 人')
   assert.deepEqual([...StarCrusade.allOwnedIds(freshMain, cs)], [18], '新手开局讨伐花名册仅含所选初始宝贝')
 
-  // 初期前 3 次召唤（即使随机数 = 0.001 命中 <6% UR 区间）也必须抑制过早出 UR，且抽到新姐妹自动补入 2/3 号位！
+  // 初期前 3 次召唤（即使随机数 = 0.001 命中 <6% UR 区间）也应按公示概率命中 UR，且抽到新姐妹自动补入 2/3 号位！
   const earlyPulls = StarCrusade.summonExpanded(freshMain, cs, 3, () => 0.001, false)
   assert.equal(earlyPulls.length, 3)
-  assert.equal(earlyPulls.some((p) => p.hero.rank === 'UR'), false, '新手期前 3 抽必须锁定不出 UR 女皇，保证循序渐进成长感')
+  assert.equal(earlyPulls.every((p) => p.hero.rank === 'UR'), true, '前三抽与其他抽取遵循相同概率')
   assert.ok(cs.squad.length >= 2 && cs.squad.length <= 3, '新手抽到第 2、3 位伙伴应自动编入小队空位')
   assert.doesNotThrow(() => Archive.pack(freshMain), '新手引导与扩充卡池绝不可破坏主档 Archive.pack 校验不变量')
 

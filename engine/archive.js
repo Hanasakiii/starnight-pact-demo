@@ -431,9 +431,34 @@ import { deckUnlocks as decks, validMix, sameMix } from './weave'
     }
   }
 
+  // This is the complete, versioned snapshot. Never silently drop a field on restore.
+  function validateRaid(c) {
+    const ids = {crusadeRoster:20, owned:20, squad:20, cleared:12, wearStrip:20, tamedBosses:12, completedTrysts:20}
+    const counters = ['draws','srStreak','noUR','commanderXp','gifts','abyssClears']
+    const flags = ['reviewUnlocked','hardMode','liteFx']
+    const code = v => typeof v==='string' && /^[a-zA-Z0-9_-]{1,64}$/.test(v)
+    const fail = '讨伐存档不完整或包含无效数据，未替换进度'
+    shape(c, 'v starterId xp bonds copies stars outfits videos relics equippedRelics wardrobe3d abyssAffix seenTips '+
+      [...Object.keys(ids),...counters,...flags].join(' '))
+    requireData(c.v===1 && int(c.starterId,0,20) && flags.every(k=>bool(c[k])) && counters.every(k=>int(c[k])) && code(c.abyssAffix),fail)
+    requireData(c.srStreak<10 && c.noUR<20,fail)
+    for (const [k,hi] of Object.entries(ids)) {
+      requireData(list(c[k],k==='squad'?3:hi) && unique(c[k]) && c[k].every(id=>int(id,1,hi)),fail)
+    }
+    for (const k of ['xp','bonds','copies']) map(c[k],20,v=>requireData(int(v),fail))
+    map(c.stars,12,v=>requireData(int(v,1,3),fail))
+    map(c.wardrobe3d,4,v=>requireData(code(v),fail))
+    for (const k of ['outfits','videos','seenTips','relics']) {
+      requireData(list(c[k],128) && unique(c[k]) && c[k].every(v=>typeof v==='string' &&
+        (k==='outfits'?/^boudoir([1-4]|9|1[0-6])\.webp$/.test(v):k==='videos'?/^v[1-6]$/.test(v):code(v))),fail)
+    }
+    map(c.equippedRelics,20,v=>requireData(c.relics.includes(v),fail))
+    requireData(unique(Object.values(c.equippedRelics)),fail)
+  }
   function validate(st, warnings) {
-    shape(st, 'v pool featured music quiet sound campaign patrol duels harbor afterhours chords encores homeward formations ' + Object.keys(collections).join(' ') + ' ' + baseMaps)
+    shape(st, 'v crusade pool featured music quiet sound campaign patrol duels harbor afterhours chords encores homeward formations ' + Object.keys(collections).join(' ') + ' ' + baseMaps)
     requireData(st.v === 2, '不支持此存档版本，请使用导出时的游戏版本')
+    if (own(st, "crusade")) validateRaid(st.crusade)
     pool(st.pool)
     for (const k of baseMaps.split(' ')) if (!own(st, k)) st[k] = {}
     if (!own(st, 'music')) st.music = true
@@ -531,6 +556,13 @@ import { deckUnlocks as decks, validMix, sameMix } from './weave'
       endings: count(st.endings),
       letters: count(st.letters),
       night: Object.values(st.afterhours || {}).reduce((n, s) => n + count(s.album), 0),
+    }
+    if (st.crusade) {
+      const c = st.crusade
+      summary.raid = {cleared:c.cleared.length,draws:c.draws,art:c.outfits.length,videos:c.videos.length,
+        owned:!c.starterId && !c.reviewUnlocked && !c.cleared.length && !c.draws && !c.crusadeRoster.length ? 0 :
+          c.starterId && !c.reviewUnlocked ? new Set([c.starterId,...c.crusadeRoster]).size :
+          new Set([...st.pool.owned,...c.owned,...c.crusadeRoster]).size}
     }
     return { state: st, summary, warnings }
   }

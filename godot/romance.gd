@@ -115,7 +115,7 @@ static func _exit(d: Dictionary) -> Dictionary:
 static func _trial(d: Dictionary) -> Dictionary:
 	var p: Dictionary = d.play.duplicate()
 	var result := {"play":p, "done":false}
-	if d.value == "help":
+	if d.value is String and d.value == "help":
 		p.help = true
 		result.done = true
 		return result
@@ -127,7 +127,7 @@ static func _trial(d: Dictionary) -> Dictionary:
 			result.done = p.step == d.target
 		2:
 			var notes: Array = d.target
-			if d.value == "listen":
+			if d.value is String and d.value == "listen":
 				result.chime = notes
 				return result
 			result.chime = [n]
