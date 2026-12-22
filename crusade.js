@@ -7578,9 +7578,9 @@
                 <div class="cr-foe-stage ${isKneadingThis ? 'is-rubbing-stage' : ''}" data-knead-stage="${isKneadingThis ? '1' : '0'}">
                   <span class="cr-foe-rune-floor" aria-hidden="true"></span>
                   ${hasPartStrip ? `<div class="cr-doll-echo" aria-hidden="true"><img src="${clothedSrc}" alt="" decoding="async"></div>` : ''}
-                  ${hasPartStrip ? `<div class="cr-layered-strip-doll ${strippedCnt > 0 ? 'has-peeled' : ''}" style="--doll-ar:${foe.bossHero ? '540 / 1216' : '480 / 644'}">
+                  ${hasPartStrip ? `<div class="cr-layered-strip-doll ${foe.bossHero ? '' : 'is-halfbody'} ${strippedCnt > 0 ? 'has-peeled' : ''}" style="--doll-ar:${foe.bossHero ? '540 / 1216' : '480 / 644'}">
                     <img class="cr-doll-under" src="${asset(foe.stripPoseArt)}" alt="${foe.name}褪衣态" decoding="async">
-                    <img class="cr-doll-garment part-head" src="${clothedSrc}" alt="" aria-hidden="true" decoding="async">
+                    <img class="cr-doll-garment part-head ${foe.strippedParts?.chest || strippedCnt >= 3 ? 'is-peeled' : ''}" src="${clothedSrc}" alt="" aria-hidden="true" decoding="async">
                     ${STRIP_PARTS.map((p) => {
                       const peeled = !!foe.strippedParts?.[p.key]
                       const peelingNow = b.justStrippedPart?.enemyIdx === eIdx && b.justStrippedPart?.part === p.key
@@ -8554,6 +8554,8 @@
           lockTag.classList.toggle('is-lock', isTargeted)
           lockTag.textContent = isTargeted ? '集火锁定' : foe.roleTag
         }
+        const headLayer = card.querySelector('.cr-doll-garment.part-head')
+        if (headLayer) headLayer.classList.toggle('is-peeled', !!foe.strippedParts?.chest)
         card.querySelectorAll('.cr-part-hotspot').forEach((hs) => {
           const [, pKey] = String(hs.dataset.val || '').split(':')
           const pMeta = STRIP_PARTS.find((p) => p.key === pKey)

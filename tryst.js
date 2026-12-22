@@ -353,11 +353,7 @@ const Wardrobe = (() => {
       return `<img class="look-art ${variant}" style="--ratio:0.711;width:100%;height:100%;object-fit:cover;object-position:${pos}" src="${asset(look + id + '.webp')}" alt="">`
     }
     if (id === 4) {
-      const file = look === 'night' && typeof window !== 'undefined' && window.StarCrusade?.loadState?.()?.outfits?.includes('boudoir4.webp')
-        ? 'boudoir4.webp'
-        : look === 'night'
-          ? 'cg_hero_4.webp'
-          : 'asset4.webp'
+      const file = look === 'night' ? 'boudoir4.webp' : 'asset4.webp'
       const pos = variant === 'thumb' ? '50% 10%' : '50% 14%'
       return `<img class="look-art ${variant}" style="--ratio:0.667;width:100%;height:100%;object-fit:cover;object-position:${pos}" src="${asset(file)}" alt="">`
     }
