@@ -853,3 +853,24 @@ test('星夜初契 3选1 SR 初始宝贝 1v1 开局、20 角色鲜明个性人�
   assert.equal(boss.strippedParts.waist, false, '反攻穿衣后 strippedParts.waist 应恢复为 false')
   assert.equal(boss.guard, 85, '反攻穿衣后女首领防备心应大幅回升 (+45%)')
 })
+
+test('全 39 幅女性立绘（20 我方伙伴 + 12 闺房褪衣 CG + 6 位可脱衣首领穿衣/褪衣态）眨眼双瞳 UV 坐标全覆盖校验', () => {
+  const { StarCrusade } = loadCrusadeEnv()
+  const eyes = StarCrusade.PORTRAIT_EYES
+  assert.ok(eyes && typeof eyes === 'object', '应导出 PORTRAIT_EYES 双瞳 UV 映射表')
+  for (const h of StarCrusade.ROSTER) {
+    const baseKey = `asset${h.id}.webp`
+    assert.ok(Array.isArray(eyes[baseKey]) && eyes[baseKey].length === 4, `伙伴 ${h.name} 应具备 ${baseKey} 眨眼坐标`)
+    if (h.stripArt) {
+      assert.ok(Array.isArray(eyes[h.stripArt]) && eyes[h.stripArt].length === 4, `伙伴 ${h.name} 褪衣CG ${h.stripArt} 应具备眨眼坐标`)
+    }
+  }
+  for (const s of StarCrusade.STAGES.filter((st) => st.stripPoseArt)) {
+    const clothedKey = s.bossHeroId ? `asset${s.bossHeroId}.webp` : s.enemyArt
+    assert.ok(Array.isArray(eyes[clothedKey]), `关卡 ${s.code} 首领穿衣态 ${clothedKey} 应具备眨眼坐标`)
+    assert.ok(Array.isArray(eyes[s.stripPoseArt]), `关卡 ${s.code} 首领褪衣态 ${s.stripPoseArt} 应具备眨眼坐标`)
+  }
+  for (const [k, [lx, ly, rx, ry]] of Object.entries(eyes)) {
+    assert.ok(lx > 0.25 && rx < 0.75 && rx - lx > 0.04 && ly > 0.04 && ly < 0.36 && ry > 0.04 && ry < 0.36, `${k} 双瞳坐标应在合理面部区间内`)
+  }
+})

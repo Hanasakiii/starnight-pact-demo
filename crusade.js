@@ -234,6 +234,268 @@
   }
 
   // 三部位分件褪衣配置（胸衣 / 腰裙 / 腿袜）与各女首领专属衣物名称
+  // 39 幅女性立绘（20 我方伙伴 + 12 闺房褪衣 CG + 6 位可脱衣女首领穿衣/褪衣态）双瞳精准 UV 坐标 [lx, ly, rx, ry]
+  const PORTRAIT_EYES = {
+    'asset1.webp': [0.4408, 0.089, 0.5078, 0.072],
+    'asset2.webp': [0.4505, 0.086, 0.5165, 0.073],
+    'asset3.webp': [0.4848, 0.0967, 0.5458, 0.0917],
+    'asset4.webp': [0.4615, 0.092, 0.5295, 0.086],
+    'asset5.webp': [0.4664, 0.0796, 0.5264, 0.0846],
+    'asset6.webp': [0.4684, 0.078, 0.5264, 0.082],
+    'asset7.webp': [0.4658, 0.074, 0.5168, 0.078],
+    'asset8.webp': [0.4713, 0.0901, 0.5273, 0.0811],
+    'asset9.webp': [0.44, 0.214, 0.582, 0.217],
+    'asset10.webp': [0.439, 0.191, 0.5696, 0.193],
+    'asset11.webp': [0.427, 0.1953, 0.578, 0.1943],
+    'asset12.webp': [0.428, 0.2072, 0.568, 0.2052],
+    'asset13.webp': [0.4441, 0.1941, 0.5801, 0.1991],
+    'asset14.webp': [0.448, 0.1991, 0.5722, 0.1991],
+    'asset15.webp': [0.418, 0.1945, 0.567, 0.1965],
+    'asset16.webp': [0.4172, 0.205, 0.5552, 0.199],
+    'asset17.webp': [0.442, 0.171, 0.558, 0.173],
+    'asset18.webp': [0.431, 0.1944, 0.5743, 0.1944],
+    'asset19.webp': [0.436, 0.175, 0.564, 0.176],
+    'asset20.webp': [0.436, 0.181, 0.556, 0.174],
+    'boudoir1.webp': [0.429, 0.173, 0.556, 0.138],
+    'boudoir2.webp': [0.3974, 0.1798, 0.5204, 0.1398],
+    'boudoir3.webp': [0.464, 0.186, 0.584, 0.154],
+    'boudoir4.webp': [0.431, 0.2314, 0.572, 0.2244],
+    'boudoir9.webp': [0.478, 0.241, 0.616, 0.248],
+    'boudoir10.webp': [0.464, 0.224, 0.606, 0.233],
+    'boudoir11.webp': [0.4166, 0.2338, 0.557, 0.2298],
+    'boudoir12.webp': [0.452, 0.238, 0.602, 0.249],
+    'boudoir13.webp': [0.485, 0.252, 0.628, 0.262],
+    'boudoir14.webp': [0.4535, 0.2474, 0.5975, 0.2534],
+    'boudoir15.webp': [0.396, 0.2517, 0.553, 0.2457],
+    'boudoir16.webp': [0.346, 0.246, 0.455, 0.254],
+    'enemy_01_moth.webp': [0.4633, 0.2769, 0.5666, 0.2769],
+    'strip_pose_moth.webp': [0.4633, 0.2769, 0.5666, 0.2769],
+    'strip_pose_9.webp': [0.441, 0.215, 0.583, 0.218],
+    'strip_pose_10.webp': [0.44, 0.1929, 0.5699, 0.1959],
+    'strip_pose_11.webp': [0.429, 0.1955, 0.576, 0.1955],
+    'strip_pose_14.webp': [0.447, 0.1991, 0.5712, 0.1991],
+    'strip_pose_16.webp': [0.4172, 0.205, 0.5552, 0.199],
+  }
+  const BLINK_PATCH_CACHE = new Map()
+  const BLINK_LEVELS = [0.26, 0.52, 0.76, 0.92, 1.0]
+
+  function smooth01(e0, e1, x) {
+    const t = Math.max(0, Math.min(1, (x - e0) / Math.max(1e-6, e1 - e0)))
+    return t * t * (3 - 2 * t)
+  }
+
+  function ensureBlinkPatch(key, img) {
+    if (!key || !PORTRAIT_EYES[key] || !img || !img.complete || !(img.naturalWidth > 0)) return null
+    if (BLINK_PATCH_CACHE.has(key)) return BLINK_PATCH_CACHE.get(key)
+    if (typeof document === 'undefined') return null
+    const W = img.naturalWidth
+    const H = img.naturalHeight
+    const [lxu, lyu, rxu, ryu] = PORTRAIT_EYES[key]
+    const lxp = lxu * W
+    const lyp = lyu * H
+    const rxp = rxu * W
+    const ryp = ryu * H
+    const ipd = Math.hypot(rxp - lxp, ryp - lyp)
+    if (ipd < 6) return null
+    const ang = Math.atan2(ryp - lyp, rxp - lxp)
+    const isMask = key === 'asset17.webp'
+    const isVeil = key.includes('13.')
+    const rxRad = ipd * (isMask ? 0.28 : 0.37)
+    const ryRad = ipd * (isMask ? 0.17 : 0.30)
+
+    const padX = Math.ceil(rxRad * 1.32) + 4
+    const padY = Math.ceil(ipd * 0.82) + 4
+    const bx = Math.max(0, Math.floor(Math.min(lxp, rxp) - padX))
+    const by = Math.max(0, Math.floor(Math.min(lyp, ryp) - padY))
+    const bx1 = Math.min(W, Math.ceil(Math.max(lxp, rxp) + padX))
+    const by1 = Math.min(H, Math.ceil(Math.max(lyp, ryp) + padY))
+    const bw = bx1 - bx
+    const bh = by1 - by
+    if (bw < 8 || bh < 8) return null
+
+    const srcCvs = document.createElement('canvas')
+    if (typeof srcCvs.getContext !== 'function') return null
+    srcCvs.width = bw
+    srcCvs.height = bh
+    const srcCtx = srcCvs.getContext('2d', { willReadFrequently: true })
+    if (!srcCtx) return null
+    let srcData
+    try {
+      srcCtx.drawImage(img, bx, by, bw, bh, 0, 0, bw, bh)
+      srcData = srcCtx.getImageData(0, 0, bw, bh).data
+    } catch {
+      return null
+    }
+
+    const sampleBilinear = (fx, fy, out) => {
+      const lx = Math.max(0, Math.min(bw - 1.001, fx - bx))
+      const ly = Math.max(0, Math.min(bh - 1.001, fy - by))
+      const x0 = lx | 0
+      const y0 = ly | 0
+      const wx = lx - x0
+      const wy = ly - y0
+      const i00 = (y0 * bw + x0) * 4
+      const i10 = i00 + 4
+      const i01 = i00 + bw * 4
+      const i11 = i01 + 4
+      for (let k = 0; k < 3; k++) {
+        const top = srcData[i00 + k] * (1 - wx) + srcData[i10 + k] * wx
+        const bot = srcData[i01 + k] * (1 - wx) + srcData[i11 + k] * wx
+        out[k] = top * (1 - wy) + bot * wy
+      }
+    }
+
+    // 采样鼻梁/内侧脸颊纯正肤色（自动避开刘海发丝、莎乐美面纱金饰与罗莎蕾丝面具）
+    const mx = 0.5 * (lxp + rxp)
+    const my = 0.5 * (lyp + ryp)
+    const nx = -Math.sin(ang)
+    const ny = Math.cos(ang)
+    const offsets = isVeil ? [-0.28, -0.16, -0.04] : isMask ? [0.58, 0.72] : [0.06, 0.20, 0.34]
+    const sRad = Math.max(2, Math.round(ipd * 0.1))
+    const warmSamples = []
+    for (const off of offsets) {
+      const sx = Math.round(mx + nx * ipd * off) - bx
+      const sy = Math.round(my + ny * ipd * off) - by
+      for (let py = Math.max(0, sy - sRad); py <= Math.min(bh - 1, sy + sRad); py += 2) {
+        for (let px = Math.max(0, sx - sRad); px <= Math.min(bw - 1, sx + sRad); px += 2) {
+          const idx = (py * bw + px) * 4
+          const r = srcData[idx]
+          const g = srcData[idx + 1]
+          const b = srcData[idx + 2]
+          const lum = 0.299 * r + 0.587 * g + 0.114 * b
+          if (lum > 62 && r >= g * 0.94) warmSamples.push([lum, r, g, b])
+        }
+      }
+    }
+    warmSamples.sort((a, b) => a[0] - b[0])
+    const pickSkin = warmSamples.length
+      ? warmSamples[Math.min(warmSamples.length - 1, (warmSamples.length * 0.65) | 0)]
+      : [220, 242, 214, 210]
+    const skinMul = isMask ? 0.84 : 1.0
+    const skinR = pickSkin[1] * 0.992 * skinMul
+    const skinG = pickSkin[2] * 0.962 * skinMul
+    const skinB = pickSkin[3] * 0.968 * skinMul
+
+    const c = Math.cos(ang)
+    const s = Math.sin(ang)
+    const organs = [
+      [lxp, lyp, -1],
+      [rxp, ryp, 1],
+    ]
+    // 预采样各眼上睫毛原生墨色
+    const lashColors = organs.map(([ox, oy, outer]) => {
+      const darks = []
+      const ex0 = Math.max(0, Math.floor(ox - bx - rxRad * 0.8))
+      const ex1 = Math.min(bw - 1, Math.ceil(ox - bx + rxRad * 0.8))
+      const ey0 = Math.max(0, Math.floor(oy - by - ryRad * 1.0))
+      const ey1 = Math.min(bh - 1, Math.ceil(oy - by + ryRad * 0.2))
+      for (let py = ey0; py <= ey1; py++) {
+        for (let px = ex0; px <= ex1; px++) {
+          const dx = px + bx - ox
+          const dy = py + by - oy
+          const x = ((c * dx + s * dy) / rxRad) * outer
+          const y = (-s * dx + c * dy) / ryRad
+          const yTop = -0.80 * (1 - 0.52 * Math.min(1.35, x * x)) - 0.05 * x
+          if (Math.abs(x) < 0.65 && y > yTop - 0.15 && y < yTop + 0.35) {
+            const idx = (py * bw + px) * 4
+            const lum = 0.299 * srcData[idx] + 0.587 * srcData[idx + 1] + 0.114 * srcData[idx + 2]
+            darks.push([lum, srcData[idx], srcData[idx + 1], srcData[idx + 2]])
+          }
+        }
+      }
+      darks.sort((a, b) => a[0] - b[0])
+      const k = darks.length ? darks[Math.max(0, (darks.length * 0.08) | 0)] : [30, 50, 24, 36]
+      return [Math.min(k[1], 69), Math.min(k[2], 34), Math.min(k[3], 49)]
+    })
+
+    const tmp = [0, 0, 0]
+    const frames = BLINK_LEVELS.map((lid) => {
+      const fCvs = document.createElement('canvas')
+      fCvs.width = bw
+      fCvs.height = bh
+      const fCtx = fCvs.getContext('2d')
+      const outImg = fCtx.createImageData(bw, bh)
+      const dst = outImg.data
+      const lidEff = smooth01(0.02, 0.16, lid)
+      const coverPad = 0.07 + 0.36 * smooth01(0.60, 1.0, lid)
+
+      organs.forEach(([ox, oy, outer], oIdx) => {
+        const [lR, lG, lB] = lashColors[oIdx]
+        const ex0 = Math.max(0, Math.floor(ox - bx - rxRad * 1.25) - 1)
+        const ex1 = Math.min(bw - 1, Math.ceil(ox - bx + rxRad * 1.25) + 1)
+        const ey0 = Math.max(0, Math.floor(oy - by - ryRad * 1.28) - 1)
+        const ey1 = Math.min(bh - 1, Math.ceil(oy - by + ryRad * 1.28) + 1)
+        for (let py = ey0; py <= ey1; py++) {
+          const dy = py + by - oy
+          for (let px = ex0; px <= ex1; px++) {
+            const dx = px + bx - ox
+            const qx = c * dx + s * dy
+            const qy = -s * dx + c * dy
+            const x = (qx / rxRad) * outer
+            const ax = Math.abs(x)
+            if (ax >= 1.08) continue
+            const y = qy / ryRad
+            const x2 = Math.min(1.35, x * x)
+            const yTop = -0.80 * (1 - 0.52 * x2) - 0.05 * x
+            const yBot = 0.80 * (1 - 0.52 * x2) - 0.03 * x
+            if (y <= yTop - 0.22 || y >= yBot + 0.22) continue
+            const inX = 1 - smooth01(0.76, 1.08, ax)
+            const inY = smooth01(yTop - 0.22, yTop + 0.14, y) * (1 - smooth01(yBot - 0.08, yBot + 0.22, y))
+            const eff = inX * inY * lidEff
+            if (eff <= 0.004) continue
+
+            const idx = (py * bw + px) * 4
+            const oR = srcData[idx]
+            const oG = srcData[idx + 1]
+            const oB = srcData[idx + 2]
+
+            const yClosed = 0.50 * (1 - 0.52 * x2) - 0.05 * x
+            const yLid = yTop + (yClosed - yTop) * lid
+            const shade = 1.01 - 0.045 * y - 0.035 * x2
+            const topBlend = (1 - smooth01(yTop, yTop + 0.42, y)) * 0.42
+            let sR = Math.min(255, Math.max(0, skinR * shade)) * (1 - topBlend) + oR * topBlend
+            let sG = Math.min(255, Math.max(0, skinG * shade)) * (1 - topBlend) + oG * topBlend
+            let sB = Math.min(255, Math.max(0, skinB * shade)) * (1 - topBlend) + oB * topBlend
+
+            const tBelow = Math.max(0, Math.min(1, (y - yLid) / Math.max(0.08, yBot - yLid)))
+            const syNorm = yTop + tBelow * Math.max(0.12, yBot - yTop)
+            sampleBilinear(ox + (c * qx - s * (syNorm * ryRad)), oy + (s * qx + c * (syNorm * ryRad)), tmp)
+            const iShadow = 1 - 0.22 * (1 - smooth01(0, 0.25, y - yLid)) * (1 - lid * 0.5)
+            const cover = 1 - smooth01(yLid - 0.07, yLid + coverPad, y)
+            let fR = tmp[0] * iShadow * (1 - cover) + sR * cover
+            let fG = tmp[1] * iShadow * (1 - cover) + sG * cover
+            let fB = tmp[2] * iShadow * (1 - cover) + sB * cover
+
+            const underWarm = (1 - smooth01(0.03, 0.22, Math.abs(y - (yLid + 0.13)))) * 0.13 * lid * inX
+            if (underWarm > 0.001) {
+              fR = fR * (1 - underWarm) + sR * 0.96 * underWarm
+              fG = fG * (1 - underWarm) + sG * 0.54 * underWarm
+              fB = fB * (1 - underWarm) + sB * 0.58 * underWarm
+            }
+            const lashHalfW = (0.085 + 0.06 * smooth01(-0.7, 0.45, x)) * (1 - 0.38 * smooth01(0.72, 1.06, ax))
+            const lashLine = (1 - smooth01(lashHalfW * 0.42, lashHalfW * 1.42, Math.abs(y - yLid))) * (1 - smooth01(0.84, 1.06, ax))
+            const lAlpha = lashLine * (0.45 + 0.55 * lid)
+            if (lAlpha > 0.001) {
+              fR = fR * (1 - lAlpha) + lR * lAlpha
+              fG = fG * (1 - lAlpha) + lG * lAlpha
+              fB = fB * (1 - lAlpha) + lB * lAlpha
+            }
+
+            dst[idx] = Math.round(fR)
+            dst[idx + 1] = Math.round(fG)
+            dst[idx + 2] = Math.round(fB)
+            dst[idx + 3] = Math.max(dst[idx + 3], Math.round(eff * 255))
+          }
+        }
+      })
+      fCtx.putImageData(outImg, 0, 0)
+      return fCvs
+    })
+
+    const patch = { iw: W, ih: H, bx, by, bw, bh, frames }
+    BLINK_PATCH_CACHE.set(key, patch)
+    return patch
+  }
   const STRIP_PARTS = [
     { key: 'chest', icon: '👙', name: '胸衣', label: '胸衣', aimKey: 'chest', yPct: 33 },
     { key: 'waist', icon: '🎀', name: '腰裙', label: '腰裙', aimKey: 'core', yPct: 54 },
@@ -6689,6 +6951,14 @@
         playEroticSfx(st, asset, 'erotic_skill_3.mp3', 9, 0)
       }
       render()
+      if (cmdKey === 'caress') {
+        const cIdx = Number.isInteger(targetAllyIdx) ? targetAllyIdx : battle.activeIdx
+        triggerPortraitFlutter(`ally-${cIdx}`, 'flutter')
+      } else if (cmdKey === 'incense') {
+        battle.enemies.forEach((f, ei) => { if (f.hasPartStrip && f.hp > 0) triggerPortraitFlutter(`boss-${ei}`, 'flutter') })
+      } else {
+        battle.allies.forEach((al, ai) => { if (al.alive) triggerPortraitFlutter(`ally-${ai}`, 'double') })
+      }
       animateHpTrails()
       triggerBattleVisualFx(res.fx)
     }
@@ -6696,11 +6966,17 @@
     function performPlayerMove(moveType) {
       if (!battle || battle.phase !== 'play' || activeCutin || parryState || battle.enemyTurnPending) return
       captureHpSnapshot()
+      const actingIdxBefore = battle.activeIdx
+      const targetIdxBefore = battle.targetIdx
       const actingHero = battle.allies[battle.activeIdx]?.hero
       const res = act(battle, moveType, { deferEnemyTurn: false, interactiveStrip: !autoMode })
       if (!res.ok) {
         toast?.(res.reason)
         return
+      }
+      triggerPortraitFlutter(`ally-${actingIdxBefore}`, 'single')
+      if (battle.enemies[targetIdxBefore]?.hasPartStrip && battle.enemies[targetIdxBefore]?.hp > 0) {
+        triggerPortraitFlutter(`boss-${targetIdxBefore}`, res.justStrippedPart ? 'flutter' : 'double')
       }
       const heroForVoice = res.actorHero || actingHero
       const cutinDur = speedMul === 3 ? 460 : speedMul === 2 ? 720 : 1380
@@ -7060,6 +7336,7 @@
         <div class="cr-bt-stage">
           <div class="cr-bt-figure ${showStrip ? 'is-strip' : ''} ${pStage === 3 ? 'is-climax' : pStage === 2 ? 'is-aroused' : ''}" style="--blush-alpha:${blushAlpha};--sweat-alpha:${sweatAlpha}">
             <img src="${artOf(h.id, showStrip)}" alt="${h.full}" decoding="async">
+            <canvas class="cr-blink-canvas" data-blink-unit="boudoir-${h.id}" data-blink-key="${showStrip && h.stripArt ? h.stripArt : 'asset' + h.id + '.webp'}" data-blink-fit="cover18" data-blink-mood="${pStage >= 2 ? 'aroused' : 'idle'}" aria-hidden="true"></canvas>
             <div class="cr-bt-blush" aria-hidden="true"></div>
             <div class="cr-bt-sheen" aria-hidden="true"></div>
             <div class="cr-bt-sweat" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
@@ -7481,6 +7758,7 @@
                 ${isAct ? `<b class="cr-acting-flare">当前出招</b>` : ''}
                 <div class="cr-unit-art" data-cr="tease-ally" data-val="${idx}" title="轻触${a.hero.name}挑逗互动（${a.hero.personaTag}）">
                   <img src="${artOf(a.id, useStrip)}" alt="${a.hero.full}" decoding="async">
+                  ${a.alive ? `<canvas class="cr-blink-canvas" data-blink-unit="ally-${idx}" data-blink-key="${useStrip ? a.hero.stripArt : 'asset' + a.id + '.webp'}" data-blink-fit="cover18" data-blink-mood="${a.entangled > 0 || a.lust >= 90 ? 'aroused' : 'idle'}" aria-hidden="true"></canvas>` : ''}
                   <span class="cr-unit-elem"><i>${a.hero.rank}</i> ${a.hero.element}·${a.hero.role} <small>Lv.${a.lv}</small></span>
                   ${a.lust >= 100 && a.alive ? `<em class="cr-blush-tag is-lust-burn">♥ 欲火满溢</em>` : a.damaged && a.alive ? `<em class="cr-blush-tag">👗 褪衣觉醒</em>` : ''}
                   ${a.moan && a.alive ? `<div class="cr-moan-bubble">${a.moan}</div>` : ''}
@@ -7587,6 +7865,7 @@
                       const redressingNow = b.justRedressedPart?.enemyIdx === eIdx && b.justRedressedPart?.part === p.key
                       return `<img class="cr-doll-garment part-${p.key} ${peeled ? 'is-peeled' : ''} ${peelingNow ? 'is-peeling-now' : ''} ${redressingNow ? 'is-redressing-now' : ''}" src="${clothedSrc}" alt="" aria-hidden="true" decoding="async">`
                     }).join('')}
+                    ${!dead ? `<canvas class="cr-blink-canvas is-boss-blink" data-blink-unit="boss-${eIdx}" data-blink-key="${foe.strippedParts?.chest || strippedCnt >= 3 ? foe.stripPoseArt : foe.bossHero ? 'asset' + foe.bossHero.id + '.webp' : foe.enemyArt}" data-blink-fit="fill" data-blink-mood="${isKneadingThis || strippedCnt > 0 ? 'shy' : 'idle'}" aria-hidden="true"></canvas>` : ''}
                     ${!dead && !isKneadingThis ? `<div class="cr-doll-body-zones" aria-hidden="true">
                       ${STRIP_PARTS.map((p) => {
                         const peeled = !!foe.strippedParts?.[p.key]
@@ -8154,6 +8433,7 @@
             <span class="cr-gh-pedestal" aria-hidden="true"></span>
             <div class="cr-gh-figure ${showStrip ? 'is-strip' : ''} ${pStage === 3 ? 'is-climax' : pStage === 2 ? 'is-aroused' : ''}" style="--blush-alpha:${blushAlpha};--sweat-alpha:${sweatAlpha}">
               <img class="cr-gh-portrait" src="${artOf(h.id, showStrip)}" alt="${h.full}" decoding="async">
+              <canvas class="cr-blink-canvas" data-blink-unit="harem-${h.id}" data-blink-key="${showStrip && h.stripArt ? h.stripArt : 'asset' + h.id + '.webp'}" data-blink-fit="contain" data-blink-mood="${pStage >= 2 ? 'aroused' : 'idle'}" aria-hidden="true"></canvas>
               <div class="cr-bt-blush" aria-hidden="true"></div>
               <div class="cr-bt-sheen" aria-hidden="true"></div>
               <div class="cr-bt-sweat" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
@@ -8725,6 +9005,7 @@
       const kRes = kneadBossPart(battle, steps * 5)
       if (!kRes.ok) return
       patchKneadDOM(kRes)
+      triggerPortraitFlutter(`boss-${eIdx}`, 'flutter')
 
       const nowTs = Date.now()
       const foe = battle.enemies[eIdx]
@@ -8751,6 +9032,7 @@
       unitCard.classList.remove('is-jiggling')
       void unitCard.offsetWidth
       unitCard.classList.add('is-jiggling')
+      triggerPortraitFlutter(`ally-${allyIdx}`, 'flutter')
       let bubble = artBox.querySelector('.cr-moan-bubble')
       if (!bubble) {
         bubble = document.createElement('div')
@@ -8804,6 +9086,11 @@
           fig.style.setProperty('--sweat-alpha', sweatAlpha)
           const img = fig.querySelector('img')
           if (img && img.getAttribute('src') !== targetSrc) img.setAttribute('src', targetSrc)
+          const bCvs = fig.querySelector('.cr-blink-canvas')
+          if (bCvs) {
+            bCvs.setAttribute('data-blink-key', showStrip && h.stripArt ? h.stripArt : 'asset' + h.id + '.webp')
+            bCvs.setAttribute('data-blink-mood', pStage >= 2 ? 'aroused' : 'idle')
+          }
         }
         const pBar = theater.querySelector('.cr-bt-pleasure')
         if (pBar) pBar.setAttribute('aria-valuenow', String(pleasure))
@@ -8834,6 +9121,11 @@
           artBox.style.setProperty('--sweat-alpha', sweatAlpha)
           const img = artBox.querySelector('img')
           if (img && img.getAttribute('src') !== targetSrc) img.setAttribute('src', targetSrc)
+          const bCvs = artBox.querySelector('.cr-blink-canvas')
+          if (bCvs) {
+            bCvs.setAttribute('data-blink-key', showStrip && h.stripArt ? h.stripArt : 'asset' + h.id + '.webp')
+            bCvs.setAttribute('data-blink-mood', pStage >= 2 ? 'aroused' : 'idle')
+          }
         }
         const echoImg = detail.querySelector('.cr-gh-bg-echo img')
         if (echoImg && echoImg.getAttribute('src') !== targetSrc) echoImg.setAttribute('src', targetSrc)
@@ -8876,6 +9168,209 @@
         if (bwQuote) bwQuote.textContent = haremTouchQuote || h.boudoirLine
       }
     }
+    let blinkRaf = 0
+    const blinkActors = new Map()
+
+    function evalBlinkLid(mode, elapsed) {
+      if (mode === 'flutter') {
+        if (elapsed < 56) return smooth01(0, 56, elapsed)
+        if (elapsed < 138) return 1 - 0.74 * smooth01(56, 138, elapsed)
+        if (elapsed < 205) return 0.26 + 0.74 * smooth01(138, 205, elapsed)
+        if (elapsed < 238) return 1
+        if (elapsed < 335) return 1 - 0.62 * smooth01(238, 335, elapsed)
+        if (elapsed < 545) return 0.38 * (1 - smooth01(335, 545, elapsed))
+        return 0
+      }
+      if (mode === 'double') {
+        if (elapsed < 60) return smooth01(0, 60, elapsed)
+        if (elapsed < 82) return 1
+        if (elapsed < 164) return 1 - smooth01(82, 164, elapsed)
+        if (elapsed < 244) return 0
+        if (elapsed < 304) return smooth01(244, 304, elapsed)
+        if (elapsed < 328) return 1
+        if (elapsed < 422) return 1 - smooth01(328, 422, elapsed)
+        return 0
+      }
+      if (elapsed < 68) return smooth01(0, 68, elapsed)
+      if (elapsed < 94) return 1
+      if (elapsed < 196) return 1 - smooth01(94, 196, elapsed)
+      return 0
+    }
+
+    function blinkDurationOf(mode) {
+      return mode === 'flutter' ? 545 : mode === 'double' ? 422 : 196
+    }
+
+    function nextBlinkGap(mood) {
+      if (mood === 'shy') return 1100 + Math.random() * 1150
+      if (mood === 'aroused') return 1550 + Math.random() * 1450
+      return 2300 + Math.random() * 2450
+    }
+
+    function triggerPortraitFlutter(unitId, mode = 'flutter') {
+      const now = typeof performance !== 'undefined' ? performance.now() : Date.now()
+      let stActor = blinkActors.get(unitId)
+      if (!stActor) {
+        stActor = { mode: null, startAt: 0, dur: 0, nextAt: now + 1800, wasOpen: true, dirty: null }
+        blinkActors.set(unitId, stActor)
+      }
+      if (stActor.mode === 'flutter' && now - stActor.startAt < 180) return
+      stActor.mode = mode
+      stActor.startAt = now
+      stActor.dur = blinkDurationOf(mode)
+      stActor.nextAt = now + stActor.dur + nextBlinkGap('shy')
+      kickLiveBlinks()
+    }
+
+    function drawCanvasBlink(cvs, stActor, lid) {
+      const key = cvs.getAttribute('data-blink-key') || ''
+      const fit = cvs.getAttribute('data-blink-fit') || 'cover18'
+      const parent = cvs.parentElement
+      if (!parent || typeof cvs.getContext !== 'function') return
+      const ctx2d = cvs.getContext('2d')
+      if (!ctx2d) return
+
+      if (lid <= 0.015) {
+        if (!stActor.wasOpen || cvs._lastKey !== key) {
+          if (cvs.width > 0 && cvs.height > 0) ctx2d.clearRect(0, 0, cvs.width, cvs.height)
+          stActor.wasOpen = true
+          cvs._lastKey = key
+        }
+        return
+      }
+
+      const img = parent.classList.contains('cr-layered-strip-doll')
+        ? key.startsWith('strip_pose_')
+          ? parent.querySelector('.cr-doll-under')
+          : parent.querySelector('.part-head')
+        : parent.querySelector('img')
+      if (!img) return
+      if (!img.complete || !(img.naturalWidth > 0)) {
+        if (!img._blinkLoadHooked) {
+          img._blinkLoadHooked = true
+          img.addEventListener('load', () => kickLiveBlinks(), { once: true })
+        }
+        return
+      }
+      const patch = ensureBlinkPatch(key, img)
+      if (!patch) return
+
+      const cw = cvs.clientWidth || parent.clientWidth
+      const ch = cvs.clientHeight || parent.clientHeight
+      if (!(cw > 4 && ch > 4)) return
+      const dpr = Math.min(2, (typeof window !== 'undefined' && window.devicePixelRatio) || 1)
+      const rw = Math.round(cw * dpr)
+      const rh = Math.round(ch * dpr)
+      if (cvs.width !== rw || cvs.height !== rh) {
+        cvs.width = rw
+        cvs.height = rh
+      } else {
+        ctx2d.clearRect(0, 0, rw, rh)
+      }
+
+      let dx = 0
+      let dy = 0
+      let dw = 0
+      let dh = 0
+      if (fit === 'fill') {
+        const sx = rw / patch.iw
+        const sy = rh / patch.ih
+        dx = patch.bx * sx
+        dy = patch.by * sy
+        dw = patch.bw * sx
+        dh = patch.bh * sy
+      } else if (fit === 'contain') {
+        const sc = Math.min(rw / patch.iw, rh / patch.ih)
+        const ox = (rw - patch.iw * sc) * 0.5
+        const oy = (rh - patch.ih * sc) * 0.5
+        dx = ox + patch.bx * sc
+        dy = oy + patch.by * sc
+        dw = patch.bw * sc
+        dh = patch.bh * sc
+      } else {
+        const sc = Math.max(rw / patch.iw, rh / patch.ih)
+        const ox = (rw - patch.iw * sc) * 0.5
+        const oy = (rh - patch.ih * sc) * 0.18
+        dx = ox + patch.bx * sc
+        dy = oy + patch.by * sc
+        dw = patch.bw * sc
+        dh = patch.bh * sc
+      }
+
+      // 映射到 5 档高精度预烘焙眼睑切片，初段平滑淡入
+      let fIdx = 0
+      for (let i = BLINK_LEVELS.length - 1; i >= 0; i--) {
+        if (lid >= BLINK_LEVELS[i] - 0.11) {
+          fIdx = i
+          break
+        }
+      }
+      ctx2d.save()
+      ctx2d.globalAlpha = lid < BLINK_LEVELS[0] ? Math.max(0, lid / BLINK_LEVELS[0]) : 1
+      ctx2d.drawImage(patch.frames[fIdx], dx, dy, dw, dh)
+      ctx2d.restore()
+      stActor.wasOpen = false
+      cvs._lastKey = key
+    }
+
+    function stepLiveBlinks(now) {
+      blinkRaf = 0
+      if (!root.isConnected) return
+      if (typeof document !== 'undefined' && document.hidden) return
+      const canvases = root.querySelectorAll('.cr-blink-canvas')
+      if (!canvases.length) return
+
+      canvases.forEach((cvs, idx) => {
+        const unitId = cvs.getAttribute('data-blink-unit') || `u-${idx}`
+        const mood = cvs.getAttribute('data-blink-mood') || 'idle'
+        let stActor = blinkActors.get(unitId)
+        if (!stActor) {
+          stActor = {
+            mode: null,
+            startAt: 0,
+            dur: 0,
+            nextAt: now + 420 + idx * 480 + Math.random() * 520,
+            wasOpen: true,
+          }
+          blinkActors.set(unitId, stActor)
+        }
+        let lid = 0
+        if (stActor.mode) {
+          const elp = now - stActor.startAt
+          if (elp >= stActor.dur) {
+            stActor.mode = null
+            stActor.nextAt = now + nextBlinkGap(mood)
+            lid = 0
+          } else {
+            lid = evalBlinkLid(stActor.mode, elp)
+          }
+        } else if (now >= stActor.nextAt) {
+          const roll = Math.random()
+          const picked = mood === 'shy'
+            ? roll < 0.34 ? 'flutter' : roll < 0.62 ? 'double' : 'single'
+            : mood === 'aroused'
+              ? roll < 0.38 ? 'double' : 'single'
+              : roll < 0.26 ? 'double' : 'single'
+          stActor.mode = picked
+          stActor.startAt = now
+          stActor.dur = blinkDurationOf(picked)
+          lid = evalBlinkLid(picked, 0)
+        }
+        drawCanvasBlink(cvs, stActor, lid)
+      })
+
+      if (typeof requestAnimationFrame === 'function') {
+        blinkRaf = requestAnimationFrame(stepLiveBlinks)
+      }
+    }
+
+    function kickLiveBlinks() {
+      if (blinkRaf || typeof requestAnimationFrame !== 'function') return
+      if (!root.isConnected) return
+      if (!root.querySelector('.cr-blink-canvas')) return
+      blinkRaf = requestAnimationFrame(stepLiveBlinks)
+    }
+
     function render() {
       activePreviewKey = null
       if (tab === 'onboarding' && !shouldBootOnboarding(st)) tab = 'stages'
@@ -8908,6 +9403,7 @@
         ${renderFullscreenBoudoir()}
         ${renderVideoOverlay()}
         ${renderGuideOverlay()}`
+      kickLiveBlinks()
     }
 
     function triggerHaremBodyTouch(hid, zone = 'chest', clientX = NaN, clientY = NaN) {
@@ -8930,6 +9426,8 @@
         persistBoth()
       }
       const bondNow = heroBond(st, cs, h.id)
+      triggerPortraitFlutter(`boudoir-${h.id}`, 'flutter')
+      triggerPortraitFlutter(`harem-${h.id}`, 'flutter')
       if (nextP >= 80) {
         haremTouchQuote = climaxLineFor(h)
         if (h.stripArt) haremStripped = true
@@ -9683,6 +10181,8 @@
           toast?.(`🔊 正在试听「${h.full}」绝顶高潮声线（${(VOICE_META[h.voiceType] || VOICE_META[1]).label}）`)
         } else {
           const bondNow = heroBond(st, cs, h.id)
+      triggerPortraitFlutter(`boudoir-${h.id}`, 'flutter')
+      triggerPortraitFlutter(`harem-${h.id}`, 'flutter')
           haremTouchQuote = auditionStep === 0 ? h.whisper : touchLineFor(h, auditionStep === 1 ? 'waist' : 'chest', bondNow)
           playHeartbeat(st, false)
           if (auditionStep === 0) playHeroMoveEroticSfx(st, asset, h, 'basic')
@@ -9691,15 +10191,18 @@
           toast?.(`🔊 正在试听「${h.full}」贴耳挑逗微喘（${(VOICE_META[h.voiceType] || VOICE_META[1]).label}）`)
         }
         patchHaremTouchDOM(h, prevT2, prevT3)
+        triggerPortraitFlutter(`boudoir-${h.id}`, 'flutter')
+        triggerPortraitFlutter(`harem-${h.id}`, 'flutter')
         const imgTarget = root.querySelector('.cr-bt-figure img') || root.querySelector('.cr-gh-portrait') || root.querySelector('.cr-hd-art img')
-        imgTarget?.animate?.(
-          [
-            { transform: 'scale(1)' },
-            { transform: mode === 'climax' ? 'scale(1.038) translateY(-4px)' : 'scale(1.022) translateY(-2px)' },
-            { transform: 'scale(1)' },
-          ],
-          { duration: mode === 'climax' ? 520 : 380 },
-        )
+        const blinkTarget = imgTarget?.parentElement?.querySelector('.cr-blink-canvas')
+        const pulseFrames = [
+          { transform: 'scale(1)' },
+          { transform: mode === 'climax' ? 'scale(1.038) translateY(-4px)' : 'scale(1.022) translateY(-2px)' },
+          { transform: 'scale(1)' },
+        ]
+        const pulseOpts = { duration: mode === 'climax' ? 520 : 380 }
+        imgTarget?.animate?.(pulseFrames, pulseOpts)
+        blinkTarget?.animate?.(pulseFrames, pulseOpts)
         return
       }
       if (actKey === 'touch-hero') {
@@ -10067,6 +10570,8 @@
       clearTimeout(parryTimer)
       clearTimeout(orbTimer)
       if (parallaxRaf) cancelAnimationFrame(parallaxRaf)
+      if (blinkRaf) cancelAnimationFrame(blinkRaf)
+      blinkActors.clear()
       clearFxTimers()
       destroyFxCanvas()
       pauseModalVideos()
@@ -10101,6 +10606,7 @@
     PERSONA_META,
     STRIP_PARTS,
     BOSS_GARMENTS,
+    PORTRAIT_EYES,
     shouldBootOnboarding,
     pickStarterCompanion,
     heroById,

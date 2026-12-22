@@ -1027,7 +1027,23 @@
   overflow: hidden;
   cursor: pointer;
 }
-.cr-unit-art > img:first-child {
+.cr-blink-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  display: block;
+  z-index: 1;
+}
+.cr-layered-strip-doll > .cr-blink-canvas.is-boss-blink {
+  z-index: 2;
+  border-radius: 12px;
+}
+.cr-layered-strip-doll:has(.part-chest.is-peeling-now, .part-chest.is-redressing-now) > .cr-blink-canvas.is-boss-blink {
+  opacity: 0;
+}
+.cr-unit-art > :is(img:first-child, .cr-blink-canvas) {
   width: 100%;
   height: 100%;
   object-fit: cover;
@@ -1036,9 +1052,9 @@
   transform-origin: 50% 88%;
   animation: cr-breath 4.2s ease-in-out infinite alternate;
 }
-.cr-ally-unit:nth-child(2) .cr-unit-art > img:first-child { animation-delay: -1.4s }
-.cr-ally-unit:nth-child(3) .cr-unit-art > img:first-child { animation-delay: -2.8s }
-.cr-ally-unit.is-jiggling .cr-unit-art > img:first-child {
+.cr-ally-unit:nth-child(2) .cr-unit-art > :is(img:first-child, .cr-blink-canvas) { animation-delay: -1.4s }
+.cr-ally-unit:nth-child(3) .cr-unit-art > :is(img:first-child, .cr-blink-canvas) { animation-delay: -2.8s }
+.cr-ally-unit.is-jiggling .cr-unit-art > :is(img:first-child, .cr-blink-canvas) {
   animation: cr-sensual-tremor .46s cubic-bezier(.22, 1, .36, 1);
 }
 @keyframes cr-breath {
@@ -3280,7 +3296,7 @@ dialog#panel.cr-review-dialog .panel-content {
   border-color: #fff0b8;
   box-shadow: 0 0 92px #ff3b7fcc, 0 0 28px #ffd88a88, 0 20px 60px #000;
 }
-.cr-bt-figure img {
+.cr-bt-figure > :is(img, .cr-blink-canvas) {
   width: 100%; height: 100%; object-fit: cover; object-position: 50% 18%;
   transform-origin: 50% 88%;
   translate: calc(var(--mx, 0) * -6px) calc(var(--my, 0) * -4px);
@@ -3288,7 +3304,7 @@ dialog#panel.cr-review-dialog .panel-content {
   transition: translate .18s ease-out;
   animation: cr-breath 3.8s ease-in-out infinite alternate;
 }
-.cr-bt-figure.is-climax img { animation-duration: 1.8s }
+.cr-bt-figure.is-climax > :is(img, .cr-blink-canvas) { animation-duration: 1.8s }
 .cr-bt-blush {
   position: absolute; inset: 0; pointer-events: none;
   background:
@@ -3650,7 +3666,7 @@ dialog#panel.cr-review-dialog .panel-content {
 .cr-root.is-lite-fx .cr-bt-embers {
   display: none !important;
 }
-.cr-root.is-lite-fx .cr-unit-art > img:first-child,
+.cr-root.is-lite-fx .cr-unit-art > :is(img:first-child, .cr-blink-canvas),
 .cr-root.is-lite-fx .cr-foe-battler img,
 .cr-root.is-lite-fx .cr-corrupt-queen img,
 .cr-root.is-lite-fx .cr-monster-sprite,
@@ -3660,7 +3676,7 @@ dialog#panel.cr-review-dialog .panel-content {
 .cr-root.is-lite-fx .cr-blush-tag.is-entangle-tag,
 .cr-root.is-lite-fx .cr-sk-btn.is-ready,
 .cr-root.is-lite-fx .cr-soul-orb,
-.cr-root.is-lite-fx .cr-bt-figure img,
+.cr-root.is-lite-fx .cr-bt-figure > :is(img, .cr-blink-canvas),
 .cr-root.is-lite-fx .cr-bt-blush,
 .cr-root.is-lite-fx .cr-bt-sweat {
   animation: none !important;
