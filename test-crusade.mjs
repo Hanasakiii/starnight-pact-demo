@@ -854,23 +854,31 @@ test('星夜初契 3选1 SR 初始宝贝 1v1 开局、20 角色鲜明个性人�
   assert.equal(boss.guard, 85, '反攻穿衣后女首领防备心应大幅回升 (+45%)')
 })
 
-test('全 39 幅女性立绘（20 我方伙伴 + 12 闺房褪衣 CG + 6 位可脱衣首领穿衣/褪衣态）眨眼双瞳 UV 坐标全覆盖校验', () => {
+test('全 31 幅 UR/SSR 伙伴（盛装 + 闺房褪衣 CG）与 6 位可脱衣女首领（穿衣/褪衣态）真实闭眼精灵图集校验且 SR 零伪影', () => {
   const { StarCrusade } = loadCrusadeEnv()
-  const eyes = StarCrusade.PORTRAIT_EYES
-  assert.ok(eyes && typeof eyes === 'object', '应导出 PORTRAIT_EYES 双瞳 UV 映射表')
+  const atlas = StarCrusade.PORTRAIT_BLINK_ATLAS
+  assert.ok(atlas && typeof atlas === 'object', '应导出 PORTRAIT_BLINK_ATLAS 眨眼精灵图集表')
+  const atlasFile = readFileSync(new URL('./assets/blink_atlas.webp', import.meta.url))
+  assert.ok(atlasFile.byteLength > 20000, 'assets/blink_atlas.webp 精灵图集文件应有效存在')
+
   for (const h of StarCrusade.ROSTER) {
     const baseKey = `asset${h.id}.webp`
-    assert.ok(Array.isArray(eyes[baseKey]) && eyes[baseKey].length === 4, `伙伴 ${h.name} 应具备 ${baseKey} 眨眼坐标`)
-    if (h.stripArt) {
-      assert.ok(Array.isArray(eyes[h.stripArt]) && eyes[h.stripArt].length === 4, `伙伴 ${h.name} 褪衣CG ${h.stripArt} 应具备眨眼坐标`)
+    if (h.rank === 'UR' || h.rank === 'SSR') {
+      assert.ok(Array.isArray(atlas[baseKey]) && atlas[baseKey].length === 9, `${h.rank} 伙伴 ${h.name} 应具备 ${baseKey} 手绘闭眼图集切片`)
+      if (h.stripArt) {
+        assert.ok(Array.isArray(atlas[h.stripArt]) && atlas[h.stripArt].length === 9, `${h.rank} 伙伴 ${h.name} 褪衣CG ${h.stripArt} 应具备手绘闭眼图集切片`)
+      }
+    } else {
+      assert.equal(atlas[baseKey], undefined, `SR 伙伴 ${h.name} 不应挂载程序化眼睑伪影`)
     }
   }
   for (const s of StarCrusade.STAGES.filter((st) => st.stripPoseArt)) {
     const clothedKey = s.bossHeroId ? `asset${s.bossHeroId}.webp` : s.enemyArt
-    assert.ok(Array.isArray(eyes[clothedKey]), `关卡 ${s.code} 首领穿衣态 ${clothedKey} 应具备眨眼坐标`)
-    assert.ok(Array.isArray(eyes[s.stripPoseArt]), `关卡 ${s.code} 首领褪衣态 ${s.stripPoseArt} 应具备眨眼坐标`)
+    assert.ok(Array.isArray(atlas[clothedKey]) && atlas[clothedKey].length === 9, `关卡 ${s.code} 首领穿衣态 ${clothedKey} 应具备闭眼图集切片`)
+    assert.ok(Array.isArray(atlas[s.stripPoseArt]) && atlas[s.stripPoseArt].length === 9, `关卡 ${s.code} 首领褪衣态 ${s.stripPoseArt} 应具备闭眼图集切片`)
   }
-  for (const [k, [lx, ly, rx, ry]] of Object.entries(eyes)) {
-    assert.ok(lx > 0.25 && rx < 0.75 && rx - lx > 0.04 && ly > 0.04 && ly < 0.36 && ry > 0.04 && ry < 0.36, `${k} 双瞳坐标应在合理面部区间内`)
+  for (const [k, [iw, ih, bx, by, bw, bh, axHalf, ay, axClosed]] of Object.entries(atlas)) {
+    assert.ok(iw >= 480 && ih >= 640 && bx >= 0 && by >= 0 && bx + bw <= iw && by + bh <= ih, `${k} 贴片边界应在原立绘尺寸内`)
+    assert.ok(axHalf >= 0 && axClosed >= axHalf + bw && axClosed + bw <= 1024 && ay + bh <= 1024, `${k} 半闭/全闭帧坐标应在 1024 图集边界内`)
   }
 })
