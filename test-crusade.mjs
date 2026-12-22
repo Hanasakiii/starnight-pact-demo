@@ -22,7 +22,7 @@ function loadCrusadeEnv() {
     new Script(code, { filename: file }).runInContext(ctx)
   }
   const cloneInCtx = (v) => new Script(`(${JSON.stringify(v)})`).runInContext(ctx)
-  return { StarCrusade: win.StarCrusade, Archive: win.Archive, store, cloneInCtx }
+  return { StarCrusade: win.StarCrusade, Archive: win.Archive, store, cloneInCtx, win }
 }
 
 function makeMainSave() {
@@ -963,4 +963,69 @@ test('组队脱衣拉锯平衡：多人集火破防、单件褪衣羞怒催情�
   })
   assert.ok(bHigh.enemies[0].atk > bLow.enemies[0].atk * 2.4, '满级带秘饰队伍重打前期首领应获得充分动态攻击力同步')
   assert.ok(bHigh.enemies[0].maxHp > bLow.enemies[0].maxHp * 2.5, '满级带秘饰队伍重打前期首领应获得充分动态血量同步')
+})
+
+test('远程 HTTPS 部署环境 WebAudio 预解码双声道混音：出招娇喘与延时反应喘息互不掐断且内存缓存零重复拉取', async () => {
+  const startedSources = []
+  const fetchCounts = new Map()
+  class FakeAudioContext {
+    constructor() {
+      this.state = 'running'
+      this.currentTime = 0.5
+      this.destination = {}
+    }
+    resume() { return Promise.resolve() }
+    decodeAudioData(ab) { return Promise.resolve({ byteLength: ab.byteLength, duration: 1.2 }) }
+    createGain() {
+      return {
+        gain: {
+          value: 1,
+          setValueAtTime(v) { this.value = v },
+          cancelScheduledValues() {},
+          exponentialRampToValueAtTime() {},
+        },
+        connect() {},
+      }
+    }
+    createBufferSource() {
+      const node = {
+        buffer: null,
+        playbackRate: { value: 1 },
+        stopped: false,
+        onended: null,
+        connect() {},
+        start() { startedSources.push(node) },
+        stop() { this.stopped = true },
+      }
+      return node
+    }
+  }
+
+  const { win, StarCrusade } = loadCrusadeEnv()
+  win.setTimeout = setTimeout
+  win.clearTimeout = clearTimeout
+  win.AudioContext = FakeAudioContext
+  win.fetch = async (url) => {
+    fetchCounts.set(url, (fetchCounts.get(url) || 0) + 1)
+    await new Promise((r) => setTimeout(r, 45)) // 模拟 GitHub Pages 远程 HTTPS 下载耗时
+    return { ok: true, arrayBuffer: async () => new Uint8Array([1, 2, 3, 4, 5, 6, 7, 8]).buffer }
+  }
+  const st = { music: true, sound: { music: 0.55, effects: 0.72 } }
+  const asset = (n) => 'assets/' + n
+
+  // 1) 主声道 (lead) 出招娇喘 + 70ms 延时反应声道 (react) 揉捏/受击喘息：高延迟下主声道绝不可被反应声道掐断！
+  StarCrusade.playHeroMoveEroticSfx(st, asset, StarCrusade.heroById(4), 'skill')
+  StarCrusade.playEroticSfx(st, asset, 'erotic_caress.mp3', 4, 70)
+  await new Promise((r) => setTimeout(r, 150))
+
+  const skillPlays = startedSources.filter((s) => s.buffer?.byteLength === 8)
+  assert.ok(skillPlays.length >= 2, '主声道出招娇喘与延时反应喘息均应通过已解锁 WebAudio 成功播放')
+  assert.equal(skillPlays[0].stopped, false, '远程下载完成后主声道出招娇喘不应被延时反应声道中途掐断')
+
+  // 2) 再次播放同一音频应直接命中内存 AudioBuffer 缓存，零重复网络请求
+  const countBefore = fetchCounts.get('assets/erotic_skill_1.mp3') || 0
+  assert.equal(countBefore, 1)
+  StarCrusade.playEroticSfx(st, asset, 'erotic_skill_1.mp3', 4, 0)
+  await new Promise((r) => setTimeout(r, 20))
+  assert.equal(fetchCounts.get('assets/erotic_skill_1.mp3'), 1, '已缓存音频重播应 0ms 命中内存，不再发起重复 HTTPS 请求')
 })

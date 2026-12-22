@@ -1444,13 +1444,104 @@
 
   let hbCtx = null
   let foleyNoiseBuf = null
+  const eroticBufCache = new Map()
+  const eroticBufInflight = new Map()
+  let eroticPreloadStarted = false
 
   function getFoleyCtx() {
     const AC = globalThis.AudioContext || globalThis.webkitAudioContext
     if (!AC) return null
     hbCtx ??= new AC()
-    if (hbCtx.state === 'suspended') hbCtx.resume().catch(() => {})
+    if (hbCtx.state === 'suspended' || hbCtx.state === 'interrupted') {
+      hbCtx.resume?.()?.catch?.(() => {})
+    }
     return hbCtx
+  }
+
+  function resolveEroticUrl(asset, clipName) {
+    if (typeof asset === 'function') return asset(clipName)
+    return globalThis.media?.[clipName] || 'assets/' + clipName
+  }
+
+  function decodeDataUriToArrayBuffer(dataUri) {
+    const comma = dataUri.indexOf(',')
+    if (comma < 0 || typeof atob !== 'function') return null
+    const bin = atob(dataUri.slice(comma + 1))
+    const bytes = new Uint8Array(bin.length)
+    for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i)
+    return bytes.buffer
+  }
+
+  function loadEroticBuffer(ac, url) {
+    if (!ac || !url || typeof ac.decodeAudioData !== 'function') return Promise.resolve(null)
+    if (eroticBufCache.has(url)) return Promise.resolve(eroticBufCache.get(url))
+    if (eroticBufInflight.has(url)) return eroticBufInflight.get(url)
+    const job = (async () => {
+      try {
+        let ab = null
+        if (url.startsWith('data:')) {
+          ab = decodeDataUriToArrayBuffer(url)
+        } else if (typeof fetch === 'function') {
+          const resp = await fetch(url, { cache: 'force-cache' })
+          if (resp && resp.ok) ab = await resp.arrayBuffer()
+        }
+        if (!ab || !ab.byteLength) return null
+        const decoded = await ac.decodeAudioData(ab.slice(0))
+        if (decoded) eroticBufCache.set(url, decoded)
+        return decoded || null
+      } catch {
+        return null
+      } finally {
+        eroticBufInflight.delete(url)
+      }
+    })()
+    eroticBufInflight.set(url, job)
+    return job
+  }
+
+  function warmEroticBuffers(asset) {
+    if (eroticPreloadStarted) return
+    const ac = getFoleyCtx()
+    if (!ac || (typeof fetch !== 'function' && !globalThis.media)) return
+    eroticPreloadStarted = true
+    const priority = [
+      'erotic_caress.mp3',
+      'erotic_kiss.mp3',
+      'erotic_hit.mp3',
+      'erotic_strip_gasp.mp3',
+      'erotic_basic_1.mp3',
+      'erotic_skill_1.mp3',
+      'erotic_basic_2.mp3',
+      'erotic_skill_2.mp3',
+    ]
+    const rest = EROTIC_SFX_FILES.filter((f) => !priority.includes(f))
+    for (const f of priority) loadEroticBuffer(ac, resolveEroticUrl(asset, f))
+    if (typeof setTimeout === 'function') {
+      setTimeout(() => {
+        for (const f of rest) loadEroticBuffer(ac, resolveEroticUrl(asset, f))
+      }, 180)
+    } else {
+      for (const f of rest) loadEroticBuffer(ac, resolveEroticUrl(asset, f))
+    }
+  }
+
+  if (typeof document !== 'undefined' && !window.__crAudioGestureHooked) {
+    window.__crAudioGestureHooked = true
+    const onFirstAudioGesture = () => {
+      if (profile?.get?.()?.music === false) return
+      const ac = getFoleyCtx()
+      warmEroticBuffers(null)
+      if (ac && ac.state === 'running') {
+        document.removeEventListener('pointerdown', onFirstAudioGesture, true)
+        document.removeEventListener('touchstart', onFirstAudioGesture, true)
+        document.removeEventListener('keydown', onFirstAudioGesture, true)
+        document.removeEventListener('click', onFirstAudioGesture, true)
+      }
+    }
+    document.addEventListener('pointerdown', onFirstAudioGesture, { capture: true, passive: true })
+    document.addEventListener('touchstart', onFirstAudioGesture, { capture: true, passive: true })
+    document.addEventListener('keydown', onFirstAudioGesture, { capture: true, passive: true })
+    document.addEventListener('click', onFirstAudioGesture, { capture: true, passive: true })
   }
 
   function getFoleyNoise(ac) {
@@ -1779,54 +1870,129 @@
     } catch {}
   }
 
-  // 真人女声优娇喘/湿吻/舐音/高潮实录音效播放器（兼容 HTTP 与离线单文件 Blob URL，自动避让重叠语音并保持真实人声共振峰）
-  let activeEroticAudio = null
-  let pendingEroticTimer = 0
+  // 真人女声优娇喘/湿吻/舐音/高潮实录 WebAudio 双声道预解码混音器
+  // 采用已解锁 AudioContext + AudioBuffer 内存缓存播放：彻底解决 GitHub Pages 远程 HTTPS 首次拉流延迟自切与 Safari/Chrome setTimeout 自动播放拦截！
+  const activeVoiceSlots = { lead: null, react: null }
+  const pendingVoiceTimers = { lead: 0, react: 0 }
+  const activeFallbackAudios = { lead: null, react: null }
+  let voicePlaySeq = 0
   const basicAltToggle = { 1: 0, 2: 0, 3: 0, 4: 0 }
   let caressAltToggle = 0
 
-  function stopEroticSfx() {
-    if (pendingEroticTimer) {
-      clearTimeout(pendingEroticTimer)
-      pendingEroticTimer = 0
+  function stopVoiceChannel(slot, fadeSec = 0.03) {
+    if (pendingVoiceTimers[slot] && typeof clearTimeout === 'function') {
+      clearTimeout(pendingVoiceTimers[slot])
+      pendingVoiceTimers[slot] = 0
     }
-    try {
-      if (activeEroticAudio && !activeEroticAudio.paused) {
-        activeEroticAudio.pause()
-        activeEroticAudio.currentTime = 0
+    const cur = activeVoiceSlots[slot]
+    if (cur) {
+      activeVoiceSlots[slot] = null
+      try {
+        const now = cur.ac.currentTime
+        cur.gain.gain.cancelScheduledValues?.(now)
+        cur.gain.gain.setValueAtTime(Math.max(0.0008, cur.gain.gain.value || 0.2), now)
+        cur.gain.gain.exponentialRampToValueAtTime(0.0008, now + fadeSec)
+        cur.src.stop(now + fadeSec + 0.01)
+      } catch {
+        try { cur.src.stop() } catch {}
       }
-    } catch {}
-    activeEroticAudio = null
+    }
+    const fb = activeFallbackAudios[slot]
+    if (fb) {
+      activeFallbackAudios[slot] = null
+      try {
+        if (!fb.paused) {
+          fb.pause()
+          fb.currentTime = 0
+        }
+      } catch {}
+    }
   }
 
-  function playEroticSfx(st, asset, clipName, heroId = 0, delayMs = 0, volScale = 1) {
-    if (st?.music === false || !asset || typeof Audio === 'undefined') return
-    if (pendingEroticTimer) {
-      clearTimeout(pendingEroticTimer)
-      pendingEroticTimer = 0
+  function stopEroticSfx() {
+    voicePlaySeq++
+    stopVoiceChannel('lead', 0.02)
+    stopVoiceChannel('react', 0.02)
+  }
+
+  function playEroticSfx(st, asset, clipName, heroId = 0, delayMs = 0, volScale = 1, channel = null) {
+    if (st?.music === false || (!asset && !clipName)) return
+    const fxVol = Number.isFinite(st?.sound?.effects) ? st.sound.effects : 0.75
+    if (fxVol <= 0) return
+    const slot = channel || (delayMs >= 60 ? 'react' : 'lead')
+    if (pendingVoiceTimers[slot] && typeof clearTimeout === 'function') {
+      clearTimeout(pendingVoiceTimers[slot])
+      pendingVoiceTimers[slot] = 0
     }
-    const run = () => {
-      pendingEroticTimer = 0
-      if (st?.music === false) return
+    const url = resolveEroticUrl(asset, clipName)
+    const ac = getFoleyCtx()
+    if (ac) {
+      warmEroticBuffers(asset)
+      loadEroticBuffer(ac, url)
+    }
+    const mySeq = ++voicePlaySeq
+    const gainVal = Math.min(1, Math.max(0.16, fxVol * 0.98 * volScale))
+    const rate =
+      heroId > 0
+        ? Math.max(0.97, Math.min(1.03, 1 + (((heroId * 5) % 3) - 1) * 0.012))
+        : 1
+
+    const fireBuffer = (ctx, buf) => {
+      if (!ctx || !buf || st?.music === false) return false
       try {
-        if (activeEroticAudio && !activeEroticAudio.paused) {
-          activeEroticAudio.pause()
-          activeEroticAudio.currentTime = 0
+        if (ctx.state === 'suspended' || ctx.state === 'interrupted') {
+          ctx.resume?.()?.catch?.(() => {})
         }
-        const audio = new Audio(asset(clipName))
-        const fxVol = Number.isFinite(st?.sound?.effects) ? st.sound.effects : 0.75
-        if (fxVol <= 0) return
-        audio.volume = Math.min(1, Math.max(0.14, fxVol * 0.98 * volScale))
-        if (heroId > 0) {
-          // 保持真人声优天然喉音共振峰，仅做极细腻 ±1.2% 语速微差区分同声线角色
-          const rateJitter = (((heroId * 5) % 3) - 1) * 0.012
-          audio.playbackRate = Math.max(0.97, Math.min(1.03, 1 + rateJitter))
+        stopVoiceChannel(slot, 0.032)
+        const src = ctx.createBufferSource()
+        const gain = ctx.createGain()
+        src.buffer = buf
+        if (src.playbackRate) src.playbackRate.value = rate
+        gain.gain.setValueAtTime(gainVal, ctx.currentTime)
+        src.connect(gain)
+        gain.connect(ctx.destination)
+        const entry = { src, gain, ac: ctx, seq: mySeq }
+        activeVoiceSlots[slot] = entry
+        src.onended = () => {
+          if (activeVoiceSlots[slot] === entry) activeVoiceSlots[slot] = null
         }
-        activeEroticAudio = audio
+        src.start(0)
+        return true
+      } catch {
+        return false
+      }
+    }
+
+    const fireFallbackAudio = () => {
+      if (typeof Audio === 'undefined' || st?.music === false) return
+      try {
+        stopVoiceChannel(slot, 0.02)
+        const audio = new Audio(url)
+        audio.volume = gainVal
+        if (rate !== 1) audio.playbackRate = rate
+        activeFallbackAudios[slot] = audio
         audio.play()?.catch?.(() => {})
       } catch {}
     }
-    if (delayMs > 0) pendingEroticTimer = setTimeout(run, delayMs)
+
+    const run = () => {
+      pendingVoiceTimers[slot] = 0
+      if (st?.music === false) return
+      const ctxNow = getFoleyCtx()
+      if (ctxNow) {
+        const cached = eroticBufCache.get(url)
+        if (cached && fireBuffer(ctxNow, cached)) return
+        loadEroticBuffer(ctxNow, url).then((buf) => {
+          if (st?.music === false) return
+          if (buf && fireBuffer(ctxNow, buf)) return
+          fireFallbackAudio()
+        })
+        return
+      }
+      fireFallbackAudio()
+    }
+
+    if (delayMs > 0 && typeof setTimeout === 'function') pendingVoiceTimers[slot] = setTimeout(run, delayMs)
     else run()
   }
 
@@ -1834,7 +2000,7 @@
   function playSoftSupportVoice(st, asset, hero, mode = 'heal') {
     const vt = hero?.voiceType || 2
     const clip = mode === 'heal' ? 'erotic_caress.mp3' : `erotic_basic_${vt}.mp3`
-    playEroticSfx(st, asset, clip, hero?.id || 0, 35, 0.5)
+    playEroticSfx(st, asset, clip, hero?.id || 0, 0, 0.52, 'lead')
   }
 
   function playHeroMoveEroticSfx(st, asset, hero, moveType, delayMs = 0) {
@@ -10747,6 +10913,8 @@
     isStripUnlocked,
     giftIncense,
     playLobbyVoice,
+    playEroticSfx,
+    playHeroMoveEroticSfx,
     playSupportFoley,
     playCombatImpactFoley,
     applyReviewAction,
